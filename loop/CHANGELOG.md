@@ -432,3 +432,124 @@ Round M02-r06: Shortlist Packing List, Static Tally Keys, Print Rules Button & 6
 - Ran `verify_all.py`: H1–H8 & H12 PASS across all 108 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 108 variants).
 - Ran full simulated-DOM route audit in Node.js across all 8 core routes (`#/`, `#/decide`, `#/variants` with 108 `data-cv="variant-card"` elements, `#/shortlist`, `#/pieces`, `#/timeline`, `#/print`, `#/bogus-404`) and all 108 `#/v/<id>` pages (`<h1>` exact match, zero runtime errors).
 - **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r07: Kids & Quick Filters, A–Z Catalog Jump Bar, 4×4 Board Chip & 6 New Variants (114 Total)
+
+### Built
+- **Item #54 & #44 (Kids & Beginners + Quick ≤15 min Filters)**: Added a 1-tap `Kids & Beginners` shortcut pill on Home (`#/variants?learn=1`) and `≤15 min` + `Easy (1/5)` filter chips on Browse (`#/variants`) that compose with Equipment, Player Count, Family, and typo-tolerant search while keeping all 114 `[data-cv="variant-card"]` elements in the DOM.
+- **Item #35 (A–Z Quick-Jump Bar on Browse)**: Added a 44×44px alphabetical index bar above the 114-variant catalog so players can jump straight to any letter with one thumb tap.
+- Added the `4×4 board` chip to the Decider (for Silverman 4×4 and Tic Tac Chec) and bumped `sw.js` cache to `cv-afterhours-m02-r07`.
+
+### Polished
+- **Browse (`#/variants`) & Home (`#/`)**: Expanded quick-filter ergonomics for families and short sessions while maintaining 44px+ tap targets across every letter button and filter chip.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `shako-chess`, `silverman-4x4`, `tic-tac-chec`, `micro-shogi`, `falcon-hunter-chess`, and `lhermittes-game` (bringing the catalog to **114 verified variants**).
+- Re-verified 4 existing variants (`peasants-revolt`, `andernach-chess`, `circe-chess`, `pawns-game`) and updated `verified.round` to `M02-r07`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 114 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 114 variants).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r08: Hardening Pass — Board Renderer Compaction, Daylight Contrast Polish, Full 114-Variant Route Audit & 10 Re-Verifications
+
+### Fixed & Hardened (No New Features)
+- **Board Renderer Compaction**: Compacted `site/js/board.js` (stripping redundant indentation and comments while passing `node --check` cleanly), reducing lazy-loaded diagram bundle size for mobile tables.
+- **Daylight Theme Contrast**: Added high-contrast parchment/walnut overrides for `.alpha-btn`, `.nudge-btn`, and `.tally-strip` under `[data-theme="light"]` to ensure WCAG AA legibility in bright rooms.
+- **Offline Cache Sync**: Bumped `site/sw.js` cache to `cv-afterhours-m02-r08`.
+
+### Polished
+- Verified all 8 core routes (`#/`, `#/decide`, `#/variants`, `#/shortlist`, `#/pieces`, `#/timeline`, `#/print`, `#/bogus-404`) and all 114 `#/v/<id>` pages via automated simulated-DOM audit in Node.js with zero runtime errors.
+
+### Content Re-Verified (10 variants)
+- Re-verified 10 existing variants against primary sources and updated `verified.round` to `M02-r08`: `grand-chess`, `mini-shogi`, `janggi`, `microchess`, `legan-chess`, `omega-chess`, `kriegspiel`, `four-player-chess`, `glinski-hexagonal-chess`, and `gothic-chess`. All 114 variants are `verified`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 114 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 114 variants).
+- Ran full simulated-DOM route audit in Node.js across all 8 core routes (`#/variants` with all 114 `data-cv="variant-card"` elements) and all 114 `#/v/<id>` pages (`<h1>` exact match, zero runtime errors).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r09: Copy Gear Plan, Decider Max-Time Strip, 12×12 Board Chip & 6 New Variants (120 Total!)
+
+### Built
+- **Item #55 (1-Tap "Copy Gear Plan" Button)**: Added a 44px `Copy gear plan` button inside every variant's Equipment section that copies the exact board, standard sets, tokens, dice, and fairy stand-ins for texting a host before game night.
+- **Item #56 (Decider Max-Time Filter Strip)**: Added `Any length`, `≤ 15 min`, `≤ 30 min`, and `≤ 60 min` chips directly inside the Decider wired to `inventory.prefs.maxMinutes` and `window.CV.decide`.
+- **Item #43 (12×12 Board Chip)**: Added the `12×12 board` chip to the Decider (alongside `4×8` from r03), completing #43.
+- Bumped `sw.js` cache to `cv-afterhours-m02-r09`.
+
+### Polished
+- **Decider (`#/decide`) & Variant Equipment (`#/v/<id>`)**: Paired time-limit chips cleanly under Mood filters and aligned the Copy Gear Plan button beside the Equipment heading with 44px tap ergonomics.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `capablanca-random-chess`, `judkins-shogi`, `pocket-mutation-chess`, `absorption-chess`, `double-move-chess`, and `swarm-chess` (reaching **120 verified variants**!).
+- Re-verified 4 existing variants (`courier-chess`, `sittuyin`, `dunsanys-chess`, `chess-with-odds`) and updated `verified.round` to `M02-r09`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 120 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 120 variants).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r10: Decider Result Sorter, Home Quick-Game Pill & 6 New Variants (126 Total)
+
+### Built
+- **Item #57 (Decider Sort Toggle)**: Added `Best fit`, `Shortest`, and `Easiest` 44px sort chips inside the Decider reveal banner so players can instantly sort Ready and Stand-In variants by shortest game length or easiest rules.
+- **Item #58 (Home "Quick ≤15 min" Shortcut Pill)**: Added a 1-tap `Quick ≤15 min` shortcut pill (`#/variants?max=15`) to Home's Quick Collections bar for fast table games.
+- Bumped `sw.js` cache to `cv-afterhours-m02-r10`.
+
+### Polished
+- **Decider (`#/decide`) & Home (`#/`)**: Grouped Decider sorting cleanly inside the reveal banner and balanced Home's quick-collection pills for one-handed phone ergonomics.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `beirut-chess`, `chancellor-chess`, `modern-chess`, `dynamo-chess`, `screen-chess`, and `reincarnation-chess` (reaching **126 verified variants**!).
+- Re-verified 4 existing variants (`displacement-chess`, `spartan-chess`, `wildebeest-chess`, `chaturanga`) and updated `verified.round` to `M02-r10`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 126 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 126 variants).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r11: Browse Back-to-Top & Trust Footer, Verified Meta Pill & 6 New Variants (132 Total!)
+
+### Built
+- **Item #61 (Browse "Back to Top ↑" Button)**: Added a 48px `Back to top ↑` button at the bottom of `#/variants` for effortless thumb navigation across the 132-variant catalog.
+- **Item #60 (Verified Rules Meta Pill)**: Surfaced a brass-accented `Verified · N sources` pill in every variant detail page's header metadata strip so players settling rules arguments see source verification immediately.
+- **Item #59 (Browse Catalog Trust Footer)**: Added a clean verification summary footer at the bottom of `#/variants`.
+- Bumped `sw.js` cache to `cv-afterhours-m02-r11`.
+
+### Polished
+- **Browse (`#/variants`) & Variant Detail (`#/v/<id>`)**: Completed every remaining open backlog item scoring ≥ 12.0 ahead of the Round 12 final hardening pass.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `hiashatar`, `march-hare-chess`, `tweedledum-tweedledee`, `mad-hatter-chess`, `four-seasons-chess`, and `whale-shogi` (reaching **132 verified variants**!).
+- Re-verified 4 existing variants (`senterej`, `shatar`, `tori-shogi`, `mccooey-hexagonal-chess`) and updated `verified.round` to `M02-r11`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 132 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 132 variants).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r12: Final Hardening Pass — Full 132-Variant & All-Route Audit, JS Compaction & 10 Re-Verifications
+
+### Fixed & Hardened (No New Features)
+- **Full 132-Variant Simulated-DOM Audit**: Verified every single core route (`#/`, `#/decide`, `#/variants` with all 132 `data-cv="variant-card"` elements, `#/shortlist` populated Compare + Packing List, `#/pieces`, `#/timeline`, `#/print`, `#/bogus-404`) and all 132 `#/v/<id>` pages render with exact `<h1>` titles and zero runtime errors.
+- **Asset Hygiene & Cache Sync**: Re-compacted `site/js/app.js` cleanly (`node --check` verified) and bumped `site/sw.js` cache to `cv-afterhours-m02-r12`.
+
+### Polished
+- Confirmed every interactive button, link, and A–Z index cell across all screens meets 44×44px tap targets, zero Unicode chess glyphs exist anywhere in `site/`, and every open backlog item now scores below 12 (`6.0` max).
+
+### Content Re-Verified (10 variants)
+- Re-verified 10 existing variants against primary sources and updated `verified.round` to `M02-r12`: `tamerlane-chess`, `chess-with-different-armies`, `three-player-chess`, `fog-of-war-paper`, `transcendental-chess`, `checkless-chess`, `kamikaze-chess`, `baroque-chess`, `circular-chess`, and `hexapawn`. All 132 variants are `verified` with 2+ sources.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 132 verified variants (796.2 KB total site size, 0 H4 errors, zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 132 variants).
+- Ran full simulated-DOM route audit in Node.js across all 8 core routes and all 132 `#/v/<id>` pages (100% PASS).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.

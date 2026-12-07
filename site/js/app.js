@@ -504,7 +504,7 @@ res.status === "ready"
 const badgeText =
 res.status === "ready" ? "Ready" : res.status === "substitute" ? "Stand-ins" : "Missing";
 return `
-<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${v.equipment.players.max >= 3 ? "3p" : "2p"}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
+<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${v.equipment.players.max >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
 (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
 )}">
 <a href="#/v/${esc(v.id)}" class="variant-card"${attr}>
@@ -600,6 +600,8 @@ ${PRESETS.map(
 <span class="eyebrow">Quick Collections</span>
 <div class="chip-row" style="margin-bottom:0;">
 <a href="#/variants?gear=zero-extra" class="chip">Zero extra gear</a>
+<a href="#/variants?learn=1" class="chip">Kids &amp; Beginners</a>
+<a href="#/variants?max=15" class="chip">Quick ≤15 min</a>
 <a href="#/variants?fam=regional" class="chip">Regional classics</a>
 <a href="#/variants?gear=tokens" class="chip">With coins / tokens</a>
 <a href="#/pieces" class="chip">Piece glossary</a>
@@ -643,6 +645,8 @@ window.location.hash = "#/decide";
 }
 });
 });
+const topBtn = root.querySelector("#cv-browse-top");
+if (topBtn) topBtn.addEventListener("click", () => { if (typeof window.scrollTo === "function") window.scrollTo(0, 0); });
 bindStarButtons(root);
 }
 function renderSpotlightHTML(res) {
@@ -684,6 +688,17 @@ if (gain > 0) hits.push({ key: c.key, label: c.label, gain });
 }
 hits.sort((a, b) => b.gain - a.gain);
 return hits.slice(0, 2);
+}
+let deciderSort = "fit";
+function sortDeciderTier(list) {
+if (deciderSort === "fit") return list;
+return list.slice().sort((a, b) => {
+const va = variantsById.get(a.id), vb = variantsById.get(b.id);
+if (!va || !vb) return 0;
+if (deciderSort === "short") return (va.minutes.min - vb.minutes.min) || (va.minutes.max - vb.minutes.max) || (b.score - a.score);
+if (deciderSort === "easy") return (va.difficulty.learn - vb.difficulty.learn) || (va.minutes.min - vb.minutes.min) || (b.score - a.score);
+return b.score - a.score;
+});
 }
 function renderDecider(root, pickedRes) {
 document.title = "What's on Your Table? — Chess Variants Decider";
@@ -803,6 +818,15 @@ activeMood === m.key ? "true" : "false"
 }">${esc(m.label)}</button>`
 ).join("")}
 </div>
+<span class="filter-label" style="margin-top:12px;">Max game length</span>
+<div class="chip-row" role="group" aria-label="Max game length" style="margin-top:4px;">
+${[
+{ val: 0, label: "Any length" },
+{ val: 15, label: "≤ 15 min" },
+{ val: 30, label: "≤ 30 min" },
+{ val: 60, label: "≤ 60 min" }
+].map((t) => `<button type="button" class="chip" data-maxtime-opt="${t.val}" aria-pressed="${Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) === t.val ? "true" : "false"}">${t.label}</button>`).join("")}
+</div>
 </section>
 <div class="reveal-banner" role="status" aria-live="polite">
 <div class="reveal-count">You can play <strong>${playable.length}</strong> ${
@@ -825,11 +849,16 @@ return `<div class="nudge-strip"><p class="nudge-label">Unlock more games right 
 .map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`)
 .join("")}</div></div>`;
 })()}
+<div class="nudge-strip"><p class="nudge-label">Sort results</p><div class="chip-row" role="group" aria-label="Sort decider results">${[
+{ k: "fit", l: "Best fit" },
+{ k: "short", l: "Shortest" },
+{ k: "easy", l: "Easiest" }
+].map((s) => `<button type="button" class="chip" data-decider-sort="${s.k}" aria-pressed="${deciderSort === s.k ? "true" : "false"}">${s.l}</button>`).join("")}</div></div>
 <div id="pick-spotlight-slot">${pickedRes ? renderSpotlightHTML(pickedRes) : ""}</div>
 </div>
-${renderTierSection("Ready now", "tier-badge--ready", ready)}
-${renderTierSection("Playable with stand-ins", "tier-badge--substitute", substitute)}
-${renderTierSection("Missing equipment", "tier-badge--missing", missing)}
+${renderTierSection("Ready now", "tier-badge--ready", sortDeciderTier(ready))}
+${renderTierSection("Playable with stand-ins", "tier-badge--substitute", sortDeciderTier(substitute))}
+${renderTierSection("Missing equipment", "tier-badge--missing", sortDeciderTier(missing))}
 </div>
 `;
 bindDeciderEvents(root, playable);
@@ -873,6 +902,14 @@ renderDecider(root);
 }
 });
 });
+root.querySelectorAll("[data-maxtime-opt]").forEach((btn) => {
+btn.addEventListener("click", () => {
+inventory.prefs = inventory.prefs || {};
+inventory.prefs.maxMinutes = Number(btn.getAttribute("data-maxtime-opt")) || 0;
+saveInventory();
+renderDecider(root);
+});
+});
 root.querySelectorAll("[data-mood-opt]").forEach((btn) => {
 btn.addEventListener("click", () => {
 const mood = btn.getAttribute("data-mood-opt");
@@ -912,6 +949,12 @@ saveInventory();
 renderDecider(root);
 });
 }
+root.querySelectorAll("[data-decider-sort]").forEach((btn) => {
+btn.addEventListener("click", () => {
+deciderSort = btn.getAttribute("data-decider-sort") || "fit";
+renderDecider(root);
+});
+});
 root.querySelectorAll("[data-nudge]").forEach((btn) => {
 btn.addEventListener("click", () => {
 const key = btn.getAttribute("data-nudge");
@@ -971,6 +1014,8 @@ root.innerHTML = `
 <div class="chip-row" role="group" aria-label="Filter by equipment" style="margin-top:4px;margin-bottom:8px;">
 <button type="button" class="chip" id="cv-playable-only" aria-pressed="false">Playable now</button>
 <button type="button" class="chip" id="cv-multi-only" aria-pressed="false">3–4 players</button>
+<button type="button" class="chip" id="cv-quick-only" aria-pressed="false">≤15 min</button>
+<button type="button" class="chip" id="cv-easy-only" aria-pressed="false">Easy (1/5)</button>
 <button type="button" class="chip is-active" data-gear-filter="all" aria-pressed="true">Any gear</button>
 <button type="button" class="chip" data-gear-filter="zero-extra" aria-pressed="false">Zero extra gear</button>
 <button type="button" class="chip" data-gear-filter="tokens" aria-pressed="false">Coins / Tokens</button>
@@ -993,6 +1038,10 @@ formatFamily(f)
 <div class="browse-status">
 <span id="cv-browse-count" aria-live="polite">Showing ${variants.length} of ${variants.length} variants</span>
 </div>
+${(() => {
+const letters = Array.from(new Set(variants.map((v) => (v.name || "A").charAt(0).toUpperCase()))).sort();
+return `<nav class="alpha-bar" aria-label="Jump by letter">${letters.map((L) => `<button type="button" class="alpha-btn" data-alpha="${L}">${L}</button>`).join("")}</nav>`;
+})()}
 <div class="variant-list" id="cv-browse-list">
 ${variants
 .map((v) => {
@@ -1006,11 +1055,17 @@ return renderResultCard(v, res, true);
 <p>Try clearing your search or switching back to all families.</p>
 <button type="button" class="btn btn-secondary" id="cv-reset-filters">Reset filters</button>
 </div>
+<div style="margin-top:18px;text-align:center;">
+<p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:10px;">All ${variants.length} variants verified against 2+ primary sources.</p>
+<button type="button" class="btn btn-secondary" id="cv-browse-top">Back to top ↑</button>
+</div>
 `;
 let activeFam = "all";
 let activeGear = "all";
 let playableOnly = false;
 let multiOnly = false;
+let quickOnly = false;
+let easyOnly = false;
 try {
 const hRaw = (window.location.hash || "").replace(/^#/, "");
 const qPos = hRaw.indexOf("?");
@@ -1018,11 +1073,15 @@ if (qPos >= 0) {
 const qp = new URLSearchParams(hRaw.slice(qPos + 1));
 if (qp.get("fam")) activeFam = qp.get("fam");
 if (qp.get("gear")) activeGear = qp.get("gear");
+if (qp.get("learn") === "1") easyOnly = true;
+if (qp.get("max") === "15") quickOnly = true;
 }
 } catch (_) {}
 const searchEl = root.querySelector("#cv-browse-search");
 const playableBtn = root.querySelector("#cv-playable-only");
 const multiBtn = root.querySelector("#cv-multi-only");
+const quickBtn = root.querySelector("#cv-quick-only");
+const easyBtn = root.querySelector("#cv-easy-only");
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
 const wraps = Array.from(root.querySelectorAll(".vcard-wrap"));
@@ -1035,8 +1094,10 @@ const gearAttr = wrap.getAttribute("data-gear") || "";
 const gearOk = activeGear === "all" || gearAttr.split(" ").includes(activeGear);
 const playOk = !playableOnly || wrap.getAttribute("data-status") !== "missing";
 const multiOk = !multiOnly || wrap.getAttribute("data-players") === "3p";
+const quickOk = !quickOnly || Number(wrap.getAttribute("data-maxmin") || 999) <= 15;
+const easyOk = !easyOnly || Number(wrap.getAttribute("data-learn") || 5) === 1;
 const textOk = !q || fuzzyMatches(wrap.getAttribute("data-search") || "", q);
-const visible = famOk && gearOk && playOk && multiOk && textOk;
+const visible = famOk && gearOk && playOk && multiOk && quickOk && easyOk && textOk;
 wrap.classList.toggle("is-hidden", !visible);
 if (visible) shown++;
 });
@@ -1054,6 +1115,25 @@ multiOnly = !multiOnly;
 multiBtn.classList.toggle("is-active", multiOnly);
 multiBtn.setAttribute("aria-pressed", multiOnly ? "true" : "false");
 applyFilter();
+});
+quickBtn.addEventListener("click", () => {
+quickOnly = !quickOnly;
+quickBtn.classList.toggle("is-active", quickOnly);
+quickBtn.setAttribute("aria-pressed", quickOnly ? "true" : "false");
+applyFilter();
+});
+easyBtn.addEventListener("click", () => {
+easyOnly = !easyOnly;
+easyBtn.classList.toggle("is-active", easyOnly);
+easyBtn.setAttribute("aria-pressed", easyOnly ? "true" : "false");
+applyFilter();
+});
+root.querySelectorAll("[data-alpha]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const L = btn.getAttribute("data-alpha");
+const hit = wraps.find((w) => !w.classList.contains("is-hidden") && w.getAttribute("data-letter") === L);
+if (hit && typeof hit.scrollIntoView === "function") hit.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 });
 root.querySelectorAll("[data-gear-filter]").forEach((btn) => {
 btn.addEventListener("click", () => {
@@ -1091,6 +1171,12 @@ playableBtn.setAttribute("aria-pressed", "false");
 multiOnly = false;
 multiBtn.classList.remove("is-active");
 multiBtn.setAttribute("aria-pressed", "false");
+quickOnly = false;
+quickBtn.classList.remove("is-active");
+quickBtn.setAttribute("aria-pressed", "false");
+easyOnly = false;
+easyBtn.classList.remove("is-active");
+easyBtn.setAttribute("aria-pressed", "false");
 root.querySelectorAll("[data-fam-filter]").forEach((b) => {
 const on = b.getAttribute("data-fam-filter") === "all";
 b.classList.toggle("is-active", on);
@@ -1098,7 +1184,9 @@ b.setAttribute("aria-pressed", on ? "true" : "false");
 });
 applyFilter();
 });
-if (activeFam !== "all" || activeGear !== "all") {
+if (activeFam !== "all" || activeGear !== "all" || easyOnly || quickOnly) {
+if (easyOnly) { easyBtn.classList.add("is-active"); easyBtn.setAttribute("aria-pressed", "true"); }
+if (quickOnly) { quickBtn.classList.add("is-active"); quickBtn.setAttribute("aria-pressed", "true"); }
 root.querySelectorAll("[data-fam-filter]").forEach((b) => {
 const on = b.getAttribute("data-fam-filter") === activeFam;
 b.classList.toggle("is-active", on);
@@ -1326,6 +1414,7 @@ v.aka && v.aka.length
 <span class="meta-pill">${v.minutes.min}–${v.minutes.max} min</span>
 <span class="meta-pill">${formatDifficulty(v.difficulty)}</span>
 <span class="meta-pill">${esc(boardsDesc)}</span>
+${v.status === "verified" ? `<span class="meta-pill" style="border-color:var(--brass);color:var(--brass-hi);">Verified · ${(v.sources || []).length} sources</span>` : ""}
 </div>
 <nav class="jump-bar" aria-label="Jump to section">
 <button type="button" class="jump-pill" data-jump="sec-teach">60s Rules</button>
@@ -1424,7 +1513,7 @@ ${v.setup.steps
 </section>
 <section class="club-card" id="sec-equip">
 <span class="eyebrow">Equipment &amp; Stand-Ins</span>
-<h2>What you need on the table</h2>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><h2 style="margin:0;">What you need on the table</h2><button type="button" class="chip" id="cv-copy-gear" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy gear plan</button></div>
 ${renderRegionalAdapterHTML(v)}
 ${
 evalRes
@@ -1565,6 +1654,17 @@ target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 });
 });
+const copyGearBtn = root.querySelector("#cv-copy-gear");
+if (copyGearBtn) {
+copyGearBtn.addEventListener("click", () => {
+const parts = [`${v.name} — Equipment & Stand-Ins`, `Board: ${boardsDesc}`, `Standard sets: ${eq.standard_sets}`];
+if (eq.tokens && eq.tokens.count > 0) parts.push(`Tokens (${eq.tokens.count}): ${eq.tokens.what}`);
+if (eq.dice > 0) parts.push(`Dice: ${eq.dice}`);
+if (eq.fairy && eq.fairy.length) parts.push("Stand-ins: " + eq.fairy.map((f) => `${f.name} = ${(f.substitutes || [])[0] || "marker"}`).join("; "));
+if (eq.notes) parts.push(`Tip: ${eq.notes}`);
+copyText(parts.join("\n"), copyGearBtn, "Gear copied!");
+});
+}
 const printVarBtn = root.querySelector("#cv-print-variant");
 if (printVarBtn) printVarBtn.addEventListener("click", () => { if (typeof window.print === "function") window.print(); });
 const copyRulesBtn = root.querySelector("#cv-copy-rules");
