@@ -81,7 +81,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 135 | 1-tap 'Pawn-Only Kids Mode' filter on Browse for 6-year-olds (Hexapawn, Pawns Game, Silverman 4x4) | A | 4 | 4 | 3 | 2 | 24.0 | open |
 | 136 | 'Table Setup Timer' optional 60-second visual ring on Setup Steps for club speed-setup | B | 2 | 3 | 3 | 2 | 9.0 | open |
 | 137 | Add Fairy-Stockfish configs for 8 more variants (Jacobs-Meirovitz, Casablanca, Shako, Micro Shogi, Judkins Shogi, etc.) | C | 4 | 5 | 3 | 2 | 30.0 | done (M08-r05) |
-| 138 | 1-tap '2-Minute Coffee Break' filter (<=10 min mini-boards) in Home Deck Filters | A | 4 | 4 | 3 | 2 | 24.0 | open |
+| 138 | 1-tap '2-Minute Coffee Break' filter (<=10 min mini-boards) in Home Deck Filters | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r19) |
 | 139 | Generate final 21 box covers across r07 & r08 to reach 132/132 (100% Moonshot #6) | A | 5 | 4 | 3 | 2 | 30.0 | done (M08-r08) |
 | 140 | Add 4 more antique ivory fairy figurine renders (Ferz, Soldier, Falcon, Chariot) to reach 17 studio renders | B | 4 | 4 | 3 | 2 | 24.0 | done (M08-r10) |
 | 130 | 1-tap 'Parent & 7-Year-Old' quick-deck filter (Learn 1/5, <=15 min) inside Home Deck Filters sheet | A | 4 | 5 | 3 | 2 | 30.0 | done (M08-r11) |
@@ -98,7 +98,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 134 | Generate remaining 41 box covers in 4 batches to hit 132/132 (Moonshot #6) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r08) |
 | 124 | Add 10-per-round box cover art batches until all 132 variants have heirloom matte covers (Moonshot #6) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r08) |
 | 126 | Generate next 10 heirloom box covers (Batch: almost-chess, pre-chess, hostage-chess, janus-chess, embassy-chess, bird-chess, silverman-4x5, chaturaji, plunderchess, charge-of-the-light-brigade) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r01) |
-| 131 | '3rd Friend Arrived' 1-tap 3P/4P quick-swap inside Home Your Table sheet | A | 4 | 4 | 3 | 2 | 24.0 | open |
+| 131 | '3rd Friend Arrived' 1-tap 3P/4P quick-swap inside Home Your Table sheet | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r16) |
 | 93 | 'What Changes from Chess' 3-bullet TL;DR callout pinned right inside the 60s Teach card | B | 3 | 5 | 3 | 2 | 22.5 | done (M06-r05) |
 | 6 | Compare 2-3 variants side by side (equipment, length, difficulty, what makes each special) | A | 4 | 5 | 2 | 2 | 20.0 | done (M01-r07) |
 | 74 | 'Compare Fingerprints' side-by-side radar overlay inside `#/shortlist` | A | 4 | 5 | 2 | 2 | 20.0 | done (M04-r07) |
@@ -141,9 +141,12 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 35 | Quick-jump alphabetical index bar on Browse when catalog exceeds 60 variants | A | 2 | 3 | 2 | 2 | 6.0 | done (M02-r07) |
 | 43 | 12×12 board chip in Decider (for Chu Shogi) + 4×8 board chip (for Demi-Chess) | A | 2 | 3 | 2 | 2 | 6.0 | done (M02-r09) |
 | 44 | Quick "Kids & Beginners (Learn 1/5)" shortcut pill on Home | A | 2 | 3 | 2 | 2 | 6.0 | done (M02-r07) |
-| 62 | Decider "Hide Missing Tier" compact toggle for quick scanning | A | 2 | 3 | 2 | 2 | 6.0 | open |
+| 62 | Decider "Hide Missing Tier" compact toggle for quick scanning | A | 2 | 3 | 2 | 2 | 6.0 | done (M08-r20) |
 | 87 | 'Print 3D / Tabletop Quick Card' shortcut on `#/print` | B | 2 | 3 | 2 | 2 | 6.0 | open |
 | 88 | Optional sound-free haptic vibrate pulse on mobile gear drops in Tabletop Decider | A | 2 | 2 | 3 | 2 | 6.0 | open |
 | 141 | Generate 6 more antique ivory fairy figurines (Bodyguard, Chameleon, Immobilizer, Coordinator, Crane, Whale) -> 25 studio renders | B | 4 | 4 | 3 | 2 | 24.0 | done (M08-r11) |
 | 142 | Add 1-tap 'Show 3D Fairy Model' quick link inside Variant Detail Special Pieces rows | B | 3 | 4 | 3 | 2 | 18.0 | open |
 | 143 | Add 'No-Fairy-Pieces' quick filter toggle in Browse for pure standard-set nights | A | 4 | 5 | 3 | 2 | 30.0 | done (M08-r13) |
+| 144 | Add 1-tap 'Enforced Play Only' filter toggle in Browse Filters for testing bots immediately | C | 4 | 4 | 3 | 1 | 48.0 | done (M08-r17) |
+| 145 | Add 'Playable Demo' quick filter toggle in Browse Filters to browse all 60+ Rule-in-Motion variants | B | 4 | 4 | 3 | 1 | 48.0 | done (M08-r17) |
+| 146 | Add 'Quick Rules Summary' print toggle on Print page for 2-up club handout cards | B | 3 | 4 | 2 | 2 | 12.0 | open |

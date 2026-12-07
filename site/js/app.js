@@ -1125,6 +1125,7 @@ hits.sort((a, b) => b.gain - a.gain);
 return hits.slice(0, 2);
 }
 let deciderSort = "fit";
+let hideMissingTier = false;
 function sortDeciderTier(list) {
 if (deciderSort === "fit") return list;
 return list.slice().sort((a, b) => {
@@ -1173,6 +1174,7 @@ root.innerHTML = `
   </div>
   <div class="share-row">
     <button type="button" class="btn btn-secondary" data-share-table>Share</button>
+    <button type="button" class="btn btn-secondary" id="dec-hide-missing" aria-pressed="${hideMissingTier ? "true" : "false"}">${hideMissingTier ? "Show missing" : "Hide missing"}</button>
     <button type="button" class="btn btn-secondary" data-reset-table>Reset</button>
   </div>
 </div>
@@ -1202,7 +1204,8 @@ ${[["Q", "Queens"], ["R", "Rooks"], ["B", "Bishops"], ["N", "Knights"], ["P", "P
 </section>
 </div>
 <div class="home-cta-row" style="margin:12px 0 14px;">
-  ${playable.length > 0 ? `<button type="button" class="btn btn-primary" data-pick-for-us aria-label="Pick a random playable variant">Pick</button><button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe</button>` : `<button type="button" class="btn btn-secondary" data-reset-table>Reset</button>`}
+  ${playable.length > 0 ? `<button type="button" class="btn btn-primary" data-pick-for-us aria-label="Pick a random playable variant">Pick</button><button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe</button>` : `<button type="button" class="btn btn-secondary" id="dec-hide-missing" aria-pressed="${hideMissingTier ? "true" : "false"}">${hideMissingTier ? "Show missing" : "Hide missing"}</button>
+    <button type="button" class="btn btn-secondary" data-reset-table>Reset</button>`}
 </div>
 <div id="pick-spotlight-slot">${pickedRes ? renderSpotlightHTML(pickedRes) : ""}</div>
 ${renderTierSection("Ready", "tier-badge--ready", sortDeciderTier(ready))}
@@ -1212,7 +1215,7 @@ if (!nudges.length) return "";
 return `<div class="nudge-row" style="margin:14px 0;">${nudges.map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`).join("")}</div>`;
 })()}
 ${renderTierSection("Stand-ins", "tier-badge--substitute", sortDeciderTier(substitute))}
-${renderTierSection("Missing", "tier-badge--missing", sortDeciderTier(missing))}
+${hideMissingTier ? "" : renderTierSection("Missing", "tier-badge--missing", sortDeciderTier(missing))}
 </div>
 `;
 bindDeciderEvents(root, playable);
@@ -1225,6 +1228,8 @@ if (fltBtn && fltPanel) {
     fltBtn.setAttribute("aria-expanded", open ? "true" : "false");
   });
 }
+const hmBtn = root.querySelector("#dec-hide-missing");
+if (hmBtn) hmBtn.addEventListener("click", () => { hideMissingTier = !hideMissingTier; renderDecider(root); });
 const ttBtn = root.querySelector("#dec-mode-tabletop");
 const lsBtn = root.querySelector("#dec-mode-list");
 const ttMount = root.querySelector("#dec-tabletop-mount");
@@ -1421,6 +1426,8 @@ root.innerHTML = `
     <button type="button" class="chip" id="cv-easy-only" aria-pressed="false">Easy</button>
     <button type="button" class="chip" id="cv-art-only" aria-pressed="false">Box art</button>
     <button type="button" class="chip" id="cv-nofairy-only" aria-pressed="false">No fairy</button>
+    <button type="button" class="chip" id="cv-demo-only" aria-pressed="false">Demos</button>
+    <button type="button" class="chip" id="cv-bot-only" aria-pressed="false">Bot rules</button>
     <button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button>
   </div>
   <span class="filter-label">Gear</span>
@@ -1464,6 +1471,8 @@ let quickOnly = false;
 let easyOnly = false;
 let artOnly = false;
 let noFairyOnly = false;
+let demoOnly = false;
+let botOnly = false;
 try {
 const hRaw = (window.location.hash || "").replace(/^#/, "");
 const qPos = hRaw.indexOf("?");
@@ -1484,6 +1493,8 @@ const quickBtn = root.querySelector("#cv-quick-only");
 const easyBtn = root.querySelector("#cv-easy-only");
 const artBtn = root.querySelector("#cv-art-only");
 const noFairyBtn = root.querySelector("#cv-nofairy-only");
+const demoOnlyBtn = root.querySelector("#cv-demo-only");
+const botOnlyBtn = root.querySelector("#cv-bot-only");
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
 const wraps = Array.from(root.querySelectorAll(".vcard-wrap"));
@@ -1552,6 +1563,7 @@ function resetAllFilters() {
 searchEl.value = "";
 activeFam = "all"; activeGear = "all";
 playableOnly = false; multiOnly = false; quickOnly = false; easyOnly = false; artOnly = false;
+noFairyOnly = false; demoOnly = false; botOnly = false;
 [playableBtn, multiBtn, quickBtn, easyBtn, artBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
 root.querySelectorAll("[data-gear-filter]").forEach((b) => { const on = b.getAttribute("data-gear-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 root.querySelectorAll("[data-fam-filter]").forEach((b) => { const on = b.getAttribute("data-fam-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });

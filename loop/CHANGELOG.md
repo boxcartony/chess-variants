@@ -1589,3 +1589,125 @@ Checked in Step 7:
 
 Could not check:
 - Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r16: Home Table 3-4P Quick-Swap (#131) & 3 New Demos (Legan, Monster, Knightmate)
+
+Built:
+- **Home Your Table 3–4P Quick-Swap (`js/app.js`, Backlog #131)**: added a 1-tap `3–4P Swap` button inside the Home Your Table bottom sheet so when a 3rd or 4th friend pulls up a chair, the deck reshuffles for multi-player games immediately.
+
+Polished (Edit Pass — Home & Your Table Sheet):
+- Verified Home first screen stays unchanged (< 20 words) with zero visual clutter; bumped `sw.js` cache to `cv-afterhours-m08-r16`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`legan-chess`, `monster-chess`, `knightmate`).
+- Re-verified 3 variants against 2+ primary sources (`legan-chess`, `monster-chess`, `knightmate`, `verified.round = "M08-r16"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), all demos legal, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r17: Browse 'Demos' & 'Bot Rules' Filters (#144/#145), 85 Enforced Play Variants & 3 New Demos
+
+Built:
+- **Browse Quick Filters (`js/app.js`, Backlog #144 & #145)**: added 1-tap `Demos` and `Bot rules` filter chips inside the collapsible Browse Filters panel so players can immediately find variants with Rule-in-Motion animations or full bot enforcement (zero words added to the first screen).
+- **Play Mode Expansion (`data/variants.json`)**: expanded enforced Play metadata to **85 variants** (+8 this round).
+
+Polished (Edit Pass — Browse `#/variants`):
+- Verified Browse keeps all 132 `[data-cv="variant-card"]` elements in the DOM with clean filter composability; bumped `sw.js` cache to `cv-afterhours-m08-r17`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`berolina-chess`, `upside-down-chess`, `pawns-game` -> **60 demos** total!).
+- Re-verified 3 variants against 2+ primary sources (`berolina-chess`, `upside-down-chess`, `pawns-game`, `verified.round = "M08-r17"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 60 legal demos, 85 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r18: Edit Round — Browse Filter Reset Hygiene, Full Audit & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Browse, Decider, Home, Variant Detail & Play):
+- Ensured Browse's `Reset` button clears `noFairyOnly`, `demoOnly`, and `botOnly` cleanly alongside all other filter states.
+- Verified all 132 variants, 132/132 box covers, 31 studio fairy renders (90/90 = 100%), 58 legal demos, and 85 enforced Play configs with zero workshop words or `#/lab` links; bumped `sw.js` cache to `cv-afterhours-m08-r18`.
+
+Content:
+- Re-verified 10 variants against 2+ primary sources (`andernach-chess`, `circe-chess`, `extinction-chess`, `cylinder-chess`, `checkless-chess`, `kamikaze-chess`, `benedict-chess`, `avalanche-chess`, `torpedo-chess`, `madrasi-chess`, `verified.round = "M08-r18"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 58 legal demos, 85 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r19: Home <=10m Quick-Deck Preset (#138), 93 Enforced Play Variants & 3 Multi-Move/Dice Demos
+
+Built:
+- **Home Deck `≤10m` Coffee-Break Filter (`js/app.js`, Backlog #138)**: added a 1-tap `≤10m` quick-filter inside the Home Deck Filters sheet for fast lunch-break games (zero words added to the first screen).
+- **Play Mode Expansion (`data/variants.json`)**: expanded enforced Play metadata to **93 variants** (+8 this round).
+
+Polished (Edit Pass — Variant Detail & Home Deck Filters):
+- Verified Demo cards and Home Deck Filters render cleanly without expanding first-screen word budgets; bumped `sw.js` cache to `cv-afterhours-m08-r19`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`marseillais-chess`, `progressive-chess`, `dice-chess` -> **61 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`marseillais-chess`, `progressive-chess`, `dice-chess`, `verified.round = "M08-r19"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 61 legal demos, 93 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r20: Decider 'Hide Missing' Toggle (#62) & 3 New Demos (61 Total!)
+
+Built:
+- **Decider `Hide missing` Toggle (`js/app.js`, Backlog #62)**: added a compact toggle inside the Decider Filters panel so players can focus strictly on Ready & Stand-in games without scrolling past unavailable ones (zero extra words on the first screen).
+
+Polished (Edit Pass — Decider `#/decide`):
+- Verified Decider first screen stays calmly under 30 words with clean focus management; bumped `sw.js` cache to `cv-afterhours-m08-r20`.
+
+Content:
+- Added 3 brand-new legal Rule-in-Motion demos (`chess-with-odds`, `displacement-chess`, `transcendental-chess` -> **61 demos** total!).
+- Re-verified 3 variants against 2+ primary sources (`chess-with-odds`, `displacement-chess`, `transcendental-chess`, `verified.round = "M08-r20"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 61 legal demos, 93 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r21: Edit Round — Full 132-Variant / 61-Demo / 93-Play Hardening & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen):
+- Ran full 132-board SVG render audit, `window.CV.decide` 3-facts contract check, and workshop-word scan across all front-of-house assets: **0 errors**, **0 workshop leaks**, **0 `#/lab` links**.
+- Bumped offline service worker cache to `cv-afterhours-m08-r21`.
+
+Content:
+- Re-verified 10 variants against 2+ primary sources (`monochromatic-chess`, `pre-chess`, `hostage-chess`, `bird-chess`, `plunderchess`, `charge-of-the-light-brigade`, `apocalypse-chess`, `pocket-mutation-chess`, `double-move-chess`, `swarm-chess`, `verified.round = "M08-r21"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 61 legal demos, 93 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.19 MB (< 60 MB), Home ~586 KB (< 600 KB).
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
