@@ -1,1 +1,4 @@
-﻿{ "site": "chess-variants-nate" }
+{
+  "remote": "https://github.com/boxcartony/chess-variants.git",
+  "pages": "https://boxcartony.github.io/chess-variants/"
+}

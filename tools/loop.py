@@ -1,11 +1,11 @@
 """The loop's plumbing. The .ps1 files in this folder call it; you rarely need it directly.
 
+py tools/loop.py init --remote URL         first run (or update an older kit): starter files, git main branch, push
 py tools/loop.py pack                       build work/send/cv_pack_<RUN>.zip and work/send/PROMPT_<RUN>.txt
 py tools/loop.py install [--zip PATH] [--downloads DIR]
                                             check Neon's zips newest first, install the first that passes,
-                                            commit it to the preview branch and push (free Netlify branch deploy)
+                                            commit it to main and push (GitHub Pages publishes it)
 py tools/loop.py rollback                   undo the last install (git revert) and push
-py tools/loop.py ship                       publish preview to main = the live site (one Netlify production deploy)
 py tools/loop.py status                     what is installed, what is waiting
 """
 import argparse
@@ -52,11 +52,18 @@ def config():
         return {}
 
 
-def urls():
-    site = config().get("site")
-    if not site:
-        return None, None
-    return f"https://preview--{site}.netlify.app", f"https://{site}.netlify.app"
+def pages_url(remote):
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", remote.strip())
+    if not m:
+        return None
+    owner, repo = m.group(1), m.group(2)
+    if repo.lower() == f"{owner.lower()}.github.io":
+        return f"https://{owner.lower()}.github.io/"
+    return f"https://{owner.lower()}.github.io/{repo}/"
+
+
+def live_url():
+    return config().get("pages")
 
 
 def stamp():
@@ -177,12 +184,12 @@ def set_latest(gate_dir):
     shutil.copy2(os.path.join(gate_dir, "SCORECARD.md"), p("loop", "SCORECARD.md"))
 
 
-def ensure_preview_branch():
+def ensure_main_branch():
     branch = git("rev-parse", "--abbrev-ref", "HEAD")
-    if branch != "preview":
+    if branch != "main":
         if git("status", "--porcelain"):
-            raise SystemExit("You have uncommitted changes on branch '%s'. Commit or stash them first." % branch)
-        git("checkout", "preview")
+            raise SystemExit("You have uncommitted changes on branch '%s'. Run setup.ps1 again, or commit them first." % branch)
+        git("checkout", "main")
 
 
 def cmd_install(a):
@@ -191,7 +198,7 @@ def cmd_install(a):
     if not zips:
         say("No cv_M??_r??.zip waiting in Downloads (or work\\inbox). Save Neon's zips to Downloads first.")
         return 1
-    ensure_preview_branch()
+    ensure_main_branch()
     say(f"{len(zips)} build(s) waiting, newest first: " + ", ".join(os.path.basename(z) for z in zips))
     installed, first_fail = None, None
     for z in zips:
@@ -245,44 +252,76 @@ def cmd_install(a):
             f.write(NOTES_TEMPLATE)
     git("add", "-A")
     git("commit", "-m", f"Install {name} (soft {sc.get('soft_pct')}%)", check=False)
-    push = subprocess.run(["git", "push", "origin", "preview"], cwd=ROOT, capture_output=True, text=True)
-    prev, live = urls()
+    push = subprocess.run(["git", "push", "origin", "main"], cwd=ROOT, capture_output=True, text=True)
+    live = live_url()
     say(f"\nINSTALLED {name}: every hard gate passed, soft score {sc.get('soft_pct')}%.")
     say(f"Old site kept in {backup}")
     say(f"Scorecard: {os.path.join(gate_dir, 'SCORECARD.md')}  (screenshots in its shots folder)")
     if push.returncode == 0:
-        say(f"Pushed to the preview branch. Netlify builds it in about a minute (free branch deploy){': ' + prev if prev else ''}.")
-        say("Look at it on your phone, write NOTES.md, then ship.ps1 when you want it live.")
+        say(f"Pushed. GitHub Pages publishes it in a minute or two{': ' + live if live else ''}")
+        say("Look at it on your phone and write what you notice in NOTES.md for the next marathon.")
     else:
         say("Push to GitHub failed (installed locally only):\n" + push.stderr)
     return 0
 
 
 def cmd_rollback(a):
-    ensure_preview_branch()
+    ensure_main_branch()
     msg = git("log", "-1", "--pretty=%s")
     if not msg.startswith("Install "):
         raise SystemExit(f"The last commit is not an install ({msg!r}); nothing rolled back.")
     git("revert", "--no-edit", "HEAD")
-    git("push", "origin", "preview", check=False)
-    say(f"Rolled back: {msg}. The preview branch has the site from before it.")
+    git("push", "origin", "main", check=False)
+    say(f"Rolled back: {msg}. The live site goes back to the build before it in a minute or two.")
     return 0
 
 
-def cmd_ship(a):
-    if git("status", "--porcelain"):
-        raise SystemExit("Uncommitted changes. Run install.ps1 (or commit) first.")
-    git("checkout", "main")
-    try:
-        r = subprocess.run(["git", "merge", "--ff-only", "preview"], cwd=ROOT, capture_output=True, text=True)
-        if r.returncode != 0:
-            git("merge", "--no-edit", "preview")
-        git("push", "origin", "main")
-    finally:
-        git("checkout", "preview")
-    prev, live = urls()
-    say(f"Shipped preview to main. Netlify publishes the live site in about a minute{': ' + live if live else ''}.")
-    say("Each ship is one production deploy (15 of the free plan's 300 monthly credits).")
+STARTER = ["site", "NOTES.md", os.path.join("loop", "BACKLOG.md"), os.path.join("loop", "CHANGELOG.md")]
+OBSOLETE = ["netlify.toml", os.path.join("tools", "ship.ps1")]
+
+
+def cmd_init(a):
+    for rel in STARTER:
+        src, dest = p("starter", rel), p(rel)
+        if not os.path.exists(dest):
+            (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, dest)
+            say(f"  added {rel} from the starter")
+        else:
+            say(f"  kept your {rel}")
+    for rel in OBSOLETE:
+        if os.path.exists(p(rel)):
+            os.remove(p(rel))
+            say(f"  removed {rel} (Netlify leftover)")
+    url = pages_url(a.remote)
+    if not url:
+        raise SystemExit(f"That does not look like a GitHub repo URL: {a.remote}")
+    with open(p("loop", "config.json"), "w", encoding="utf-8") as f:
+        json.dump({"remote": a.remote, "pages": url}, f, indent=2)
+    if not os.path.isdir(p(".git")):
+        git("init", "-b", "main")
+    else:
+        branch = git("rev-parse", "--abbrev-ref", "HEAD", check=False)
+        if git("status", "--porcelain"):
+            git("add", "-A")
+            git("commit", "-m", "Kit update: switch to GitHub Pages", check=False)
+        locals_ = git("branch", "--format=%(refname:short)", check=False).split()
+        if "main" not in locals_:
+            git("branch", "main")
+        if branch != "main":
+            git("checkout", "main")
+        if "preview" in locals_:
+            r = subprocess.run(["git", "merge", "--no-edit", "preview"], cwd=ROOT, capture_output=True, text=True)
+            if r.returncode != 0:
+                raise SystemExit("Could not merge the old preview branch into main:\n" + r.stdout + r.stderr)
+            say("  merged the old preview branch into main")
+    git("add", "-A")
+    git("commit", "-m", "Chess variants loop kit (GitHub Pages)", check=False)
+    remotes = git("remote", check=False).split()
+    git("remote", "set-url" if "origin" in remotes else "add", "origin", a.remote)
+    r = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("Push to GitHub failed:\n" + r.stdout + r.stderr)
+    say(f"Pushed main. Your site will be at {url} once Pages is switched on (Settings > Pages > Source: GitHub Actions).")
     return 0
 
 
@@ -300,25 +339,25 @@ def cmd_status(a):
                 pass
     zs = candidates(argparse.Namespace(zip=None, downloads=a.downloads))
     say("Waiting in Downloads: " + (", ".join(os.path.basename(z) for z in zs) if zs else "none"))
-    prev, live = urls()
-    if prev:
-        say(f"Preview: {prev}\nLive:    {live}")
+    if live_url():
+        say(f"Live: {live_url()}")
     return 0
 
 
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("init")
+    n.add_argument("--remote", required=True)
     sub.add_parser("pack")
     i = sub.add_parser("install")
     i.add_argument("--zip")
     i.add_argument("--downloads")
     sub.add_parser("rollback")
-    sub.add_parser("ship")
     s = sub.add_parser("status")
     s.add_argument("--downloads")
     a = ap.parse_args()
-    return {"pack": cmd_pack, "install": cmd_install, "rollback": cmd_rollback, "ship": cmd_ship, "status": cmd_status}[a.cmd](a)
+    return {"pack": cmd_pack, "install": cmd_install, "rollback": cmd_rollback, "init": cmd_init, "status": cmd_status}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Check Neon's zips in Downloads (newest first), install the first that passes, push it to the free preview deploy.
+# Check Neon's zips in Downloads (newest first), install the first that passes, publish it on GitHub Pages.
 #   .\tools\install.ps1                 newest passing build from Downloads
 #   .\tools\install.ps1 -Zip <path>     one specific zip (for example the round Neon called its best)
 #   .\tools\install.ps1 -Rollback       undo the last install

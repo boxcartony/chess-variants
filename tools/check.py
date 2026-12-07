@@ -303,6 +303,7 @@ LINK_REL = re.compile(r"""<link\b[^>]*\brel\s*=\s*["']([^"']+)["']""", re.I)
 CSS_URL = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)|@import\s+["']([^"']+)["']""", re.I)
 JS_IMPORT = re.compile(r"""(?:^|[;\s])(?:import|export)\s[^'"`;]*?from\s*["']([^"']+)["']|(?:^|[;\s(])import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)""", re.M)
 JS_FETCH_ABS = re.compile(r"""fetch\(\s*["'](https?://[^"']+)["']""")
+JS_ROOTED = re.compile(r"""(?:fetch|register|import)\(\s*["'`](/[^/"'`][^"'`]*)["'`]""")
 
 
 def host_of(url):
@@ -311,7 +312,7 @@ def host_of(url):
 
 
 def check_files(site, card):
-    total, big, bad_hosts, missing = 0, [], [], []
+    total, big, bad_hosts, missing, absolute = 0, [], [], [], []
     files = []
     for dp, _, fs in os.walk(site):
         for f in fs:
@@ -333,7 +334,8 @@ def check_files(site, card):
                 bad_hosts.append(f"{base_rel}: {ref}")
             return
         if ref.startswith("/"):
-            target = ref.lstrip("/")
+            absolute.append(f"{base_rel}: {ref}")
+            return
         else:
             target = os.path.normpath(os.path.join(os.path.dirname(base_rel), ref)).replace("\\", "/")
         if not os.path.isfile(os.path.join(site, target)):
@@ -378,9 +380,12 @@ def check_files(site, card):
                 resolve(a or b or c, rel)
             for u in JS_FETCH_ABS.findall(text):
                 resolve(u, rel)
+            for u in JS_ROOTED.findall(text):
+                absolute.append(f"{rel}: {u}")
 
     card.h("H6", "outside resources only from jsdelivr, cdnjs or Google Fonts", not bad_hosts, short(bad_hosts) if bad_hosts else "ok")
-    card.h("H7", "every local file the pages reference exists", not missing, short(missing) if missing else "ok")
+    probs = [f"starts with / (breaks on GitHub Pages, use a relative path): {x}" for x in absolute] + [f"missing: {x}" for x in missing]
+    card.h("H7", "every local file the pages reference exists, by a relative path", not probs, short(probs) if probs else "ok")
     card.h("H8", "size: site under 8 MB, no file over 1 MB", total <= SITE_MAX and not big,
            f"site {total / 1048576:.2f} MB" + (f"; too big: {short(big)}" if big else ""))
     has_manifest = any(f.endswith((".webmanifest", "manifest.json")) for f in files)
@@ -513,8 +518,9 @@ def check_browser(site, all_vars, variants, out, card):
                           ("H11", "page hooks"), ("H12", "window.CV.decide contract")):
             card.h(gid, name, False, "Playwright is not installed: run  py -m pip install playwright ; py -m playwright install chromium")
         return
-    srv, port = serve.start(site, 0)
-    base = f"http://127.0.0.1:{port}"
+    srv, port = serve.start(site, 0, prefix=serve.DEFAULT_PREFIX)
+    origin = f"http://127.0.0.1:{port}"
+    base = origin + serve.DEFAULT_PREFIX
     os.makedirs(os.path.join(out, "shots"), exist_ok=True)
     pick = []
     if all_vars:
@@ -524,7 +530,7 @@ def check_browser(site, all_vars, variants, out, card):
         if len(all_vars) > 1:
             pick.append(all_vars[-1]["id"])
     names = {v["id"]: str(v.get("name")) for v in all_vars}
-    routes = [("home", "/"), ("decide", "/decide"), ("variants", "/variants")] + [(f"v-{i}", f"/v/{i}") for i in pick] + [("notfound", "/no-such-page-xyz")]
+    routes = [("home", "#/"), ("decide", "#/decide"), ("variants", "#/variants")] + [(f"v-{i}", f"#/v/{i}") for i in pick] + [("notfound", "#/no-such-page-xyz")]
     errors, overflow, hooks, taps = [], [], [], {"total": 0, "big": 0, "named": 0, "named_total": 0}
     dcl, weight = None, None
     try:
@@ -543,20 +549,21 @@ def check_browser(site, all_vars, variants, out, card):
                     text = msg.text
                     if "favicon" in text or "favicon" in url:
                         return
-                    if text.startswith("Failed to load resource") and url and not url.startswith(base):
+                    if text.startswith("Failed to load resource") and url and not url.startswith(origin):
                         return
                     log.append(f"console: {text[:180]}")
 
                 page.on("console", on_console)
                 page.on("pageerror", lambda exc, log=log: log.append(f"page error: {str(exc)[:180]}"))
-                page.on("response", lambda r, log=log: log.append(f"HTTP {r.status} {r.url[len(base):]}")
-                        if r.url.startswith(base) and r.status >= 400 and "favicon" not in r.url else None)
-                page.on("requestfailed", lambda r, log=log: log.append(f"request failed {r.url[len(base):]}")
-                        if r.url.startswith(base) and "favicon" not in r.url else None)
+                page.on("response", lambda r, log=log: log.append(f"HTTP {r.status} {r.url[len(origin):]}")
+                        if r.url.startswith(origin) and r.status >= 400 and "favicon" not in r.url else None)
+                page.on("requestfailed", lambda r, log=log: log.append(f"request failed {r.url[len(origin):]}")
+                        if r.url.startswith(origin) and "favicon" not in r.url else None)
                 for label, path in routes:
                     log.clear()
                     t0 = time.time()
                     try:
+                        page.goto("about:blank")
                         page.goto(base + path, wait_until="networkidle", timeout=20000)
                     except Exception as ex:
                         log.append(f"load: {str(ex).splitlines()[0][:150]}")
@@ -590,7 +597,7 @@ def check_browser(site, all_vars, variants, out, card):
                                 taps[k] += t[k]
                         except Exception:
                             pass
-                        if path == "/":
+                        if path == "#/":
                             try:
                                 nav = page.evaluate("() => { const n = performance.getEntriesByType('navigation')[0];"
                                                     " const r = performance.getEntriesByType('resource');"
@@ -599,17 +606,17 @@ def check_browser(site, all_vars, variants, out, card):
                                 dcl, weight = nav["dcl"], nav["bytes"]
                             except Exception:
                                 pass
-                        if path == "/decide":
+                        if path == "#/decide":
                             if page.locator('[data-cv="decider"]').count() < 1:
-                                hooks.append('/decide has no element with data-cv="decider"')
+                                hooks.append('#/decide has no element with data-cv="decider"')
                             if all_vars:
                                 check_decider(page, all_vars, variants, card)
-                        if path == "/variants":
+                        if path == "#/variants":
                             c = page.locator('[data-cv="variant-card"]').count()
                             if c != len(all_vars):
-                                hooks.append(f'/variants shows {c} data-cv="variant-card" elements for {len(all_vars)} variants')
-                        if path.startswith("/v/"):
-                            vid = path[3:]
+                                hooks.append(f'#/variants shows {c} data-cv="variant-card" elements for {len(all_vars)} variants')
+                        if path.startswith("#/v/"):
+                            vid = path[4:]
                             try:
                                 h1 = page.locator("h1").first.inner_text(timeout=2000)
                             except Exception:
@@ -631,7 +638,7 @@ def check_browser(site, all_vars, variants, out, card):
             ctx.route(re.compile(r"https?://(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)/.*"), lambda route: route.abort())
             page = ctx.new_page()
             try:
-                page.goto(base + "/variants", wait_until="networkidle", timeout=20000)
+                page.goto(base + "#/variants", wait_until="networkidle", timeout=20000)
                 page.wait_for_timeout(500)
                 c = page.locator('[data-cv="variant-card"]').count()
                 card.s("S11", "browse page works with the CDNs blocked", 1.0 if all_vars and c == len(all_vars) else 0.0, f"{c} cards")
@@ -648,7 +655,7 @@ def check_browser(site, all_vars, variants, out, card):
     card.h("H11", 'page hooks (data-cv="decider", one data-cv="variant-card" per variant, <h1> = name)', not hooks,
            short(hooks) if hooks else "ok")
     if not any(g[0] == "H12" for g in card.hard):
-        card.h("H12", "window.CV.decide contract", False, "not tested: /decide did not run or the data is broken")
+        card.h("H12", "window.CV.decide contract", False, "not tested: #/decide did not run or the data is broken")
     if taps["total"]:
         card.s("S5", "tap targets at least 40x40 px", taps["big"] / taps["total"], f"{taps['big']}/{taps['total']}")
     if taps["named_total"]:

@@ -38,13 +38,18 @@ Direction: "the after-hours chess club". Deep ink-black and felt-green surfaces,
 3. TECHNICAL CONTRACT (a script checks all of this; a build that breaks it is refused)
 ====================================================================
 - Static site in site/ only. Plain HTML, CSS and JavaScript (ES modules are fine). No build step, no npm, no framework that needs compiling. Libraries only from cdn.jsdelivr.net or cdnjs.cloudflare.com, and the core pages must still work if those are blocked.
-- It is served by Netlify with a fallback that sends every unknown path to /index.html (single-page app). Use real paths, not hash routes, and reference every asset with an absolute path starting with "/" (so /v/chess960 can load /js/app.js).
-- Required routes (more are welcome):
-    /              home: the fastest path into the decider, plus browse
-    /decide        the decider. Its root element carries data-cv="decider".
-    /variants      browse all variants. One element with data-cv="variant-card" per variant in the data, all of them in the DOM once the page has loaded (no paging that hides some).
-    /v/<id>        one variant. Its <h1> contains the variant's name.
-    any other path a friendly not-found view inside the normal layout.
+- It is served by GitHub Pages from a SUB-PATH (https://<owner>.github.io/<repo>/), with no server rewrites at all. So:
+    * Routing uses the URL hash: #/ , #/decide , #/variants , #/v/<id> . Never pushState paths: a reload of a path route is a 404 on GitHub Pages.
+    * Every asset and data path is RELATIVE, with no leading slash: "js/app.js", "css/site.css", "data/variants.json". A path starting with "/" points outside the site and breaks. The checker serves the site under a sub-path to catch this.
+    * Links between views are hash links (href="#/v/chess960"); share links are the full page URL with the hash.
+    * A service worker, if you add one, is registered with a relative URL ("sw.js") and caches relative paths.
+- Required views (more are welcome):
+    #/             home: the fastest path into the decider, plus browse (an empty hash is the same as #/)
+    #/decide       the decider. Its root element carries data-cv="decider".
+    #/variants     browse all variants. One element with data-cv="variant-card" per variant in the data, all of them in the DOM once the view has loaded (no paging that hides some).
+    #/v/<id>       one variant. Its <h1> contains the variant's name.
+    any other hash a friendly not-found view inside the normal layout.
+  The app must render the right view on first load AND on every hashchange.
 - All variant content lives in ONE file, site/data/variants.json, in the format of section 4. The site reads it at runtime. Never hard-code variant facts in HTML or JS.
 - The decider's logic is exposed as a pure function: window.CV.decide(inventory) -> array, defined as soon as the page has loaded on every route. Input and output formats are in section 5. The UI must use this same function.
 - No console errors, no failed requests for your own files, no horizontal overflow at 360 px or 390 px, on any required route.
@@ -159,7 +164,7 @@ Run these steps in order every round. Budget roughly: 30% fixing and polishing, 
   4. BUILD: implement the top 1-2 ideas completely, with empty states, loading states and edge cases, on phone first.
   5. POLISH: pick one existing screen and make it noticeably better (typography, spacing, motion, copy, empty states, accessibility). Say which in REPORT.md.
   6. CONTENT: add at least 6 new variants AND re-verify at least 4 existing ones against two sources (set verified.round and status "verified" only after checking). Improve weak why_created / sets_apart / reasons_to_play text as you go.
-  7. SELF-CHECK in your code sandbox before you zip: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, load /, /decide, /variants and one /v/<id> at 390 px wide and look at them.
+  7. SELF-CHECK in your code sandbox before you zip: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, serve the site from a sub-path (for example /test/), load #/, #/decide, #/variants and one #/v/<id> at 390 px wide and look at them.
   8. WRITE loop/REPORT.md (this round only): first line "Round <RUN>-rNN: <theme>"; then what you built, what you polished, which variants you added and re-verified, what you could not do, and what you checked in step 7 and what you could not check. Append the same block to loop/CHANGELOG.md (keep all earlier blocks).
 Every 4th round of a marathon (r04, r08, r12) is a HARDENING round instead: no new features; fix, simplify, polish every screen, test every variant page, re-verify 10 variants, tighten performance and accessibility.
 
@@ -167,7 +172,7 @@ Every 4th round of a marathon (r04, r08, r12) is a HARDENING round instead: no n
 8. MARATHON RULES (these win over everything above where they differ)
 ====================================================================
 1. Build round 1 now. Then continue on your own: round 2, round 3 and so on, up to round 12, without waiting for me. Each round starts from your previous round's build.
-2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip (NN = 01, 02 ...) holding the COMPLETE build: the whole site/ folder (every file, not just the changed ones) plus loop/BACKLOG.md, loop/CHANGELOG.md and loop/REPORT.md. Nothing else in the zip: no NOTES.md, no shots, no SCORECARD.md, no RUN.txt. Each zip must stand alone: a script later installs the newest one that passes the checks and skips the rest.
+2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip (NN = 01, 02 ...) holding the COMPLETE build: the whole site/ folder (every file, not just the changed ones) plus loop/BACKLOG.md, loop/CHANGELOG.md and loop/REPORT.md. Nothing else in the zip: no NOTES.md, no shots, no SCORECARD.md, no RUN.txt. Each zip must stand alone: a script later installs the newest one that passes the checks and skips the rest. Installing publishes it live, so a passing build must be one you would show people.
 3. Never trade a working feature for a new one. If a change would break something that works, skip it and say so in REPORT.md.
 4. Your own claims count for nothing: a script runs a real phone-sized browser over every zip and refuses any build that fails a hard check. Do not write that something passes; write what you changed and what you checked.
 5. If you run out of room in the middle of a round, post the zip of the last COMPLETE round again under its own name and stop. If I write "continue", pick up at the next round number.
