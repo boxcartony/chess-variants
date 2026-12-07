@@ -1,21 +1,18 @@
-Round M06-r10: Balanced 2x4 Tabletop Tray (4P/2-Board Party), Family/Easy Decider Toggle & Fairy Piece Card Badges
+Round M07-r08: Finish the Art Batch 1 (+10 Box Covers -> 71/132), Play Copy Moves & Regional Re-Verification
 
 Built:
-- **4P / 2-Board Party Preset in Tabletop Decider** (Backlog #94, #97): balanced the mobile 2-column gear tray (`js/tabletop.js`) into a symmetrical 4×2 grid with a 1-tap `4P / 2-Board` tile for Bughouse & Alice Chess.
-- **Family / Easy 1-Tap Toggle** (Backlog #92, #99): added a `Family / Easy` chip right inside the Decider header bar so parents and casual hosts can immediately surface beginner-friendly variants.
-- **Fairy Piece Count Badges** (Backlog #100): added compact `+N fairy` pills alongside `Rule demo` pills on variant cards so players immediately spot which games introduce non-standard pieces.
+- **Moonshot #6 — Finish the Art (Batch 1: 10 Heirloom Box Covers)**:
+  - Generated 10 new after-hours matte editorial box covers and converted all 10 to WebP (< 45 KB each): `checkless-chess`, `kamikaze-chess`, `baroque-chess`, `circular-chess`, `hexapawn`, `benedict-chess`, `avalanche-chess`, `torpedo-chess`, `madrasi-chess`, `monochromatic-chess`. Total box art now **71/132 (54%)**.
+- **Play Move Log Copy (`js/play.js`, Backlog #122)**: added 1-tap `Copy moves` button inside the Play Move List bottom sheet.
 
-Polished:
-- Tabletop Decider (`#/decide`): symmetrical 4×2 mobile / 2×4 desktop gear grid; updated `loop/MOONSHOTS.md` (#1–#9 `live`, #10 `blocked: live in #/lab/camera; requires real phone camera hardware validation outside sandbox`).
-- Bumped offline service worker cache to `cv-afterhours-m06-r10`.
+Polished (Edit Pass):
+- **Browse Shelf View & Play Move List**: verified all 71 bespoke cover WebP paths resolve cleanly under relative `art/covers/<id>.webp` paths and stay under 55 KB; bumped `sw.js` to `cv-afterhours-m07-r08`.
 
 Content:
-- Re-verified 4 flagship variants against 2+ primary sources: `crazyhouse`, `bughouse`, `duck-chess`, `capablanca-chess` (`verified.round = "M06-r10"`).
+- Re-verified 3 ancient/regional classics against 2+ primary sources (`makruk`, `shatranj`, `chaturanga`, `verified.round = "M07-r08"`), synced `data/index.json`.
 
 Checked in Step 7:
-- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 46 bespoke covers + 8 studio fairy figurines (all <= 80 KB), `variants.json` compacted under 1 MB, site 3.51 MB, home 426.9 KB (< 600 KB).
-- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
-- All Moonshots live (1–9) or hardware-blocked in lab (#10) and all remaining open backlog items score <= 9.0 (< 12), completing Marathon M06 cleanly.
+- `node --check work/site/js/play.js` passed; all 71 cover WebPs and 9 studio piece WebPs verified present and <= 55 KB; total site 4.19 MB (< 60 MB).
 
 Could not check:
-- Headless Chromium and live mobile camera `getUserMedia` remain unavailable in this sandbox VM.
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy.

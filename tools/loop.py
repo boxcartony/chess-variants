@@ -101,6 +101,13 @@ def cmd_pack(a):
     for f in ("MOONSHOTS.md", "BACKLOG.md", "CHANGELOG.md"):
         if os.path.exists(p("loop", f)):
             shutil.copy2(p("loop", f), os.path.join(send, "loop", f))
+    # fresh verdict on the current site with the current checker, so Neon starts from today's rules
+    gate_dir = os.path.join(WORK, "gate", f"{stamp()}_pack_{run}")
+    say("Checking the current site with the current checker (about a minute)...")
+    code, sc = run_check(send, gate_dir, f"current site before {run}")
+    if os.path.exists(os.path.join(gate_dir, "SCORECARD.md")):
+        set_latest(gate_dir)
+        say(f"  {'PASS' if code == 0 else 'FAIL'}: soft {sc.get('soft_pct')}% (scorecard goes into the pack)")
     latest = os.path.join(WORK, "gate", "latest")
     if os.path.exists(os.path.join(latest, "SCORECARD.md")):
         shutil.copy2(os.path.join(latest, "SCORECARD.md"), os.path.join(send, "loop", "SCORECARD.md"))

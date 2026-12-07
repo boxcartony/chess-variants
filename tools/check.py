@@ -20,7 +20,8 @@ import serve  # noqa: E402
 
 ALLOWED_LOOP = {"BACKLOG.md", "CHANGELOG.md", "REPORT.md", "MOONSHOTS.md"}
 ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"}
-SITE_MAX = 40 * 1024 * 1024
+SITE_MAX = 60 * 1024 * 1024
+ENGINE_MAX = 15 * 1024 * 1024
 IMAGE_MAX = 300 * 1024
 IMAGE_EXT = (".webp", ".png", ".jpg", ".jpeg", ".gif", ".avif")
 FILE_MAX = 1024 * 1024
@@ -400,7 +401,8 @@ def check_files(site, card):
             total += size
             rel = os.path.relpath(p, site).replace("\\", "/")
             files.append(rel)
-            if size > FILE_MAX or (rel.lower().endswith(IMAGE_EXT) and size > IMAGE_MAX):
+            limit = ENGINE_MAX if rel.startswith("engine/") else FILE_MAX
+            if size > limit or (rel.lower().endswith(IMAGE_EXT) and size > IMAGE_MAX):
                 big.append(f"{rel} ({size // 1024} KB)")
 
     def resolve(ref, base_rel):
@@ -465,7 +467,7 @@ def check_files(site, card):
     card.h("H6", "outside resources only from jsdelivr, cdnjs or Google Fonts", not bad_hosts, short(bad_hosts) if bad_hosts else "ok")
     probs = [f"starts with / (breaks on GitHub Pages, use a relative path): {x}" for x in absolute] + [f"missing: {x}" for x in missing]
     card.h("H7", "every local file the pages reference exists, by a relative path", not probs, short(probs) if probs else "ok")
-    card.h("H8", "size: site under 40 MB, no file over 1 MB, no image over 300 KB", total <= SITE_MAX and not big,
+    card.h("H8", "size: site under 60 MB, no file over 1 MB (engine/ 15 MB), no image over 300 KB", total <= SITE_MAX and not big,
            f"site {total / 1048576:.2f} MB" + (f"; too big: {short(big)}" if big else ""))
     has_manifest = any(f.endswith((".webmanifest", "manifest.json")) for f in files)
     has_sw = any(re.search(r"(^|/)(sw|service-worker|serviceworker)\.js$", f) for f in files)
@@ -586,6 +588,31 @@ TAP_JS = """() => {
   return {total, big, named, named_total};
 }"""
 
+WORKSHOP = [
+    (re.compile(r"\bM\d{2}-r\d{2}\b"), "build id"), (re.compile(r"\br\d{2}\b"), "round id"),
+    (re.compile(r"\bNeon\b"), "Neon"), (re.compile(r"moonshot", re.I), "moonshot"), (re.compile(r"\blab\b", re.I), "lab"),
+    (re.compile(r"\bbeta\b", re.I), "beta"), (re.compile(r"\bWIP\b"), "WIP"), (re.compile(r"coming soon", re.I), "coming soon"),
+    (re.compile(r"\b(TODO|TBD|FIXME)\b"), "todo"), (re.compile(r"lorem ipsum", re.I), "lorem ipsum"), (re.compile(r"\bdebug\b", re.I), "debug"),
+    (re.compile(r"\bundefined\b"), "undefined"), (re.compile(r"\bNaN\b"), "NaN"), (re.compile(r"\[object Object\]"), "[object Object]"),
+    (re.compile(r"\bnull\b(?! move)"), "null"),
+]
+FIRST_SCREEN_BUDGET = {"home": 25, "decide": 30, "variants": 40, "tree": 15, "pieces": 40, "play": 30}
+
+WORDS_JS = """() => {
+  const H = window.innerHeight; let n = 0;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const t = w.currentNode, txt = t.textContent.trim(); if (!txt) continue;
+    const el = t.parentElement; if (!el) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+    if (el.closest('script,style,noscript,[aria-hidden="true"]')) continue;
+    const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect();
+    if (b.width < 1 || b.height < 1 || b.bottom <= 0 || b.top >= H) continue;
+    n += (txt.match(/[A-Za-z0-9\u00C0-\u024F]+/g) || []).length;
+  }
+  return n;
+}"""
+
 OVERFLOW_JS = "(w) => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0, window.innerWidth) - w"
 
 
@@ -609,8 +636,10 @@ def check_browser(site, all_vars, variants, out, card):
         if len(all_vars) > 1:
             pick.append(all_vars[-1]["id"])
     names = {v["id"]: str(v.get("name")) for v in all_vars}
-    routes = [("home", "#/"), ("decide", "#/decide"), ("variants", "#/variants")] + [(f"v-{i}", f"#/v/{i}") for i in pick] + [("tree", "#/tree"), ("pieces", "#/pieces"), ("lab", "#/lab"), ("notfound", "#/no-such-page-xyz")]
+    play_id = "chess960" if "chess960" in names else (all_vars[0]["id"] if all_vars else "chess")
+    routes = [("home", "#/"), ("decide", "#/decide"), ("variants", "#/variants")] + [(f"v-{i}", f"#/v/{i}") for i in pick] + [("tree", "#/tree"), ("pieces", "#/pieces"), ("play", f"#/play/{play_id}"), ("lab", "#/lab"), ("notfound", "#/no-such-page-xyz")]
     errors, overflow, hooks, taps = [], [], [], {"total": 0, "big": 0, "named": 0, "named_total": 0}
+    workshop, words = [], {}
     dcl, weight = None, None
     try:
         with sync_playwright() as pw:
@@ -702,6 +731,28 @@ def check_browser(site, all_vars, variants, out, card):
                                 h1 = ""
                             if names.get(vid, "\0").lower() not in h1.lower():
                                 hooks.append(f"{path}: <h1> is {h1[:60]!r}, should contain {names.get(vid)!r}")
+                        if label != "lab":
+                            try:
+                                text = page.evaluate("() => document.body ? document.body.innerText : ''")
+                                for rx, what in WORKSHOP:
+                                    m = rx.search(text)
+                                    if m:
+                                        a = max(0, m.start() - 30)
+                                        workshop.append(f"{path}: {what} in '...{text[a:m.end() + 30].strip()}...'".replace("\n", " "))
+                                labs = page.locator('a[href*="#/lab"]').count()
+                                if labs:
+                                    workshop.append(f"{path}: {labs} link(s) to #/lab")
+                            except Exception:
+                                pass
+                            key = "variant" if label.startswith("v-") else label
+                            budget = FIRST_SCREEN_BUDGET.get(key, 35)
+                            try:
+                                words.setdefault(key, []).append((page.evaluate(WORDS_JS), budget))
+                            except Exception:
+                                pass
+                        if label == "play":
+                            has_play = page.locator('[data-cv="play"]').count() > 0
+                            card.s("S18", 'play view at #/play/<id> (data-cv="play")', 1.0 if has_play else 0.0, "found" if has_play else "missing")
                         if label == "tree":
                             has_tree = page.locator('[data-cv="tree"]').count() > 0
                             card.s("S16", 'evolution tree view at #/tree (data-cv="tree")', 1.0 if has_tree else 0.0, "found" if has_tree else "missing")
@@ -734,6 +785,15 @@ def check_browser(site, all_vars, variants, out, card):
     card.h("H9", "required routes load with no console errors, page errors or failed local requests", not errors,
            short(errors, 10) if errors else "ok")
     card.h("H10", "no sideways scrolling at 360 and 390 px", not overflow, short(overflow) if overflow else "ok")
+    card.h("H13", "front of house shows no workshop words, leaked values or #/lab links (prompt section 2b)", not workshop,
+           short(workshop, 8) if workshop else "ok")
+    if words:
+        parts, scores = [], []
+        for key, lst in words.items():
+            for n, b in lst:
+                scores.append(min(1.0, b / max(1, n)))
+            parts.append(f"{key} {'/'.join(str(n) for n, _ in lst)} (budget {lst[0][1]})")
+        card.s("S17", "first-screen words within budget (show, don't tell)", sum(scores) / len(scores), "; ".join(parts))
     card.h("H11", 'page hooks (data-cv="decider", one data-cv="variant-card" per variant, <h1> = name)', not hooks,
            short(hooks) if hooks else "ok")
     if not any(g[0] == "H12" for g in card.hard):

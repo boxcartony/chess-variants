@@ -1,4 +1,4 @@
-/* Moonshot #2: Full-Screen Morphing Swipe Viewer (FLIP piece gliding + board resizing) */
+/* Morphing Swipe Deck & Viewer (FLIP piece gliding + board resizing) */
 (function (global) {
   "use strict";
 
@@ -37,15 +37,353 @@
     return `<svg viewBox="0 0 36 36" class="sw-piece-svg">${shapes[p] || shapes.P}</svg>`;
   }
 
+  function renderMorphBoard(boardBox, v, prevPieceCoords, animate, arenaSize) {
+    const ARENA = arenaSize || 292;
+    const useAnim = animate && !reducedMotion();
+    const b0 = v.equipment && v.equipment.boards && v.equipment.boards[0];
+
+    if (!b0 || (b0.shape !== "square" && b0.shape !== "points")) {
+      boardBox.style.width = "248px";
+      boardBox.style.height = "248px";
+      const shapeLabel = !b0 ? "Mind Board" : (b0.shape.toUpperCase() + " BOARD");
+      boardBox.innerHTML = `<div class="sw-special-board"><span class="eyebrow">${esc(shapeLabel)}</span></div>`;
+      return new Map();
+    }
+
+    const files = Math.max(3, b0.files || 8);
+    const ranks = Math.max(3, b0.ranks || 8);
+    const isStdSize = files === 8 && ranks === 8 && b0.shape === "square";
+    const sizeScale = Math.min(1, Math.max(0.6, Math.max(files, ranks) / 10));
+    const maxDim = ARENA * sizeScale;
+    const ratio = files / ranks;
+    let bw = maxDim, bh = maxDim;
+    if (ratio > 1) bh = maxDim / ratio;
+    else bw = maxDim * ratio;
+
+    boardBox.style.width = `${Math.round(bw)}px`;
+    boardBox.style.height = `${Math.round(bh)}px`;
+
+    const cw = bw / files;
+    const ch = bh / ranks;
+    const pl = (v.setup && v.setup.placement) || [];
+    const plMap = {};
+    pl.forEach((it) => { plMap[it.sq] = it.p + it.c; });
+
+    let gridHTML = `<div class="sw-grid" style="grid-template-columns:repeat(${files},1fr);grid-template-rows:repeat(${ranks},1fr);">`;
+    for (let r = ranks; r >= 1; r--) {
+      for (let f = 0; f < files; f++) {
+        const sq = String.fromCharCode(97 + f) + r;
+        const isLight = (f + r) % 2 === 1;
+        const diffSq = !isStdSize ? (f >= 8 || r > 8) : (STD_MAP[sq] && !plMap[sq]);
+        gridHTML += `<div class="sw-sq ${isLight ? "is-light" : "is-dark"}${diffSq ? " is-diff" : ""}"></div>`;
+      }
+    }
+    gridHTML += `</div>`;
+
+    const counts = {};
+    const nextCoords = new Map();
+    let piecesHTML = `<div class="sw-pieces">`;
+    pl.forEach((it) => {
+      const m = /^([a-z])(\d+)$/.exec(it.sq || "");
+      if (!m) return;
+      const f = m[1].charCodeAt(0) - 97;
+      const r = parseInt(m[2], 10);
+      if (f < 0 || f >= files || r < 1 || r > ranks) return;
+      const baseKey = `${it.p}:${it.c}`;
+      const ord = counts[baseKey] || 0;
+      counts[baseKey] = ord + 1;
+      const key = `${baseKey}:${ord}`;
+      const x = f * cw;
+      const y = (ranks - r) * ch;
+      nextCoords.set(key, { x, y });
+      const differs = !/^[KQRBNP]$/.test(it.p) || !isStdSize || STD_MAP[it.sq] !== (it.p + it.c);
+      piecesHTML += `<div class="sw-piece${differs ? " is-diff" : ""}" data-pkey="${esc(key)}" style="width:${cw.toFixed(1)}px;height:${ch.toFixed(1)}px;transform:translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0);">${pieceGlyph(it.p, it.c)}</div>`;
+    });
+    piecesHTML += `</div>`;
+
+    boardBox.innerHTML = gridHTML + piecesHTML;
+
+    if (useAnim && prevPieceCoords && prevPieceCoords.size > 0) {
+      const els = boardBox.querySelectorAll(".sw-piece");
+      els.forEach((el) => {
+        const k = el.getAttribute("data-pkey");
+        const next = nextCoords.get(k);
+        const old = prevPieceCoords.get(k);
+        if (old && next) {
+          el.style.transition = "none";
+          el.style.transform = `translate3d(${old.x.toFixed(1)}px,${old.y.toFixed(1)}px,0)`;
+        } else if (next) {
+          el.style.transition = "none";
+          el.style.opacity = "0";
+          el.style.transform = `translate3d(${next.x.toFixed(1)}px,${(next.y - 16).toFixed(1)}px,0) scale(0.75)`;
+        }
+      });
+      void boardBox.offsetWidth;
+      els.forEach((el) => {
+        const k = el.getAttribute("data-pkey");
+        const next = nextCoords.get(k);
+        if (!next) return;
+        el.style.transition = "transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease";
+        el.style.opacity = "1";
+        el.style.transform = `translate3d(${next.x.toFixed(1)}px,${next.y.toFixed(1)}px,0) scale(1)`;
+      });
+    }
+    return nextCoords;
+  }
+
+  function heartSVG(filled) {
+    return `<svg viewBox="0 0 24 24" width="20" height="20" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.7-9.4-9.2C1.2 8 3.2 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.6 0 5.6 3.5 4.2 6.8-1.9 4.5-9.4 9.2-9.4 9.2z"/></svg>`;
+  }
+
+  /* ============================================================
+     HOME FRONT-DOOR SWIPE DECK (Moonshot #2)
+     ============================================================ */
+  let activeHomeKeyHandler = null;
+
+  function mountHomeDeck(container, opts) {
+    opts = opts || {};
+    if (activeHomeKeyHandler) {
+      document.removeEventListener("keydown", activeHomeKeyHandler);
+      activeHomeKeyHandler = null;
+    }
+
+    let shortlistMode = false;
+    let items = [];
+    let idx = 0;
+    let endOfDeck = false;
+    let prevPieceCoords = new Map();
+    let touchStartX = 0, touchStartY = 0;
+
+    container.innerHTML = `
+      <section class="deck-shell" data-cv="deck">
+        <div class="deck-topbar">
+          <button type="button" class="deck-table-btn" id="deck-table-btn" aria-label="Edit your table">
+            <span class="ready-dot ready-dot--ready" aria-hidden="true"></span>
+            <span id="deck-table-label">Your table</span>
+          </button>
+          <div class="deck-top-icons">
+            <button type="button" class="icon-btn" id="deck-shortlist-btn" aria-pressed="false" aria-label="Swipe shortlist stack" title="Shortlist stack">
+              <span class="nav-icon-wrap">
+                ${heartSVG(false)}
+                <span class="nav-badge" id="deck-sl-badge" hidden>0</span>
+              </span>
+            </button>
+            <button type="button" class="icon-btn" id="deck-filter-btn" aria-label="Deck filters" title="Deck filters">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="deck-shuffle-btn" aria-label="Surprise me" title="Surprise me">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="deck-card" id="deck-card">
+          <div class="deck-board-wrap" id="deck-board-wrap">
+            <div class="swipe-board-box" id="deck-board-box"></div>
+          </div>
+          <div class="deck-end-card" id="deck-end-card" hidden>
+            <h2>End of deck</h2>
+            <div class="deck-end-btns">
+              <button type="button" class="btn btn-primary" id="deck-end-shuffle">Shuffle</button>
+              <button type="button" class="btn btn-secondary" id="deck-end-restart">Restart</button>
+            </div>
+          </div>
+          <div class="deck-footer" id="deck-footer">
+            <div class="deck-title-col">
+              <span class="ready-dot ready-dot--ready" id="deck-status-dot" aria-hidden="true"></span>
+              <h1 id="deck-title">Chess Variants</h1>
+            </div>
+            <div class="deck-fp-col">
+              <span class="deck-counter" id="deck-counter"></span>
+              <div id="deck-fp"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck-actions" id="deck-actions">
+          <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Previous variant">&larr;</button>
+          <button type="button" class="deck-heart-btn" id="deck-heart" aria-pressed="false" aria-label="Shortlist">${heartSVG(false)}</button>
+          <a href="#/" class="btn btn-primary" id="deck-open">Open</a>
+          <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Next variant">&rarr;</button>
+        </div>
+      </section>
+    `;
+
+    const tableBtn = container.querySelector("#deck-table-btn");
+    const tableLabel = container.querySelector("#deck-table-label");
+    const slBtn = container.querySelector("#deck-shortlist-btn");
+    const slBadge = container.querySelector("#deck-sl-badge");
+    const filterBtn = container.querySelector("#deck-filter-btn");
+    const shuffleBtn = container.querySelector("#deck-shuffle-btn");
+    const cardEl = container.querySelector("#deck-card");
+    const boardWrap = container.querySelector("#deck-board-wrap");
+    const boardBox = container.querySelector("#deck-board-box");
+    const endCard = container.querySelector("#deck-end-card");
+    const footerEl = container.querySelector("#deck-footer");
+    const statusDot = container.querySelector("#deck-status-dot");
+    const titleEl = container.querySelector("#deck-title");
+    const counterEl = container.querySelector("#deck-counter");
+    const fpEl = container.querySelector("#deck-fp");
+    const heartBtn = container.querySelector("#deck-heart");
+    const openLink = container.querySelector("#deck-open");
+
+    function updateBadges() {
+      const count = typeof opts.getTableCount === "function" ? opts.getTableCount() : items.length;
+      tableLabel.innerHTML = shortlistMode ? `Shortlist &middot; <strong>${items.length}</strong>` : `Your table &middot; <strong>${count}</strong>`;
+      const slCount = typeof opts.getShortlistCount === "function" ? opts.getShortlistCount() : 0;
+      slBadge.textContent = String(slCount);
+      slBadge.hidden = slCount === 0;
+      slBtn.setAttribute("aria-pressed", shortlistMode ? "true" : "false");
+      if (filterBtn && typeof opts.hasActiveFilters === "function") {
+        filterBtn.setAttribute("aria-pressed", opts.hasActiveFilters() ? "true" : "false");
+      }
+    }
+
+    function paintHeart(v) {
+      if (!v || !heartBtn) return;
+      const on = typeof opts.isStarred === "function" ? !!opts.isStarred(v.id) : false;
+      heartBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      heartBtn.setAttribute("aria-label", on ? "Remove " + v.name + " from shortlist" : "Shortlist " + v.name);
+      heartBtn.innerHTML = heartSVG(on);
+    }
+
+    function paintCard(animate) {
+      updateBadges();
+      if (!items.length || endOfDeck) {
+        boardWrap.hidden = true;
+        footerEl.hidden = true;
+        endCard.hidden = false;
+        const h2 = endCard.querySelector("h2");
+        if (h2) h2.textContent = !items.length ? (shortlistMode ? "Empty shortlist" : "No matches") : "End of deck";
+        return;
+      }
+      boardWrap.hidden = false;
+      footerEl.hidden = false;
+      endCard.hidden = true;
+
+      const entry = items[idx];
+      const v = entry.v;
+      const res = entry.res;
+      titleEl.textContent = v.name;
+      counterEl.textContent = `${idx + 1}/${items.length}`;
+      statusDot.className = "ready-dot " + (res.status === "ready" ? "ready-dot--ready" : res.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing");
+      openLink.setAttribute("href", `#/v/${v.id}`);
+      fpEl.innerHTML = typeof opts.renderFingerprint === "function" ? opts.renderFingerprint(v, 38) : "";
+      paintHeart(v);
+      prevPieceCoords = renderMorphBoard(boardBox, v, prevPieceCoords, animate, 290);
+    }
+
+    function loadDeck(animate, doShuffle) {
+      const raw = shortlistMode
+        ? (typeof opts.getShortlistDeck === "function" ? opts.getShortlistDeck() : [])
+        : (typeof opts.getDeck === "function" ? opts.getDeck() : []);
+      items = raw.slice();
+      if (doShuffle && items.length > 1) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+        }
+      }
+      idx = 0;
+      endOfDeck = false;
+      paintCard(animate);
+    }
+
+    function step(delta) {
+      if (!items.length) return;
+      if (endOfDeck) {
+        endOfDeck = false;
+        idx = delta > 0 ? 0 : items.length - 1;
+        paintCard(true);
+        return;
+      }
+      const nextIdx = idx + delta;
+      if (nextIdx >= items.length) {
+        endOfDeck = true;
+        paintCard(false);
+        return;
+      }
+      idx = nextIdx < 0 ? items.length - 1 : nextIdx;
+      paintCard(true);
+    }
+
+    container.querySelector("#deck-prev").addEventListener("click", () => step(-1));
+    container.querySelector("#deck-next").addEventListener("click", () => step(1));
+    shuffleBtn.addEventListener("click", () => loadDeck(true, true));
+    container.querySelector("#deck-end-shuffle").addEventListener("click", () => loadDeck(true, true));
+    container.querySelector("#deck-end-restart").addEventListener("click", () => { endOfDeck = false; idx = 0; paintCard(true); });
+
+    slBtn.addEventListener("click", () => {
+      shortlistMode = !shortlistMode;
+      loadDeck(true, false);
+    });
+
+    tableBtn.addEventListener("click", () => {
+      if (typeof opts.onOpenTable === "function") opts.onOpenTable(() => loadDeck(true, false));
+    });
+
+    filterBtn.addEventListener("click", () => {
+      if (typeof opts.onOpenFilters === "function") opts.onOpenFilters(() => loadDeck(true, false));
+    });
+
+    heartBtn.addEventListener("click", () => {
+      const entry = items[idx];
+      if (!entry) return;
+      if (typeof opts.onToggleStar === "function") opts.onToggleStar(entry.v.id);
+      paintHeart(entry.v);
+      updateBadges();
+    });
+
+    boardWrap.addEventListener("click", () => {
+      const entry = items[idx];
+      if (entry && !endOfDeck) window.location.hash = `#/v/${entry.v.id}`;
+    });
+
+    cardEl.addEventListener("touchstart", (ev) => {
+      if (ev.touches.length !== 1) return;
+      touchStartX = ev.touches[0].clientX;
+      touchStartY = ev.touches[0].clientY;
+    }, { passive: true });
+
+    cardEl.addEventListener("touchend", (ev) => {
+      if (!ev.changedTouches.length) return;
+      const dx = ev.changedTouches[0].clientX - touchStartX;
+      const dy = ev.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        step(dx < 0 ? 1 : -1);
+      } else if (dy < -55 && Math.abs(dy) > Math.abs(dx) && !endOfDeck && items[idx]) {
+        window.location.hash = `#/v/${items[idx].v.id}`;
+      }
+    }, { passive: true });
+
+    activeHomeKeyHandler = function (ev) {
+      if (!document.body.contains(container)) {
+        document.removeEventListener("keydown", activeHomeKeyHandler);
+        activeHomeKeyHandler = null;
+        return;
+      }
+      if (document.querySelector(".cv-sheet-backdrop") || document.getElementById("cv-swipe-overlay")) return;
+      if (ev.key === "ArrowRight") step(1);
+      else if (ev.key === "ArrowLeft") step(-1);
+      else if (ev.key === "ArrowUp" && !endOfDeck && items[idx]) window.location.hash = `#/v/${items[idx].v.id}`;
+    };
+    document.addEventListener("keydown", activeHomeKeyHandler);
+
+    loadDeck(false, false);
+    return { refresh: (anim) => loadDeck(anim !== false, false) };
+  }
+
+  /* ============================================================
+     MODAL SWIPE VIEWER (from Browse, Decider, Shortlist)
+     ============================================================ */
   function openSwipeViewer(items, startIndex, opts) {
     opts = opts || {};
     if (!items || !items.length) return;
-    // Remove any existing overlay
     const prev = document.getElementById("cv-swipe-overlay");
     if (prev) prev.remove();
 
     let idx = Math.max(0, Math.min(items.length - 1, startIndex || 0));
-    let prevPieceCoords = new Map(); // key "p:c:ord" -> {x, y}
+    let prevPieceCoords = new Map();
     let touchStartX = 0, touchStartY = 0;
 
     const overlay = document.createElement("div");
@@ -61,7 +399,7 @@
           <span class="swipe-counter" id="sw-counter">1 / ${items.length}</span>
           <div class="swipe-top-actions">
             <button type="button" class="sw-star-btn" id="sw-star" aria-pressed="false" aria-label="Add to shortlist">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6 6.2 20.7l1.1-6.5-4.7-4.6 6.5-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              ${heartSVG(false)}
             </button>
             <button type="button" class="tree-sheet-close" id="sw-close" aria-label="Close swipe viewer">&times;</button>
           </div>
@@ -71,9 +409,9 @@
         </div>
         <div class="swipe-info" id="sw-info"></div>
         <div class="swipe-controls">
-          <button type="button" class="btn btn-secondary sw-nav-btn" id="sw-prev" aria-label="Previous variant">&larr; Prev</button>
-          <a href="#/" class="btn btn-primary sw-open-btn" id="sw-open">Setup &amp; Rules</a>
-          <button type="button" class="btn btn-secondary sw-nav-btn" id="sw-next" aria-label="Next variant">Next &rarr;</button>
+          <button type="button" class="btn btn-secondary sw-nav-btn" id="sw-prev" aria-label="Previous variant">&larr;</button>
+          <a href="#/" class="btn btn-primary sw-open-btn" id="sw-open">Open</a>
+          <button type="button" class="btn btn-secondary sw-nav-btn" id="sw-next" aria-label="Next variant">&rarr;</button>
         </div>
       </div>
     `;
@@ -92,8 +430,7 @@
       const on = typeof opts.isStarred === "function" ? !!opts.isStarred(v.id) : false;
       starBtn.setAttribute("aria-pressed", on ? "true" : "false");
       starBtn.setAttribute("aria-label", on ? "Remove " + v.name + " from shortlist" : "Add " + v.name + " to shortlist");
-      const p = starBtn.querySelector("path");
-      if (p) p.setAttribute("fill", on ? "currentColor" : "none");
+      starBtn.innerHTML = heartSVG(on);
     }
     if (starBtn) {
       starBtn.addEventListener("click", () => {
@@ -119,123 +456,15 @@
       openLink.setAttribute("href", `#/v/${v.id}`);
       openLink.onclick = () => close();
 
-      const b0 = v.equipment && v.equipment.boards && v.equipment.boards[0];
-      const badgeClass = res.status === "ready" ? "tier-badge--ready" : res.status === "substitute" ? "tier-badge--substitute" : "tier-badge--missing";
-      const badgeText = res.status === "ready" ? "Ready on your table" : res.status === "substitute" ? "Playable with stand-ins" : "Needs extra gear";
-      const boardLabel = b0 ? (b0.shape === "square" || b0.shape === "points" ? `${b0.files}×${b0.ranks} ${b0.shape}` : b0.shape + " board") : "No board needed";
-
+      const dotClass = res.status === "ready" ? "ready-dot--ready" : res.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing";
       infoEl.innerHTML = `
-        <div class="sw-meta-row">
-          <span class="tier-badge ${badgeClass}">${badgeText}</span>
-          <span class="meta-pill">${esc(boardLabel)}</span>
-          <span class="meta-pill">${v.minutes.min}–${v.minutes.max}m</span>
+        <div class="vcard-calm-head" style="margin-bottom:4px;">
+          <span class="ready-dot ${dotClass}" aria-hidden="true"></span>
+          <h2 class="sw-title" style="margin:0;">${esc(v.name)}</h2>
         </div>
-        <h2 class="sw-title">${esc(v.name)}</h2>
         <p class="sw-tagline">${esc(v.tagline)}</p>
       `;
-
-      // Compute physical board dimensions inside 312x312 arena so board visibly grows/shrinks!
-      const ARENA = 304;
-      const useAnim = animate && !reducedMotion();
-
-      if (!b0 || (b0.shape !== "square" && b0.shape !== "points")) {
-        // Non-grid board (hex, cross, circular, blindfold): smooth crossfade morph
-        boardBox.style.width = "260px";
-        boardBox.style.height = "260px";
-        const shapeLabel = !b0 ? "Blindfold / Mind Board" : (b0.shape.toUpperCase() + " BOARD");
-        boardBox.innerHTML = `
-          <div class="sw-special-board">
-            <span class="eyebrow">${esc(shapeLabel)}</span>
-            <p>${esc(v.tagline)}</p>
-          </div>
-        `;
-        prevPieceCoords.clear();
-        return;
-      }
-
-      const files = Math.max(3, b0.files || 8);
-      const ranks = Math.max(3, b0.ranks || 8);
-      const isStdSize = files === 8 && ranks === 8 && b0.shape === "square";
-      const sizeScale = Math.min(1, Math.max(0.58, Math.max(files, ranks) / 10));
-      const maxDim = ARENA * sizeScale;
-      const ratio = files / ranks;
-      let bw = maxDim, bh = maxDim;
-      if (ratio > 1) bh = maxDim / ratio;
-      else bw = maxDim * ratio;
-
-      boardBox.style.width = `${Math.round(bw)}px`;
-      boardBox.style.height = `${Math.round(bh)}px`;
-
-      const cw = bw / files;
-      const ch = bh / ranks;
-      const pl = (v.setup && v.setup.placement) || [];
-      const plMap = {};
-      pl.forEach((it) => { plMap[it.sq] = it.p + it.c; });
-
-      // Build grid squares
-      let gridHTML = `<div class="sw-grid" style="grid-template-columns:repeat(${files},1fr);grid-template-rows:repeat(${ranks},1fr);">`;
-      for (let r = ranks; r >= 1; r--) {
-        for (let f = 0; f < files; f++) {
-          const sq = String.fromCharCode(97 + f) + r;
-          const isLight = (f + r) % 2 === 1;
-          const diffSq = !isStdSize ? (f >= 8 || r > 8) : (STD_MAP[sq] && !plMap[sq]);
-          gridHTML += `<div class="sw-sq ${isLight ? "is-light" : "is-dark"}${diffSq ? " is-diff" : ""}"></div>`;
-        }
-      }
-      gridHTML += `</div>`;
-
-      // Build pieces with FLIP keys ("P:w:0", "P:w:1", ...)
-      const counts = {};
-      const nextCoords = new Map();
-      let piecesHTML = `<div class="sw-pieces">`;
-      pl.forEach((it) => {
-        const m = /^([a-z])(\d+)$/.exec(it.sq || "");
-        if (!m) return;
-        const f = m[1].charCodeAt(0) - 97;
-        const r = parseInt(m[2], 10);
-        if (f < 0 || f >= files || r < 1 || r > ranks) return;
-        const baseKey = `${it.p}:${it.c}`;
-        const ord = counts[baseKey] || 0;
-        counts[baseKey] = ord + 1;
-        const key = `${baseKey}:${ord}`;
-        const x = f * cw;
-        const y = (ranks - r) * ch;
-        nextCoords.set(key, { x, y });
-        const differs = !/^[KQRBNP]$/.test(it.p) || !isStdSize || STD_MAP[it.sq] !== (it.p + it.c);
-        piecesHTML += `<div class="sw-piece${differs ? " is-diff" : ""}" data-pkey="${esc(key)}" style="width:${cw.toFixed(1)}px;height:${ch.toFixed(1)}px;transform:translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0);">${pieceGlyph(it.p, it.c)}</div>`;
-      });
-      piecesHTML += `</div>`;
-
-      boardBox.innerHTML = gridHTML + piecesHTML;
-
-      // Apply FLIP glide from previous coordinates!
-      if (useAnim && prevPieceCoords.size > 0) {
-        const els = boardBox.querySelectorAll(".sw-piece");
-        els.forEach((el) => {
-          const k = el.getAttribute("data-pkey");
-          const next = nextCoords.get(k);
-          const old = prevPieceCoords.get(k);
-          if (old && next) {
-            el.style.transition = "none";
-            el.style.transform = `translate3d(${old.x.toFixed(1)}px,${old.y.toFixed(1)}px,0)`;
-          } else if (next) {
-            el.style.transition = "none";
-            el.style.opacity = "0";
-            el.style.transform = `translate3d(${next.x.toFixed(1)}px,${(next.y - 16).toFixed(1)}px,0) scale(0.75)`;
-          }
-        });
-        // Force reflow once, then glide cleanly to target
-        void boardBox.offsetWidth;
-        els.forEach((el) => {
-          const k = el.getAttribute("data-pkey");
-          const next = nextCoords.get(k);
-          if (!next) return;
-          el.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease";
-          el.style.opacity = "1";
-          el.style.transform = `translate3d(${next.x.toFixed(1)}px,${next.y.toFixed(1)}px,0) scale(1)`;
-        });
-      }
-      prevPieceCoords = nextCoords;
+      prevPieceCoords = renderMorphBoard(boardBox, v, prevPieceCoords, animate, 300);
     }
 
     function step(delta) {
@@ -254,7 +483,6 @@
     overlay.querySelector("#sw-prev").addEventListener("click", () => step(-1));
     overlay.querySelector("#sw-next").addEventListener("click", () => step(1));
 
-    // Touch swipe left/right on stage
     stageEl.addEventListener("touchstart", (ev) => {
       if (ev.touches.length !== 1) return;
       touchStartX = ev.touches[0].clientX;
@@ -264,13 +492,12 @@
       if (!ev.changedTouches.length) return;
       const dx = ev.changedTouches[0].clientX - touchStartX;
       const dy = ev.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-        step(dx < 0 ? 1 : -1);
-      }
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      else if (dy < -55 && Math.abs(dy) > Math.abs(dx) && items[idx]) { close(); window.location.hash = `#/v/${items[idx].v.id}`; }
     }, { passive: true });
 
     renderCurrent(false);
   }
 
-  global.CVSwipe = { openSwipeViewer };
+  global.CVSwipe = { openSwipeViewer, mountHomeDeck };
 })(typeof window !== "undefined" ? window : globalThis);

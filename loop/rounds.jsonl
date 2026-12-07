@@ -21,3 +21,4 @@
 {"build": "cv_M04_r16", "passed": false, "soft": 94, "checked": "2026-12-07T02:54"}
 {"build": "cv_M06_r10", "passed": true, "soft": 96, "checked": "2026-12-07T03:27"}
 {"build": "cv_M06_r10", "passed": true, "soft": 96, "checked": "2026-12-07T03:49"}
+{"build": "cv_M07_r08", "passed": true, "soft": 95, "checked": "2026-12-07T11:25"}

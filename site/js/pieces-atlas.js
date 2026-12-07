@@ -357,11 +357,12 @@
 
     root.innerHTML = `
       <section class="atlas-shell">
-        <a href="#/variants" class="back-link">&larr; All variants</a>
-        <span class="eyebrow">Moonshot #3 · Merged Gallery</span>
-        <h1>Fairy Piece Atlas</h1>
-        <p style="margin:6px 0 12px;">${list.length} distinct fairy &amp; regional pieces with merged aliases, figurine portraits, animated moves, stand-ins, and spin-in-3D models.</p>
-        <input type="search" id="atlas-search" class="search-box" placeholder="Search piece, alias, or Betza (e.g. Hawk, Cannon, BN)…" autocomplete="off" aria-label="Search fairy pieces">
+        <div class="detail-calm-bar">
+          <a href="#/variants" class="icon-btn" aria-label="Back to Browse">&larr;</a>
+          <div class="detail-calm-title"><h1>Fairy Pieces</h1></div>
+          <span class="calm-count">${list.length}</span>
+        </div>
+        <input type="search" id="atlas-search" class="search-box" placeholder="Search pieces…" autocomplete="off" aria-label="Search fairy pieces">
         <div id="atlas-detail" class="atlas-detail" hidden></div>
         <div class="atlas-grid" id="atlas-grid">
           ${list.map((p) => `
@@ -374,8 +375,6 @@
               </div>
               <div class="atlas-card-body">
                 <strong class="atlas-card-name">${esc(p.name)}</strong>
-                ${p.betza ? `<span class="atlas-betza">${esc(p.betza)}</span>` : ""}
-                <span class="atlas-var-count">${p.variants.length} variant${p.variants.length === 1 ? "" : "s"}</span>
               </div>
             </button>
           `).join("")}

@@ -523,6 +523,9 @@ if (raw === "/lab" || raw === "/lab/") return { view: "lab" };
 const lm = /^\/lab\/([a-z0-9-]+)\/?$/i.exec(raw);
 if (lm) return { view: "lab-exp", name: lm[1].toLowerCase() };
 if (raw === "/print" || raw.startsWith("/print?")) return { view: "print" };
+if (raw === "/play" || raw === "/play/") return { view: "play", id: null };
+const pm = /^\/play\/([a-z0-9-]+)\/?$/i.exec(raw);
+if (pm) return { view: "play", id: pm[1].toLowerCase() };
 const m = /^\/v\/([a-z0-9-]+)\/?$/i.exec(raw);
 if (m) return { view: "variant", id: m[1].toLowerCase() };
 return { view: "notfound", raw };
@@ -736,19 +739,19 @@ function renderMiniBoardThumb(v) {
   return out;
 }
 
+function shortBoardLabel(v) {
+const b = v.equipment && v.equipment.boards && v.equipment.boards[0];
+if (!b) return "No board";
+return (b.count > 1 ? b.count + "×" : "") + b.files + "×" + b.ranks;
+}
 function renderResultCard(v, res, includeDataAttr) {
 const attr = includeDataAttr ? ' data-cv="variant-card"' : "";
 const starred = shortlist.has(v.id);
-const badgeClass =
-res.status === "ready"
-? "tier-badge--ready"
-: res.status === "substitute"
-? "tier-badge--substitute"
-: "tier-badge--missing";
-const badgeText =
-res.status === "ready" ? "Ready" : res.status === "substitute" ? "Stand-ins" : "Missing";
+const dotClass = res.status === "ready" ? "ready-dot--ready" : res.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing";
+const pMin = v.equipment.players.min, pMax = v.equipment.players.max;
+const pTxt = pMin === pMax ? pMin + "P" : pMin + "–" + pMax + "P";
 return `
-<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${v.equipment.players.max >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-year="${v.year != null ? v.year : 2026}" data-has-art="${v.art && v.art.cover ? "1" : "0"}" data-name="${esc((v.name || "").toLowerCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
+<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${pMax >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-year="${v.year != null ? v.year : 2026}" data-has-art="${v.art && v.art.cover ? "1" : "0"}" data-name="${esc((v.name || "").toLowerCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
 (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
 )}">
 <a href="#/v/${esc(v.id)}" class="variant-card"${attr}>
@@ -759,43 +762,28 @@ return `
     : `<div class="shelf-svg-cover">${renderMiniBoardThumb(v)}${renderFingerprintSVG(v, 54, false)}</div>`
   }
   <div class="shelf-label">
-    <span class="shelf-fam">${esc(formatFamily(v.family))}</span>
     <strong>${esc(v.name)}</strong>
   </div>
 </div>
-<div class="vcard-visual-row">
+<div class="vcard-visual-row" style="margin-bottom:0;align-items:center;">
 ${renderMiniBoardThumb(v)}
 <div class="vcard-visual-body">
-<div class="vcard-top">
+<div class="vcard-calm-head">
+<span class="ready-dot ${dotClass}" aria-hidden="true"></span>
 <span class="vcard-title">${esc(v.name)}</span>
-<span class="tier-badge ${badgeClass}">${badgeText}</span>
 </div>
-<p class="vcard-tagline">${esc(v.tagline)}</p>
+<div class="vcard-calm-meta">
+<span>${pTxt}</span>
+<span>${esc(shortBoardLabel(v))}</span>
+<span>${v.minutes.min}–${v.minutes.max}m</span>
 </div>
-</div>
-<div class="vcard-meta-row">
-<div class="vcard-meta">
-<span>${v.minutes.min}–${v.minutes.max} min</span>
-<span>${formatDifficulty(v.difficulty)}</span>
-<span>${esc(formatFamily(v.family))}</span>
-${v.has_demo || v.demo ? `<span class="demo-pill">Rule demo</span>` : ""}
-${v.equipment && v.equipment.fairy && v.equipment.fairy.length ? `<span class="demo-pill">+${v.equipment.fairy.length} fairy</span>` : ""}
+${!includeDataAttr && res.needs && res.needs.length ? `<div class="vcard-needs" style="margin-top:6px;padding:4px 8px;font-size:0.8rem;">${esc(res.needs[0])}</div>` : ""}
 </div>
 ${renderFingerprintSVG(v, 38, false)}
 </div>
-${
-res.reasons && res.reasons.length
-? `<ul class="vcard-why">${res.reasons.slice(0, 2).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`
-: ""
-}
-${
-res.needs && res.needs.length
-? `<div class="vcard-needs">${res.needs.map((n) => esc(n)).join(" · ")}</div>`
-: ""
-}
 </a>
 <button type="button" class="shelf-peek-btn" data-peek="${esc(v.id)}" aria-label="Preview ${esc(v.name)} box cover">Peek</button>
-${res.status === "substitute" ? `<button type="button" class="sub-plan-btn" data-sub-plan="${esc(v.id)}" aria-label="Show stand-in recipe for ${esc(v.name)}">Stand-in recipe</button>` : ""}
+${!includeDataAttr && res.status === "substitute" ? `<button type="button" class="sub-plan-btn" data-sub-plan="${esc(v.id)}" aria-label="Show stand-in recipe for ${esc(v.name)}">Stand-ins</button>` : ""}
 <button type="button" class="star-btn" data-star="${esc(v.id)}" aria-pressed="${starred ? "true" : "false"}" aria-label="${
 starred ? "Remove " + esc(v.name) + " from shortlist" : "Add " + esc(v.name) + " to shortlist"
 }">
@@ -803,7 +791,6 @@ ${starSVG(starred)}
 </button>
 </div>`;
 }
-
 
 function openStandInPopup(id) {
   const v = variants.find((x) => x.id === id);
@@ -937,99 +924,166 @@ if (onToggle) onToggle(id, starred);
 });
 });
 }
+const homeDeckFilters = { board: "any", players: "any", maxMinutes: 0, mood: "any" };
+
+function openBottomSheet(title, bodyHTML, onMount) {
+  const prev = document.getElementById("cv-active-sheet");
+  if (prev) prev.remove();
+  const backdrop = document.createElement("div");
+  backdrop.id = "cv-active-sheet";
+  backdrop.className = "cv-sheet-backdrop";
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+  backdrop.setAttribute("aria-label", title);
+  backdrop.innerHTML = `
+    <div class="cv-sheet">
+      <div class="cv-sheet-handle" aria-hidden="true"></div>
+      <div class="cv-sheet-head">
+        <h2>${esc(title)}</h2>
+        <button type="button" class="tree-sheet-close" id="cv-sheet-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="cv-sheet-body" id="cv-sheet-body">${bodyHTML}</div>
+    </div>
+  `;
+  function close() {
+    document.removeEventListener("keydown", onKey);
+    backdrop.remove();
+  }
+  function onKey(ev) { if (ev.key === "Escape") close(); }
+  document.addEventListener("keydown", onKey);
+  backdrop.addEventListener("click", (ev) => { if (ev.target === backdrop) close(); });
+  document.body.appendChild(backdrop);
+  const closeBtn = backdrop.querySelector("#cv-sheet-close");
+  if (closeBtn) closeBtn.addEventListener("click", close);
+  if (typeof onMount === "function") onMount(backdrop.querySelector("#cv-sheet-body"), close);
+  return close;
+}
+
+function matchesHomeDeckFilter(v) {
+  const b0 = v.equipment && v.equipment.boards && v.equipment.boards[0];
+  if (homeDeckFilters.board === "8x8") {
+    if (!b0 || b0.shape !== "square" || b0.files !== 8 || b0.ranks !== 8) return false;
+  } else if (homeDeckFilters.board === "small") {
+    if (!b0 || b0.shape !== "square" || b0.files >= 8) return false;
+  } else if (homeDeckFilters.board === "large") {
+    if (!b0 || b0.shape !== "square" || b0.files <= 8) return false;
+  } else if (homeDeckFilters.board === "odd") {
+    if (!b0 || (b0.shape === "square" && b0.files === 8 && b0.ranks === 8)) return false;
+  }
+  if (homeDeckFilters.players === "2p" && v.equipment.players.min > 2) return false;
+  if (homeDeckFilters.players === "3p" && v.equipment.players.max < 3) return false;
+  if (homeDeckFilters.maxMinutes > 0 && v.minutes.max > homeDeckFilters.maxMinutes) return false;
+  if (homeDeckFilters.mood !== "any") {
+    const tags = (v.best_for || []).join(" ").toLowerCase();
+    if (homeDeckFilters.mood === "chaos" && !tags.includes("chaos") && ((v.traits && v.traits.chaos) || 0) < 4) return false;
+    if (homeDeckFilters.mood === "strategy" && v.difficulty.depth < 4) return false;
+    if (homeDeckFilters.mood === "casual" && v.difficulty.learn > 2) return false;
+  }
+  return true;
+}
+
+function openHomeTableSheet(onChanged) {
+  openBottomSheet("Your table", `<div id="home-tt-mount"></div><div style="margin-top:10px;"><a href="#/decide" class="btn btn-secondary btn-block" id="home-tt-full">All table options</a></div>`, (body, close) => {
+    const mount = body.querySelector("#home-tt-mount");
+    const fullLink = body.querySelector("#home-tt-full");
+    if (fullLink) fullLink.addEventListener("click", close);
+    function paint() {
+      ensureTabletopLoaded().then(() => {
+        if (window.CVTabletop && document.body.contains(mount)) {
+          window.CVTabletop.renderTabletop(mount, inventory, () => {
+            saveInventory();
+            paint();
+            if (onChanged) onChanged();
+          });
+        }
+      }).catch(() => {});
+    }
+    paint();
+  });
+}
+
+function openHomeFiltersSheet(onChanged) {
+  const html = `
+    <span class="filter-label" style="margin-top:0;">Board</span>
+    <div class="chip-row" style="margin:4px 0 10px;">
+      ${[["any","Any"],["8x8","8×8"],["small","Small"],["large","Large"],["odd","Odd"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.board===k?"is-active":""}" data-df-board="${k}" aria-pressed="${homeDeckFilters.board===k}">${l}</button>`).join("")}
+    </div>
+    <span class="filter-label">Players</span>
+    <div class="chip-row" style="margin:4px 0 10px;">
+      ${[["any","Any"],["2p","2P"],["3p","3–4P"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.players===k?"is-active":""}" data-df-players="${k}" aria-pressed="${homeDeckFilters.players===k}">${l}</button>`).join("")}
+    </div>
+    <span class="filter-label">Time</span>
+    <div class="chip-row" style="margin:4px 0 10px;">
+      ${[[0,"Any"],[15,"≤15m"],[30,"≤30m"],[60,"≤60m"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.maxMinutes===k?"is-active":""}" data-df-time="${k}" aria-pressed="${homeDeckFilters.maxMinutes===k}">${l}</button>`).join("")}
+    </div>
+    <span class="filter-label">Mood</span>
+    <div class="chip-row" style="margin:4px 0 12px;">
+      ${[["any","Any"],["chaos","Chaotic"],["strategy","Deep"],["casual","Easy"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.mood===k?"is-active":""}" data-df-mood="${k}" aria-pressed="${homeDeckFilters.mood===k}">${l}</button>`).join("")}
+    </div>
+    <button type="button" class="btn btn-secondary btn-block" id="df-reset">Reset filters</button>
+  `;
+  openBottomSheet("Deck filters", html, (body, close) => {
+    function bindGroup(attr, key, isNum) {
+      body.querySelectorAll(`[${attr}]`).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute(attr);
+          homeDeckFilters[key] = isNum ? Number(val) : val;
+          body.querySelectorAll(`[${attr}]`).forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
+          if (onChanged) onChanged();
+        });
+      });
+    }
+    bindGroup("data-df-board", "board", false);
+    bindGroup("data-df-players", "players", false);
+    bindGroup("data-df-time", "maxMinutes", true);
+    bindGroup("data-df-mood", "mood", false);
+    const resetBtn = body.querySelector("#df-reset");
+    if (resetBtn) resetBtn.addEventListener("click", () => {
+      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any";
+      if (onChanged) onChanged();
+      close();
+    });
+  });
+}
+
 function renderHome(root) {
-document.title = "After-Hours Chess Variants — Pick & Play Tonight";
-const results = window.CV.decide(inventory);
-const readyCount = results.filter((r) => r.status === "ready").length;
-const subCount = results.filter((r) => r.status === "substitute").length;
-const featured = results.filter((r) => r.status !== "missing").slice(0, 4);
-root.innerHTML = `
-<section class="hero">
-<span class="eyebrow">Table-Side Variant Guide</span>
-<h1>Pick a chess variant with what's on the table.</h1>
-<p class="hero-lead">Tell us your boards, sets, coins, dice, or headcount. We'll match what you can play right now—with setup diagrams and complete rules to settle every table argument.</p>
-<div class="hero-actions">
-<a href="#/decide" class="btn btn-primary btn-block">What's on my table?</a>
-<a href="#/variants" class="btn btn-secondary btn-block">Browse all ${variants.length} variants</a>
-</div>
-</section>
-<div class="stat-strip" aria-label="Catalog overview">
-<div class="stat-tile">
-<span class="stat-num">${readyCount}</span>
-<span class="stat-lbl">Ready now</span>
-</div>
-<div class="stat-tile">
-<span class="stat-num">${subCount}</span>
-<span class="stat-lbl">With stand-ins</span>
-</div>
-<div class="stat-tile">
-<span class="stat-num">${variants.length}</span>
-<span class="stat-lbl">Verified games</span>
-</div>
-</div>
-<section class="club-card">
-<span class="eyebrow">One-Tap Table Presets</span>
-<h2>Jump straight in</h2>
-<p>Tap what matches your table tonight to open the decider pre-filled.</p>
-<div class="chip-row">
-${PRESETS.map(
-(p) => `<button type="button" class="chip" data-home-preset="${p.id}">${esc(p.label)}</button>`
-).join("")}
-</div>
-<div class="brass-rule" style="margin:12px 0;"></div>
-<span class="eyebrow">Quick Collections</span>
-<div class="chip-row" style="margin-bottom:0;">
-<a href="#/variants?gear=zero-extra" class="chip">Zero extra gear</a>
-<a href="#/variants?learn=1" class="chip">Kids &amp; Beginners</a>
-<a href="#/variants?max=15" class="chip">Quick ≤15 min</a>
-<a href="#/variants?fam=regional" class="chip">Regional classics</a>
-<a href="#/variants?gear=tokens" class="chip">With coins / tokens</a>
-<a href="#/pieces" class="chip">Piece glossary</a>
-<a href="#/tree" class="chip">Evolution tree</a>
-<a href="#/lab" class="chip">Moonshot Lab</a>
-<a href="#/print" class="chip">Print odd boards</a>
-</div>
-</section>
-${(() => {
-const rec = loadRecent().map((id) => variantsById.get(id)).filter(Boolean);
-if (!rec.length) return "";
-return `
-<section class="club-card" style="padding:14px 16px;">
-<span class="eyebrow">Jump Back In</span>
-<div class="chip-row" style="margin:6px 0 0;">
-${rec.map((rv) => `<a href="#/v/${esc(rv.id)}" class="chip">${esc(rv.name)} →</a>`).join("")}
-</div>
-</section>`;
-})()}
-<section>
-<div class="tier-header">
-<h2>Ready on your current table</h2>
-<a href="#/decide" class="tap-link" style="font-size:0.9rem;">Customize →</a>
-</div>
-<div class="variant-list">
-${featured
-.map((res) => {
-const v = variantsById.get(res.id);
-return v ? renderResultCard(v, res, false) : "";
-})
-.join("")}
-</div>
-</section>
-`;
-root.querySelectorAll("[data-home-preset]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const preset = PRESETS.find((p) => p.id === btn.getAttribute("data-home-preset"));
-if (preset) {
-inventory = Object.assign(clone(preset.inv), { prefs: inventory.prefs || { mood: "any", maxMinutes: 0, experience: "any" } });
-saveInventory();
-window.location.hash = "#/decide";
+  document.title = "Chess Variants";
+  function getPlayableDeck() {
+    const results = window.CV.decide(inventory);
+    const playable = results.filter((r) => r.status === "ready" || r.status === "substitute");
+    const base = playable.length ? playable : results;
+    return base.map((r) => ({ v: variantsById.get(r.id), res: r })).filter((x) => x.v && matchesHomeDeckFilter(x.v));
+  }
+  function getShortlistDeck() {
+    const resMap = new Map(window.CV.decide(inventory).map((r) => [r.id, r]));
+    return Array.from(shortlist).map((id) => ({ v: variantsById.get(id), res: resMap.get(id) || { status: "ready", reasons: [], needs: [] } })).filter((x) => x.v);
+  }
+  const deckOpts = {
+    getDeck: getPlayableDeck,
+    getShortlistDeck,
+    getTableCount: () => window.CV.decide(inventory).filter((r) => r.status === "ready" || r.status === "substitute").length,
+    getShortlistCount: () => shortlist.size,
+    hasActiveFilters: () => homeDeckFilters.board !== "any" || homeDeckFilters.players !== "any" || homeDeckFilters.maxMinutes > 0 || homeDeckFilters.mood !== "any",
+    isStarred: (id) => shortlist.has(id),
+    onToggleStar: (id) => { toggleShortlist(id); return shortlist.has(id); },
+    renderFingerprint: (v, sz) => renderFingerprintSVG(v, sz || 38, false),
+    onOpenTable: (cb) => openHomeTableSheet(cb),
+    onOpenFilters: (cb) => openHomeFiltersSheet(cb),
+  };
+  if (window.CVSwipe && window.CVSwipe.mountHomeDeck) {
+    window.CVSwipe.mountHomeDeck(root, deckOpts);
+  } else {
+    root.innerHTML = `<section class="club-card"><p>Dealing the deck…</p></section>`;
+    ensureSwipeLoaded().then(() => {
+      if (window.CVSwipe && window.CVSwipe.mountHomeDeck && getRoute().view === "home") {
+        window.CVSwipe.mountHomeDeck(root, deckOpts);
+      }
+    }).catch(() => {
+      root.innerHTML = `<section class="club-card"><h1>Chess Variants</h1><a href="#/variants" class="btn btn-primary btn-block">Browse</a></section>`;
+    });
+  }
 }
-});
-});
-const topBtn = root.querySelector("#cv-browse-top");
-if (topBtn) topBtn.addEventListener("click", () => { if (typeof window.scrollTo === "function") window.scrollTo(0, 0); });
-bindStarButtons(root);
-}
+
 function renderSpotlightHTML(res) {
 const v = variantsById.get(res.id);
 if (!v) return "";
@@ -1082,185 +1136,96 @@ return b.score - a.score;
 });
 }
 function renderDecider(root, pickedRes) {
-document.title = "What's on Your Table? — Chess Variants Decider";
+document.title = "Your Table — Chess Variants";
 const results = window.CV.decide(inventory);
 const ready = results.filter((r) => r.status === "ready");
 const substitute = results.filter((r) => r.status === "substitute");
 const missing = results.filter((r) => r.status === "missing");
 const playable = ready.concat(substitute);
 const activeMood = (inventory.prefs && inventory.prefs.mood) || "any";
+const hasExtraFilters = activeMood !== "any" || Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) > 0;
 root.innerHTML = `
 <div data-cv="decider">
-<div class="dec-mode-bar" role="tablist" aria-label="Inventory input style">
-  <button type="button" class="chip ${deciderViewMode === "tabletop" ? "is-active" : ""}" id="dec-mode-tabletop" aria-pressed="${deciderViewMode === "tabletop" ? "true" : "false"}">Tabletop view</button>
-  <button type="button" class="chip ${deciderViewMode === "list" ? "is-active" : ""}" id="dec-mode-list" aria-pressed="${deciderViewMode === "list" ? "true" : "false"}">List view</button>
-  <button type="button" class="chip ${activeMood === "beginners" ? "is-active" : ""}" id="dec-family-btn" aria-pressed="${activeMood === "beginners" ? "true" : "false"}">Family / Easy</button>
+<h1 class="sr-only">Your Table</h1>
+<div class="calm-subbar">
+  <div class="cv-seg" role="tablist" aria-label="Input style">
+    <button type="button" class="cv-seg-btn ${deciderViewMode === "tabletop" ? "is-active" : ""}" id="dec-mode-tabletop" aria-pressed="${deciderViewMode === "tabletop" ? "true" : "false"}">Table</button>
+    <button type="button" class="cv-seg-btn ${deciderViewMode === "list" ? "is-active" : ""}" id="dec-mode-list" aria-pressed="${deciderViewMode === "list" ? "true" : "false"}">List</button>
+  </div>
+  <button type="button" class="filter-btn ${hasExtraFilters ? "has-filters" : ""}" id="dec-filters-toggle" aria-expanded="false">Filters</button>
+</div>
+<div id="dec-filters-panel" class="club-card" style="padding:14px;" hidden>
+  <span class="filter-label" style="margin-top:0;">Presets</span>
+  <div class="chip-row" style="margin:4px 0 10px;">
+    ${PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.id}">${esc(p.label)}</button>`).join("")}
+  </div>
+  <span class="filter-label">Mood</span>
+  <div class="chip-row" style="margin:4px 0 10px;">
+    ${MOOD_OPTIONS.map((m) => `<button type="button" class="chip" data-mood-opt="${m.key}" aria-pressed="${activeMood === m.key ? "true" : "false"}">${esc(m.label)}</button>`).join("")}
+  </div>
+  <span class="filter-label">Max time</span>
+  <div class="chip-row" style="margin:4px 0 10px;">
+    ${[{ val: 0, label: "Any" }, { val: 15, label: "≤15m" }, { val: 30, label: "≤30m" }, { val: 60, label: "≤60m" }].map((t) => `<button type="button" class="chip" data-maxtime-opt="${t.val}" aria-pressed="${Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) === t.val ? "true" : "false"}">${t.label}</button>`).join("")}
+  </div>
+  <span class="filter-label">Sort</span>
+  <div class="chip-row" style="margin:4px 0 10px;">
+    ${[{ k: "fit", l: "Best" }, { k: "short", l: "Shortest" }, { k: "easy", l: "Easiest" }].map((s) => `<button type="button" class="chip" data-decider-sort="${s.k}" aria-pressed="${deciderSort === s.k ? "true" : "false"}">${s.l}</button>`).join("")}
+  </div>
+  <div class="share-row">
+    <button type="button" class="btn btn-secondary" data-share-table>Share</button>
+    <button type="button" class="btn btn-secondary" data-reset-table>Reset</button>
+  </div>
 </div>
 <div id="dec-tabletop-mount" ${deciderViewMode === "tabletop" ? "" : "hidden"}></div>
 <div id="dec-list-wrap" ${deciderViewMode === "list" ? "" : "hidden"}>
-<span class="eyebrow">Table Decider</span>
-<h1>What's on your table?</h1>
-<p>Tap what you have within reach. Saved automatically on this phone.</p>
 <section class="club-card" aria-label="Table equipment builder">
-<span class="eyebrow">Quick Presets</span>
-<div class="chip-row">
-${PRESETS.map(
-(p) => `<button type="button" class="chip" data-preset="${p.id}">${esc(p.label)}</button>`
-).join("")}
-</div>
-<div class="brass-rule"></div>
-<span class="eyebrow">Boards on Hand</span>
-<div class="chip-row">
-${BOARD_OPTIONS.map(
-(opt) => `
-<button type="button" class="chip" data-board-opt="${opt.key}" aria-pressed="${
-hasBoardOption(opt) ? "true" : "false"
-}">${esc(opt.label)}</button>`
-).join("")}
+<div class="chip-row" style="margin-top:0;">
+${BOARD_OPTIONS.map((opt) => `<button type="button" class="chip" data-board-opt="${opt.key}" aria-pressed="${hasBoardOption(opt) ? "true" : "false"}">${esc(opt.label)}</button>`).join("")}
 </div>
 <div class="stepper-grid">
-<div class="stepper-row">
-<div class="stepper-meta">
-<span class="stepper-label">Players</span>
-<span class="stepper-hint">People ready to play</span>
+<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Players</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="players" data-delta="-1" aria-label="Decrease players">−</button><span class="step-val">${inventory.players}</span><button type="button" class="step-btn" data-step="players" data-delta="1" aria-label="Increase players">+</button></div></div>
+<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Sets</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="sets" data-delta="-1" aria-label="Decrease chess sets">−</button><span class="step-val">${inventory.sets}</span><button type="button" class="step-btn" data-step="sets" data-delta="1" aria-label="Increase chess sets">+</button></div></div>
+<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Tokens</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="tokens" data-delta="-5" aria-label="Decrease tokens">−</button><span class="step-val">${inventory.tokens}</span><button type="button" class="step-btn" data-step="tokens" data-delta="5" aria-label="Increase tokens">+</button></div></div>
+<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Dice</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="dice" data-delta="-1" aria-label="Decrease dice">−</button><span class="step-val">${inventory.dice}</span><button type="button" class="step-btn" data-step="dice" data-delta="1" aria-label="Increase dice">+</button></div></div>
 </div>
-<div class="stepper-ctrl">
-<button type="button" class="step-btn" data-step="players" data-delta="-1" aria-label="Decrease players">−</button>
-<span class="step-val">${inventory.players}</span>
-<button type="button" class="step-btn" data-step="players" data-delta="1" aria-label="Increase players">+</button>
-</div>
-</div>
-<div class="stepper-row">
-<div class="stepper-meta">
-<span class="stepper-label">Standard Chess Sets</span>
-<span class="stepper-hint">Full 32-piece sets</span>
-</div>
-<div class="stepper-ctrl">
-<button type="button" class="step-btn" data-step="sets" data-delta="-1" aria-label="Decrease chess sets">−</button>
-<span class="step-val">${inventory.sets}</span>
-<button type="button" class="step-btn" data-step="sets" data-delta="1" aria-label="Increase chess sets">+</button>
-</div>
-</div>
-<div class="stepper-row">
-<div class="stepper-meta">
-<span class="stepper-label">Tokens / Coins</span>
-<span class="stepper-hint">Checkers, coins, caps, duck</span>
-</div>
-<div class="stepper-ctrl">
-<button type="button" class="step-btn" data-step="tokens" data-delta="-5" aria-label="Decrease tokens">−</button>
-<span class="step-val">${inventory.tokens}</span>
-<button type="button" class="step-btn" data-step="tokens" data-delta="5" aria-label="Increase tokens">+</button>
-</div>
-</div>
-<div class="stepper-row">
-<div class="stepper-meta">
-<span class="stepper-label">Dice</span>
-<span class="stepper-hint">Standard 6-sided dice</span>
-</div>
-<div class="stepper-ctrl">
-<button type="button" class="step-btn" data-step="dice" data-delta="-1" aria-label="Decrease dice">−</button>
-<span class="step-val">${inventory.dice}</span>
-<button type="button" class="step-btn" data-step="dice" data-delta="1" aria-label="Increase dice">+</button>
-</div>
-</div>
-</div>
-<div class="chip-row" style="margin-top:14px;margin-bottom:0;">
-<button type="button" class="chip" data-toggle-clock aria-pressed="${
-inventory.clock ? "true" : "false"
-}">Chess clock: ${inventory.clock ? "Yes" : "No"}</button>
-<button type="button" class="chip" data-add-one-token>+1 single token (e.g. Duck)</button>
+<div class="chip-row" style="margin-top:12px;margin-bottom:0;">
+<button type="button" class="chip" data-toggle-clock aria-pressed="${inventory.clock ? "true" : "false"}">Clock: ${inventory.clock ? "Yes" : "No"}</button>
+<button type="button" class="chip" data-add-one-token>+1 Duck</button>
 </div>
 <details class="spare-drawer">
-<summary>
-<span>Spare pieces in a bag (${
-inventory.spare.K + inventory.spare.Q + inventory.spare.R + inventory.spare.B + inventory.spare.N + inventory.spare.P
-})</span>
-<span style="color:var(--brass-hi);font-size:0.85rem;">Tap to edit</span>
-</summary>
+<summary><span>Spares (${inventory.spare.K + inventory.spare.Q + inventory.spare.R + inventory.spare.B + inventory.spare.N + inventory.spare.P})</span></summary>
 <div class="spare-grid">
-${[
-["Q", "Queens"], ["R", "Rooks"], ["B", "Bishops"],
-["N", "Knights"], ["P", "Pawns"], ["K", "Kings"]
-]
-.map(
-([code, lbl]) => `
-<div class="spare-cell">
-<span class="spare-name">${lbl}</span>
-<div class="stepper-ctrl">
-<button type="button" class="step-btn" style="width:36px;height:36px;font-size:1rem;" data-spare="${code}" data-delta="-1" aria-label="Decrease spare ${lbl}">−</button>
-<span class="step-val" style="min-width:22px;font-size:1rem;">${inventory.spare[code] || 0}</span>
-<button type="button" class="step-btn" style="width:36px;height:36px;font-size:1rem;" data-spare="${code}" data-delta="1" aria-label="Increase spare ${lbl}">+</button>
-</div>
-</div>`
-)
-.join("")}
+${[["Q", "Queens"], ["R", "Rooks"], ["B", "Bishops"], ["N", "Knights"], ["P", "Pawns"], ["K", "Kings"]].map(([code, lbl]) => `
+<div class="spare-cell"><span class="spare-name">${lbl}</span><div class="stepper-ctrl"><button type="button" class="step-btn" style="width:36px;height:36px;font-size:1rem;" data-spare="${code}" data-delta="-1" aria-label="Decrease spare ${lbl}">−</button><span class="step-val" style="min-width:22px;font-size:1rem;">${inventory.spare[code] || 0}</span><button type="button" class="step-btn" style="width:36px;height:36px;font-size:1rem;" data-spare="${code}" data-delta="1" aria-label="Increase spare ${lbl}">+</button></div></div>`).join("")}
 </div>
 </details>
-<div class="brass-rule"></div>
-<span class="eyebrow">Mood &amp; Vibe (Optional)</span>
-<div class="chip-row" style="margin-bottom:0;">
-${MOOD_OPTIONS.map(
-(m) => `
-<button type="button" class="chip" data-mood-opt="${m.key}" aria-pressed="${
-activeMood === m.key ? "true" : "false"
-}">${esc(m.label)}</button>`
-).join("")}
-</div>
-<span class="filter-label" style="margin-top:12px;">Max game length</span>
-<div class="chip-row" role="group" aria-label="Max game length" style="margin-top:4px;">
-${[
-{ val: 0, label: "Any length" },
-{ val: 15, label: "≤ 15 min" },
-{ val: 30, label: "≤ 30 min" },
-{ val: 60, label: "≤ 60 min" }
-].map((t) => `<button type="button" class="chip" data-maxtime-opt="${t.val}" aria-pressed="${Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) === t.val ? "true" : "false"}">${t.label}</button>`).join("")}
-</div>
 </section>
 </div>
-<div class="reveal-banner" role="status" aria-live="polite">
-<div class="reveal-count">You can play <strong>${playable.length}</strong> ${
-playable.length === 1 ? "variant" : "variants"
-} right now</div>
-<p class="reveal-sub">${ready.length} ready as-is · ${substitute.length} playable with stand-ins · ${missing.length} missing gear</p>
-<div class="share-row">
-${
-playable.length > 0
-? `<button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe (${playable.length})</button><button type="button" class="btn btn-primary" style="flex:1;" data-pick-for-us>Pick for us (${playable.length})</button>`
-: ""
-}
-<button type="button" class="btn btn-secondary" data-share-table>Share table link</button>
-<button type="button" class="btn btn-secondary" data-reset-table>Reset table</button>
+<div class="home-cta-row" style="margin:12px 0 14px;">
+  ${playable.length > 0 ? `<button type="button" class="btn btn-primary" data-pick-for-us>Pick (${playable.length})</button><button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe</button>` : `<button type="button" class="btn btn-secondary" data-reset-table>Reset table</button>`}
 </div>
+<div id="pick-spotlight-slot">${pickedRes ? renderSpotlightHTML(pickedRes) : ""}</div>
 ${(() => {
 const nudges = computeUpgradeNudges(playable.length);
 if (!nudges.length) return "";
-return `<div class="nudge-strip"><p class="nudge-label">Unlock more games right now</p><div class="nudge-row">${nudges
-.map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`)
-.join("")}</div></div>`;
+return `<div class="nudge-row" style="margin-bottom:14px;">${nudges.map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`).join("")}</div>`;
 })()}
-<div class="nudge-strip"><p class="nudge-label">Sort results</p><div class="chip-row" role="group" aria-label="Sort decider results">${[
-{ k: "fit", l: "Best fit" },
-{ k: "short", l: "Shortest" },
-{ k: "easy", l: "Easiest" }
-].map((s) => `<button type="button" class="chip" data-decider-sort="${s.k}" aria-pressed="${deciderSort === s.k ? "true" : "false"}">${s.l}</button>`).join("")}</div></div>
-<div id="pick-spotlight-slot">${pickedRes ? renderSpotlightHTML(pickedRes) : ""}</div>
-</div>
-${renderTierSection("Ready now", "tier-badge--ready", sortDeciderTier(ready))}
-${renderTierSection("Playable with stand-ins", "tier-badge--substitute", sortDeciderTier(substitute))}
-${renderTierSection("Missing equipment", "tier-badge--missing", sortDeciderTier(missing))}
+${renderTierSection("Ready", "tier-badge--ready", sortDeciderTier(ready))}
+${renderTierSection("Stand-ins", "tier-badge--substitute", sortDeciderTier(substitute))}
+${renderTierSection("Missing", "tier-badge--missing", sortDeciderTier(missing))}
 </div>
 `;
 bindDeciderEvents(root, playable);
-const ttBtn = root.querySelector("#dec-mode-tabletop");
-const famQuickBtn = root.querySelector("#dec-family-btn");
-if (famQuickBtn) {
-  famQuickBtn.addEventListener("click", () => {
-    inventory.prefs = inventory.prefs || {};
-    inventory.prefs.mood = inventory.prefs.mood === "beginners" ? "any" : "beginners";
-    saveInventory();
-    renderDecider(root);
+const fltBtn = root.querySelector("#dec-filters-toggle");
+const fltPanel = root.querySelector("#dec-filters-panel");
+if (fltBtn && fltPanel) {
+  fltBtn.addEventListener("click", () => {
+    const open = fltPanel.hidden;
+    fltPanel.hidden = !open;
+    fltBtn.setAttribute("aria-expanded", open ? "true" : "false");
   });
 }
+const ttBtn = root.querySelector("#dec-mode-tabletop");
 const lsBtn = root.querySelector("#dec-mode-list");
 const ttMount = root.querySelector("#dec-tabletop-mount");
 if (ttBtn) ttBtn.addEventListener("click", () => { deciderViewMode = "tabletop"; renderDecider(root); });
@@ -1280,6 +1245,7 @@ if (deciderViewMode === "tabletop" && ttMount) {
 }
 bindStarButtons(root);
 }
+
 function renderTierSection(title, badgeClass, items) {
 if (!items.length) return "";
 return `
@@ -1425,66 +1391,68 @@ shareBtn.addEventListener("click", () => copyShareLink("/decide", shareBtn));
 }
 }
 function renderVariantsBrowse(root) {
-document.title = "Browse All Chess Variants";
+document.title = "Browse — Chess Variants";
 const resultsMap = new Map(window.CV.decide(inventory).map((r) => [r.id, r]));
 const families = Array.from(new Set(variants.map((v) => v.family))).sort();
 root.innerHTML = `
-<span class="eyebrow">Complete Catalog</span>
-<h1>All ${variants.length} Variants</h1>
-<p>Every game is verified against primary rulesets with starting diagrams and stand-in tips. <a href="#/pieces" class="tap-link" style="text-decoration:underline;">Browse Fairy &amp; Regional Piece Glossary →</a></p>
-<input type="search" id="cv-browse-search" class="search-box" placeholder="Search by name, alias, or vibe (e.g. Fischer, duck, 5x5, cannon)..." aria-label="Filter variants">
-<span class="filter-label">By Equipment</span>
-<div class="chip-row" role="group" aria-label="Filter by equipment" style="margin-top:4px;margin-bottom:8px;">
-<button type="button" class="chip" id="cv-playable-only" aria-pressed="false">Playable now</button>
-<button type="button" class="chip" id="cv-multi-only" aria-pressed="false">3–4 players</button>
-<button type="button" class="chip" id="cv-quick-only" aria-pressed="false">≤15 min</button>
-<button type="button" class="chip" id="cv-easy-only" aria-pressed="false">Easy (1/5)</button>
-<button type="button" class="chip" id="cv-art-only" aria-pressed="false">Illustrated art</button>
-<button type="button" class="chip is-active" data-gear-filter="all" aria-pressed="true">Any gear</button>
-<button type="button" class="chip" data-gear-filter="zero-extra" aria-pressed="false">Zero extra gear</button>
-<button type="button" class="chip" data-gear-filter="tokens" aria-pressed="false">Coins / Tokens</button>
-<button type="button" class="chip" data-gear-filter="dice" aria-pressed="false">Dice</button>
-<button type="button" class="chip" data-gear-filter="multi" aria-pressed="false">2+ sets / boards</button>
-<button type="button" class="chip" data-gear-filter="odd-board" aria-pressed="false">Special boards</button>
+<h1 class="sr-only">All Variants</h1>
+<div class="calm-topbar">
+  <input type="search" id="cv-browse-search" class="search-box" placeholder="Search ${variants.length} variants…" aria-label="Filter variants">
+  <button type="button" class="filter-btn" id="cv-browse-filters-btn" aria-expanded="false">Filters</button>
 </div>
-<span class="filter-label">By Family</span>
-<div class="chip-row" role="group" aria-label="Filter by family" style="margin-top:4px;">
-<button type="button" class="chip is-active" data-fam-filter="all" aria-pressed="true">All (${variants.length})</button>
-${families
-.map(
-(f) =>
-`<button type="button" class="chip" data-fam-filter="${esc(f)}" aria-pressed="false">${esc(
-formatFamily(f)
-)}</button>`
-)
-.join("")}
+<div class="calm-subbar">
+  <span class="calm-count" id="cv-browse-count" aria-live="polite">${variants.length}</span>
+  <div style="display:inline-flex;align-items:center;gap:6px;">
+    <div class="cv-seg" role="group" aria-label="View style">
+      <button type="button" class="cv-seg-btn is-active" id="browse-list-btn" aria-pressed="true">List</button>
+      <button type="button" class="cv-seg-btn" id="browse-shelf-btn" aria-pressed="false">Shelf</button>
+    </div>
+    <button type="button" class="icon-btn" id="browse-swipe-btn" aria-label="Swipe deck" title="Swipe deck">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 12h6M12 9l3 3-3 3"/></svg>
+    </button>
+  </div>
 </div>
-<div class="browse-status">
-<span id="cv-browse-count" aria-live="polite">Showing ${variants.length} of ${variants.length} variants</span>
-<div class="browse-view-btns"><button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button><button type="button" class="chip" id="browse-shelf-btn" aria-pressed="false">Shelf view</button><button type="button" class="chip" id="browse-swipe-btn">Swipe</button></div></div>
-<div class="diff-legend" style="margin:6px 0 10px;">
-  <span><i class="dl-swatch dl-ring"></i> Brass glow on mini-boards highlights squares &amp; pieces that differ from standard chess.</span>
+<div id="cv-browse-filter-panel" class="club-card" style="padding:14px;" hidden>
+  <span class="filter-label" style="margin-top:0;">Quick</span>
+  <div class="chip-row" style="margin:4px 0 8px;">
+    <button type="button" class="chip" id="cv-playable-only" aria-pressed="false">Playable</button>
+    <button type="button" class="chip" id="cv-multi-only" aria-pressed="false">3–4P</button>
+    <button type="button" class="chip" id="cv-quick-only" aria-pressed="false">≤15m</button>
+    <button type="button" class="chip" id="cv-easy-only" aria-pressed="false">Easy</button>
+    <button type="button" class="chip" id="cv-art-only" aria-pressed="false">Box art</button>
+    <button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button>
+  </div>
+  <span class="filter-label">Gear</span>
+  <div class="chip-row" style="margin:4px 0 8px;">
+    <button type="button" class="chip is-active" data-gear-filter="all" aria-pressed="true">Any</button>
+    <button type="button" class="chip" data-gear-filter="zero-extra" aria-pressed="false">1 set</button>
+    <button type="button" class="chip" data-gear-filter="tokens" aria-pressed="false">Coins</button>
+    <button type="button" class="chip" data-gear-filter="dice" aria-pressed="false">Dice</button>
+    <button type="button" class="chip" data-gear-filter="multi" aria-pressed="false">2+ sets</button>
+    <button type="button" class="chip" data-gear-filter="odd-board" aria-pressed="false">Odd boards</button>
+  </div>
+  <span class="filter-label">Family</span>
+  <div class="chip-row" style="margin:4px 0 8px;">
+    <button type="button" class="chip is-active" data-fam-filter="all" aria-pressed="true">All</button>
+    ${families.map((f) => `<button type="button" class="chip" data-fam-filter="${esc(f)}" aria-pressed="false">${esc(formatFamily(f))}</button>`).join("")}
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+    <a href="#/pieces" class="tap-link" style="font-size:0.9rem;">Fairy Pieces &rarr;</a>
+    <button type="button" class="btn btn-secondary" id="cv-reset-filters" style="min-height:44px;padding:6px 14px;">Reset</button>
+  </div>
 </div>
-${(() => {
-const letters = Array.from(new Set(variants.map((v) => (v.name || "A").charAt(0).toUpperCase()))).sort();
-return `<nav class="alpha-bar" aria-label="Jump by letter">${letters.map((L) => `<button type="button" class="alpha-btn" data-alpha="${L}">${L}</button>`).join("")}</nav>`;
-})()}
 <div class="variant-list" id="cv-browse-list">
-${variants
-.map((v) => {
+${variants.map((v) => {
 const res = resultsMap.get(v.id) || { status: "ready", reasons: v.reasons_to_play.slice(0, 2), needs: [] };
 return renderResultCard(v, res, true);
-})
-.join("")}
+}).join("")}
 </div>
 <div id="cv-browse-empty" class="club-card empty-state" hidden>
-<h2>No variants match that filter</h2>
-<p>Try clearing your search or switching back to all families.</p>
-<button type="button" class="btn btn-secondary" id="cv-reset-filters">Reset filters</button>
+<h2>No matches</h2>
+<button type="button" class="btn btn-secondary" id="cv-reset-filters-empty">Reset</button>
 </div>
 <div style="margin-top:18px;text-align:center;">
-<p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:10px;">All ${variants.length} variants verified against 2+ primary sources.</p>
-<button type="button" class="btn btn-secondary" id="cv-browse-top">Back to top ↑</button>
+<button type="button" class="btn btn-secondary" id="cv-browse-top">Top &uarr;</button>
 </div>
 `;
 let activeFam = "all";
@@ -1506,6 +1474,8 @@ if (qp.get("max") === "15") quickOnly = true;
 }
 } catch (_) {}
 const searchEl = root.querySelector("#cv-browse-search");
+const filtersBtn = root.querySelector("#cv-browse-filters-btn");
+const filterPanel = root.querySelector("#cv-browse-filter-panel");
 const playableBtn = root.querySelector("#cv-playable-only");
 const multiBtn = root.querySelector("#cv-multi-only");
 const quickBtn = root.querySelector("#cv-quick-only");
@@ -1514,160 +1484,111 @@ const artBtn = root.querySelector("#cv-art-only");
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
 const wraps = Array.from(root.querySelectorAll(".vcard-wrap"));
+
+if (filtersBtn && filterPanel) {
+  filtersBtn.addEventListener("click", () => {
+    const open = filterPanel.hidden;
+    filterPanel.hidden = !open;
+    filtersBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+}
+
 function applyFilter() {
 const q = (searchEl.value || "").trim().toLowerCase();
 let shown = 0;
 wraps.forEach((wrap) => {
-const famOk = activeFam === "all" || wrap.getAttribute("data-family") === activeFam;
-const gearAttr = wrap.getAttribute("data-gear") || "";
-const gearOk = activeGear === "all" || gearAttr.split(" ").includes(activeGear);
-const playOk = !playableOnly || wrap.getAttribute("data-status") !== "missing";
-const multiOk = !multiOnly || wrap.getAttribute("data-players") === "3p";
-const quickOk = !quickOnly || Number(wrap.getAttribute("data-maxmin") || 999) <= 15;
-const easyOk = !easyOnly || Number(wrap.getAttribute("data-learn") || 5) === 1;
-const textOk = !q || fuzzyMatches(wrap.getAttribute("data-search") || "", q);
-const artOk = !artOnly || wrap.getAttribute("data-has-art") === "1";
-const visible = famOk && gearOk && playOk && multiOk && quickOk && easyOk && artOk && textOk;
-wrap.classList.toggle("is-hidden", !visible);
-if (visible) shown++;
+const fam = wrap.getAttribute("data-family");
+const status = wrap.getAttribute("data-status");
+const gear = wrap.getAttribute("data-gear") || "";
+const playersTag = wrap.getAttribute("data-players") || "2p";
+const learnLvl = Number(wrap.getAttribute("data-learn") || "3");
+const maxMin = Number(wrap.getAttribute("data-maxmin") || "60");
+const hay = wrap.getAttribute("data-search") || "";
+const hasArt = wrap.getAttribute("data-has-art") === "1";
+const okFam = activeFam === "all" || fam === activeFam;
+const okGear = activeGear === "all" || gear.includes(activeGear);
+const okPlay = !playableOnly || status === "ready" || status === "substitute";
+const okMulti = !multiOnly || playersTag === "3p";
+const okQuick = !quickOnly || maxMin <= 15;
+const okEasy = !easyOnly || learnLvl <= 1;
+const okArt = !artOnly || hasArt;
+const okQ = !q || fuzzyMatches(hay, q);
+const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okQ;
+wrap.classList.toggle("is-hidden", !vis);
+if (vis) shown++;
 });
-countEl.textContent = `Showing ${shown} of ${variants.length} variants`;
+countEl.textContent = shown === variants.length ? `${variants.length}` : `${shown} / ${variants.length}`;
 emptyEl.hidden = shown > 0;
+const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly;
+if (filtersBtn) filtersBtn.classList.toggle("has-filters", anyActive);
 }
+
 searchEl.addEventListener("input", applyFilter);
-playableBtn.addEventListener("click", () => {
-playableOnly = !playableOnly;
-playableBtn.setAttribute("aria-pressed", playableOnly ? "true" : "false");
-applyFilter();
-});
-multiBtn.addEventListener("click", () => {
-multiOnly = !multiOnly;
-multiBtn.classList.toggle("is-active", multiOnly);
-multiBtn.setAttribute("aria-pressed", multiOnly ? "true" : "false");
-applyFilter();
-});
-quickBtn.addEventListener("click", () => {
-quickOnly = !quickOnly;
-quickBtn.classList.toggle("is-active", quickOnly);
-quickBtn.setAttribute("aria-pressed", quickOnly ? "true" : "false");
-applyFilter();
-});
-easyBtn.addEventListener("click", () => {
-easyOnly = !easyOnly;
-easyBtn.classList.toggle("is-active", easyOnly);
-easyBtn.setAttribute("aria-pressed", easyOnly ? "true" : "false");
-applyFilter();
-});
-root.querySelectorAll("[data-alpha]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const L = btn.getAttribute("data-alpha");
-const hit = wraps.find((w) => !w.classList.contains("is-hidden") && w.getAttribute("data-letter") === L);
-if (hit && typeof hit.scrollIntoView === "function") hit.scrollIntoView({ behavior: "smooth", block: "start" });
-});
-});
+playableBtn.addEventListener("click", () => { playableOnly = !playableOnly; playableBtn.classList.toggle("is-active", playableOnly); playableBtn.setAttribute("aria-pressed", String(playableOnly)); applyFilter(); });
+multiBtn.addEventListener("click", () => { multiOnly = !multiOnly; multiBtn.classList.toggle("is-active", multiOnly); multiBtn.setAttribute("aria-pressed", String(multiOnly)); applyFilter(); });
+quickBtn.addEventListener("click", () => { quickOnly = !quickOnly; quickBtn.classList.toggle("is-active", quickOnly); quickBtn.setAttribute("aria-pressed", String(quickOnly)); applyFilter(); });
+easyBtn.addEventListener("click", () => { easyOnly = !easyOnly; easyBtn.classList.toggle("is-active", easyOnly); easyBtn.setAttribute("aria-pressed", String(easyOnly)); applyFilter(); });
+if (artBtn) artBtn.addEventListener("click", () => { artOnly = !artOnly; artBtn.classList.toggle("is-active", artOnly); artBtn.setAttribute("aria-pressed", String(artOnly)); applyFilter(); });
+
 root.querySelectorAll("[data-gear-filter]").forEach((btn) => {
 btn.addEventListener("click", () => {
 activeGear = btn.getAttribute("data-gear-filter");
-root.querySelectorAll("[data-gear-filter]").forEach((b) => {
-const on = b === btn;
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
+root.querySelectorAll("[data-gear-filter]").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
 applyFilter();
 });
 });
 root.querySelectorAll("[data-fam-filter]").forEach((btn) => {
 btn.addEventListener("click", () => {
 activeFam = btn.getAttribute("data-fam-filter");
-root.querySelectorAll("[data-fam-filter]").forEach((b) => {
-const on = b === btn;
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
+root.querySelectorAll("[data-fam-filter]").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
 applyFilter();
 });
 });
-root.querySelector("#cv-reset-filters").addEventListener("click", () => {
+
+function resetAllFilters() {
 searchEl.value = "";
-activeFam = "all";
-activeGear = "all";
-playableOnly = false;
-root.querySelectorAll("[data-gear-filter]").forEach((b) => {
-const on = b.getAttribute("data-gear-filter") === "all";
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
-playableBtn.setAttribute("aria-pressed", "false");
-multiOnly = false;
-multiBtn.classList.remove("is-active");
-multiBtn.setAttribute("aria-pressed", "false");
-quickOnly = false;
-quickBtn.classList.remove("is-active");
-quickBtn.setAttribute("aria-pressed", "false");
-easyOnly = false;
-easyBtn.classList.remove("is-active");
-easyBtn.setAttribute("aria-pressed", "false");
-root.querySelectorAll("[data-fam-filter]").forEach((b) => {
-const on = b.getAttribute("data-fam-filter") === "all";
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
+activeFam = "all"; activeGear = "all";
+playableOnly = false; multiOnly = false; quickOnly = false; easyOnly = false; artOnly = false;
+[playableBtn, multiBtn, quickBtn, easyBtn, artBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
+root.querySelectorAll("[data-gear-filter]").forEach((b) => { const on = b.getAttribute("data-gear-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+root.querySelectorAll("[data-fam-filter]").forEach((b) => { const on = b.getAttribute("data-fam-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 applyFilter();
-});
+}
+root.querySelector("#cv-reset-filters").addEventListener("click", resetAllFilters);
+const resetEmpty = root.querySelector("#cv-reset-filters-empty");
+if (resetEmpty) resetEmpty.addEventListener("click", resetAllFilters);
+
 if (activeFam !== "all" || activeGear !== "all" || easyOnly || quickOnly) {
 if (easyOnly) { easyBtn.classList.add("is-active"); easyBtn.setAttribute("aria-pressed", "true"); }
 if (quickOnly) { quickBtn.classList.add("is-active"); quickBtn.setAttribute("aria-pressed", "true"); }
-root.querySelectorAll("[data-fam-filter]").forEach((b) => {
-const on = b.getAttribute("data-fam-filter") === activeFam;
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
-root.querySelectorAll("[data-gear-filter]").forEach((b) => {
-const on = b.getAttribute("data-gear-filter") === activeGear;
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
+root.querySelectorAll("[data-fam-filter]").forEach((b) => { const on = b.getAttribute("data-fam-filter") === activeFam; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+root.querySelectorAll("[data-gear-filter]").forEach((b) => { const on = b.getAttribute("data-gear-filter") === activeGear; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 applyFilter();
-if (artBtn) {
-  artBtn.addEventListener("click", () => {
-    artOnly = !artOnly;
-    artBtn.classList.toggle("is-active", artOnly);
-    artBtn.setAttribute("aria-pressed", artOnly ? "true" : "false");
-    applyFilter();
-  });
 }
+
+const browseListBtn = root.querySelector("#browse-list-btn");
 const browseShelfBtn = root.querySelector("#browse-shelf-btn");
-const browseListEl = root.querySelector("#browse-list") || root.querySelector(".variant-list");
-if (browseShelfBtn && browseListEl) {
-  let savedShelf = false;
-  try { savedShelf = localStorage.getItem("cv_browse_mode") === "shelf"; } catch (_) {}
-  if (savedShelf) {
-    browseListEl.classList.add("is-shelf");
-    browseShelfBtn.setAttribute("aria-pressed", "true");
-    browseShelfBtn.textContent = "List view";
-  }
-  browseShelfBtn.addEventListener("click", () => {
-    const on = !browseListEl.classList.contains("is-shelf");
-    browseListEl.classList.toggle("is-shelf", on);
-    browseShelfBtn.setAttribute("aria-pressed", on ? "true" : "false");
-    browseShelfBtn.textContent = on ? "List view" : "Shelf view";
-    try { localStorage.setItem("cv_browse_mode", on ? "shelf" : "list"); } catch (_) {}
-  });
+const browseListEl = root.querySelector("#cv-browse-list");
+function setBrowseMode(isShelf) {
+  if (!browseListEl) return;
+  browseListEl.classList.toggle("is-shelf", isShelf);
+  if (browseShelfBtn) { browseShelfBtn.classList.toggle("is-active", isShelf); browseShelfBtn.setAttribute("aria-pressed", String(isShelf)); }
+  if (browseListBtn) { browseListBtn.classList.toggle("is-active", !isShelf); browseListBtn.setAttribute("aria-pressed", String(!isShelf)); }
+  try { localStorage.setItem("cv_browse_mode", isShelf ? "shelf" : "list"); } catch (_) {}
 }
+try { if (localStorage.getItem("cv_browse_mode") === "shelf") setBrowseMode(true); } catch (_) {}
+if (browseListBtn) browseListBtn.addEventListener("click", () => setBrowseMode(false));
+if (browseShelfBtn) browseShelfBtn.addEventListener("click", () => setBrowseMode(true));
+
 const browseSortBtn = root.querySelector("#browse-sort-btn");
 if (browseSortBtn && browseListEl) {
-  const modes = [
-    { key: "az", label: "Sort: A–Z" },
-    { key: "playable", label: "Sort: Playable" },
-    { key: "era", label: "Sort: By Era" },
-  ];
+  const modes = [{ key: "az", label: "Sort: A–Z" }, { key: "playable", label: "Sort: Ready" }, { key: "era", label: "Sort: Era" }];
   let mIdx = 0;
   const rankStatus = (s) => (s === "ready" ? 0 : s === "substitute" ? 1 : 2);
   browseSortBtn.addEventListener("click", () => {
     mIdx = (mIdx + 1) % modes.length;
     const mode = modes[mIdx];
     browseSortBtn.textContent = mode.label;
-    browseSortBtn.setAttribute("data-sort", mode.key);
     const items = Array.from(browseListEl.querySelectorAll(".vcard-wrap"));
     items.sort((a, b) => {
       if (mode.key === "playable") {
@@ -1684,6 +1605,7 @@ if (browseSortBtn && browseListEl) {
     browseListEl.appendChild(frag);
   });
 }
+
 const browseSwipeBtn = root.querySelector("#browse-swipe-btn");
 if (browseSwipeBtn) {
   browseSwipeBtn.addEventListener("click", () => {
@@ -1691,139 +1613,112 @@ if (browseSwipeBtn) {
     root.querySelectorAll(".vcard-wrap:not(.is-hidden)").forEach((w) => {
       const id = w.getAttribute("data-wrap-id");
       const v = variantsById.get(id);
-      const r = resMap.get(id);
+      const r = resultsMap.get(id);
       if (v && r) visible.push({ v, res: r });
     });
     if (visible.length) launchSwipe(visible, 0);
   });
 }
-}
+root.querySelectorAll("[data-peek]").forEach((btn) => {
+  btn.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); openShelfPeek(btn.getAttribute("data-peek")); });
+});
+const topBtn = root.querySelector("#cv-browse-top");
+if (topBtn) topBtn.addEventListener("click", () => { if (typeof window.scrollTo === "function") window.scrollTo(0, 0); });
 bindStarButtons(root);
 }
+
 function renderShortlist(root) {
-document.title = "Shortlist — Decide Together";
-const resultsMap = new Map(window.CV.decide(inventory).map((r) => [r.id, r]));
-const starredVariants = Array.from(shortlist)
-.map((id) => variantsById.get(id))
-.filter(Boolean);
-const starredResults = starredVariants.map((v) => resultsMap.get(v.id)).filter(Boolean);
-if (starredVariants.length === 0) {
-root.innerHTML = `
-<span class="eyebrow">Table Shortlist</span>
-<h1>Decide together</h1>
-<section class="club-card empty-state">
-<h2>Your shortlist is empty</h2>
-<p>Tap the star on any variant in the Decider or Catalog to save 2–4 contenders here and pick one together at the table.</p>
-<div class="hero-actions" style="margin-top:14px;">
-<a href="#/decide" class="btn btn-primary btn-block">Open the Decider</a>
-<a href="#/variants" class="btn btn-secondary btn-block">Browse catalog</a>
-</div>
-</section>`;
-return;
+  document.title = "Shortlist — Chess Variants";
+  const resMap = new Map(window.CV.decide(inventory).map((r) => [r.id, r]));
+  const items = Array.from(shortlist).map((id) => ({ v: variantsById.get(id), res: resMap.get(id) })).filter((x) => x.v && x.res);
+  if (!items.length) {
+    root.innerHTML = `
+      <section class="club-card empty-state">
+        <h1>Shortlist</h1>
+        <p style="margin:8px 0 16px;">Heart variants on the deck to compare them here.</p>
+        <div class="home-cta-row">
+          <a href="#/" class="btn btn-primary">Deck</a>
+          <a href="#/variants" class="btn btn-secondary">Browse</a>
+        </div>
+      </section>
+    `;
+    return;
+  }
+  const compareItems = items.slice(0, 3);
+  const maxPlayers = Math.max(...items.map((x) => x.v.equipment.players.max));
+  const maxSets = Math.max(...items.map((x) => x.v.equipment.standard_sets || 0));
+  const maxTokens = Math.max(...items.map((x) => (x.v.equipment.tokens && x.v.equipment.tokens.count) || 0));
+  const maxDice = Math.max(...items.map((x) => x.v.equipment.dice || 0));
+  const boardsNeeded = Array.from(new Set(items.flatMap((x) => (x.v.equipment.boards || []).map((b) => `${b.count > 1 ? b.count + "× " : ""}${b.files}×${b.ranks}`))));
+
+  root.innerHTML = `
+    <div class="detail-calm-bar">
+      <a href="#/" class="icon-btn" aria-label="Back">&larr;</a>
+      <div class="detail-calm-title"><h1>Shortlist (${items.length})</h1></div>
+      <button type="button" class="icon-btn" id="shortlist-clear" aria-label="Clear shortlist" title="Clear">&times;</button>
+    </div>
+    <div class="home-cta-row" style="margin-bottom:14px;">
+      <button type="button" class="btn btn-primary" id="shortlist-swipe-btn">Swipe (${items.length})</button>
+      <button type="button" class="btn btn-secondary" id="shortlist-pick-btn">Pick one</button>
+    </div>
+    <div id="shortlist-spotlight"></div>
+    <div class="variant-list" style="margin-bottom:14px;">
+      ${items.map((x) => renderResultCard(x.v, x.res, false)).join("")}
+    </div>
+    ${compareItems.length >= 2 ? `
+    <details class="calm-details">
+      <summary>Compare (${compareItems.length})</summary>
+      <div class="calm-details-body">
+        <div class="compare-scroll">
+          <table class="compare-table">
+            <thead><tr><th></th>${compareItems.map((x) => `<th>${esc(x.v.name)}</th>`).join("")}</tr></thead>
+            <tbody>
+              <tr><td>Board</td>${compareItems.map((x) => `<td>${esc(shortBoardLabel(x.v))}</td>`).join("")}</tr>
+              <tr><td>Time</td>${compareItems.map((x) => `<td>${x.v.minutes.min}–${x.v.minutes.max}m</td>`).join("")}</tr>
+              <tr><td>Learn</td>${compareItems.map((x) => `<td>${x.v.difficulty.learn}/5</td>`).join("")}</tr>
+              <tr><td>Depth</td>${compareItems.map((x) => `<td>${x.v.difficulty.depth}/5</td>`).join("")}</tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>` : ""}
+    <details class="calm-details">
+      <summary>Bring to game night</summary>
+      <div class="calm-details-body">
+        <ul class="rule-list" style="margin-top:0;">
+          <li><strong>Boards:</strong> ${boardsNeeded.length ? esc(boardsNeeded.join(", ")) : "None"}</li>
+          <li><strong>Sets:</strong> ${maxSets} · <strong>Players:</strong> up to ${maxPlayers}</li>
+          ${maxTokens > 0 ? `<li><strong>Tokens:</strong> ${maxTokens}</li>` : ""}
+          ${maxDice > 0 ? `<li><strong>Dice:</strong> ${maxDice}</li>` : ""}
+        </ul>
+        <div class="share-row">
+          <button type="button" class="btn btn-secondary" id="shortlist-share">Share link</button>
+          <button type="button" class="btn btn-secondary" id="shortlist-copy-txt">Copy list</button>
+        </div>
+      </div>
+    </details>
+  `;
+  const swBtn = root.querySelector("#shortlist-swipe-btn");
+  if (swBtn) swBtn.addEventListener("click", () => launchSwipe(items, 0));
+  const pickBtn = root.querySelector("#shortlist-pick-btn");
+  if (pickBtn) pickBtn.addEventListener("click", () => {
+    const picked = pickRandomFrom(items.map((x) => x.res));
+    const slot = root.querySelector("#shortlist-spotlight");
+    if (picked && slot) slot.innerHTML = renderSpotlightHTML(picked);
+  });
+  const clearBtn = root.querySelector("#shortlist-clear");
+  if (clearBtn) clearBtn.addEventListener("click", () => { shortlist.clear(); saveShortlist(); renderShortlist(root); });
+  const shareBtn = root.querySelector("#shortlist-share");
+  if (shareBtn) shareBtn.addEventListener("click", () => copyShareLink("#/shortlist", shareBtn));
+  const copyTxtBtn = root.querySelector("#shortlist-copy-txt");
+  if (copyTxtBtn) copyTxtBtn.addEventListener("click", () => {
+    const txt = items.map((x) => `${x.v.name} (${shortBoardLabel(x.v)}, ${x.v.minutes.min}–${x.v.minutes.max}m)`).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+    copyTxtBtn.textContent = "Copied";
+  });
+  bindStarButtons(root, () => renderShortlist(root));
 }
-root.innerHTML = `
-<span class="eyebrow">Table Shortlist</span>
-<h1>${starredVariants.length} ${starredVariants.length === 1 ? "Contender" : "Contenders"}</h1>
-<p>Starred picks for tonight's table. Hand the phone around or let us break the tie.</p>
-<div class="club-card">
-<div class="hero-actions">
-<button type="button" class="btn btn-primary btn-block" id="cv-shortlist-pick">Pick one for us</button>
-<button type="button" class="btn btn-secondary btn-block" id="cv-shortlist-share">Share shortlist link</button>
-<button type="button" class="btn btn-secondary btn-block" id="cv-shortlist-copy">Copy shortlist summary</button>
-<button type="button" class="btn btn-secondary btn-block" id="cv-shortlist-clear">Clear shortlist</button>
-</div>
-<div id="shortlist-spotlight-slot"></div>
-</div>
-${(() => {
-const maxSets = Math.max(0, ...starredVariants.map((v) => v.equipment.standard_sets || 0));
-const maxTok = Math.max(0, ...starredVariants.map((v) => (v.equipment.tokens && v.equipment.tokens.count) || 0));
-const maxDice = Math.max(0, ...starredVariants.map((v) => v.equipment.dice || 0));
-const boardSet = Array.from(new Set(starredVariants.flatMap((v) => (v.equipment.boards || []).map((b) => `${b.count > 1 ? b.count + "× " : ""}${b.files}×${b.ranks} ${b.shape}`))));
-const bits = [];
-if (boardSet.length) bits.push(`Boards: ${boardSet.join(", ")}`);
-if (maxSets > 0) bits.push(`Standard sets: ${maxSets}`);
-if (maxTok > 0) bits.push(`Coins/tokens: ${maxTok}`);
-if (maxDice > 0) bits.push(`Dice: ${maxDice}`);
-if (!bits.length) return "";
-return `<section class="club-card"><span class="eyebrow">Game Night Packing List</span><h2 style="margin-bottom:6px;">Bring to the table</h2><p style="margin:0;color:var(--ink-ivory);">${esc(bits.join(" · "))}</p></section>`;
-})()}
-${
-starredVariants.length >= 2
-? `
-<section class="club-card">
-<span class="eyebrow">Side-by-Side Compare</span>
-<h2>Compare top ${Math.min(3, starredVariants.length)} picks</h2>
-<div class="compare-scroll">
-<table class="compare-table">
-<thead>
-<tr>
-<th>Aspect</th>
-${starredVariants.slice(0, 3).map((v) => `<th><a href="#/v/${esc(v.id)}" class="tap-link">${esc(v.name)}</a></th>`).join("")}
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Length</strong></td>
-${starredVariants.slice(0, 3).map((v) => `<td>${v.minutes.min}–${v.minutes.max}m</td>`).join("")}
-</tr>
-<tr>
-<td><strong>Learn / Depth</strong></td>
-${starredVariants.slice(0, 3).map((v) => `<td>${v.difficulty.learn}/5 · ${v.difficulty.depth}/5</td>`).join("")}
-</tr>
-<tr>
-<td><strong>Players</strong></td>
-${starredVariants.slice(0, 3).map((v) => `<td>${v.equipment.players.min === v.equipment.players.max ? v.equipment.players.min : v.equipment.players.min + "–" + v.equipment.players.max}</td>`).join("")}
-</tr>
-<tr>
-<td><strong>Status</strong></td>
-${starredVariants.slice(0, 3).map((v) => {
-const r = resultsMap.get(v.id);
-return `<td>${r ? esc(r.status) : "—"}</td>`;
-}).join("")}
-</tr>
-</tbody>
-</table>
-</div>
-</section>`
-: ""
-}
-<div class="variant-list">
-${starredVariants
-.map((v) => {
-const res = resultsMap.get(v.id) || { status: "ready", reasons: v.reasons_to_play.slice(0, 2), needs: [] };
-return renderResultCard(v, res, false);
-})
-.join("")}
-</div>
-`;
-function triggerShortlistPick() {
-const chosen = pickRandomFrom(starredResults);
-const slot = root.querySelector("#shortlist-spotlight-slot");
-if (chosen && slot) {
-slot.innerHTML = renderSpotlightHTML(chosen);
-const reroll = slot.querySelector("[data-reroll-pick]");
-if (reroll) reroll.addEventListener("click", triggerShortlistPick);
-}
-}
-root.querySelector("#cv-shortlist-pick").addEventListener("click", triggerShortlistPick);
-const slShare = root.querySelector("#cv-shortlist-share");
-if (slShare) slShare.addEventListener("click", () => copyShareLink("/shortlist", slShare));
-const copySlBtn = root.querySelector("#cv-shortlist-copy");
-if (copySlBtn) {
-copySlBtn.addEventListener("click", () => {
-const lines = ["Tonight's Chess Variant Shortlist:"].concat(
-starredVariants.map((v, i) => `${i + 1}. ${v.name} (${v.minutes.min}–${v.minutes.max}m, Learn ${v.difficulty.learn}/5) — ${v.tagline}`)
-);
-copyText(lines.join("\n"), copySlBtn, "Summary copied!");
-});
-}
-root.querySelector("#cv-shortlist-clear").addEventListener("click", () => {
-shortlist.clear();
-saveShortlist();
-renderShortlist(root);
-});
-bindStarButtons(root, () => renderShortlist(root));
-}
+
 function renderPieceCountBarHTML(v) {
 const eq = v.equipment;
 const plc = (v.setup && v.setup.placement) || [];
@@ -1878,301 +1773,173 @@ eq.boards.length === 0
 : eq.boards
 .map((b) => `${b.count > 1 ? b.count + "× " : ""}${b.files}×${b.ranks} ${b.shape} board`)
 .join(", ");
-const badgeClass =
-evalRes && evalRes.status === "ready"
-? "tier-badge--ready"
-: evalRes && evalRes.status === "substitute"
-? "tier-badge--substitute"
-: "tier-badge--missing";
-const badgeLabel =
-evalRes && evalRes.status === "ready"
-? "Ready on your table"
-: evalRes && evalRes.status === "substitute"
-? "Playable with stand-ins"
-: "Needs extra gear";
+const dotClass = evalRes && evalRes.status === "ready" ? "ready-dot--ready" : evalRes && evalRes.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing";
+const pStr = eq.players.min === eq.players.max ? String(eq.players.min) : eq.players.min + "–" + eq.players.max;
+const bShort = shortBoardLabel(v);
 root.innerHTML = `
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
-<a href="#/decide" class="back-link" style="margin:0;">← Back to Decider</a>
-<button type="button" class="star-btn star-btn-inline" data-star="${esc(v.id)}" aria-pressed="${starred ? "true" : "false"}">
-${starSVG(starred)} <span>${starred ? "Shortlisted" : "Shortlist"}</span>
-</button>
+<div class="detail-calm-bar">
+  <a href="#/variants" class="icon-btn" aria-label="Back">&larr;</a>
+  <div class="detail-calm-title">
+    <span class="ready-dot ${dotClass}" aria-hidden="true"></span>
+    <h1>${esc(v.name)}</h1>
+  </div>
+  <a href="#/play/${esc(v.id)}" class="btn btn-primary" style="min-height:44px;padding:0 14px;font-size:0.9rem;">Play</a>
+  <button type="button" class="icon-btn" data-star="${esc(v.id)}" aria-pressed="${starred ? "true" : "false"}" aria-label="${starred ? "Remove from shortlist" : "Add to shortlist"}">
+    ${starSVG(starred)}
+  </button>
 </div>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-<span class="eyebrow" style="margin:0;">${esc(formatFamily(v.family))}</span>
-${evalRes ? `<span class="tier-badge ${badgeClass}">${badgeLabel}</span>` : ""}
+
+<div class="detail-board-first" id="cv-board-frame">
+  ${window.CVBoard.renderBoardSVG(v)}
 </div>
-<div class="detail-title-row">
-  ${v.art && v.art.cover ? `<img src="${esc(v.art.cover)}" alt="${esc(v.name)} box art" class="detail-cover-thumb" width="66" height="88" loading="lazy">` : ""}
-  <div style="flex:1;min-width:0;"><h1>${esc(v.name)}</h1></div>
-</div>
-${
-v.aka && v.aka.length
-? `<p style="font-size:0.9rem;color:var(--ink-muted);margin:4px 0 8px;">Also known as: ${esc(v.aka.join(", "))}</p>`
-: ""
-}
-<p style="font-size:1.06rem;color:var(--ink-ivory);margin-top:6px;">${esc(v.tagline)}</p>
-<div class="meta-pills">
-<span class="meta-pill">${eq.players.min === eq.players.max ? eq.players.min : eq.players.min + "–" + eq.players.max} players</span>
-<span class="meta-pill">${v.minutes.min}–${v.minutes.max} min</span>
-<span class="meta-pill">${formatDifficulty(v.difficulty)}</span>
-<span class="meta-pill">${esc(boardsDesc)}</span>
-${v.status === "verified" ? `<span class="meta-pill" style="border-color:var(--brass);color:var(--brass-hi);">Verified · ${(v.sources || []).length} sources</span>` : ""}
-</div>
-<nav class="jump-bar" aria-label="Jump to section">
-<button type="button" class="jump-pill" data-jump="sec-setup">Setup</button>
-<button type="button" class="jump-pill" data-jump="sec-teach">60s Rules</button>
-<button type="button" class="jump-pill" data-jump="sec-equip">Equipment</button>
-<button type="button" class="jump-pill" data-jump="sec-rules">Full Rules</button>
-${v.rules.mistakes && v.rules.mistakes.length ? `<button type="button" class="jump-pill" data-jump="sec-mistakes">Mistakes</button>` : ""}
-</nav>
-<section class="club-card" id="sec-setup">
-<span class="eyebrow">Starting Position</span>
-<div class="board-toolbar">
-<h2 style="margin:0;">Set up the board</h2>
-${eq.boards.length > 0 ? `<div class="board-tool-group">
-  <button type="button" class="chip" id="cv-diff-board" aria-pressed="false">Diff vs chess</button>
-  <button type="button" class="chip" id="cv-watch-setup">Watch setup</button>
-  <button type="button" class="chip" id="cv-watch-speed" aria-pressed="false" aria-label="Toggle slow setup speed for teaching">1×</button>
-  <button type="button" class="chip" id="cv-step-mode" aria-pressed="false">Step mode</button>
-  <button type="button" class="chip" id="cv-3d-board" aria-pressed="false">3D</button>
-  <button type="button" class="chip" id="cv-flip-board" aria-pressed="false">Flip</button>
-  ${v.setup && v.setup.notation && v.setup.notation.value ? `<button type="button" class="chip" id="cv-copy-fen">Copy ${esc((v.setup.notation.type || "FEN").toUpperCase())}</button>` : ""}
+<div id="cv-piece-inspector"></div>
+
+${eq.boards.length > 0 ? `
+<div class="detail-tool-strip" role="group" aria-label="Board tools">
+  <button type="button" class="detail-tool-btn" id="cv-diff-board" aria-pressed="false">Diff</button>
+  <button type="button" class="detail-tool-btn" id="cv-watch-setup">Watch</button>
+  <button type="button" class="detail-tool-btn" id="cv-step-mode" aria-pressed="false">Steps</button>
+  <button type="button" class="detail-tool-btn" id="cv-3d-board" aria-pressed="false">3D</button>
+  <button type="button" class="detail-tool-btn" id="cv-flip-board" aria-pressed="false">Flip</button>
 </div>` : ""}
-</div>
+
 <div class="diff-legend" id="cv-diff-legend" hidden>
-  <span><i class="dl-swatch dl-ring"></i> New / moved piece</span>
-  <span><i class="dl-swatch dl-dash"></i> Missing from chess</span>
-  <span><i class="dl-swatch dl-arrow"></i> Shifted square</span>
-  <span><i class="dl-swatch dl-extra"></i> Extra ranks/files</span>
+  <span><i class="dl-swatch dl-ring"></i> Changed</span>
+  <span><i class="dl-swatch dl-dash"></i> Removed</span>
+  <span><i class="dl-swatch dl-arrow"></i> Moved</span>
+  <span><i class="dl-swatch dl-extra"></i> Extra</span>
 </div>
 <div class="step-mode-bar" id="cv-step-bar" hidden>
   <div class="step-mode-readout" id="cv-step-readout"></div>
   <div class="step-mode-btns">
     <button type="button" class="btn btn-secondary" id="cv-step-prev">&larr; Back</button>
-    <button type="button" class="btn btn-primary" id="cv-step-next">Next rank &rarr;</button>
+    <button type="button" class="btn btn-primary" id="cv-step-next">Next &rarr;</button>
   </div>
 </div>
-${
-v.id === "chess960"
-? `
+
+<div class="cv-stat-row" aria-label="Quick facts">
+  <div class="cv-stats-group">
+    <span class="cv-stat" title="Players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="8" r="2.5"/><path d="M17 14a4 4 0 0 1 4 4v2"/></svg>${esc(pStr)}</span>
+    <span class="cv-stat" title="Board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>${esc(bShort)}</span>
+    <span class="cv-stat" title="Duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${v.minutes.min}–${v.minutes.max}m</span>
+  </div>
+  ${renderFingerprintSVG(v, 46, false)}
+</div>
+
+${v.id === "chess960" ? `
 <div class="c960-bar" id="c960-controls">
-<div style="flex:1;min-width:140px;">
-<span class="eyebrow" style="margin:0;">Scharnagl Position</span>
-<div class="c960-num" id="c960-sp-label">#760</div>
-</div>
-<button type="button" class="btn btn-primary" id="c960-random" style="min-height:44px;padding:8px 14px;">Shuffle new start</button>
-<button type="button" class="btn btn-secondary" id="c960-518" style="min-height:44px;padding:8px 12px;">#518</button>
-<div class="c960-readout" id="c960-readout" aria-label="Back rank piece order"></div>
-</div>`
-: v.id === "transcendental-chess"
-? `
+  <div style="flex:1;min-width:120px;"><div class="c960-num" id="c960-sp-label">#760</div></div>
+  <button type="button" class="btn btn-primary" id="c960-random" style="min-height:44px;padding:8px 14px;">Shuffle</button>
+  <button type="button" class="btn btn-secondary" id="c960-518" style="min-height:44px;padding:8px 12px;">#518</button>
+  <div class="c960-readout" id="c960-readout" aria-label="Back rank piece order"></div>
+</div>` : v.id === "transcendental-chess" ? `
 <div class="c960-bar" id="tc-controls">
-<div style="flex:1;min-width:140px;">
-<span class="eyebrow" style="margin:0;">Independent Back Ranks</span>
-<div class="c960-num" style="font-size:1.05rem;">Non-Mirrored Shuffle</div>
-</div>
-<button type="button" class="btn btn-primary" id="tc-random" style="min-height:44px;padding:8px 14px;">Shuffle both sides</button>
-<div class="c960-readout" id="tc-readout-b" aria-label="Black back rank"></div>
-<div class="c960-readout" id="tc-readout-w" aria-label="White back rank"></div>
-</div>`
-: v.setup.randomized
-? `<p style="font-size:0.9rem;color:var(--brass-hi);">Example randomized layout shown below.</p>`
-: ""
-}
-${renderPieceCountBarHTML(v)}
-<div class="board-frame" id="cv-board-frame">
-${window.CVBoard.renderBoardSVG(v)}
-</div>
-${eq.boards.length > 0 && v.setup.placement && v.setup.placement.length ? `<p class="piece-inspector-hint">Tap any piece on the diagram to inspect how it moves.</p><div id="cv-piece-inspector"></div>` : ""}
-${
-v.rules.pieces && v.rules.pieces.length
-? `
-<h3 style="margin-top:14px;">Special Pieces Legend</h3>
-<div class="fairy-legend">
-${v.rules.pieces
-.map(
-(p) => `
-<div class="fairy-row">
-<div class="fairy-icon">${(() => {
-  const fm = (eq.fairy || []).find((x) => x.code === p.code);
-  return fm && fm.art ? `<img src="${esc(fm.art)}" alt="${esc(p.name)}" class="fairy-thumb-img" width="42" height="42" loading="lazy">` : window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 32);
-})()}</div>
-<div>
-<strong>${esc(p.name)}</strong>
-<p style="margin:2px 0 0;font-size:0.9rem;">${esc(p.moves)}</p>
-</div>
-</div>`
-)
-.join("")}
-</div>`
-: ""
-}
-<div class="setup-progress-row"><h3 style="margin:0;">Interactive setup checklist</h3><span class="setup-progress-badge" id="cv-setup-progress" aria-live="polite">0 of ${v.setup.steps.length} placed</span></div>
-<p style="font-size:0.86rem;margin-bottom:6px;">Tap each step as you place pieces on the table.</p>
-<ul class="setup-checklist">
-${v.setup.steps
-.map(
-(s, idx) => `
-<li>
-<button type="button" class="setup-step-btn" data-setup-step="${idx}" aria-pressed="false">
-<span class="setup-check-box" aria-hidden="true"></span>
-<span class="setup-step-text">${esc(s)}</span>
-</button>
-</li>`
-)
-.join("")}
-</ul>
-</section>
+  <div style="flex:1;min-width:120px;"><div class="c960-num" style="font-size:1rem;">Shuffle</div></div>
+  <button type="button" class="btn btn-primary" id="tc-random" style="min-height:44px;padding:8px 14px;">Roll</button>
+  <div class="c960-readout" id="tc-readout-b" aria-label="Black back rank"></div>
+  <div class="c960-readout" id="tc-readout-w" aria-label="White back rank"></div>
+</div>` : ""}
 
 ${v.demo && v.demo.steps && v.demo.steps.length ? `
 <section class="club-card demo-card" id="sec-demo">
   <div class="demo-head">
-    <div>
-      <span class="eyebrow">Rule in Motion</span>
-      <h2 style="margin:0;">Watch the signature rule</h2>
-    </div>
+    <h2 style="margin:0;">Rule in motion</h2>
     <button type="button" class="chip" id="cv-demo-toggle" aria-pressed="true">Pause</button>
   </div>
-  <p class="demo-caption">${esc(v.demo.caption)}</p>
   <div class="board-frame" id="cv-demo-board"></div>
   <div class="demo-step-note" id="cv-demo-note" aria-live="polite"></div>
   <div class="demo-controls">
-    <button type="button" class="tree-ctrl-btn" id="cv-demo-prev" aria-label="Previous demo step">&larr;</button>
-    <div class="demo-dots" id="cv-demo-dots">
-      ${v.demo.steps.map((_, i) => `<button type="button" class="demo-dot" data-dstep="${i}" aria-label="Demo step ${i + 1}"></button>`).join("")}
-    </div>
-    <button type="button" class="tree-ctrl-btn" id="cv-demo-next" aria-label="Next demo step">&rarr;</button>
+    <button type="button" class="tree-ctrl-btn" id="cv-demo-prev" aria-label="Previous step">&larr;</button>
+    <div class="demo-dots" id="cv-demo-dots">${v.demo.steps.map((_, i) => `<button type="button" class="demo-dot" data-dstep="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
+    <button type="button" class="tree-ctrl-btn" id="cv-demo-next" aria-label="Next step">&rarr;</button>
   </div>
 </section>` : ""}
-<section class="club-card fp-detail-card">
-  <div class="fp-detail-row">
-    ${renderFingerprintSVG(v, 128, true)}
-    <div class="fp-detail-text">
-      <span class="eyebrow">Variant Fingerprint</span>
-      <h3 style="margin-bottom:4px;">Table Vibe Profile</h3>
-      <p style="margin:0;font-size:0.88rem;">Chaos ${((v.traits && v.traits.chaos) || 3)}/5 · Luck ${((v.traits && v.traits.luck) || 1)}/5 · Depth ${v.difficulty.depth}/5 · Learn ${v.difficulty.learn}/5 · ${v.minutes.min}–${v.minutes.max} min</p>
-    </div>
-  </div>
-</section>
 
 <section class="teach-card" id="sec-teach">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-<h2 style="margin:0;">Teach it in 60 seconds</h2>
-<button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy rules</button>
-</div>
-<p style="color:var(--ink-ivory);margin-bottom:10px;">${esc(v.rules.summary)}</p>
-<ul class="rule-list" style="color:var(--ink-ivory);">
-${v.rules.changes.map((c) => `<li>${esc(c)}</li>`).join("")}
-</ul>
-${v.rules.win && v.rules.win.length ? `<div class="vcard-needs" style="margin-top:12px;"><strong>To win:</strong> ${esc(v.rules.win[0])}</div>` : ""}
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+    <h2 style="margin:0;">Teach in 60 seconds</h2>
+    <button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy</button>
+  </div>
+  <ul class="rule-list" style="color:var(--ink-ivory);margin-top:0;">
+    ${v.rules.changes.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}
+  </ul>
+  ${v.rules.win && v.rules.win.length ? `<div class="vcard-needs" style="margin-top:10px;"><strong>Win:</strong> ${esc(v.rules.win[0])}</div>` : ""}
 </section>
+
+${v.rules.pieces && v.rules.pieces.length ? `
+<details class="calm-details">
+  <summary>Special pieces (${v.rules.pieces.length})</summary>
+  <div class="calm-details-body">
+    <div class="fairy-legend" style="margin-top:0;">
+      ${v.rules.pieces.map((p) => `
+      <div class="fairy-row">
+        <div class="fairy-icon">${(() => {
+          const fm = (eq.fairy || []).find((x) => x.code === p.code);
+          return fm && fm.art ? `<img src="${esc(fm.art)}" alt="${esc(p.name)}" class="fairy-thumb-img" width="42" height="42" loading="lazy">` : window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 32);
+        })()}</div>
+        <div><strong>${esc(p.name)}</strong><p style="margin:2px 0 0;font-size:0.9rem;">${esc(p.moves)}</p></div>
+      </div>`).join("")}
+    </div>
+  </div>
+</details>` : ""}
+
+<details class="calm-details" id="sec-setup">
+  <summary>Setup steps (${v.setup.steps.length})</summary>
+  <div class="calm-details-body">
+    ${renderPieceCountBarHTML(v)}
+    <div class="setup-progress-row" style="margin-top:8px;"><span class="setup-progress-badge" id="cv-setup-progress" aria-live="polite">0 of ${v.setup.steps.length} placed</span></div>
+    <ul class="setup-checklist">
+      ${v.setup.steps.map((s, idx) => `<li><button type="button" class="setup-step-btn" data-setup-step="${idx}" aria-pressed="false"><span class="setup-check-box" aria-hidden="true"></span><span class="setup-step-text">${esc(s)}</span></button></li>`).join("")}
+    </ul>
+  </div>
+</details>
+
+<details class="calm-details" id="sec-equip">
+  <summary>Equipment &amp; stand-ins</summary>
+  <div class="calm-details-body">
+    ${renderRegionalAdapterHTML(v)}
+    ${evalRes ? `<div class="table-plan ${evalRes.status === "substitute" ? "table-plan--sub" : evalRes.status === "missing" ? "table-plan--miss" : ""}"><h3>${evalRes.status === "ready" ? "Ready on your table" : evalRes.status === "substitute" ? "Playable with stand-ins" : "Missing gear"}</h3>${evalRes.needs && evalRes.needs.length ? `<ul class="rule-list" style="margin:4px 0 0;color:var(--ink-ivory);">${evalRes.needs.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>` : ""}
+    <ul class="rule-list">
+      <li><strong>Board:</strong> ${esc(boardsDesc)}</li>
+      <li><strong>Sets:</strong> ${eq.standard_sets === 0 ? "None" : eq.standard_sets}</li>
+      ${eq.tokens && eq.tokens.count > 0 ? `<li><strong>Tokens (${eq.tokens.count}):</strong> ${esc(eq.tokens.what)}</li>` : ""}
+      ${eq.dice > 0 ? `<li><strong>Dice:</strong> ${eq.dice}</li>` : ""}
+      ${eq.clock ? `<li><strong>Clock:</strong> Required</li>` : ""}
+      ${eq.other && eq.other.length ? `<li><strong>Other:</strong> ${esc(eq.other.join("; "))}</li>` : ""}
+    </ul>
+    ${eq.alt_boards && eq.alt_boards.length ? `<p style="margin-top:10px;"><strong>Alt boards:</strong> ${eq.alt_boards.map((ab) => `${ab.files}×${ab.ranks} (${ab.how})`).join("; ")}</p>` : ""}
+    ${eq.fairy && eq.fairy.length ? `<div style="margin-top:10px;"><strong>Stand-ins:</strong><ul class="rule-list">${eq.fairy.map((f) => `<li><strong>${esc(f.name)}:</strong> ${esc((f.substitutes || []).join(", "))}</li>`).join("")}</ul></div>` : ""}
+    <div style="margin-top:10px;"><button type="button" class="chip" id="cv-copy-gear">Copy gear plan</button></div>
+  </div>
+</details>
+
+<details class="calm-details" id="sec-rules">
+  <summary>Full rules &amp; mistakes</summary>
+  <div class="calm-details-body">
+    <p style="color:var(--ink-ivory);">${esc(v.rules.summary)}</p>
+    <h3 style="color:var(--brass-hi);margin:10px 0 6px;">How to win</h3>
+    <ul class="rule-list" style="margin-bottom:12px;">${v.rules.win.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+    ${v.rules.details.length >= 4 ? `<input type="search" id="cv-rules-filter" class="search-box" placeholder="Search rules…" aria-label="Filter rules details" style="margin:8px 0;">` : ""}
+    <div id="cv-rules-details-list">${v.rules.details.map((d) => `<div class="detail-item"><h3>${esc(d.title)}</h3><p style="margin:0;">${esc(d.text)}</p></div>`).join("")}</div>
+    ${v.rules.mistakes && v.rules.mistakes.length ? `<div class="brass-rule"></div><h3 style="color:#f2c872;margin-bottom:6px;">Common mistakes</h3><ul class="rule-list">${v.rules.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    <div class="brass-rule"></div>
+    <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">Sources: ${v.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(" · ")}</p>
+  </div>
+</details>
+
+<details class="calm-details">
+  <summary>Story &amp; lineage</summary>
+  <div class="calm-details-body">
+    <p style="font-size:0.88rem;color:var(--brass-hi);">${v.creator ? esc(v.creator) : "Traditional"}${v.year ? ` · ${v.year}` : ""}${v.origin ? ` · ${esc(v.origin)}` : ""}</p>
+    <p>${esc(v.why_created)}</p>
+    <p>${esc(v.sets_apart)}</p>
+    ${renderLineageStripHTML(v)}
+  </div>
+</details>
+
 ${renderSeatCardHTML(v)}
 ${renderDiceKeyHTML(v)}
-${v.id === "three-check" ? `<div class="tally-strip"><strong>Three-Check Tally Key:</strong> Keep 3 coins beside each player. Slide 1 coin forward after every check delivered — <strong>Check 1 → Check 2 → Check 3 = Instant Win!</strong></div>` : v.id === "chaturaji" ? `<div class="tally-strip"><strong>Chaturaji Capture Points:</strong> Pawn <strong>1</strong> · Boat <strong>2</strong> · Horse <strong>3</strong> · Elephant <strong>4</strong> · Raja <strong>5</strong> · All 3 Enemy Rajas <strong>+54 Bonus</strong>.</div>` : ""}
-${v.family === "asymmetric" ? `<div class="asym-banner"><strong>Two-Game Match Tip:</strong> Because the armies or rules are asymmetric, play a two-game mini-match swapping White and Black so both players try each side.</div>` : ""}
-
-<section class="club-card" id="sec-equip">
-<span class="eyebrow">Equipment &amp; Stand-Ins</span>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><h2 style="margin:0;">What you need on the table</h2><button type="button" class="chip" id="cv-copy-gear" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy gear plan</button></div>
-${renderRegionalAdapterHTML(v)}
-${
-evalRes
-? `
-<div class="table-plan ${
-evalRes.status === "substitute" ? "table-plan--sub" : evalRes.status === "missing" ? "table-plan--miss" : ""
-}">
-<h3>Your Table Plan: ${
-evalRes.status === "ready"
-? "Ready to set up right now"
-: evalRes.status === "substitute"
-? "Playable now with stand-ins"
-: "Missing equipment on your current table"
-}</h3>
-${
-evalRes.needs && evalRes.needs.length
-? `<ul class="rule-list" style="margin:4px 0 0;color:var(--ink-ivory);">${evalRes.needs
-.map((n) => `<li>${esc(n)}</li>`)
-.join("")}</ul>`
-: `<p style="margin:0;font-size:0.92rem;color:var(--ink-ivory);">${esc(
-(evalRes.reasons && evalRes.reasons[0]) || "Everything required is already on your table."
-)}</p>`
-}
-</div>`
-: ""
-}
-<ul class="rule-list">
-<li><strong>Board:</strong> ${esc(boardsDesc)}</li>
-<li><strong>Standard sets:</strong> ${eq.standard_sets === 0 ? "None required" : eq.standard_sets}</li>
-${eq.tokens && eq.tokens.count > 0 ? `<li><strong>Tokens / markers (${eq.tokens.count}):</strong> ${esc(eq.tokens.what)}</li>` : ""}
-${eq.dice > 0 ? `<li><strong>Dice:</strong> ${eq.dice}</li>` : ""}
-${eq.clock ? `<li><strong>Clock:</strong> Required</li>` : ""}
-${eq.other && eq.other.length ? `<li><strong>Other:</strong> ${esc(eq.other.join("; "))}</li>` : ""}
-</ul>
-${
-eq.alt_boards && eq.alt_boards.length
-? `<p style="margin-top:10px;"><strong>Alternative boards:</strong> ${eq.alt_boards
-.map((ab) => `${ab.files}×${ab.ranks} (${ab.how})`)
-.join("; ")}</p>`
-: ""
-}
-${
-eq.fairy && eq.fairy.length
-? `<div style="margin-top:10px;"><strong>Piece stand-ins:</strong><ul class="rule-list">${eq.fairy
-.map((f) => `<li><strong>${esc(f.name)}:</strong> ${esc((f.substitutes || []).join(", "))}</li>`)
-.join("")}</ul></div>`
-: ""
-}
-${eq.notes ? `<p style="margin-top:10px;font-size:0.92rem;">${esc(eq.notes)}</p>` : ""}
-</section>
-<section class="club-card" id="sec-rules">
-<span class="eyebrow">Complete Rules</span>
-<h2>How to win &amp; settle arguments</h2>
-<h3 style="color:var(--brass-hi);margin-bottom:6px;">Victory conditions</h3>
-<ul class="rule-list" style="margin-bottom:14px;">
-${v.rules.win.map((w) => `<li>${esc(w)}</li>`).join("")}
-</ul>
-${v.rules.details.length >= 4 ? `<input type="search" id="cv-rules-filter" class="search-box" placeholder="Settle a rule (e.g. castle, promote, stalemate, drop)..." aria-label="Filter rules details" style="margin:10px 0 8px;">` : ""}
-<div id="cv-rules-details-list">${v.rules.details
-.map(
-(d) => `
-<div class="detail-item">
-<h3>${esc(d.title)}</h3>
-<p style="margin:0;">${esc(d.text)}</p>
-</div>`
-)
-.join("")}</div>
-${
-v.rules.mistakes && v.rules.mistakes.length
-? `
-<div class="brass-rule"></div>
-<h3 style="color:#f2c872;margin-bottom:6px;">Common first-game mistakes</h3>
-<ul class="rule-list">
-${v.rules.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}
-</ul>`
-: ""
-}
-</section>
-<section class="club-card club-card--walnut">
-<span class="eyebrow">The Story</span>
-<h2>Why it exists &amp; what sets it apart</h2>
-<p style="font-size:0.88rem;color:var(--brass-hi);">
-${v.creator ? esc(v.creator) : "Traditional / Collective"}${v.year ? ` · ${v.year}` : ""}${v.origin ? ` · ${esc(v.origin)}` : ""}
-</p>
-<p>${esc(v.why_created)}</p>
-<p style="margin-bottom:0;">${esc(v.sets_apart)}</p>
-<div class="brass-rule"></div>
-<h3 style="margin-bottom:4px;">Verified Sources</h3>
-<ul class="source-list">
-${v.sources
-.map(
-(s) =>
-`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`
-)
-.join("")}
-</ul>
-</section>
-<div style="margin:16px 0;"><button type="button" class="btn btn-secondary btn-block" id="cv-print-variant">Print this variant's rules sheet</button></div>
-${renderLineageStripHTML(v)}
+<div style="margin:12px 0;"><button type="button" class="btn btn-secondary btn-block" id="cv-print-variant">Print rules</button></div>
 ${renderRelatedVariantsHTML(v)}
 `;
 bindStarButtons(root);
@@ -2703,19 +2470,19 @@ if (printBtn) printBtn.addEventListener("click", () => { if (typeof window.print
 paint();
 }
 function renderNotFound(root, badHash) {
-document.title = "Page Not Found — Chess Variants";
+document.title = "Not Found — Chess Variants";
 root.innerHTML = `
 <section class="club-card empty-state">
-<span class="eyebrow">Off the Board</span>
-<h1>We couldn't find that square.</h1>
-<p style="margin:10px 0 18px;">No variant or view matched <code>${esc(badHash || window.location.hash)}</code>.</p>
-<div class="hero-actions">
-<a href="#/decide" class="btn btn-primary btn-block">Open the Decider</a>
-<a href="#/variants" class="btn btn-secondary btn-block">Browse all variants</a>
-</div>
+  <h1>Off the board</h1>
+  <p style="margin:8px 0 18px;">Nothing on that square.</p>
+  <div class="home-cta-row">
+    <a href="#/" class="btn btn-primary">Home</a>
+    <a href="#/variants" class="btn btn-secondary">Browse</a>
+  </div>
 </section>
 `;
 }
+
 let fullVariantsLoaded = false;
 let fullVariantsPromise = null;
 function expandCompactPlacement(list) {
@@ -2904,6 +2671,19 @@ document.head.appendChild(s);
 });
 return boardLoadPromise;
 }
+let playLoadPromise = null;
+function ensurePlayLoaded() {
+  if (window.CVPlay) return Promise.resolve();
+  if (playLoadPromise) return playLoadPromise;
+  playLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/play.js";
+    s.onload = () => resolve();
+    s.onerror = () => { playLoadPromise = null; reject(new Error("Failed to load js/play.js")); };
+    document.head.appendChild(s);
+  });
+  return playLoadPromise;
+}
 function renderCurrentRoute() {
 const root = document.getElementById("app-root");
 if (!root) return;
@@ -2918,7 +2698,7 @@ return;
 applyHashQueryParams();
 const route = getRoute();
 updateNavActive(route.view);
-const needsFull = route.view === "variant" || route.view === "pieces" || route.view === "print";
+const needsFull = route.view === "variant" || route.view === "pieces" || route.view === "print" || route.view === "play";
 if (needsFull && !fullVariantsLoaded) {
 root.innerHTML = `<section class="club-card"><p>Loading full rules…</p></section>`;
 ensureFullVariantsLoaded().then(() => renderCurrentRoute()).catch(() => {
@@ -2926,7 +2706,7 @@ root.innerHTML = `<section class="club-card"><h1>Could not load full rules</h1><
 });
 return;
 }
-const needsBoard = route.view === "variant" || route.view === "pieces" || route.view === "print";
+const needsBoard = route.view === "variant" || route.view === "pieces" || route.view === "print" || route.view === "play";
 if (needsBoard && !window.CVBoard) {
 root.innerHTML = `<section class="club-card"><p>Drawing the board…</p></section>`;
 ensureBoardLoaded().then(() => renderCurrentRoute()).catch(() => {
@@ -2968,6 +2748,20 @@ else if (route.view === "lab-exp" && route.name === "camera") {
   window.CVCameraLab.renderCameraLab(root, variants);
 }
 else if (route.view === "print") renderPrintBoards(root);
+else if (route.view === "play") {
+  if (!window.CVPlay) {
+    root.innerHTML = `<section class="club-card"><p>Setting up board…</p></section>`;
+    ensurePlayLoaded().then(() => renderCurrentRoute()).catch(() => {
+      root.innerHTML = `<section class="club-card"><h1>Play unavailable</h1><a href="#/" class="btn btn-primary">Home</a></section>`;
+    });
+    return;
+  }
+  const pv = route.id ? variantsById.get(route.id) : null;
+  window.CVPlay.renderPlayView(root, pv, variants, {
+    openSheet: openBottomSheet,
+    ensureBoard3D: ensureBoard3DLoaded
+  });
+}
 else if (route.view === "variant") renderVariantDetail(root, route.id);
 else renderNotFound(root, route.raw);
 window.scrollTo(0, 0);

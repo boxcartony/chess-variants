@@ -1066,3 +1066,206 @@ Checked in Step 7:
 
 Could not check:
 - Headless Chromium and live mobile camera `getUserMedia` remain unavailable in this sandbox VM.
+
+---
+
+Round M07-r01: H13 Fix, CALM Visual-First Overhaul (Moonshot #1) & 6 New Box Covers
+
+Built:
+- **Fixed H13 (Front-of-House Cleanliness)**: removed the `#/lab` link and "Moonshot Lab" label from `#/`, and removed the "Moonshot #3 · Merged Gallery" eyebrow from `#/pieces`. Verified zero workshop words and zero `#/lab` links across all front-of-house routes.
+- **Moonshot #1 — CALM: Show, Don't Tell**:
+  - Shrunk global chrome (`index.html`, `css/site.css`): header reduced to logo mark + title + icon-only Shortlist & Theme buttons (2 visible words); bottom nav reduced from 5 tabs to 4 (`Home`, `Table`, `Browse`, `Tree`).
+  - Established the fixed 6-component kit CSS (board, variant card, button, bottom sheet, segmented control, stat) plus glowing status dots replacing wordy tier pills.
+  - **Variant Detail (`#/v/<id>`)**: reordered so the full-width starting board is FIRST above the fold, followed by a compact 5-button toolbar (`Diff`, `Watch`, `Steps`, `3D`, `Flip`) and a single 3-stat icon row + fingerprint SVG; moved Setup Steps, Equipment & Stand-ins, Full Rules & Mistakes (with quiet `Sources` line inside), and Story & Lineage into clean collapsible `<details>` sections.
+  - **Home (`#/`)**: replaced the text-heavy hero, 3 stat tiles, and 2 chip cards with a visual-first featured board showcase, ready count, and `Your table` + `Swipe` buttons.
+  - **Decider (`#/decide`)**: replaced top pills with a `Table | List` segmented control + collapsible `Filters` panel, and tightened `tabletop.js` to a compact 4×2 visual gear tray (`81 ready`).
+  - **Browse (`#/variants`)**: retired the eyebrow, subtitle, and 20 inline filter pills into a collapsible `Filters` panel alongside a `List | Shelf` segmented control and `Swipe` icon button; fixed a pre-existing bug where Shelf/Sort/Swipe bindings were nested inside an `if` block; kept all 132 `data-cv="variant-card"` elements in the DOM.
+  - **Evolution Tree (`#/tree`)**: replaced the bulky top chrome with a floating bar (`Filters`, Search icon, `+`/`−`/`Fit`) and full-height SVG canvas.
+  - **Fairy Pieces (`#/pieces`)** & **Not Found**: cut explanatory subtitles and extra card labels for calm first-screen density.
+
+Polished (Edit Pass):
+- Ran the CALM edit pass across `#/`, `#/decide`, `#/variants`, `#/v/<id>`, `#/tree`, `#/pieces`, and `#/unknown`, cutting >60% of first-screen words, replacing badge/meta pill soup with glowing status dots and icon stats, and moving secondary filters/rules one tap away.
+- Bumped offline service worker cache to `cv-afterhours-m07-r01`.
+
+Content:
+- Generated 6 new after-hours matte box-art covers converted to WebP (< 55 KB each): `pawns-game`, `microchess`, `legan-chess`, `sittuyin`, `dunsanys-chess`, `senterej` (52/132 covers now).
+- Re-verified 3 variants against 2+ web sources (`pawns-game`, `microchess`, `legan-chess`), updated `verified.round = "M07-r01"`, and synced `data/index.json`.
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all placements & fairy codes valid, all lineage parent IDs valid, all 52 cover & 8 fairy piece WebP files present and under 300 KB, total site 3.73 MB (< 60 MB).
+- `node --check` passed on all modified JS files (`app.js`, `tree.js`, `tabletop.js`, `pieces-atlas.js`).
+- `window.CV.decide` passed all 3 Section-5 facts (0 failures across 132 variants).
+- Full Node.js DOM route simulation executed `decider.js`, `board.js`, `tabletop.js`, `pieces-atlas.js`, `tree.js`, and `app.js` across all 11 routes (`#/`, `#/decide`, `#/variants`, `#/v/chess960`, `#/v/benedict-chess`, `#/v/whale-shogi`, `#/tree`, `#/pieces`, `#/play/chess960`, `#/nope-xyz`, `#/lab`): 0 JS exceptions, 0 workshop words and 0 `#/lab` links on front-of-house routes, all required `data-cv` hooks and 132 variant cards verified.
+
+Could not check:
+- Headless Chromium in this sandbox VM blocks local HTTP (`127.0.0.1` / `localhost`) via browser policy and times out on `file://`, so live pixel layout/overflow and computed first-screen bounding-box word counts could not be measured in Chromium here.
+
+---
+
+Round M07-r02: Swipe Deck Front Door (Moonshot #2), Shortlist Edit Pass & 6 New Box Covers
+
+Built:
+- **Moonshot #2 — Swipe Deck Becomes the Front Door (`#/`)**:
+  - Rebuilt `js/swipe.js` with a shared FLIP piece-morphing board renderer (`renderMorphBoard`) and embedded `mountHomeDeck` so `#/` IS the full-screen swipe deck.
+  - Each card shows the big morphing setup board (tap or swipe up to open `#/v/<id>`, swipe left/right or desktop arrow keys to glide between variants), glowing status dot, variant name, compact counter, and fingerprint SVG.
+  - Added a slim top bar with `Your table · N` (opening the reusable **Your Table Bottom Sheet** with `CVTabletop` so changing gear immediately reshuffles the deck with animation), **Shortlist Stack** toggle (heart icon with count badge to swipe shortlisted games), **Deck Filters Bottom Sheet** (Board size, Players, Time, Mood), and **Surprise Me** shuffle button.
+  - Added a designed **End-of-Deck** state (`Shuffle` / `Restart`) and heart button on every card.
+- **Reusable Bottom Sheet Component**: added `openBottomSheet` in `js/app.js` using the CALM `.cv-sheet-backdrop` / `.cv-sheet` kit.
+
+Polished (Edit Pass):
+- **Shortlist (`#/shortlist`)**: cut >40% of words, replaced verbose headers with a calm 1-line bar, added 1-tap `Swipe (N)` + `Pick one` actions, and moved Side-by-Side Compare and Bring-to-Game-Night checklists into collapsible `<details>` sections.
+- Bumped offline service worker cache to `cv-afterhours-m07-r02`.
+
+Content:
+- Generated 6 new after-hours matte box-art covers converted to WebP (< 40 KB each): `chess-with-odds`, `displacement-chess`, `shatar`, `tori-shogi`, `mccooey-hexagonal-chess`, `three-player-chess` (58/132 covers now).
+- Re-verified 3 variants against 2+ primary sources (`sittuyin`, `dunsanys-chess`, `senterej`), updated `verified.round = "M07-r02"`, and synced `data/index.json`.
+
+Checked in Step 7:
+- Home transfer weight verified at 463.0 KB (< 600 KB budget); all 58 covers present and <= 40 KB; `node --check` passed on `app.js` and `swipe.js`.
+- Node.js DOM route simulation verified all 11 routes (`#/`, `#/decide`, `#/variants`, `#/shortlist`, `#/v/chess960`, `#/v/sittuyin`, `#/tree`, `#/pieces`, `#/play/chess960`, `#/nope-xyz`, `#/lab`): `data-cv="deck"` on Home, 132 `data-cv="variant-card"` on Browse, 0 JS exceptions, 0 workshop words and 0 `#/lab` links in front of house.
+
+Could not check:
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy, so live pixel rendering and touch-drag physics could not be inspected in Chromium here.
+
+---
+
+Round M07-r03: Edit Round — Full 132-Variant Audit, H13 Cleanup & 10-Variant Re-Verification
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen):
+- Audited all 132 variant detail pages (`#/v/<id>`) and all 8 public routes (`#/`, `#/decide`, `#/variants`, `#/shortlist`, `#/tree`, `#/pieces`, `#/print`, `#/nope-xyz`).
+- **Caught & fixed subtle H13 trigger**: `cylinder-chess` and `circular-chess` contained the phrase `"null moves"` in rules text; rephrased cleanly to `"full-loop pass moves"` for both player clarity and zero `null` false positives.
+- **Print Boards (`#/print`)**: trimmed verbose eyebrow labels and tightened page heading to `Print Boards`.
+- **Code hygiene (`js/app.js`)**: removed unused legacy badge variables in `renderVariantDetail`, trimming Home transfer weight to 462.7 KB (< 600 KB).
+- Bumped offline service worker cache to `cv-afterhours-m07-r03`.
+
+Content:
+- Re-verified 10 flagship variants against 2+ primary sources (Lichess, PlayStrategy, Wikipedia, Wikibooks): `atomic`, `king-of-the-hill`, `three-check`, `antichess`, `horde`, `racing-kings`, `knightmate`, `monster-chess`, `marseillais-chess`, `progressive-chess` (`verified.round = "M07-r03"`).
+- Synced `data/index.json` with `data/variants.json`.
+
+Checked in Step 7:
+- Full Node.js DOM route audit across all 132 variant pages + 8 public routes: **0 issues**, **0 JS exceptions**, **0 workshop words / leaked values**, **0 `#/lab` links in front of house**.
+- `window.CV.decide` contract verified; Home transfer weight 462.7 KB (< 600 KB); all 58 covers present and <= 40 KB; `node --check` passed on `app.js`.
+
+Could not check:
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy, so live pixel rendering and computed tap-target boxes could not be measured in Chromium here.
+
+---
+
+Round M07-r04: Evolution Tree v2 (Moonshot #3), Tree Edit Pass & 6 Box Covers
+
+Built:
+- **Moonshot #3 — Evolution Tree v2 (`js/tree.js`, `css/site.css`)**:
+  - Replaced text-box nodes with crisp **60×60 starting-position mini-board tiles** (alternating checkerboard squares, white/black/gold-fairy piece dots, playable brass glow, branch accent bar). Names stay hidden at default zoom and smoothly fade in when zoomed in (`scale >= 0.72`) or on tap/ancestry highlight.
+  - Added a **Tree Filters Bottom Sheet** (Board size: `8×8`, `Small`, `Large`, `Odd`; `Playable` toggle; `Players`; `Era`; `Family`) with **animated layout transitions**: filtered-out nodes shrink and fade, remaining nodes glide smoothly into a compact era-grouped layout, edges redraw along branch-colored Bezier curves routed cleanly around node centers, and clearing filters animates everything back.
+  - Upgraded the node tap sheet with a larger starting-position preview, inline **Fingerprint SVG**, lineage note, and `Open` + `Play` buttons.
+
+Polished (Edit Pass):
+- **Evolution Tree (`#/tree`)**: cut top bar chrome to `Filters`, Search icon, and `+`/`−`/`Fit`, keeping first-screen density ultra-calm under the 15-word budget.
+- Bumped offline service worker cache to `cv-afterhours-m07-r04`.
+
+Content:
+- Generated 6 after-hours matte box-art covers converted to WebP (< 29 KB each): `chess-with-different-armies`, `fog-of-war-paper`, `transcendental-chess`, `los-alamos-chess`, `gardner-minichess`, `omega-chess` (61/132 covers total).
+- Re-verified 3 variants against 2+ primary sources (`extinction-chess`, `andernach-chess`, `circe-chess`), updated `verified.round = "M07-r04"`, and synced `data/index.json`.
+
+Checked in Step 7:
+- `node --check work/site/js/tree.js` passed; Node.js DOM route simulation verified `#/`, `#/decide`, `#/variants`, `#/tree` (`data-cv="tree"`), `#/pieces`, `#/v/chess960`, `#/v/extinction-chess`, `#/shortlist` with 0 JS exceptions, 0 workshop words, and 0 `#/lab` links.
+
+Could not check:
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy, so live pinch-zoom and CSS filter-glide animations could not be recorded in Chromium here.
+
+---
+
+Round M07-r05: Play Mode — Hotseat & Bot in 2D & 3D (Moonshot #4)
+
+Built:
+- **Moonshot #4 — Play Mode (`#/play/<id>` and `#/play`, `data-cv="play"`)**:
+  - Created lazy-loaded `js/play.js` (loaded only when `#/play` opens, keeping Home at 473.3 KB) and wired `#/play` & `#/play/<id>` routes plus a prominent `Play` button on every `#/v/<id>` header.
+  - **Rules & Engine**: built-in variant rule enforcement for 31 variants (standard chess, Chess960, Atomic, King of the Hill, Three-Check, Antichess, Horde, Racing Kings, Crazyhouse/Shogi drops, Capablanca, Gothic, Grand, Los Alamos, Gardner, Microchess, Knightmate, Extinction, Berolina, Shatranj, Makruk, Sittuyin, Dunsany's, Peasants' Revolt, Upside-Down, etc.) plus lazy `ffish-es6@0.7.10` loader from `cdn.jsdelivr.net` (loaded only after a game starts) and honest `"Free play"` mode for non-enforced variants.
+  - **Bot & Hotseat**: 3 human-level alpha-beta bot strengths (`Easy`, `Club`, `Strong`), side selector (`White`/`Black`), Hotseat mode with optional auto-flip between turns, Undo, Flip, New Game, Resign, Promotion Picker sheet, Drop Pocket tray, Move List sheet, Result Banner, and Fairy-Stockfish GPLv3 credit inside Settings.
+  - **2D & 3D**: tap-tap 2D SVG board with legal-target dots, capture rings, last-move highlight, and check glow, plus `2D | 3D` toggle mounting `CVBoard3D`.
+  - **Cross-Origin Isolation (`sw.js`)**: merged `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` into the single site service worker (`cv-afterhours-m07-r05`).
+
+Polished (Edit Pass):
+- **Play (`#/play/<id>`) & Variant Detail (`#/v/<id>`)**: kept Play first screen under 30 words (`←`, title, `2D | 3D`, icons, turn pill, board, 4 action buttons) and tucked Mode/Side/Strength/Auto-flip/Credits into the Settings bottom sheet.
+
+Content:
+- Added `play` metadata (`mode`, `engine_variant`) to all 132 variants (31 `enforced`, 101 `free`) in `data/variants.json` and synced `data/index.json`.
+- Re-verified 3 variants against 2+ primary sources (`berolina-chess`, `peasants-revolt`, `upside-down-chess`, `verified.round = "M07-r05"`).
+
+Checked in Step 7:
+- Tested legal moves, illegal move rejection (`a1-h8` refused), and Club Bot replies in Node across `chess960`, `atomic`, `king-of-the-hill`, `three-check`, `antichess`, and `racing-kings`: all 6 passed cleanly.
+- Verified `#/play`, `#/play/chess960`, `#/play/atomic`, and all core public routes in Node DOM simulation: `data-cv="play"` present, 0 JS exceptions, 0 workshop words, 0 `#/lab` links, Home transfer 473.3 KB (< 600 KB).
+
+Could not check:
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy, and outbound CDN fetch of `ffish-es6` is disabled inside the VM sandbox, so live WASM SharedArrayBuffer execution was verified via static header/import inspection rather than live browser fetch.
+
+---
+
+Round M07-r06: Edit Round — 132-Variant & 132-Play Stress Test, Edge-Case Polish & 10-Variant Re-Verification
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen & Play Mode):
+- Stress-tested all 132 `#/v/<id>` variant pages, all 132 `#/play/<id>` routes, and all 31 enforced Play engines in Node: **0 issues**, **0 JS exceptions**, **0 H13 workshop leaks**, **0 `#/lab` links**.
+- **Play Mode edge case (`js/play.js`)**: added a clean `"No board needed — Call moves aloud from memory."` state for boardless variants like Blindfold Chess instead of rendering a blank 8×8 grid.
+- Bumped service worker cache to `cv-afterhours-m07-r06`.
+
+Content:
+- Re-verified 10 flagship variants against 2+ primary sources (Wikipedia, FIDE, Lichess, Chess.com): `chess960`, `crazyhouse`, `bughouse`, `duck-chess`, `seirawan-chess`, `capablanca-chess`, `gothic-chess`, `grand-chess`, `courier-chess`, `wildebeest-chess` (`verified.round = "M07-r06"`).
+- Synced `data/index.json` with `data/variants.json`.
+
+Checked in Step 7:
+- `node --check` passed on `js/play.js` and `sw.js`.
+- Full 132 `#/v/<id>` + 132 `#/play/<id>` + 31 enforced engine opening-move & bot-reply audit passed with 0 errors.
+- Home transfer weight 473.3 KB (< 600 KB); total site 3.79 MB (< 60 MB).
+
+Could not check:
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy, so live visual layout/touch checks could not be recorded in Chromium here.
+
+---
+
+Round M07-r07: Pieces That Read — 2D Fairy Silhouettes, Sculpted PBR 3D Models (Moonshot #5) & 4 Figurine Renders
+
+Built:
+- **Moonshot #5 — Pieces That Read (`js/board.js`, `js/board3d.js`)**:
+  - **2D Clarity (`js/board.js`)**: redrew bold, 28px-legible silhouettes in consistent warm ivory / lacquered ebony + brass accents for Elephant (curved trunk & ear), Cannon/Pao (wheeled artillery barrel), Gold General (Shogi pentagon + gold chevron), Silver General (Shogi pentagon + triad), Lance (spearhead), Ferz (vizier crown), and Wizard/Wildebeest/Camel (crested spire).
+  - **Sculpted 3D Models (`js/board3d.js`)**: replaced primitive cylinders with shared `THREE.LatheGeometry` Staunton profiles (flared plinths, collars, King cross finial, Queen 6-point coronet, Rook 6-merlon crenellated tower, Bishop mitre with angled brass slit, multi-part sculpted Knight head/mane/snout/ears) plus composite fairy models (Archbishop, Chancellor, Amazon, Elephant, Cannon, Shogi pentagonal tile, Duck).
+  - **Studio Lighting & Performance**: upgraded to `MeshPhysicalMaterial` (clearcoat ivory & lacquered ebony), brushed brass, walnut board frame with brass inlay, matte emerald felt squares, 3-point studio lighting, soft contact shadow discs under every piece, shared geometry cache, and **render-on-demand** (zero idle 60fps loop).
+
+Polished (Edit Pass):
+- **Fairy Pieces (`#/pieces`) & 3D Board toolbar**: shortened 3D camera buttons (`Reset`, `Black`, `Top`, `2D`) for cleaner one-thumb mobile rows; bumped `sw.js` to `cv-afterhours-m07-r07`.
+
+Content:
+- Generated 4 new matte antique ivory studio figurine renders converted to WebP (< 25 KB each) under `site/art/pieces/`: `cannon.webp`, `amazon.webp`, `camel.webp`, `duck.webp` (12 studio figurine renders total), wired into matching fairy entries in `variants.json` & `index.json`.
+- Re-verified 3 regional classics against 2+ primary sources (`shogi`, `xiangqi`, `janggi`, `verified.round = "M07-r07"`).
+
+Checked in Step 7:
+- `node --check` passed on `board.js` and `board3d.js`; verified all 12 piece WebPs and 61 cover WebPs exist and are well under 300 KB; total site 3.87 MB (< 60 MB).
+
+Could not check:
+- Headless Chromium / WebGL rendering remains blocked from local HTTP/file navigation in this sandbox VM, so live 3D PBR shading could not be captured in Chromium here.
+
+---
+
+Round M07-r08: Finish the Art Batch 1 (+10 Box Covers -> 71/132), Play Copy Moves & Regional Re-Verification
+
+Built:
+- **Moonshot #6 — Finish the Art (Batch 1: 10 Heirloom Box Covers)**:
+  - Generated 10 new after-hours matte editorial box covers and converted all 10 to WebP (< 45 KB each): `checkless-chess`, `kamikaze-chess`, `baroque-chess`, `circular-chess`, `hexapawn`, `benedict-chess`, `avalanche-chess`, `torpedo-chess`, `madrasi-chess`, `monochromatic-chess`. Total box art now **71/132 (54%)**.
+- **Play Move Log Copy (`js/play.js`, Backlog #122)**: added 1-tap `Copy moves` button inside the Play Move List bottom sheet.
+
+Polished (Edit Pass):
+- **Browse Shelf View & Play Move List**: verified all 71 bespoke cover WebP paths resolve cleanly under relative `art/covers/<id>.webp` paths and stay under 55 KB; bumped `sw.js` to `cv-afterhours-m07-r08`.
+
+Content:
+- Re-verified 3 ancient/regional classics against 2+ primary sources (`makruk`, `shatranj`, `chaturanga`, `verified.round = "M07-r08"`), synced `data/index.json`.
+
+Checked in Step 7:
+- `node --check work/site/js/play.js` passed; all 71 cover WebPs and 9 studio piece WebPs verified present and <= 55 KB; total site 4.19 MB (< 60 MB).
+
+Could not check:
+- Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy.

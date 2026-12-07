@@ -60,10 +60,46 @@ return `
 <path d="M13 38 L32 38 L31 33 C31 24 30 14 22.5 10.5 C16.5 13 13 18 12.5 22.5 L17 24 L19.5 21.5 C19.5 25.5 16 29 14 33 Z" ${base}/>
 <path d="M22.5 14 L25.5 19 L22.5 24 L19.5 19 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>`;
 case "C":
-case "E": // Chancellor / Elephant (Rook + Knight)
 return `
 <path d="M13 9 L13 14 L18 14 L18 9 L27 9 L27 14 L32 14 L32 9 L34 9 L34 18 L30 21 C30.5 25 31 29 32 34 L33 38 L12 38 L13 34 C15.5 29 18 26 17.5 22 L13 23 L11 19 L13 16 Z" ${base}/>
 <circle cx="22.5" cy="24.5" r="2.4" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>`;
+case "E": // Elephant / Alfil (bold silhouette with curved trunk & ear)
+return `
+<path d="M12 38 L33 38 L32 33 C32 24 31 15 24 12 C18 10 13 13 11 18 C9.5 21 11 25 14 25 C12.5 27 11 29 12 31 C13.5 32.5 16 31 17 28 L17 33 L12 35 Z" ${base}/>
+<path d="M22 15 C26 15 28 19 27 23 C25 25 22 23 22 19 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>
+<circle cx="16.5" cy="17.5" r="1.4" fill="${c.detail}"/>`;
+case "CN":
+case "O":
+case "U": // Cannon / Pao (wheeled artillery barrel)
+return `
+<path d="M10 17 L32 11 L34 18 L12 24 Z" ${base}/>
+<path d="M14 24 L29 24 L31 31 L12 31 Z" ${base}/>
+<circle cx="16" cy="34" r="4.2" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.6"/>
+<circle cx="28" cy="34" r="4.2" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.6"/>`;
+case "G": // Gold General (Shogi pentagon + gold chevron)
+return `
+<polygon points="22.5,7 34,15 36,38 9,38 11,15" ${base}/>
+<path d="M15 26 L22.5 17 L30 26" fill="none" stroke="${c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="16" y1="32" x2="29" y2="32" stroke="${c.accent}" stroke-width="2.2" stroke-linecap="round"/>`;
+case "S": // Silver General (Shogi pentagon + silver triad)
+return `
+<polygon points="22.5,7 34,15 36,38 9,38 11,15" ${base}/>
+<circle cx="22.5" cy="18" r="2.3" fill="${c.accent}"/>
+<circle cx="16.5" cy="27" r="2.3" fill="${c.accent}"/>
+<circle cx="28.5" cy="27" r="2.3" fill="${c.accent}"/>`;
+case "L": // Lance (bold upward spear)
+return `
+<path d="M22.5 6 L29 22 L25 22 L26 34 L31 38 L14 38 L19 34 L20 22 L16 22 Z" ${base}/>
+<line x1="22.5" y1="12" x2="22.5" y2="33" ${det}/>`;
+case "F": // Ferz / Advisor (vizier diamond crown)
+return `
+<polygon points="22.5,8 32,20 28,33 32,38 13,38 17,33 13,20" ${base}/>
+<polygon points="22.5,15 26.5,21 22.5,27 18.5,21" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>`;
+case "W":
+case "Z": // Wizard / Wildebeest / Camel (horned star crest)
+return `
+<path d="M22.5 7 L27 17 L35 16 L29 24 L31 34 L34 38 L11 38 L14 34 L16 24 L10 16 L18 17 Z" ${base}/>
+<circle cx="22.5" cy="23" r="3" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>`;
 case "M": // Maharajah / Amazon (Queen + Knight)
 return `
 <circle cx="11" cy="11" r="2.2" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4"/>

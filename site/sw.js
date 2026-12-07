@@ -1,5 +1,5 @@
-/* Relative-path offline service worker for GitHub Pages sub-path hosting */
-const CACHE_NAME = "cv-afterhours-m06-r10";
+/* Relative-path offline + cross-origin isolation service worker (COOP + COEP credentialless) */
+const CACHE_NAME = "cv-afterhours-m07-r08";
 const ASSETS = [
   "./",
   "index.html",
@@ -7,9 +7,22 @@ const ASSETS = [
   "css/site.css",
   "js/decider.js",
   "js/board.js",
+  "js/swipe.js",
   "js/app.js",
   "data/index.json"
 ];
+
+function withIsolationHeaders(resp) {
+  if (!resp || resp.type === "opaque" || resp.status === 0) return resp;
+  const headers = new Headers(resp.headers);
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Embedder-Policy", "credentialless");
+  return new Response(resp.body, {
+    status: resp.status,
+    statusText: resp.statusText,
+    headers
+  });
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,6 +43,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  const isNav = event.request.mode === "navigate" || event.request.destination === "document";
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
@@ -38,10 +52,11 @@ self.addEventListener("fetch", (event) => {
             const copy = resp.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
-          return resp;
+          return isNav ? withIsolationHeaders(resp) : resp;
         })
-        .catch(() => cached);
-      return cached || network;
+        .catch(() => (cached ? (isNav ? withIsolationHeaders(cached) : cached) : undefined));
+      if (cached) return isNav ? withIsolationHeaders(cached) : cached;
+      return network;
     })
   );
 });

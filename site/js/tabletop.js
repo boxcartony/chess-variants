@@ -39,7 +39,7 @@
           <div class="tt-chair tt-chair--left ${players >= 3 ? "is-on" : ""}" title="Player 3"></div>
           <div class="tt-chair tt-chair--right ${players >= 4 ? "is-on" : ""}" title="Player 4"></div>
 
-          <div class="tt-live-pill"><strong>${ready + sub}</strong> playable (${ready} ready · ${sub} stand-ins)</div>
+          <div class="tt-live-pill"><strong>${ready + sub}</strong> ready</div>
 
           <div class="tt-surface">
             ${has8 ? `
@@ -78,30 +78,30 @@
           <button type="button" class="tt-clear-btn" data-tt-act="clear" aria-label="Clear table">Clear</button>
         </div>
 
-        <div class="tt-tray" role="group" aria-label="Gear tray — tap to place on table">
-          <button type="button" class="tt-tray-btn ${has8 ? "is-on" : ""}" data-tt-act="b8">
-            <strong>8×8 Board</strong><span>${has8 ? "On table" : "Add"}</span>
+        <div class="tt-tray--calm" role="group" aria-label="Table gear">
+          <button type="button" class="tt-tray-btn--calm ${has8 ? "is-on" : ""}" data-tt-act="b8" aria-pressed="${has8 ? "true" : "false"}">
+            <strong>8&times;8</strong><span>${has8 ? "&#10003;" : "+"}</span>
           </button>
-          <button type="button" class="tt-tray-btn ${has10 ? "is-on" : ""}" data-tt-act="b10">
-            <strong>10×10 Board</strong><span>${has10 ? "On table" : "Add"}</span>
+          <button type="button" class="tt-tray-btn--calm ${has10 ? "is-on" : ""}" data-tt-act="b10" aria-pressed="${has10 ? "true" : "false"}">
+            <strong>10&times;10</strong><span>${has10 ? "&#10003;" : "+"}</span>
           </button>
-          <button type="button" class="tt-tray-btn ${hasPts ? "is-on" : ""}" data-tt-act="bpts">
-            <strong>9×10 / Go</strong><span>${hasPts ? "On table" : "Add"}</span>
+          <button type="button" class="tt-tray-btn--calm ${hasPts ? "is-on" : ""}" data-tt-act="bpts" aria-pressed="${hasPts ? "true" : "false"}">
+            <strong>9&times;10</strong><span>${hasPts ? "&#10003;" : "+"}</span>
           </button>
-          <button type="button" class="tt-tray-btn ${sets > 0 ? "is-on" : ""}" data-tt-act="sets">
-            <strong>Chess Sets</strong><span>${sets === 0 ? "Add" : sets + "× (tap +)"}</span>
+          <button type="button" class="tt-tray-btn--calm ${sets > 0 ? "is-on" : ""}" data-tt-act="sets" aria-pressed="${sets > 0 ? "true" : "false"}">
+            <strong>Sets</strong><span>${sets}&times;</span>
           </button>
-          <button type="button" class="tt-tray-btn ${tokens > 0 ? "is-on" : ""}" data-tt-act="tokens">
-            <strong>Coins / Duck</strong><span>${tokens === 0 ? "Add" : tokens + " (tap +)"}</span>
+          <button type="button" class="tt-tray-btn--calm ${tokens > 0 ? "is-on" : ""}" data-tt-act="tokens" aria-pressed="${tokens > 0 ? "true" : "false"}">
+            <strong>Coins</strong><span>${tokens || "+"}</span>
           </button>
-          <button type="button" class="tt-tray-btn ${dice > 0 ? "is-on" : ""}" data-tt-act="dice">
-            <strong>Dice</strong><span>${dice === 0 ? "Add" : dice + "× (tap +)"}</span>
+          <button type="button" class="tt-tray-btn--calm ${dice > 0 ? "is-on" : ""}" data-tt-act="dice" aria-pressed="${dice > 0 ? "true" : "false"}">
+            <strong>Dice</strong><span>${dice || "+"}</span>
           </button>
-          <button type="button" class="tt-tray-btn ${players > 2 ? "is-on" : ""}" data-tt-act="players">
-            <strong>Players</strong><span>${players} seated</span>
+          <button type="button" class="tt-tray-btn--calm ${players > 2 ? "is-on" : ""}" data-tt-act="players">
+            <strong>${players}P</strong><span>seats</span>
           </button>
-          <button type="button" class="tt-tray-btn ${sets >= 2 && players >= 4 ? "is-on" : ""}" data-tt-act="party4">
-            <strong>4P / 2-Board</strong><span>Bughouse &amp; Alice</span>
+          <button type="button" class="tt-tray-btn--calm ${sets >= 2 && players >= 4 ? "is-on" : ""}" data-tt-act="party4" aria-pressed="${sets >= 2 && players >= 4 ? "true" : "false"}">
+            <strong>2&times;4P</strong><span>party</span>
           </button>
         </div>
       </div>
