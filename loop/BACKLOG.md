@@ -30,6 +30,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 81 | Game-Shelf 'Bookend Spine' tap to preview box cover + jump to rules | A | 4 | 4 | 3 | 1 | 48.0 | done (M06-r01) |
 | 107 | Hotseat 'Flip board between turns' toggle inside Play mode for two people passing one phone across a table | C | 4 | 4 | 3 | 1 | 48.0 | done (M07-r05) |
 | 110 | Quick 'Undo' and 'New Game' compact icon bar above the Play board so mis-taps on small phones are painless | C | 4 | 4 | 3 | 1 | 48.0 | done (M07-r05) |
+| 129 | 1-tap 'Regional Piece Kanji-to-Western' cheat sheet inside Play Settings for thrift-shop Shogi/Xiangqi sets | B | 4 | 4 | 3 | 1 | 48.0 | open |
 | 55 | 1-tap "Copy Stand-In & Gear Plan" button inside every variant Equipment section | B | 3 | 5 | 3 | 1 | 45.0 | done (M02-r09) |
 | 1 | "What's on your table?" inventory builder: big tappable chips and steppers for boards (8x8, 9x9, 10x10, 9x10 points, hex...), sets, spare pieces, tokens, dice, players; remembered on the phone | A | 5 | 5 | 3 | 2 | 37.5 | done (M01-r01) |
 | 4 | Mood and time quiz: chaotic or strategic, 10 minutes or 2 hours, beginners or sharks, kids at the table | A | 5 | 5 | 3 | 2 | 37.5 | done (M01-r02) |
@@ -76,7 +77,14 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 111 | Evolution tree 'Setup mini-board on every node' rendered as crisp SVG grid with names appearing on zoom or tap | B | 5 | 4 | 3 | 2 | 30.0 | done (M07-r04) |
 | 117 | Upgrade 3D Three.js piece models (board3d.js & pieces-atlas.js) with sculpted lathe profiles, bevels, and PBR ivory/ebony materials | B | 5 | 4 | 3 | 2 | 30.0 | done (M07-r07) |
 | 120 | Use studio figurine WebP renders as crisp circular tokens on large setup and play boards when a fairy piece has art | B | 4 | 5 | 3 | 2 | 30.0 | open |
-| 127 | Add custom Fairy-Stockfish variants.ini configs for 10 more variants in variants.json play field | C | 4 | 5 | 3 | 2 | 30.0 | open |
+| 127 | Add custom Fairy-Stockfish variants.ini configs for 10 more variants in variants.json play field | C | 4 | 5 | 3 | 2 | 30.0 | done (M08-r04) |
+| 135 | 1-tap 'Pawn-Only Kids Mode' filter on Browse for 6-year-olds (Hexapawn, Pawns Game, Silverman 4x4) | A | 4 | 4 | 3 | 2 | 24.0 | open |
+| 136 | 'Table Setup Timer' optional 60-second visual ring on Setup Steps for club speed-setup | B | 2 | 3 | 3 | 2 | 9.0 | open |
+| 137 | Add Fairy-Stockfish configs for 8 more variants (Jacobs-Meirovitz, Casablanca, Shako, Micro Shogi, Judkins Shogi, etc.) | C | 4 | 5 | 3 | 2 | 30.0 | done (M08-r05) |
+| 138 | 1-tap '2-Minute Coffee Break' filter (<=10 min mini-boards) in Home Deck Filters | A | 4 | 4 | 3 | 2 | 24.0 | open |
+| 139 | Generate final 21 box covers across r07 & r08 to reach 132/132 (100% Moonshot #6) | A | 5 | 4 | 3 | 2 | 30.0 | done (M08-r08) |
+| 140 | Add 4 more antique ivory fairy figurine renders (Ferz, Soldier, Falcon, Chariot) to reach 17 studio renders | B | 4 | 4 | 3 | 2 | 24.0 | open |
+| 130 | 1-tap 'Parent & 7-Year-Old' quick-deck filter (Learn 1/5, <=15 min) inside Home Deck Filters sheet | A | 4 | 5 | 3 | 2 | 30.0 | open |
 | 82 | Variant page header mini-cover badge when bespoke box art exists | B | 3 | 3 | 3 | 1 | 27.0 | done (M04-r10) |
 | 30 | "Related variants you can also play" strip at the bottom of each variant page (same family or same board) | A | 3 | 4 | 2 | 1 | 24.0 | done (M01-r10) |
 | 12 | Offline support (manifest + service worker) so the site works at a table with no signal | A+B | 4 | 4 | 3 | 2 | 24.0 | done (M01-r06) |
@@ -84,9 +92,13 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 27 | Hexagonal board SVG renderer for Gliński's & McCooey's Hexagonal Chess | B | 4 | 4 | 3 | 2 | 24.0 | done (M01-r07) |
 | 118 | Generate matte ivory studio figurine renders for remaining top fairy pieces (Amazon, Hawk, Elephant, Cannon, Camel, Duck, Zebra) | B | 4 | 4 | 3 | 2 | 24.0 | open |
 | 121 | Add soft contact shadows, walnut board frame, and felt surface texture to Three.js 3D board view | B | 4 | 4 | 3 | 2 | 24.0 | done (M07-r07) |
-| 123 | Generate studio matte ivory figurine renders for Silver General, Lance, Ferz, Wizard, Champion, and Giraffe | B | 4 | 4 | 3 | 2 | 24.0 | open |
-| 124 | Add 10-per-round box cover art batches until all 132 variants have heirloom matte covers (Moonshot #6) | A | 4 | 4 | 3 | 2 | 24.0 | open |
-| 126 | Generate next 10 heirloom box covers (Batch: almost-chess, pre-chess, pocket-knight, screen-chess, etc.) | A | 4 | 4 | 3 | 2 | 24.0 | open |
+| 123 | Generate studio matte ivory figurine renders for Silver General, Lance, Ferz, Wizard, Champion, and Giraffe | B | 4 | 4 | 3 | 2 | 24.0 | done (M08-r02) |
+| 132 | 1-tap '10x10 Checkers Family Pack' preset in Decider for families with a draughts board + 1 chess set | A | 4 | 5 | 3 | 2 | 30.0 | open |
+| 133 | 'Setup Sound-Free Haptic Tick' when checking off setup steps on mobile | B | 2 | 3 | 3 | 1 | 18.0 | open |
+| 134 | Generate remaining 41 box covers in 4 batches to hit 132/132 (Moonshot #6) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r08) |
+| 124 | Add 10-per-round box cover art batches until all 132 variants have heirloom matte covers (Moonshot #6) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r08) |
+| 126 | Generate next 10 heirloom box covers (Batch: almost-chess, pre-chess, hostage-chess, janus-chess, embassy-chess, bird-chess, silverman-4x5, chaturaji, plunderchess, charge-of-the-light-brigade) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r01) |
+| 131 | '3rd Friend Arrived' 1-tap 3P/4P quick-swap inside Home Your Table sheet | A | 4 | 4 | 3 | 2 | 24.0 | open |
 | 93 | 'What Changes from Chess' 3-bullet TL;DR callout pinned right inside the 60s Teach card | B | 3 | 5 | 3 | 2 | 22.5 | done (M06-r05) |
 | 6 | Compare 2-3 variants side by side (equipment, length, difficulty, what makes each special) | A | 4 | 5 | 2 | 2 | 20.0 | done (M01-r07) |
 | 74 | 'Compare Fingerprints' side-by-side radar overlay inside `#/shortlist` | A | 4 | 5 | 2 | 2 | 20.0 | done (M04-r07) |

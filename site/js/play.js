@@ -38,8 +38,8 @@
       knightmate: id === "knightmate",
       berolina: id === "berolina-chess",
       drops: id === "crazyhouse" || id === "shogi" || id === "mini-shogi",
-      noDoublePawn: id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "shatranj" || id === "makruk" || id === "sittuyin",
-      noCastling: id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "antichess" || id === "racing-kings" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "legan-chess",
+      noDoublePawn: id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "silverman-4x5" || id === "hexapawn",
+      noCastling: id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "antichess" || id === "racing-kings" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "legan-chess" || id === "no-castling-chess" || id === "silverman-4x5" || id === "hexapawn" || id === "charge-of-the-light-brigade",
       blackStarts: id === "dunsanys-chess",
     };
   }

@@ -388,7 +388,7 @@
     svg.setAttribute("viewBox", `0 0 ${stageW} ${stageH}`);
 
     const modernNode = graph.nodes.get(graph.modernWpId) || graph.nodeList[0];
-    const cam = { scale: 0.56, tx: 0, ty: 0 };
+    const cam = { scale: 0.68, tx: 0, ty: 0 };
     cam.tx = stageW / 2 - modernNode.x * cam.scale;
     cam.ty = stageH * 0.42 - modernNode.y * cam.scale;
 

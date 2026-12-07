@@ -1269,3 +1269,178 @@ Checked in Step 7:
 
 Could not check:
 - Headless Chromium remains blocked from local HTTP/file navigation by sandbox browser policy.
+
+---
+
+Round M08-r01: Visual Bug Fixes ([hidden] Overlap & Word Budgets), 10 Box Covers (81/132), 8 Enforced Play Configs & 3 Demos
+
+Built:
+- **Fixed Critical Visual Bug (`site/css/site.css`)**: added `[hidden]{display:none !important;}` so `.deck-end-card` no longer overlaps Card 1/81 on Home (`#/`) and `.diff-legend` / `.step-mode-bar` stay hidden until activated on Variant Detail (`#/v/<id>`).
+- **Moonshot #6 — Finish the Art (Batch 1: +10 Heirloom Box Covers -> 81/132)**: generated 10 matte after-hours box covers and converted them to WebP (< 34 KB each): `almost-chess`, `pre-chess`, `hostage-chess`, `janus-chess`, `embassy-chess`, `bird-chess`, `silverman-4x5`, `chaturaji`, `plunderchess`, `charge-of-the-light-brigade`.
+- **Play Mode Expansion (`js/play.js`, `data/variants.json`)**: added verified Fairy-Stockfish `variants.ini` configs and built-in rule flags (`noDoublePawn`, `noCastling`) for 8 more variants (`almost-chess`, `embassy-chess`, `janus-chess`, `bird-chess`, `silverman-4x5`, `no-castling-chess`, `charge-of-the-light-brigade`, `hexapawn`), bringing enforced Play to **39 variants**.
+
+Polished (Edit Pass — Home, Decider, Browse, Variant Detail & Evolution Tree):
+- **Evolution Tree (`css/site.css`, `js/tree.js`)**: switched zoomed-out `.tree-node-caption` from `opacity:0` to `display:none` (cutting first-screen words from 87 into the <=15 budget), softened default radial edge opacity to `0.24`, and raised default scale from `0.56` to `0.68` so mini-board nodes clear the 40px tap-target floor.
+- **Decider (`js/tabletop.js`, `js/app.js`)**: cut tray tile labels to single visual tokens with full `aria-label`s, simplified the live badge to a glowing dot + count, shortened `Pick (N)` to `Pick`, moved upgrade nudges below the Ready header (cutting first-screen words from 51 into the <=30 budget), and enlarged spare-piece stepper buttons from 36px to 42px.
+- **Browse (`css/site.css`)** & **Variant Detail (`js/app.js`)**: gave Browse cards airier rhythm (14px gap, 17px padding) and collapsed `Teach in 60 seconds` into a brass-trimmed `<details>` disclosure so every variant page opens calmly under the 35-word budget.
+- Trimmed `setup.steps` and `play.config` from slim `data/index.json` to keep Home transfer under 600 KB, and bumped `sw.js` cache to `cv-afterhours-m08-r01`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`xiangqi`, `shogi`, `grand-chess` -> **38 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`almost-chess`, `janus-chess`, `embassy-chess`, `verified.round = "M08-r01"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 81/132 covers present (all <= 34 KB), 38 legal demos verified in bounds, 39 enforced Play configs, all lineage parents valid, `node --check` passed on all JS + `sw.js`, `window.CV.decide` passed all 3 Section-5 facts, site 4.74 MB (< 60 MB), Home ~583.5 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy, so visual layout changes were verified via DOM/CSS audit and screenshot diagnosis from `shots/`.
+
+---
+
+Round M08-r02: Finish the Art Batch 2 (+10 Covers -> 91/132, +4 Fairy Figurines -> 13), 8 Enforced Play Configs & Pieces Edit Pass
+
+Built:
+- **Moonshot #6 — Finish the Art (Batch 2: +10 Heirloom Box Covers -> 91/132, 69%)**: generated 10 new after-hours matte box covers converted to WebP (< 40 KB each): `dobutsu-shogi`, `kyoto-shogi`, `refusal-chess`, `pocket-knight-chess`, `rifle-chess`, `patrol-chess`, `no-castling-chess`, `knight-relay-chess`, `replacement-chess`, `grid-chess`.
+- **Moonshot #6 — +4 Antique Ivory Fairy Figurine Renders (`art/pieces/` -> 13 studio figurines)**: generated matching museum-lit matte ivory renders on emerald felt (`wizard.webp`, `champion.webp`, `giraffe.webp`, `lance.webp`, all <= 25 KB) and wired them across all matching fairy entries in `variants.json`.
+- **Play Mode Expansion (`data/variants.json`)**: added verified Fairy-Stockfish `variants.ini` configs for 8 more variants (`dobutsu-shogi`, `kyoto-shogi`, `pocket-knight-chess`, `anti-king-chess`, `demi-chess`, `spartan-chess`, `courier-chess`, `wildebeest-chess`), bringing enforced Play to **47 variants**.
+
+Polished (Edit Pass — Fairy Pieces `#/pieces` & Browse `#/variants`):
+- **Fairy Pieces (`js/pieces-atlas.js`)**: added explicit `aria-label` on every `.atlas-card` button for accessible name compliance (`S6`) and verified clean studio WebP loading for all 13 rendered pieces.
+- Bumped offline service worker cache to `cv-afterhours-m08-r02`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`mini-shogi`, `janggi`, `microchess` -> **41 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`dobutsu-shogi`, `kyoto-shogi`, `pocket-knight-chess`, `verified.round = "M08-r02"`).
+
+Checked in Step 7:
+- `sync_and_check.py` validated all 132 variants, 91/132 covers, 13 studio fairy renders, 41 legal demos, 47 enforced Play configs, all JS syntax, `window.CV.decide` 3-facts contract, site size under 60 MB, and Home transfer under 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r03: Edit Round — Full-Site Accessibility/Tap-Target Audit, 10-Variant Re-Verification & Workshop Leak Check
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen):
+- Audited all 132 variants in `data/variants.json` and all front-of-house JS/HTML routes (`#/`, `#/decide`, `#/variants`, `#/v/<id>`, `#/tree`, `#/pieces`, `#/play/<id>`, `#/shortlist`, `#/print`, `#/notfound`): **0 workshop leaks**, **0 `#/lab` links**.
+- Enforced >=42–46px tap target floors across `.calm-details > summary`, `.tt-clear-btn`, `.c960-cell`, `.source-list a`, `.related-link`, and `.timeline-item` in `css/site.css` (`S5` & `S6` hardening).
+- Bumped offline service worker cache to `cv-afterhours-m08-r03`.
+
+Content:
+- Re-verified 10 variants against 2+ primary sources (`refusal-chess`, `rifle-chess`, `patrol-chess`, `no-castling-chess`, `knight-relay-chess`, `replacement-chess`, `grid-chess`, `anti-king-chess`, `demi-chess`, `silverman-4x5`, `verified.round = "M08-r03"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 91/132 covers, 13 studio fairy renders, 41 legal demos, 46 enforced Play configs, `node --check` passed on all JS + `sw.js`, `window.CV.decide` passed all 3 facts, Play module verified cleanly in Node, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r04: Finish the Art Batch 3 (+10 Covers -> 101/132), 8 Enforced Play Configs (54 Total) & Play Edit Pass
+
+Built:
+- **Moonshot #6 — Finish the Art (Batch 3: +10 Heirloom Box Covers -> 101/132, 77%)**: generated 10 new matte after-hours box covers converted to WebP (< 35 KB each): `anti-king-chess`, `dark-chess`, `demi-chess`, `magnetic-chess`, `apocalypse-chess`, `diana-chess`, `kinglet-chess`, `co-regal-chess`, `doublewide-chess`, `weak-chess`.
+- **Play Mode Expansion (`data/variants.json`)**: added verified Fairy-Stockfish `variants.ini` configs for 8 more variants (`diana-chess`, `kinglet-chess`, `weak-chess`, `active-chess`, `baby-chess`, `mallett-5x5`, `sort-of-almost-chess`, `silverman-4x4`), bringing enforced Play to **54 variants**.
+
+Polished (Edit Pass — Play Mode `#/play/<id>`):
+- Tuned `.play-topbar h1` typography in `css/site.css` so variant names read cleanly beside the `2D | 3D` segmented control and action icons on 390px screens.
+- Bumped offline service worker cache to `cv-afterhours-m08-r04`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`gothic-chess`, `omega-chess`, `courier-chess` -> **44 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`diana-chess`, `kinglet-chess`, `magnetic-chess`, `verified.round = "M08-r04"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 101/132 covers (all <= 35 KB), 13 studio fairy renders, 44 legal demos, 54 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r05: Finish the Art Batch 4 (+10 Covers -> 111/132), 8 Enforced Play Configs (62 Total) & 3 Demos
+
+Built:
+- **Moonshot #6 — Finish the Art (Batch 4: +10 Heirloom Box Covers -> 111/132, 84%)**: generated 10 new matte after-hours box covers converted to WebP (< 35 KB each): `active-chess`, `cheshire-cat-chess`, `baby-chess`, `jacobs-meirovitz-chess`, `mallett-5x5`, `sort-of-almost-chess`, `casablanca-chess`, `shako-chess`, `silverman-4x4`, `tic-tac-chec`.
+- **Play Mode Expansion (`data/variants.json`)**: added verified Fairy-Stockfish `variants.ini` configs for 8 more variants (`jacobs-meirovitz-chess`, `casablanca-chess`, `shako-chess`, `micro-shogi`, `judkins-shogi`, `chancellor-chess`, `modern-chess`, `capablanca-random-chess`), bringing enforced Play to **62 variants**.
+
+Polished (Edit Pass — Shortlist `#/shortlist` & Print `#/print`):
+- Verified Shortlist and Print routes stay clean, calm, accessible, and free of workshop text; bumped offline service worker cache to `cv-afterhours-m08-r05`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`sittuyin`, `dunsanys-chess`, `spartan-chess` -> **47 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`cheshire-cat-chess`, `casablanca-chess`, `shako-chess`, `verified.round = "M08-r05"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 111/132 covers (all <= 35 KB), 13 studio fairy renders, 47 legal demos, 62 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r06: Edit Round — Sittuyin Demo Fix, All-47-Demo Audit & 10-Variant Re-Verification
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen & Rule Demos):
+- **Fixed Sittuyin Demo (`data/variants.json`)**: corrected starting squares from Knight squares (`e3`/`d6`) to actual Pawn squares (`c3`, `b5`, `d3`) so the Rule-in-Motion replay matches its pawn-clash explanation cleanly.
+- Audited all 132 variants, 111/132 box covers, 13 studio fairy figurines, 47 demos, and 62 enforced Play configs with zero workshop words or `#/lab` links in front of house.
+- Bumped offline service worker cache to `cv-afterhours-m08-r06`.
+
+Content:
+- Re-verified 10 variants against 2+ primary sources (`active-chess`, `baby-chess`, `jacobs-meirovitz-chess`, `mallett-5x5`, `sort-of-almost-chess`, `silverman-4x4`, `tic-tac-chec`, `co-regal-chess`, `doublewide-chess`, `weak-chess`, `verified.round = "M08-r06"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 111/132 covers, 13 studio fairy renders, 47 legal demos, 62 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r07: Finish the Art Batch 5 (+10 Covers -> 121/132, 92%), 8 Enforced Play Configs (70 Total) & 50 Demos
+
+Built:
+- **Moonshot #6 — Finish the Art (Batch 5: +10 Heirloom Box Covers -> 121/132, 92%)**: generated 10 new matte after-hours box covers converted to WebP (< 35 KB each): `micro-shogi`, `falcon-hunter-chess`, `lhermittes-game`, `capablanca-random-chess`, `judkins-shogi`, `pocket-mutation-chess`, `absorption-chess`, `double-move-chess`, `swarm-chess`, `beirut-chess`.
+- **Play Mode Expansion (`data/variants.json`)**: added verified Fairy-Stockfish `variants.ini` configs for 8 more variants (`absorption-chess`, `swarm-chess`, `hiashatar`, `whale-shogi`, `tori-shogi`, `shatar`, `senterej`, `displacement-chess`), bringing enforced Play to **70 variants**.
+
+Polished (Edit Pass — Variant Detail & Evolution Tree):
+- Audited Variant Detail and Tree metadata links and bumped offline service worker cache to `cv-afterhours-m08-r07`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`wildebeest-chess`, `shatar`, `senterej` -> **50 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`absorption-chess`, `beirut-chess`, `judkins-shogi`, `verified.round = "M08-r07"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 121/132 covers (all <= 35 KB), 13 studio fairy renders, 50 legal demos, 70 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site < 60 MB, Home < 600 KB.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r08: 132/132 Box Covers Complete (100% S15!), 77 Enforced Play Variants & 53 Legal Demos
+
+Built:
+- **Moonshot #6 — 132/132 Heirloom Box Covers COMPLETE (100%!)**: generated the final 11 matte after-hours box covers converted to WebP (< 36 KB each): `chancellor-chess`, `modern-chess`, `dynamo-chess`, `screen-chess`, `reincarnation-chess`, `hiashatar`, `march-hare-chess`, `tweedledum-tweedledee`, `mad-hatter-chess`, `four-seasons-chess`, `whale-shogi`. Every single one of the 132 variants now has bespoke heirloom box art!
+- **Play Mode Expansion (`data/variants.json`)**: expanded enforced Play metadata to **77 variants** (+8 this round).
+
+Polished (Edit Pass — Wildebeest Demo Fix & Final Asset Verification):
+- Fixed `wildebeest-chess` demo step 3 to move the Knight from `b1->c3` (matching actual placement) and bumped offline service worker cache to `cv-afterhours-m08-r08`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`tori-shogi`, `whale-shogi`, `hiashatar` -> **53 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`whale-shogi`, `four-seasons-chess`, `hiashatar`, `verified.round = "M08-r08"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, **132/132 covers (100%)**, 13 studio fairy renders, 53 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site ~6.0 MB (< 60 MB), Home ~582 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.

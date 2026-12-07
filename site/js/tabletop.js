@@ -39,7 +39,7 @@
           <div class="tt-chair tt-chair--left ${players >= 3 ? "is-on" : ""}" title="Player 3"></div>
           <div class="tt-chair tt-chair--right ${players >= 4 ? "is-on" : ""}" title="Player 4"></div>
 
-          <div class="tt-live-pill"><strong>${ready + sub}</strong> ready</div>
+          <div class="tt-live-pill" aria-label="${ready + sub} playable variants"><span class="ready-dot ready-dot--ready" aria-hidden="true"></span> <strong>${ready + sub}</strong></div>
 
           <div class="tt-surface">
             ${has8 ? `
@@ -60,17 +60,17 @@
             ${sets > 0 ? `
               <div class="tt-item tt-sets tt-bounce" aria-label="${sets} chess set(s) on table">
                 <svg viewBox="0 0 56 56" width="52" height="52"><path d="M16 44h24l-2-7c0-9-2-17-9-20l-3-5-2 5c-5 2-8 7-8 12l5 2 3-3c1 4-4 9-8 16z" fill="#f3ede0" stroke="#181c17" stroke-width="2"/></svg>
-                <span>${sets} set${sets > 1 ? "s" : ""}</span>
+                <span>${sets}&times;</span>
               </div>` : ""}
             ${tokens > 0 ? `
               <div class="tt-item tt-tokens tt-bounce" aria-label="${tokens} coins or duck on table">
                 <svg viewBox="0 0 56 56" width="50" height="50"><circle cx="22" cy="30" r="13" fill="#cfa651" stroke="#f3ede0" stroke-width="1.6"/><circle cx="34" cy="24" r="13" fill="#e5c372" stroke="#181c17" stroke-width="1.6"/></svg>
-                <span>${tokens} tokens</span>
+                <span>${tokens}</span>
               </div>` : ""}
             ${dice > 0 ? `
               <div class="tt-item tt-dice tt-bounce" aria-label="${dice} dice on table">
                 <svg viewBox="0 0 48 48" width="46" height="46"><rect x="6" y="6" width="36" height="36" rx="8" fill="#f3ede0" stroke="#181c17" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#181c17"/><circle cx="24" cy="24" r="3" fill="#181c17"/><circle cx="32" cy="32" r="3" fill="#181c17"/></svg>
-                <span>${dice} die${dice > 1 ? "s" : ""}</span>
+                <span>${dice}</span>
               </div>` : ""}
             ${!has8 && !has10 && !hasPts && sets === 0 && tokens === 0 && dice === 0 ? `<p class="tt-empty-hint">Tap any gear below to drop it onto the felt</p>` : ""}
           </div>
@@ -79,29 +79,29 @@
         </div>
 
         <div class="tt-tray--calm" role="group" aria-label="Table gear">
-          <button type="button" class="tt-tray-btn--calm ${has8 ? "is-on" : ""}" data-tt-act="b8" aria-pressed="${has8 ? "true" : "false"}">
-            <strong>8&times;8</strong><span>${has8 ? "&#10003;" : "+"}</span>
+          <button type="button" class="tt-tray-btn--calm ${has8 ? "is-on" : ""}" data-tt-act="b8" aria-pressed="${has8 ? "true" : "false"}" aria-label="Toggle 8 by 8 board">
+            <strong>8&times;8</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${has10 ? "is-on" : ""}" data-tt-act="b10" aria-pressed="${has10 ? "true" : "false"}">
-            <strong>10&times;10</strong><span>${has10 ? "&#10003;" : "+"}</span>
+          <button type="button" class="tt-tray-btn--calm ${has10 ? "is-on" : ""}" data-tt-act="b10" aria-pressed="${has10 ? "true" : "false"}" aria-label="Toggle 10 by 10 board">
+            <strong>10&times;10</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${hasPts ? "is-on" : ""}" data-tt-act="bpts" aria-pressed="${hasPts ? "true" : "false"}">
-            <strong>9&times;10</strong><span>${hasPts ? "&#10003;" : "+"}</span>
+          <button type="button" class="tt-tray-btn--calm ${hasPts ? "is-on" : ""}" data-tt-act="bpts" aria-pressed="${hasPts ? "true" : "false"}" aria-label="Toggle 9 by 10 points board">
+            <strong>9&times;10</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${sets > 0 ? "is-on" : ""}" data-tt-act="sets" aria-pressed="${sets > 0 ? "true" : "false"}">
-            <strong>Sets</strong><span>${sets}&times;</span>
+          <button type="button" class="tt-tray-btn--calm ${sets > 0 ? "is-on" : ""}" data-tt-act="sets" aria-pressed="${sets > 0 ? "true" : "false"}" aria-label="Cycle chess sets (${sets})">
+            <strong>${sets}&times; set</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${tokens > 0 ? "is-on" : ""}" data-tt-act="tokens" aria-pressed="${tokens > 0 ? "true" : "false"}">
-            <strong>Coins</strong><span>${tokens || "+"}</span>
+          <button type="button" class="tt-tray-btn--calm ${tokens > 0 ? "is-on" : ""}" data-tt-act="tokens" aria-pressed="${tokens > 0 ? "true" : "false"}" aria-label="Cycle coins or tokens (${tokens})">
+            <strong>${tokens ? tokens + "c" : "Coins"}</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${dice > 0 ? "is-on" : ""}" data-tt-act="dice" aria-pressed="${dice > 0 ? "true" : "false"}">
-            <strong>Dice</strong><span>${dice || "+"}</span>
+          <button type="button" class="tt-tray-btn--calm ${dice > 0 ? "is-on" : ""}" data-tt-act="dice" aria-pressed="${dice > 0 ? "true" : "false"}" aria-label="Cycle dice (${dice})">
+            <strong>${dice ? dice + "d" : "Dice"}</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${players > 2 ? "is-on" : ""}" data-tt-act="players">
-            <strong>${players}P</strong><span>seats</span>
+          <button type="button" class="tt-tray-btn--calm ${players > 2 ? "is-on" : ""}" data-tt-act="players" aria-label="Cycle player count (${players} players)">
+            <strong>${players}P</strong>
           </button>
-          <button type="button" class="tt-tray-btn--calm ${sets >= 2 && players >= 4 ? "is-on" : ""}" data-tt-act="party4" aria-pressed="${sets >= 2 && players >= 4 ? "true" : "false"}">
-            <strong>2&times;4P</strong><span>party</span>
+          <button type="button" class="tt-tray-btn--calm ${sets >= 2 && players >= 4 ? "is-on" : ""}" data-tt-act="party4" aria-pressed="${sets >= 2 && players >= 4 ? "true" : "false"}" aria-label="4 players with 2 sets">
+            <strong>4P&times;2</strong>
           </button>
         </div>
       </div>

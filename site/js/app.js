@@ -1196,21 +1196,21 @@ ${BOARD_OPTIONS.map((opt) => `<button type="button" class="chip" data-board-opt=
 <summary><span>Spares (${inventory.spare.K + inventory.spare.Q + inventory.spare.R + inventory.spare.B + inventory.spare.N + inventory.spare.P})</span></summary>
 <div class="spare-grid">
 ${[["Q", "Queens"], ["R", "Rooks"], ["B", "Bishops"], ["N", "Knights"], ["P", "Pawns"], ["K", "Kings"]].map(([code, lbl]) => `
-<div class="spare-cell"><span class="spare-name">${lbl}</span><div class="stepper-ctrl"><button type="button" class="step-btn" style="width:36px;height:36px;font-size:1rem;" data-spare="${code}" data-delta="-1" aria-label="Decrease spare ${lbl}">−</button><span class="step-val" style="min-width:22px;font-size:1rem;">${inventory.spare[code] || 0}</span><button type="button" class="step-btn" style="width:36px;height:36px;font-size:1rem;" data-spare="${code}" data-delta="1" aria-label="Increase spare ${lbl}">+</button></div></div>`).join("")}
+<div class="spare-cell"><span class="spare-name">${lbl}</span><div class="stepper-ctrl"><button type="button" class="step-btn" style="width:42px;height:42px;font-size:1rem;" data-spare="${code}" data-delta="-1" aria-label="Decrease spare ${lbl}">−</button><span class="step-val" style="min-width:22px;font-size:1rem;">${inventory.spare[code] || 0}</span><button type="button" class="step-btn" style="width:42px;height:42px;font-size:1rem;" data-spare="${code}" data-delta="1" aria-label="Increase spare ${lbl}">+</button></div></div>`).join("")}
 </div>
 </details>
 </section>
 </div>
 <div class="home-cta-row" style="margin:12px 0 14px;">
-  ${playable.length > 0 ? `<button type="button" class="btn btn-primary" data-pick-for-us>Pick (${playable.length})</button><button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe</button>` : `<button type="button" class="btn btn-secondary" data-reset-table>Reset table</button>`}
+  ${playable.length > 0 ? `<button type="button" class="btn btn-primary" data-pick-for-us aria-label="Pick a random playable variant">Pick</button><button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe</button>` : `<button type="button" class="btn btn-secondary" data-reset-table>Reset</button>`}
 </div>
 <div id="pick-spotlight-slot">${pickedRes ? renderSpotlightHTML(pickedRes) : ""}</div>
+${renderTierSection("Ready", "tier-badge--ready", sortDeciderTier(ready))}
 ${(() => {
 const nudges = computeUpgradeNudges(playable.length);
 if (!nudges.length) return "";
-return `<div class="nudge-row" style="margin-bottom:14px;">${nudges.map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`).join("")}</div>`;
+return `<div class="nudge-row" style="margin:14px 0;">${nudges.map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`).join("")}</div>`;
 })()}
-${renderTierSection("Ready", "tier-badge--ready", sortDeciderTier(ready))}
 ${renderTierSection("Stand-ins", "tier-badge--substitute", sortDeciderTier(substitute))}
 ${renderTierSection("Missing", "tier-badge--missing", sortDeciderTier(missing))}
 </div>
@@ -1855,16 +1855,16 @@ ${v.demo && v.demo.steps && v.demo.steps.length ? `
   </div>
 </section>` : ""}
 
-<section class="teach-card" id="sec-teach">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-    <h2 style="margin:0;">Teach in 60 seconds</h2>
-    <button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy</button>
+<details class="calm-details teach-details" id="sec-teach">
+  <summary>Teach in 60 seconds</summary>
+  <div class="calm-details-body">
+    <ul class="rule-list" style="color:var(--ink-ivory);margin-top:0;">
+      ${v.rules.changes.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}
+    </ul>
+    ${v.rules.win && v.rules.win.length ? `<div class="vcard-needs" style="margin-top:10px;"><strong>Win:</strong> ${esc(v.rules.win[0])}</div>` : ""}
+    <div style="margin-top:10px;"><button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy 60s rules</button></div>
   </div>
-  <ul class="rule-list" style="color:var(--ink-ivory);margin-top:0;">
-    ${v.rules.changes.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}
-  </ul>
-  ${v.rules.win && v.rules.win.length ? `<div class="vcard-needs" style="margin-top:10px;"><strong>Win:</strong> ${esc(v.rules.win[0])}</div>` : ""}
-</section>
+</details>
 
 ${v.rules.pieces && v.rules.pieces.length ? `
 <details class="calm-details">
