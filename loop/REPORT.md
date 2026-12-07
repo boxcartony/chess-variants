@@ -1,21 +1,21 @@
-Round M04-r12: Hardening Round 3 (Final Full-Catalog Audit, Daylight Polish & 10 Re-Verifications)
+Round M06-r10: Balanced 2x4 Tabletop Tray (4P/2-Board Party), Family/Easy Decider Toggle & Fairy Piece Card Badges
 
 Built:
-- Final hardening round (no new features): audited all 132 variants, 132 lineages (0 cycles, 0 missing parents), 132 trait profiles, 30 rule-in-motion demos (0 simulation errors), 18 WebP art assets (6 fairy figurines <= 9 KB, 12 bespoke box covers <= 59 KB), and 264 board SVG renders (normal + diffMode: 0 exceptions, 0 `NaN`/`undefined`).
-- Moonshot tally: **9 of 10 Moonshots LIVE** (#1 Evolution Tree, #2 Setup-at-a-Glance + Morphing Swipe, #3 Fairy Piece Atlas + Figurine Art + 3D Models, #4 Animated Setup + Step Mode + Diff vs Chess, #5 Rule-in-Motion Demos, #6 Variant Fingerprints, #7 Illustrated Tabletop Decider, #8 Game-Shelf Box Art + Shelf View, #9 3D Board View) and **#10 Camera Setup Overlay** ready in `#/lab/camera`.
+- **4P / 2-Board Party Preset in Tabletop Decider** (Backlog #94, #97): balanced the mobile 2-column gear tray (`js/tabletop.js`) into a symmetrical 4×2 grid with a 1-tap `4P / 2-Board` tile for Bughouse & Alice Chess.
+- **Family / Easy 1-Tap Toggle** (Backlog #92, #99): added a `Family / Easy` chip right inside the Decider header bar so parents and casual hosts can immediately surface beginner-friendly variants.
+- **Fairy Piece Count Badges** (Backlog #100): added compact `+N fairy` pills alongside `Rule demo` pills on variant cards so players immediately spot which games introduce non-standard pieces.
 
 Polished:
-- Daylight theme (`[data-theme="light"]`): refined walnut Game Shelf background, 3D Board backdrop, and Camera Lab stage contrast.
-- Bumped offline service worker cache to `cv-afterhours-m04-r12`.
+- Tabletop Decider (`#/decide`): symmetrical 4×2 mobile / 2×4 desktop gear grid; updated `loop/MOONSHOTS.md` (#1–#9 `live`, #10 `blocked: live in #/lab/camera; requires real phone camera hardware validation outside sandbox`).
+- Bumped offline service worker cache to `cv-afterhours-m06-r10`.
 
 Content:
-- Re-verified 10 additional variants against 2+ primary sources: `blindfold-chess`, `upside-down-chess`, `pawns-game`, `microchess`, `legan-chess`, `chess-with-odds`, `displacement-chess`, `mccooey-hexagonal-chess`, `three-player-chess`, `transcendental-chess` (`verified.round = "M04-r12"`).
+- Re-verified 4 flagship variants against 2+ primary sources: `crazyhouse`, `bughouse`, `duck-chess`, `capablanca-chess` (`verified.round = "M06-r10"`).
 
 Checked in Step 7:
-- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
-- `node --check` on all 9 JS files (`app.js`, `decider.js`, `board.js`, `tree.js`, `swipe.js`, `pieces-atlas.js`, `tabletop.js`, `board3d.js`, `camera-lab.js`, `sw.js`): 0 syntax errors.
-- `window.CV.decide` contract tests (Facts 1, 2, 3) + full/index parity in Node.js: passed across all 132 variants.
-- Home initial transfer weight verified at ~381 KB (well under 600 KB budget).
+- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 46 bespoke covers + 8 studio fairy figurines (all <= 80 KB), `variants.json` compacted under 1 MB, site 3.51 MB, home 426.9 KB (< 600 KB).
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+- All Moonshots live (1–9) or hardware-blocked in lab (#10) and all remaining open backlog items score <= 9.0 (< 12), completing Marathon M06 cleanly.
 
 Could not check:
-- Headless Chromium rendering and live phone camera `getUserMedia` feed remain unavailable in this sandbox VM.
+- Headless Chromium and live mobile camera `getUserMedia` remain unavailable in this sandbox VM.

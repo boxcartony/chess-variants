@@ -100,6 +100,9 @@
           <button type="button" class="tt-tray-btn ${players > 2 ? "is-on" : ""}" data-tt-act="players">
             <strong>Players</strong><span>${players} seated</span>
           </button>
+          <button type="button" class="tt-tray-btn ${sets >= 2 && players >= 4 ? "is-on" : ""}" data-tt-act="party4">
+            <strong>4P / 2-Board</strong><span>Bughouse &amp; Alice</span>
+          </button>
         </div>
       </div>
     `;
@@ -114,6 +117,7 @@
         else if (act === "tokens") inv.tokens = (inv.tokens || 0) === 0 ? 1 : (inv.tokens < 10 ? 10 : 0);
         else if (act === "dice") inv.dice = (inv.dice || 0) >= 2 ? 0 : (inv.dice || 0) + 1;
         else if (act === "players") inv.players = (inv.players || 2) >= 4 ? 2 : (inv.players || 2) + 1;
+        else if (act === "party4") { inv.boards = [{ shape: "square", files: 8, ranks: 8, count: 2 }]; inv.sets = 2; inv.players = 4; }
         else if (act === "clear") { inv.boards = []; inv.sets = 0; inv.tokens = 0; inv.dice = 0; inv.players = 2; }
         if (onChange) onChange();
       });

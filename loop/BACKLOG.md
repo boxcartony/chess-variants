@@ -25,8 +25,8 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 25 | Quick "Extra gear" filter chips (Zero extra gear, Coins/Tokens, Dice, 2+ sets, Odd boards) on Browse | A | 4 | 4 | 3 | 1 | 48.0 | done (M01-r09) |
 | 48 | Lazy-load `js/board.js` only on board-rendering routes (`#/v/<id>`, `#/pieces`, `#/print`) to keep Home under 600 KB | A | 4 | 4 | 3 | 1 | 48.0 | done (M02-r02) |
 | 63 | Evolution Tree era quick-jump pills (Ancient / 1475 / 20th C / Internet) for one-thumb mobile navigation | B | 4 | 4 | 3 | 1 | 48.0 | done (M04-r02) |
-| 69 | 'Shortlist from Swipe' star toggle inside the Morphing Swipe Viewer | A | 4 | 4 | 3 | 1 | 48.0 | open |
-| 81 | Game-Shelf 'Bookend Spine' tap to preview box cover + jump to rules | A | 4 | 4 | 3 | 1 | 48.0 | open |
+| 69 | 'Shortlist from Swipe' star toggle inside the Morphing Swipe Viewer | A | 4 | 4 | 3 | 1 | 48.0 | done (M06-r01) |
+| 81 | Game-Shelf 'Bookend Spine' tap to preview box cover + jump to rules | A | 4 | 4 | 3 | 1 | 48.0 | done (M06-r01) |
 | 55 | 1-tap "Copy Stand-In & Gear Plan" button inside every variant Equipment section | B | 3 | 5 | 3 | 1 | 45.0 | done (M02-r09) |
 | 1 | "What's on your table?" inventory builder: big tappable chips and steppers for boards (8x8, 9x9, 10x10, 9x10 points, hex...), sets, spare pieces, tokens, dice, players; remembered on the phone | A | 5 | 5 | 3 | 2 | 37.5 | done (M01-r01) |
 | 4 | Mood and time quiz: chaotic or strategic, 10 minutes or 2 hours, beginners or sharks, kids at the table | A | 5 | 5 | 3 | 2 | 37.5 | done (M01-r02) |
@@ -45,14 +45,15 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 51 | 1-tap "Filter by Player Count (2P / 3P / 4P)" chip row on Browse (`#/variants`) | A | 3 | 4 | 3 | 1 | 36.0 | done (M02-r05) |
 | 58 | Home "5-Minute Quick Pick" 1-tap shortcut pill (`#/variants?max=15`) for fast table games | A | 3 | 4 | 3 | 1 | 36.0 | done (M02-r10) |
 | 61 | 1-tap "Back to Top" button at bottom of Browse (`#/variants`) for 125+ variant catalogs on mobile | A | 3 | 4 | 3 | 1 | 36.0 | done (M02-r11) |
-| 64 | One-tap 'Filter to 10x10 / Odd Board' quick-swap inside the Evolution Tree sheet | A | 3 | 4 | 3 | 1 | 36.0 | open |
-| 67 | 'Difference Legend' tooltip pill explaining brass glow on mini-board cards | B | 3 | 4 | 3 | 1 | 36.0 | open |
-| 72 | 'Watch the setup' speed control (Normal / Slow) for teaching kids at the table | B | 3 | 4 | 3 | 1 | 36.0 | open |
+| 64 | One-tap 'Filter to 10x10 / Odd Board' quick-swap inside the Evolution Tree sheet | A | 3 | 4 | 3 | 1 | 36.0 | done (M06-r02) |
+| 67 | 'Difference Legend' tooltip pill explaining brass glow on mini-board cards | B | 3 | 4 | 3 | 1 | 36.0 | done (M06-r03) |
+| 72 | 'Watch the setup' speed control (Normal / Slow) for teaching kids at the table | B | 3 | 4 | 3 | 1 | 36.0 | done (M06-r03) |
 | 73 | Auto-show 'Rule in Motion' badge on variant cards that have a playable demo | A | 3 | 4 | 3 | 1 | 36.0 | done (M04-r07) |
-| 77 | One-tap 'Open in Evolution Tree' button on each variant page highlighting its ancestry | B | 3 | 4 | 3 | 1 | 36.0 | open |
+| 77 | One-tap 'Open in Evolution Tree' button on each variant page highlighting its ancestry | B | 3 | 4 | 3 | 1 | 36.0 | done (M06-r02) |
 | 78 | Tabletop Decider 'Clear table' 1-tap reset button right on the felt edge | A | 3 | 4 | 3 | 1 | 36.0 | done (M04-r09) |
-| 79 | Browse 'Shelf View' sort toggle (By Playability / By Era / Alphabetical) | A | 3 | 4 | 3 | 1 | 36.0 | open |
+| 79 | Browse 'Shelf View' sort toggle (By Playability / By Era / Alphabetical) | A | 3 | 4 | 3 | 1 | 36.0 | done (M06-r03) |
 | 83 | Camera Overlay opacity slider for adjusting ghost piece brightness over real wood boards | B | 3 | 4 | 3 | 1 | 36.0 | done (M04-r11) |
+| 90 | 'Quick Stand-In Card' 1-tap popup in Decider showing exact substitutions for 'With stand-ins' games | A+B | 4 | 5 | 3 | 2 | 30.0 | done (M06-r05) |
 | 9 | Piece glossary: every fairy piece, a tap-to-see movement diagram, which variants use it, what to use as a stand-in | B | 4 | 5 | 3 | 2 | 30.0 | done (M01-r07) |
 | 56 | Decider "Max Time" quick filter strip (`Any`, `≤15m`, `≤30m`, `45m+`) wired into `window.CV.decide` | A | 4 | 5 | 3 | 2 | 30.0 | done (M02-r09) |
 | 57 | Decider "Sort results" toggle (`Best fit` · `Shortest` · `Easiest`) inside reveal banner | A | 4 | 5 | 3 | 2 | 30.0 | done (M02-r10) |
@@ -66,11 +67,25 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 74 | 'Compare Fingerprints' side-by-side radar overlay inside `#/shortlist` | A | 4 | 5 | 2 | 2 | 20.0 | done (M04-r07) |
 | 31 | Circular board SVG renderer for Circular Chess (4 concentric rings of 16 squares) | B | 3 | 4 | 3 | 2 | 18.0 | done (M01-r11) |
 | 60 | Variant detail "Rules Snapshot" pill row (Board, Castling/Special, Verified round) | B | 3 | 4 | 3 | 2 | 18.0 | done (M02-r11) |
-| 65 | Auto-highlight 'Parent & Siblings' mini-strip on every variant detail page linking directly into `#/tree` | B | 3 | 4 | 3 | 2 | 18.0 | open |
+| 65 | Auto-highlight 'Parent & Siblings' mini-strip on every variant detail page linking directly into `#/tree` | B | 3 | 4 | 3 | 2 | 18.0 | done (M06-r02) |
 | 68 | Keyboard arrow navigation (Left/Right/Esc) inside the Morphing Swipe Viewer for desktop & tablet | A | 3 | 3 | 2 | 1 | 18.0 | done (M04-r03) |
 | 80 | 3D Board View quick camera presets (White / Black / Top-Down) | B | 3 | 4 | 3 | 2 | 18.0 | done (M04-r11) |
-| 84 | Generate remaining 20 popular variant box covers (Batch 3) in next marathon | A | 3 | 4 | 3 | 2 | 18.0 | open |
-| 85 | 'Filter to Bespoke Art' quick chip on Shelf View | A | 2 | 3 | 3 | 1 | 18.0 | open |
+| 91 | 'Shogi / Regional Piece Key' collapsible cheat-sheet on regional variant pages for thrift-shop sets | B | 3 | 4 | 3 | 2 | 18.0 | done (M06-r07) |
+| 92 | 'Family Night (Kids & Beginners)' 1-tap preset chip right inside the Illustrated Tabletop Decider | A | 3 | 4 | 3 | 2 | 18.0 | done (M06-r10) |
+| 93 | 'What Changes from Chess' 3-bullet TL;DR callout pinned right inside the 60s Teach card | B | 3 | 5 | 3 | 2 | 22.5 | done (M06-r05) |
+| 94 | 'Two-Board / 4-Player Party' 1-tap preset on Home for chess clubs with spare sets | A | 3 | 4 | 3 | 2 | 18.0 | done (M06-r10) |
+| 95 | 'Copy FEN / Setup String' button inside variant Setup toolbar for club organizers | B | 2 | 3 | 2 | 1 | 12.0 | done (M06-r07) |
+| 96 | 'Rules Argument Settler' quick-filter inside Full Rules section on long regional pages | B | 3 | 4 | 3 | 2 | 18.0 | done (M06-r06) |
+| 97 | 'Solo / 2-Board Tabletop' quick-toggle for Alice & Bughouse in Tabletop Decider | A | 2 | 4 | 3 | 2 | 12.0 | done (M06-r10) |
+| 98 | 'Share Variant Card' 1-tap copy link + tagline button at bottom of Shelf Peek sheet | A | 2 | 3 | 3 | 2 | 9.0 | open |
+| 99 | 'Beginner-Safe Filter' 1-tap toggle in Decider hiding variants with Learn >= 4 | A | 3 | 4 | 3 | 2 | 18.0 | done (M06-r10) |
+| 100 | 'Fairy Piece Count' badge on Browse cards when a variant needs extra/fairy pieces | A | 2 | 4 | 3 | 2 | 12.0 | done (M06-r10) |
+| 101 | 'Print Pocket Reference' 2-up card layout option on `#/print` | B | 2 | 3 | 2 | 2 | 6.0 | open |
+| 102 | 'Setup Readiness Check' 1-tap count of spare pieces needed inside Shortlist gear summary | A+B | 2 | 3 | 3 | 2 | 9.0 | open |
+| 103 | 'Regional Board Adapter' filter chip on Browse for playing Shogi/Xiangqi/Makruk on an 8x8 board | A | 2 | 3 | 3 | 2 | 9.0 | open |
+| 104 | 'Quick Demo Preview' badge tap on variant cards to jump straight to the Rule-in-Motion section | B | 2 | 3 | 3 | 2 | 9.0 | open |
+| 84 | Generate remaining 20 popular variant box covers (Batch 3) in next marathon | A | 3 | 4 | 3 | 2 | 18.0 | done (M06-r06) |
+| 85 | 'Filter to Bespoke Art' quick chip on Shelf View | A | 2 | 3 | 3 | 1 | 18.0 | done (M06-r03) |
 | 86 | 3D Board View pinch-to-zoom + reset camera pill | B | 3 | 4 | 3 | 2 | 18.0 | done (M04-r11) |
 | 15 | Printable board and stand-in labels for odd sizes (10x8, 10x10, 9x10 points, 9x9, 91-hex, circular) so a missing board stops being a blocker | A+B | 4 | 4 | 2 | 2 | 16.0 | done (M01-r11) |
 | 36 | "Dice Chess piece-key" mini pocket reference strip on `#/v/dice-chess` (`1=P 2=N 3=B 4=R 5=Q 6=K`) | B | 3 | 3 | 3 | 2 | 13.5 | done (M01-r13) |
@@ -84,7 +99,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 38 | "Recently viewed" 3-variant history strip on Home (persisted in `localStorage`) | A | 2 | 3 | 3 | 2 | 9.0 | done (M01-r14) |
 | 40 | Era jump chips at the top of Historical Timeline (`#/timeline`) | B | 2 | 3 | 3 | 2 | 9.0 | done (M01-r14) |
 | 41 | One-tap "Reset table to 1 standard set" shortcut in Decider | A | 2 | 3 | 3 | 2 | 9.0 | done (M02-r02) |
-| 89 | Auto-save preferred Browse mode (List vs Shelf) in localStorage | A | 2 | 3 | 3 | 2 | 9.0 | open |
+| 89 | Auto-save preferred Browse mode (List vs Shelf) in localStorage | A | 2 | 3 | 3 | 2 | 9.0 | done (M06-r03) |
 | 34 | "Print rules sheet" clean `@media print` stylesheet for taking a single variant page to a club night | B | 2 | 4 | 1 | 1 | 8.0 | done (M01-r11) |
 | 42 | "Print this variant's rules" 1-tap button at bottom of every variant detail page | B | 2 | 4 | 1 | 1 | 8.0 | done (M02-r06) |
 | 35 | Quick-jump alphabetical index bar on Browse when catalog exceeds 60 variants | A | 2 | 3 | 2 | 2 | 6.0 | done (M02-r07) |

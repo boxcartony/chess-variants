@@ -1,5 +1,5 @@
 /* Relative-path offline service worker for GitHub Pages sub-path hosting */
-const CACHE_NAME = "cv-afterhours-m04-r12";
+const CACHE_NAME = "cv-afterhours-m06-r10";
 const ASSETS = [
   "./",
   "index.html",

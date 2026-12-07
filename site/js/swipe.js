@@ -37,7 +37,8 @@
     return `<svg viewBox="0 0 36 36" class="sw-piece-svg">${shapes[p] || shapes.P}</svg>`;
   }
 
-  function openSwipeViewer(items, startIndex) {
+  function openSwipeViewer(items, startIndex, opts) {
+    opts = opts || {};
     if (!items || !items.length) return;
     // Remove any existing overlay
     const prev = document.getElementById("cv-swipe-overlay");
@@ -58,7 +59,12 @@
       <div class="swipe-shell">
         <div class="swipe-top">
           <span class="swipe-counter" id="sw-counter">1 / ${items.length}</span>
-          <button type="button" class="tree-sheet-close" id="sw-close" aria-label="Close swipe viewer">&times;</button>
+          <div class="swipe-top-actions">
+            <button type="button" class="sw-star-btn" id="sw-star" aria-pressed="false" aria-label="Add to shortlist">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6 6.2 20.7l1.1-6.5-4.7-4.6 6.5-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="tree-sheet-close" id="sw-close" aria-label="Close swipe viewer">&times;</button>
+          </div>
         </div>
         <div class="swipe-stage" id="sw-stage">
           <div class="swipe-board-box" id="sw-board-box"></div>
@@ -79,6 +85,24 @@
     const infoEl = overlay.querySelector("#sw-info");
     const openLink = overlay.querySelector("#sw-open");
     const stageEl = overlay.querySelector("#sw-stage");
+    const starBtn = overlay.querySelector("#sw-star");
+
+    function paintStar(v) {
+      if (!starBtn) return;
+      const on = typeof opts.isStarred === "function" ? !!opts.isStarred(v.id) : false;
+      starBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      starBtn.setAttribute("aria-label", on ? "Remove " + v.name + " from shortlist" : "Add " + v.name + " to shortlist");
+      const p = starBtn.querySelector("path");
+      if (p) p.setAttribute("fill", on ? "currentColor" : "none");
+    }
+    if (starBtn) {
+      starBtn.addEventListener("click", () => {
+        const v = items[idx] && items[idx].v;
+        if (!v) return;
+        if (typeof opts.onToggleStar === "function") opts.onToggleStar(v.id);
+        paintStar(v);
+      });
+    }
 
     function close() {
       document.body.style.overflow = "";
@@ -91,6 +115,7 @@
       const v = entry.v;
       const res = entry.res;
       counterEl.textContent = `${idx + 1} / ${items.length}`;
+      paintStar(v);
       openLink.setAttribute("href", `#/v/${v.id}`);
       openLink.onclick = () => close();
 

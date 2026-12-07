@@ -15,7 +15,7 @@ Keep the status column current (open / lab / live / blocked: why). "lab" = built
 | 7 | Illustrated tabletop decider | live |
 | 8 | Game-shelf box art | live |
 | 9 | 3D board view | live |
-| 10 | Camera setup overlay (long shot, last) | lab |
+| 10 | Camera setup overlay (long shot, last) | blocked: live in #/lab/camera; requires real phone camera hardware validation outside sandbox |
 
 ## 1. Evolution tree (TOP PRIORITY)
 The owner's words: "this is exactly what I wanted from the beginning." A zoomable, pannable family tree of chess from chaturanga to today, at #/tree (root element data-cv="tree"), replacing the plain timeline.

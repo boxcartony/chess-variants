@@ -248,3 +248,52 @@
 [data-theme="light"] .variant-list.is-shelf{background:linear-gradient(180deg,rgba(140,101,27,0.16),rgba(140,101,27,0.08));}
 [data-theme="light"] .b3d-canvas{background:radial-gradient(circle at 50% 30%,#dce7df,#e8e1d2);}
 [data-theme="light"] .cam-stage{background:radial-gradient(circle,#e6dfd2,#d6cebe);}
+
+/* M06-r01: 360px overflow fixes (H10), Swipe Shortlist (#69), Shelf Spine Preview (#81) */
+.browse-status{flex-wrap:wrap;row-gap:8px;}
+.browse-view-btns{flex-wrap:wrap;max-width:100%;}
+.vcard-wrap{min-width:0;max-width:100%;}
+.vcard-wrap .variant-card{max-width:100%;overflow-wrap:anywhere;}
+.vcard-top{flex-wrap:wrap;gap:4px 8px;align-items:center;}
+.vcard-title{min-width:0;overflow-wrap:anywhere;word-break:break-word;}
+.tier-badge{white-space:nowrap;flex-shrink:0;}
+.vcard-meta-row{flex-wrap:wrap;}
+@media (max-width:374px){
+  .vcard-wrap .variant-card{padding:14px 50px 14px 12px;}
+  .vcard-visual-row{gap:10px;}
+  .vcard-thumb{width:56px;height:56px;}
+  .vcard-title{font-size:1.12rem;}
+  .browse-view-btns .chip{padding:6px 11px;font-size:0.86rem;}
+}
+.swipe-top-actions{display:inline-flex;align-items:center;gap:8px;}
+.sw-star-btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--brass-line);background:rgba(11,13,10,0.55);color:var(--ink-muted);display:grid;place-items:center;cursor:pointer;transition:background var(--t-fast),color var(--t-fast),border-color var(--t-fast);}
+.sw-star-btn[aria-pressed="true"]{background:var(--brass-glow);border-color:var(--brass);color:var(--brass-hi);}
+[data-theme="light"] .sw-star-btn{background:rgba(24,28,23,0.08);color:#5c6359;}
+[data-theme="light"] .sw-star-btn[aria-pressed="true"]{background:var(--brass-glow);color:var(--brass-hi);}
+.shelf-peek-btn{display:none;}
+.variant-list.is-shelf .shelf-peek-btn{display:grid;place-items:center;position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(207,166,81,0.45);background:rgba(11,13,10,0.78);color:var(--brass-hi);font-size:0.74rem;font-weight:700;cursor:pointer;z-index:4;}
+.shelf-peek-overlay{position:fixed;inset:0;z-index:125;background:rgba(8,10,8,0.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px));}
+.shelf-peek-sheet{width:100%;max-width:440px;background:linear-gradient(165deg,var(--bg-felt-hi),var(--bg-surface));border:1px solid var(--brass);border-radius:var(--radius-lg);padding:16px;box-shadow:0 20px 48px rgba(0,0,0,0.65);animation:fadeSlideIn 180ms ease-out;}
+.shelf-peek-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.shelf-peek-body{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;}
+.shelf-peek-cover{width:108px;height:144px;border-radius:10px;object-fit:cover;border:1px solid var(--brass);flex-shrink:0;background:#13261c;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.shelf-peek-meta{flex:1;min-width:0;}
+.shelf-peek-actions{display:flex;gap:8px;align-items:center;}
+
+/* M06-r04 Hardening: 360px flex-wrap safety, tap target floor & Daylight polish */
+.dec-mode-bar,.demo-controls,.shelf-peek-actions,.tree-controls,.tree-toolbar,.swipe-top{flex-wrap:wrap;}
+.site-main,.club-card,.teach-card,.hero,.reveal-banner{max-width:100%;overflow-wrap:break-word;}
+.source-list a,.glossary-pill,.jump-pill,.nudge-btn,.tree-era-btn,.tree-ctrl-btn,.alpha-btn,.chip{min-height:44px;}
+[data-theme="light"] .shelf-peek-overlay{background:rgba(244,239,228,0.88);}
+[data-theme="light"] .shelf-peek-sheet{background:linear-gradient(165deg,#fbf8f1,#e6efe8);box-shadow:0 16px 36px rgba(24,28,23,0.18);}
+[data-theme="light"] .shelf-peek-btn{background:rgba(251,248,241,0.92);color:#6e4e10;border-color:rgba(140,101,27,0.45);}
+
+/* M06-r05: Quick Stand-In Recipe button on substitute cards */
+.sub-plan-btn{margin-top:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid rgba(217,164,65,0.5);background:var(--status-sub-bg);color:#f2c872;font-family:var(--font-body);font-size:0.84rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;}
+.variant-list.is-shelf .sub-plan-btn{display:none;}
+[data-theme="light"] .sub-plan-btn{color:#7a4f04;border-color:rgba(168,112,16,0.45);}
+
+/* M06-r08 Hardening: Daylight contrast polish for Regional Piece Key & Rules filter */
+[data-theme="light"] .spare-drawer summary{color:#181c17;}
+[data-theme="light"] .search-box{background:#fbf8f1;color:#181c17;border-color:rgba(140,101,27,0.38);}
+[data-theme="light"] .diff-legend{color:#353c34;}

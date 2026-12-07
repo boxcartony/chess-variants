@@ -321,6 +321,7 @@
               <span class="eyebrow">Lineage Map</span>
               <h1>Evolution of Chess</h1>
             </div>
+            <button type="button" class="chip tree-glow-toggle" id="tree-odd-btn" aria-pressed="false">Odd / Large boards</button>
             <button type="button" class="chip tree-glow-toggle" id="tree-dim-toggle" aria-pressed="false">
               Playable glow (${playableCount})
             </button>
@@ -368,6 +369,17 @@
     const viewport = root.querySelector("#tree-viewport");
     const stage = root.querySelector("#tree-stage");
     const sheet = root.querySelector("#tree-sheet");
+    const oddBtn = root.querySelector("#tree-odd-btn");
+    if (oddBtn) {
+      oddBtn.addEventListener("click", () => {
+        const on = oddBtn.getAttribute("aria-pressed") !== "true";
+        oddBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        oddBtn.classList.toggle("is-active", on);
+        svg.querySelectorAll(".tree-node[data-odd]").forEach((el) => {
+          el.classList.toggle("is-dimmed", on && el.getAttribute("data-odd") !== "1");
+        });
+      });
+    }
     const dimBtn = root.querySelector("#tree-dim-toggle");
     const searchInput = root.querySelector("#tree-search");
     const searchHits = root.querySelector("#tree-search-hits");
@@ -406,7 +418,7 @@
       if (n.isWaypoint) {
         worldHTML += `
           <g class="tree-node tree-node--wp" data-node="${esc(n.id)}" transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(n.name)} (${n.year})">
-            <polygon points="0,-16 16,0 0,16 -16,0" fill="#2b1e15" stroke="#e5c372" stroke-width="2"/>
+            <rect x="-26" y="-26" width="52" height="52" fill="transparent"/><polygon points="0,-16 16,0 0,16 -16,0" fill="#2b1e15" stroke="#e5c372" stroke-width="2"/>
             <text y="-22" text-anchor="middle" class="tree-wp-name">${esc(n.name)}</text>
             <text y="30" text-anchor="middle" class="tree-wp-year">${esc(n.year)}</text>
           </g>
@@ -417,9 +429,9 @@
         const shortName = n.name.length > 18 ? n.name.slice(0, 17) + "…" : n.name;
         const yrLabel = n.year != null ? String(n.year) : "modern";
         worldHTML += `
-          <g class="tree-node ${playable ? "is-playable" : "is-unplayable"}" data-node="${esc(n.id)}" data-playable="${playable ? "1" : "0"}" transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(n.name)} (${yrLabel})">
-            <rect x="-66" y="-26" width="132" height="52" rx="10" class="tree-card-bg" ${playable ? 'filter="url(#cv-glow)"' : ""}/>
-            <rect x="-66" y="-26" width="4" height="52" rx="2" fill="${fcol}"/>
+          <g class="tree-node ${playable ? "is-playable" : "is-unplayable"}" data-node="${esc(n.id)}" data-playable="${playable ? "1" : "0"}" data-odd="${(n.v && n.v.equipment && n.v.equipment.boards && n.v.equipment.boards[0] && (n.v.equipment.boards[0].shape !== "square" || n.v.equipment.boards[0].files !== 8 || n.v.equipment.boards[0].ranks !== 8)) ? "1" : "0"}" transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(n.name)} (${yrLabel})">
+            <rect x="-66" y="-28" width="132" height="56" rx="10" class="tree-card-bg" ${playable ? 'filter="url(#cv-glow)"' : ""}/>
+            <rect x="-66" y="-28" width="4" height="56" rx="2" fill="${fcol}"/>
             <g class="tree-node-thumb">${miniBoardDots(n.variant, -56, -18, 36, 36)}</g>
             <text x="-13" y="-4" class="tree-node-name">${esc(shortName)}</text>
             <text x="-13" y="13" class="tree-node-year">${esc(yrLabel)}${n.status === "ready" ? " · Ready" : n.status === "substitute" ? " · Stand-in" : ""}</text>
@@ -437,7 +449,7 @@
 
     const modernNode = graph.nodes.get(graph.modernWpId) || graph.nodeList[0];
     let cam = {
-      scale: 0.72,
+      scale: 0.88,
       tx: stageW / 2 - modernNode.x * 0.72,
       ty: stageH * 0.38 - modernNode.y * 0.72,
     };
@@ -629,7 +641,7 @@
     root.querySelector("#tree-zoom-in").addEventListener("click", () => zoomBy(1.28));
     root.querySelector("#tree-zoom-out").addEventListener("click", () => zoomBy(0.78));
     root.querySelector("#tree-fit").addEventListener("click", fitAll);
-    root.querySelector("#tree-focus-modern").addEventListener("click", () => centerOnNode(modernNode, 0.72));
+    root.querySelector("#tree-focus-modern").addEventListener("click", () => centerOnNode(modernNode, 0.88));
     root.querySelectorAll("[data-era-y]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetY = parseFloat(btn.getAttribute("data-era-y")) || 960;

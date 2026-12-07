@@ -423,8 +423,55 @@ return `
 <strong>Western-Set Compatibility</strong>
 <p style="margin:0 0 4px;color:var(--ink-ivory);font-weight:600;font-size:0.95rem;">${esc(headline)}</p>
 ${eq.notes ? `<p style="margin:0;font-size:0.86rem;color:var(--ink-soft);">${esc(eq.notes)}</p>` : ""}
+
+${(v.rules && v.rules.pieces && v.rules.pieces.length) ? `
+<details class="spare-drawer" style="margin-top:10px;">
+  <summary>Regional Piece Key (${v.rules.pieces.length} pieces — thrift-shop cheat-sheet) <span>▾</span></summary>
+  <ul class="rule-list" style="padding:0 14px 12px 30px;margin:0;font-size:0.88rem;">
+    ${v.rules.pieces.map((p) => {
+      const f = (v.equipment.fairy || []).find((x) => x.code === p.code || x.name === p.name);
+      const sub = f && f.substitutes && f.substitutes.length ? ` · Stand-in: ${f.substitutes[0]}` : "";
+      return `<li><strong>${esc(p.name)} (${esc(p.code)}):</strong> ${esc(p.moves)}${esc(sub)}</li>`;
+    }).join("")}
+  </ul>
+</details>` : ""}
 </div>`;
 }
+
+function renderLineageStripHTML(v) {
+  const lin = v.lineage || {};
+  const parents = lin.parents || [];
+  const parentLinks = parents.map((p) => {
+    if (typeof p === "string") {
+      const pv = variants.find((x) => x.id === p);
+      if (pv) return `<a href="#/v/${esc(pv.id)}" class="glossary-pill">↑ ${esc(pv.name)}</a>`;
+    } else if (p && p.name) {
+      return `<span class="meta-pill">↑ ${esc(p.name)}${p.year ? " (" + p.year + ")" : ""}</span>`;
+    }
+    return "";
+  }).filter(Boolean);
+  const myParentKeys = new Set(parents.map((p) => (typeof p === "string" ? p : p && p.name)).filter(Boolean));
+  const siblings = myParentKeys.size
+    ? variants.filter((other) => other.id !== v.id && other.lineage && (other.lineage.parents || []).some((op) => myParentKeys.has(typeof op === "string" ? op : op && op.name))).slice(0, 4)
+    : [];
+  const children = variants.filter((other) => other.id !== v.id && other.lineage && (other.lineage.parents || []).includes(v.id)).slice(0, 4);
+  return `
+    <section class="club-card" aria-label="Variant lineage">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <span class="eyebrow">Family Tree</span>
+          <h2 style="margin-bottom:0;">Roots &amp; Relatives</h2>
+        </div>
+        <a href="#/tree?focus=${esc(v.id)}" class="chip" style="border-color:var(--brass);color:var(--brass-hi);">Open in Evolution Tree →</a>
+      </div>
+      ${lin.note ? `<p style="font-size:0.9rem;margin-bottom:10px;">${esc(lin.note)}</p>` : ""}
+      ${parentLinks.length ? `<div class="glossary-links" style="margin-bottom:8px;"><span style="font-size:0.8rem;color:var(--ink-muted);align-self:center;margin-right:4px;">Descended from:</span>${parentLinks.join("")}</div>` : ""}
+      ${children.length ? `<div class="glossary-links" style="margin-bottom:8px;"><span style="font-size:0.8rem;color:var(--ink-muted);align-self:center;margin-right:4px;">Inspired:</span>${children.map((c) => `<a href="#/v/${esc(c.id)}" class="glossary-pill">↓ ${esc(c.name)}</a>`).join("")}</div>` : ""}
+      ${siblings.length ? `<div class="glossary-links"><span style="font-size:0.8rem;color:var(--ink-muted);align-self:center;margin-right:4px;">Siblings:</span>${siblings.map((s) => `<a href="#/v/${esc(s.id)}" class="glossary-pill">${esc(s.name)}</a>`).join("")}</div>` : ""}
+    </section>
+  `;
+}
+
 function renderRelatedVariantsHTML(v) {
 const b0 = (v.equipment && v.equipment.boards && v.equipment.boards[0]) || null;
 const scored = variants
@@ -701,7 +748,7 @@ res.status === "ready"
 const badgeText =
 res.status === "ready" ? "Ready" : res.status === "substitute" ? "Stand-ins" : "Missing";
 return `
-<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${v.equipment.players.max >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
+<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${v.equipment.players.max >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-year="${v.year != null ? v.year : 2026}" data-has-art="${v.art && v.art.cover ? "1" : "0"}" data-name="${esc((v.name || "").toLowerCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
 (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
 )}">
 <a href="#/v/${esc(v.id)}" class="variant-card"${attr}>
@@ -732,6 +779,7 @@ ${renderMiniBoardThumb(v)}
 <span>${formatDifficulty(v.difficulty)}</span>
 <span>${esc(formatFamily(v.family))}</span>
 ${v.has_demo || v.demo ? `<span class="demo-pill">Rule demo</span>` : ""}
+${v.equipment && v.equipment.fairy && v.equipment.fairy.length ? `<span class="demo-pill">+${v.equipment.fairy.length} fairy</span>` : ""}
 </div>
 ${renderFingerprintSVG(v, 38, false)}
 </div>
@@ -746,6 +794,8 @@ res.needs && res.needs.length
 : ""
 }
 </a>
+<button type="button" class="shelf-peek-btn" data-peek="${esc(v.id)}" aria-label="Preview ${esc(v.name)} box cover">Peek</button>
+${res.status === "substitute" ? `<button type="button" class="sub-plan-btn" data-sub-plan="${esc(v.id)}" aria-label="Show stand-in recipe for ${esc(v.name)}">Stand-in recipe</button>` : ""}
 <button type="button" class="star-btn" data-star="${esc(v.id)}" aria-pressed="${starred ? "true" : "false"}" aria-label="${
 starred ? "Remove " + esc(v.name) + " from shortlist" : "Add " + esc(v.name) + " to shortlist"
 }">
@@ -753,7 +803,120 @@ ${starSVG(starred)}
 </button>
 </div>`;
 }
+
+
+function openStandInPopup(id) {
+  const v = variants.find((x) => x.id === id);
+  if (!v) return;
+  const prev = document.getElementById("cv-sub-popup");
+  if (prev) prev.remove();
+  const res = window.CV.decide(inventory).find((r) => r.id === id) || { needs: [] };
+  const fairies = (v.equipment && v.equipment.fairy) || [];
+  const altBoards = (v.equipment && v.equipment.alt_boards) || [];
+  const overlay = document.createElement("div");
+  overlay.id = "cv-sub-popup";
+  overlay.className = "shelf-peek-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", v.name + " stand-in recipe");
+  overlay.innerHTML = `
+    <div class="shelf-peek-sheet">
+      <div class="shelf-peek-head">
+        <div>
+          <span class="eyebrow">Table Stand-In Recipe</span>
+          <h2>${esc(v.name)}</h2>
+        </div>
+        <button type="button" class="tree-sheet-close" id="sub-close" aria-label="Close stand-in recipe">&times;</button>
+      </div>
+      ${res.needs && res.needs.length ? `<div class="vcard-needs" style="margin:0 0 12px;">${res.needs.map((n) => esc(n)).join(" · ")}</div>` : ""}
+      ${fairies.length ? `<ul class="rule-list" style="margin-bottom:12px;">${fairies.map((f) => `<li><strong>${esc(f.name)} (${f.per_side}/side):</strong> ${esc((f.substitutes || []).join(" or "))}</li>`).join("")}</ul>` : ""}
+      ${altBoards.length ? `<p style="font-size:0.88rem;margin-bottom:12px;"><strong>Board tip:</strong> ${esc(altBoards[0].how)}</p>` : ""}
+      <div class="shelf-peek-actions">
+        <a href="#/v/${esc(v.id)}" class="btn btn-primary btn-block" id="sub-open">Open Full Setup &amp; Rules →</a>
+      </div>
+    </div>
+  `;
+  const closeSub = () => overlay.remove();
+  overlay.addEventListener("click", (ev) => { if (ev.target === overlay) closeSub(); });
+  overlay.querySelector("#sub-close").addEventListener("click", closeSub);
+  overlay.querySelector("#sub-open").addEventListener("click", closeSub);
+  document.body.appendChild(overlay);
+}
+
+function openShelfPeek(id) {
+  const v = variants.find((x) => x.id === id);
+  if (!v) return;
+  const prev = document.getElementById("cv-shelf-peek");
+  if (prev) prev.remove();
+  const res = window.CV.decide(inventory).find((r) => r.id === id) || { status: "ready", reasons: [] };
+  const badgeClass = res.status === "ready" ? "tier-badge--ready" : res.status === "substitute" ? "tier-badge--substitute" : "tier-badge--missing";
+  const badgeText = res.status === "ready" ? "Ready on your table" : res.status === "substitute" ? "Playable with stand-ins" : "Needs extra gear";
+  const overlay = document.createElement("div");
+  overlay.id = "cv-shelf-peek";
+  overlay.className = "shelf-peek-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", v.name + " quick preview");
+  const coverHTML = v.art && v.art.cover
+    ? `<img src="${esc(v.art.cover)}" alt="" class="shelf-peek-cover">`
+    : `<div class="shelf-peek-cover">${renderMiniBoardThumb(v)}${renderFingerprintSVG(v, 44, false)}</div>`;
+  const starred = shortlist.has(v.id);
+  overlay.innerHTML = `
+    <div class="shelf-peek-sheet">
+      <div class="shelf-peek-head">
+        <div>
+          <span class="eyebrow">${esc(formatFamily(v.family))}${v.year ? " · " + v.year : ""}</span>
+          <h2>${esc(v.name)}</h2>
+        </div>
+        <button type="button" class="tree-sheet-close" id="peek-close" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="shelf-peek-body">
+        ${coverHTML}
+        <div class="shelf-peek-meta">
+          <span class="tier-badge ${badgeClass}" style="margin-bottom:8px;">${badgeText}</span>
+          <p style="font-size:0.92rem;margin:6px 0 8px;">${esc(v.tagline)}</p>
+          <p style="font-size:0.82rem;color:var(--ink-muted);margin:0;">${v.minutes.min}–${v.minutes.max} min · ${formatDifficulty(v.difficulty)}</p>
+        </div>
+      </div>
+      <div class="shelf-peek-actions">
+        <button type="button" class="btn btn-secondary" id="peek-star" aria-pressed="${starred ? "true" : "false"}" style="flex-shrink:0;">${starred ? "★ Starred" : "☆ Shortlist"}</button>
+        <a href="#/v/${esc(v.id)}" class="btn btn-primary" id="peek-open" style="flex:1;">Setup &amp; Rules →</a>
+      </div>
+    </div>
+  `;
+  function closePeek() { overlay.remove(); }
+  overlay.addEventListener("click", (ev) => { if (ev.target === overlay) closePeek(); });
+  overlay.querySelector("#peek-close").addEventListener("click", closePeek);
+  overlay.querySelector("#peek-open").addEventListener("click", closePeek);
+  const pStar = overlay.querySelector("#peek-star");
+  pStar.addEventListener("click", () => {
+    toggleShortlist(v.id);
+    const on = shortlist.has(v.id);
+    pStar.setAttribute("aria-pressed", on ? "true" : "false");
+    pStar.textContent = on ? "★ Starred" : "☆ Shortlist";
+    document.querySelectorAll(`[data-star="${CSS.escape(v.id)}"]`).forEach((b) => {
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = starSVG(on);
+    });
+  });
+  document.body.appendChild(overlay);
+}
+
 function bindStarButtons(root, onToggle) {
+  root.querySelectorAll("[data-sub-plan]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openStandInPopup(btn.getAttribute("data-sub-plan"));
+    });
+  });
+  root.querySelectorAll("[data-peek]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openShelfPeek(btn.getAttribute("data-peek"));
+    });
+  });
 root.querySelectorAll("[data-star]").forEach((btn) => {
 btn.addEventListener("click", (ev) => {
 ev.preventDefault();
@@ -931,6 +1094,7 @@ root.innerHTML = `
 <div class="dec-mode-bar" role="tablist" aria-label="Inventory input style">
   <button type="button" class="chip ${deciderViewMode === "tabletop" ? "is-active" : ""}" id="dec-mode-tabletop" aria-pressed="${deciderViewMode === "tabletop" ? "true" : "false"}">Tabletop view</button>
   <button type="button" class="chip ${deciderViewMode === "list" ? "is-active" : ""}" id="dec-mode-list" aria-pressed="${deciderViewMode === "list" ? "true" : "false"}">List view</button>
+  <button type="button" class="chip ${activeMood === "beginners" ? "is-active" : ""}" id="dec-family-btn" aria-pressed="${activeMood === "beginners" ? "true" : "false"}">Family / Easy</button>
 </div>
 <div id="dec-tabletop-mount" ${deciderViewMode === "tabletop" ? "" : "hidden"}></div>
 <div id="dec-list-wrap" ${deciderViewMode === "list" ? "" : "hidden"}>
@@ -1088,6 +1252,15 @@ ${renderTierSection("Missing equipment", "tier-badge--missing", sortDeciderTier(
 `;
 bindDeciderEvents(root, playable);
 const ttBtn = root.querySelector("#dec-mode-tabletop");
+const famQuickBtn = root.querySelector("#dec-family-btn");
+if (famQuickBtn) {
+  famQuickBtn.addEventListener("click", () => {
+    inventory.prefs = inventory.prefs || {};
+    inventory.prefs.mood = inventory.prefs.mood === "beginners" ? "any" : "beginners";
+    saveInventory();
+    renderDecider(root);
+  });
+}
 const lsBtn = root.querySelector("#dec-mode-list");
 const ttMount = root.querySelector("#dec-tabletop-mount");
 if (ttBtn) ttBtn.addEventListener("click", () => { deciderViewMode = "tabletop"; renderDecider(root); });
@@ -1266,6 +1439,7 @@ root.innerHTML = `
 <button type="button" class="chip" id="cv-multi-only" aria-pressed="false">3–4 players</button>
 <button type="button" class="chip" id="cv-quick-only" aria-pressed="false">≤15 min</button>
 <button type="button" class="chip" id="cv-easy-only" aria-pressed="false">Easy (1/5)</button>
+<button type="button" class="chip" id="cv-art-only" aria-pressed="false">Illustrated art</button>
 <button type="button" class="chip is-active" data-gear-filter="all" aria-pressed="true">Any gear</button>
 <button type="button" class="chip" data-gear-filter="zero-extra" aria-pressed="false">Zero extra gear</button>
 <button type="button" class="chip" data-gear-filter="tokens" aria-pressed="false">Coins / Tokens</button>
@@ -1287,7 +1461,10 @@ formatFamily(f)
 </div>
 <div class="browse-status">
 <span id="cv-browse-count" aria-live="polite">Showing ${variants.length} of ${variants.length} variants</span>
-<div class="browse-view-btns"><button type="button" class="chip" id="browse-shelf-btn" aria-pressed="false">Shelf view</button><button type="button" class="chip" id="browse-swipe-btn">Swipe</button></div></div>
+<div class="browse-view-btns"><button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button><button type="button" class="chip" id="browse-shelf-btn" aria-pressed="false">Shelf view</button><button type="button" class="chip" id="browse-swipe-btn">Swipe</button></div></div>
+<div class="diff-legend" style="margin:6px 0 10px;">
+  <span><i class="dl-swatch dl-ring"></i> Brass glow on mini-boards highlights squares &amp; pieces that differ from standard chess.</span>
+</div>
 ${(() => {
 const letters = Array.from(new Set(variants.map((v) => (v.name || "A").charAt(0).toUpperCase()))).sort();
 return `<nav class="alpha-bar" aria-label="Jump by letter">${letters.map((L) => `<button type="button" class="alpha-btn" data-alpha="${L}">${L}</button>`).join("")}</nav>`;
@@ -1316,6 +1493,7 @@ let playableOnly = false;
 let multiOnly = false;
 let quickOnly = false;
 let easyOnly = false;
+let artOnly = false;
 try {
 const hRaw = (window.location.hash || "").replace(/^#/, "");
 const qPos = hRaw.indexOf("?");
@@ -1332,6 +1510,7 @@ const playableBtn = root.querySelector("#cv-playable-only");
 const multiBtn = root.querySelector("#cv-multi-only");
 const quickBtn = root.querySelector("#cv-quick-only");
 const easyBtn = root.querySelector("#cv-easy-only");
+const artBtn = root.querySelector("#cv-art-only");
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
 const wraps = Array.from(root.querySelectorAll(".vcard-wrap"));
@@ -1347,7 +1526,8 @@ const multiOk = !multiOnly || wrap.getAttribute("data-players") === "3p";
 const quickOk = !quickOnly || Number(wrap.getAttribute("data-maxmin") || 999) <= 15;
 const easyOk = !easyOnly || Number(wrap.getAttribute("data-learn") || 5) === 1;
 const textOk = !q || fuzzyMatches(wrap.getAttribute("data-search") || "", q);
-const visible = famOk && gearOk && playOk && multiOk && quickOk && easyOk && textOk;
+const artOk = !artOnly || wrap.getAttribute("data-has-art") === "1";
+const visible = famOk && gearOk && playOk && multiOk && quickOk && easyOk && artOk && textOk;
 wrap.classList.toggle("is-hidden", !visible);
 if (visible) shown++;
 });
@@ -1448,14 +1628,60 @@ b.classList.toggle("is-active", on);
 b.setAttribute("aria-pressed", on ? "true" : "false");
 });
 applyFilter();
+if (artBtn) {
+  artBtn.addEventListener("click", () => {
+    artOnly = !artOnly;
+    artBtn.classList.toggle("is-active", artOnly);
+    artBtn.setAttribute("aria-pressed", artOnly ? "true" : "false");
+    applyFilter();
+  });
+}
 const browseShelfBtn = root.querySelector("#browse-shelf-btn");
 const browseListEl = root.querySelector("#browse-list") || root.querySelector(".variant-list");
 if (browseShelfBtn && browseListEl) {
+  let savedShelf = false;
+  try { savedShelf = localStorage.getItem("cv_browse_mode") === "shelf"; } catch (_) {}
+  if (savedShelf) {
+    browseListEl.classList.add("is-shelf");
+    browseShelfBtn.setAttribute("aria-pressed", "true");
+    browseShelfBtn.textContent = "List view";
+  }
   browseShelfBtn.addEventListener("click", () => {
     const on = !browseListEl.classList.contains("is-shelf");
     browseListEl.classList.toggle("is-shelf", on);
     browseShelfBtn.setAttribute("aria-pressed", on ? "true" : "false");
     browseShelfBtn.textContent = on ? "List view" : "Shelf view";
+    try { localStorage.setItem("cv_browse_mode", on ? "shelf" : "list"); } catch (_) {}
+  });
+}
+const browseSortBtn = root.querySelector("#browse-sort-btn");
+if (browseSortBtn && browseListEl) {
+  const modes = [
+    { key: "az", label: "Sort: A–Z" },
+    { key: "playable", label: "Sort: Playable" },
+    { key: "era", label: "Sort: By Era" },
+  ];
+  let mIdx = 0;
+  const rankStatus = (s) => (s === "ready" ? 0 : s === "substitute" ? 1 : 2);
+  browseSortBtn.addEventListener("click", () => {
+    mIdx = (mIdx + 1) % modes.length;
+    const mode = modes[mIdx];
+    browseSortBtn.textContent = mode.label;
+    browseSortBtn.setAttribute("data-sort", mode.key);
+    const items = Array.from(browseListEl.querySelectorAll(".vcard-wrap"));
+    items.sort((a, b) => {
+      if (mode.key === "playable") {
+        const d = rankStatus(a.getAttribute("data-status")) - rankStatus(b.getAttribute("data-status"));
+        if (d !== 0) return d;
+      } else if (mode.key === "era") {
+        const d = Number(a.getAttribute("data-year") || 2026) - Number(b.getAttribute("data-year") || 2026);
+        if (d !== 0) return d;
+      }
+      return (a.getAttribute("data-name") || "").localeCompare(b.getAttribute("data-name") || "");
+    });
+    const frag = document.createDocumentFragment();
+    items.forEach((el) => frag.appendChild(el));
+    browseListEl.appendChild(frag);
   });
 }
 const browseSwipeBtn = root.querySelector("#browse-swipe-btn");
@@ -1706,9 +1932,11 @@ ${v.rules.mistakes && v.rules.mistakes.length ? `<button type="button" class="ju
 ${eq.boards.length > 0 ? `<div class="board-tool-group">
   <button type="button" class="chip" id="cv-diff-board" aria-pressed="false">Diff vs chess</button>
   <button type="button" class="chip" id="cv-watch-setup">Watch setup</button>
+  <button type="button" class="chip" id="cv-watch-speed" aria-pressed="false" aria-label="Toggle slow setup speed for teaching">1×</button>
   <button type="button" class="chip" id="cv-step-mode" aria-pressed="false">Step mode</button>
   <button type="button" class="chip" id="cv-3d-board" aria-pressed="false">3D</button>
   <button type="button" class="chip" id="cv-flip-board" aria-pressed="false">Flip</button>
+  ${v.setup && v.setup.notation && v.setup.notation.value ? `<button type="button" class="chip" id="cv-copy-fen">Copy ${esc((v.setup.notation.type || "FEN").toUpperCase())}</button>` : ""}
 </div>` : ""}
 </div>
 <div class="diff-legend" id="cv-diff-legend" hidden>
@@ -1836,6 +2064,7 @@ ${v.demo && v.demo.steps && v.demo.steps.length ? `
 <ul class="rule-list" style="color:var(--ink-ivory);">
 ${v.rules.changes.map((c) => `<li>${esc(c)}</li>`).join("")}
 </ul>
+${v.rules.win && v.rules.win.length ? `<div class="vcard-needs" style="margin-top:12px;"><strong>To win:</strong> ${esc(v.rules.win[0])}</div>` : ""}
 </section>
 ${renderSeatCardHTML(v)}
 ${renderDiceKeyHTML(v)}
@@ -1902,7 +2131,8 @@ ${eq.notes ? `<p style="margin-top:10px;font-size:0.92rem;">${esc(eq.notes)}</p>
 <ul class="rule-list" style="margin-bottom:14px;">
 ${v.rules.win.map((w) => `<li>${esc(w)}</li>`).join("")}
 </ul>
-${v.rules.details
+${v.rules.details.length >= 4 ? `<input type="search" id="cv-rules-filter" class="search-box" placeholder="Settle a rule (e.g. castle, promote, stalemate, drop)..." aria-label="Filter rules details" style="margin:10px 0 8px;">` : ""}
+<div id="cv-rules-details-list">${v.rules.details
 .map(
 (d) => `
 <div class="detail-item">
@@ -1910,7 +2140,7 @@ ${v.rules.details
 <p style="margin:0;">${esc(d.text)}</p>
 </div>`
 )
-.join("")}
+.join("")}</div>
 ${
 v.rules.mistakes && v.rules.mistakes.length
 ? `
@@ -1942,6 +2172,7 @@ ${v.sources
 </ul>
 </section>
 <div style="margin:16px 0;"><button type="button" class="btn btn-secondary btn-block" id="cv-print-variant">Print this variant's rules sheet</button></div>
+${renderLineageStripHTML(v)}
 ${renderRelatedVariantsHTML(v)}
 `;
 bindStarButtons(root);
@@ -2035,6 +2266,16 @@ if (diffBtn) {
     redrawBoard();
   });
 }
+let watchSlow = false;
+const watchSpeedBtn = root.querySelector("#cv-watch-speed");
+if (watchSpeedBtn) {
+  watchSpeedBtn.addEventListener("click", () => {
+    watchSlow = !watchSlow;
+    watchSpeedBtn.setAttribute("aria-pressed", watchSlow ? "true" : "false");
+    watchSpeedBtn.classList.toggle("is-active", watchSlow);
+    watchSpeedBtn.textContent = watchSlow ? "Slow" : "1×";
+  });
+}
 const watchBtn = root.querySelector("#cv-watch-setup");
 if (watchBtn) {
   watchBtn.addEventListener("click", () => {
@@ -2057,7 +2298,7 @@ if (watchBtn) {
       gIdx++;
     };
     stepDrop();
-    watchTimer = setInterval(stepDrop, 520);
+    watchTimer = setInterval(stepDrop, watchSlow ? 1050 : 520);
   });
 }
 const stepBtn = root.querySelector("#cv-step-mode");
@@ -2167,6 +2408,27 @@ copyText(parts.join("\n"), copyGearBtn, "Gear copied!");
 }
 const printVarBtn = root.querySelector("#cv-print-variant");
 if (printVarBtn) printVarBtn.addEventListener("click", () => { if (typeof window.print === "function") window.print(); });
+const rulesFilterEl = root.querySelector("#cv-rules-filter");
+if (rulesFilterEl) {
+  rulesFilterEl.addEventListener("input", () => {
+    const q = (rulesFilterEl.value || "").trim().toLowerCase();
+    root.querySelectorAll("#cv-rules-details-list .detail-item").forEach((el) => {
+      el.hidden = !!q && !el.textContent.toLowerCase().includes(q);
+    });
+  });
+}
+const copyFenBtn = root.querySelector("#cv-copy-fen");
+if (copyFenBtn && v.setup && v.setup.notation && v.setup.notation.value) {
+  copyFenBtn.addEventListener("click", () => {
+    const val = v.setup.notation.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => {
+        copyFenBtn.textContent = "Copied!";
+        setTimeout(() => { copyFenBtn.textContent = "Copy " + (v.setup.notation.type || "FEN").toUpperCase(); }, 1800);
+      }).catch(() => {});
+    }
+  });
+}
 const copyRulesBtn = root.querySelector("#cv-copy-rules");
 if (copyRulesBtn) {
 copyRulesBtn.addEventListener("click", () => {
@@ -2503,7 +2765,20 @@ function ensureSwipeLoaded() {
 }
 function launchSwipe(entries, startIndex) {
   ensureSwipeLoaded().then(() => {
-    if (window.CVSwipe) window.CVSwipe.openSwipeViewer(entries, startIndex || 0);
+    if (window.CVSwipe) {
+      window.CVSwipe.openSwipeViewer(entries, startIndex || 0, {
+        isStarred: (id) => shortlist.has(id),
+        onToggleStar: (id) => {
+          toggleShortlist(id);
+          const on = shortlist.has(id);
+          document.querySelectorAll(`[data-star="${CSS.escape(id)}"]`).forEach((btn) => {
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            btn.innerHTML = starSVG(on);
+          });
+          return on;
+        },
+      });
+    }
   }).catch(() => {});
 }
 let board3dLoadPromise = null;
@@ -2608,7 +2883,13 @@ function renderLab(root) {
 function renderTreeRoute(root) {
   document.title = "Evolution Tree — Chess Variants";
   const results = window.CV.decide(inventory);
-  window.CVTree.renderTreeView(root, variants, results);
+  let focusId = null;
+  try {
+    const hRaw = (window.location.hash || "").replace(/^#/, "");
+    const qPos = hRaw.indexOf("?");
+    if (qPos >= 0) focusId = new URLSearchParams(hRaw.slice(qPos + 1)).get("focus");
+  } catch (_) {}
+  window.CVTree.renderTreeView(root, variants, results, focusId ? { focusId } : {});
 }
 let boardLoadPromise = null;
 function ensureBoardLoaded() {

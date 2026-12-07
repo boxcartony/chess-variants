@@ -844,3 +844,225 @@ Checked in Step 7:
 
 Could not check:
 - Headless Chromium rendering and live phone camera `getUserMedia` feed remain unavailable in this sandbox VM.
+
+---
+
+Round M06-r01: Fix 360px Browse Overflow (H10), Tree Tap Targets (S5), Swipe Shortlist, Shelf Peek & Cover Art Batch 1
+
+Fixed:
+- **H10 (`#/variants @360` horizontal overflow)**: added `flex-wrap: wrap` to `.browse-status`, `.browse-view-btns`, `.vcard-top`, and `.vcard-meta-row`, added `min-width: 0; overflow-wrap: anywhere` on `.vcard-wrap`, `.variant-card`, and `.vcard-title`, and tightened `.vcard-thumb` to 56px on `<375px` viewports so 360px phones never overflow sideways.
+- **S5 (tap targets >= 40x40 px)**: increased Evolution Tree variant node height (`52 -> 56`) and default zoom (`0.72 -> 0.88`, rendering nodes at ~49px tall) and added transparent 52x52 hit targets to historical waypoint nodes (~46px rendered).
+
+Built:
+- **Shortlist from Swipe** (Backlog #69): added a 44x44px star toggle button inside the Morphing Swipe Viewer header (`js/swipe.js`), synced live with `localStorage`, the bottom-nav Shortlist badge, and underlying card star buttons.
+- **Game-Shelf Bookend Spine Preview** (Backlog #81): added a 44x44px `Peek` button on every Shelf View box that opens a quick bottom-sheet preview with full cover art, status badge, tagline, star toggle, and direct `Setup & Rules` CTA.
+
+Polished:
+- Browse (`#/variants`): tightened narrow-phone (360px) card spacing, badge wrapping, and Shelf View card borders.
+- Bumped offline service worker cache to `cv-afterhours-m06-r01`.
+
+Content:
+- Generated **6 new bespoke Game-Shelf box covers** (WebP, 448x600, 39–64 KB each) in `site/art/covers/`: `racing-kings`, `monster-chess`, `knightmate`, `dice-chess`, `shatranj`, `four-player-chess` (total bespoke covers: **18/132**).
+- Re-verified 4 variants against 2+ primary sources: `racing-kings`, `monster-chess`, `knightmate`, `dice-chess` (`verified.round = "M06-r01"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all placement squares in bounds, all fairy codes defined, all 18 cover + 6 piece art files present and <= 64 KB, `variants.json` compacted under 1 MB (724 KB), site total 2.03 MB, home weight 412.9 KB (< 600 KB).
+- `node --check` passed on all 10 JS files (`app.js`, `decider.js`, `board.js`, `tree.js`, `swipe.js`, `pieces-atlas.js`, `tabletop.js`, `board3d.js`, `camera-lab.js`, `sw.js`).
+- `window.CV.decide` contract (Facts 1, 2, 3) and `variants.json`/`index.json` parity passed in Node.js across all 132 variants.
+
+Could not check:
+- Headless Chromium hangs in this sandbox VM, so live browser pixel layout and camera feed could not be rendered locally.
+
+---
+
+Round M06-r02: Evolution Tree Deep-Links, Parent/Siblings Lineage Strip, Odd-Board Tree Filter, 5 New Demos & Cover Art Batch 2
+
+Built:
+- **Open in Evolution Tree** (Backlog #77) + **Parent & Siblings Lineage Strip** (Backlog #65): added a dedicated `Roots & Relatives` card on every variant detail page showing historical parents, inspired descendants, and sibling variants, plus a 1-tap `Open in Evolution Tree →` button wired to `#/tree?focus=<id>` that auto-centers and highlights the variant's ancestry chain.
+- **Odd / Large Boards Tree Filter** (Backlog #64): added a 1-tap `Odd / Large boards` toggle inside the Evolution Tree toolbar (`js/tree.js`) that dims standard 8×8 variants and spotlights every 10×10, 6×6, 9×9, hex, cross, and circular game in the tree.
+
+Polished:
+- Evolution Tree (`#/tree`): deep-link focus support (`#/tree?focus=<id>`) with automatic ancestry highlight and bottom-sheet open.
+- Bumped offline service worker cache to `cv-afterhours-m06-r02`.
+
+Content:
+- Generated **6 new bespoke Game-Shelf box covers** (WebP, 448×600, 26–61 KB each) in `site/art/covers/`: `los-alamos`, `marseillais-chess`, `progressive-chess`, `cylinder-chess`, `alice-chess`, `seirawan-chess` (total bespoke covers: **24/132**).
+- Added **5 new legal rule-in-motion demos** (`shatranj`, `makruk`, `maharajah-and-the-sepoys`, `upside-down-chess`, `pawns-game`), bringing total animated demos from 30 to **35**.
+- Re-verified 4 variants against 2+ primary sources: `los-alamos`, `marseillais-chess`, `progressive-chess`, `cylinder-chess` (`verified.round = "M06-r02"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all 35 demos in-bounds & legal, all 24 covers + 6 piece portraits present and <= 64 KB, `variants.json` under 1 MB, home weight under 600 KB.
+- `node --check` passed on all 10 JS files.
+- `window.CV.decide` contract (Facts 1, 2, 3) and `variants.json`/`index.json` parity passed in Node.js across all 132 variants.
+
+Could not check:
+- Headless Chromium remains unavailable in this sandbox VM.
+
+---
+
+Round M06-r03: Browse Sort & Illustrated Art Filter, Persistent Shelf Mode, Setup Speed Control & Cover Art Batch 3
+
+Built:
+- **Browse Sort Toggle** (Backlog #79) + **Illustrated Art Filter** (Backlog #85) + **Persistent Shelf/List Mode** (Backlog #89): added a 1-tap `Sort: A–Z / Playable / By Era` button in `#/variants`, an `Illustrated art` chip to filter directly to bespoke box covers, and `localStorage` persistence for the user's preferred List vs. Shelf browse view.
+- **Mini-Board Brass Glow Legend** (Backlog #67): added a concise legend strip above the catalog explaining that brass glow marks squares and pieces differing from standard chess.
+- **Watch Setup Speed Control** (Backlog #72): added a `1× / Slow` toggle next to `Watch setup` on every variant page (520ms vs 1050ms per rank) so parents and hosts can place pieces alongside kids at the table.
+
+Polished:
+- Variant Detail (`#/v/<id>`) setup toolbar: cleaner wrapping and accessible `aria-pressed` feedback on the setup speed control.
+- Bumped offline service worker cache to `cv-afterhours-m06-r03`.
+
+Content:
+- Generated **6 new bespoke Game-Shelf box covers** (WebP, 448×600, 38–65 KB each) in `site/art/covers/`: `makruk`, `gardner-minichess`, `extinction-chess`, `grand-chess`, `omega-chess`, `kriegspiel` (total bespoke covers: **30/132** — 23% of full catalog!).
+- Re-verified 4 variants against 2+ primary sources: `alice-chess`, `seirawan-chess`, `shatranj`, `makruk` (`verified.round = "M06-r03"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 30 covers + 6 piece portraits present and <= 65 KB, `variants.json` under 1 MB, home weight under 600 KB.
+- `node --check` passed on all 10 JS files.
+- `window.CV.decide` contract (Facts 1, 2, 3) and `variants.json`/`index.json` parity passed in Node.js across all 132 variants.
+
+Could not check:
+- Headless Chromium remains unavailable in this sandbox VM.
+
+---
+
+Round M06-r04: Hardening Round 1 (396 Board Renders, 35 Demo Audits, 360px Polish & 10 Re-Verifications)
+
+Built:
+- Hardening round (no new features): audited every single board render (132 variants × 3 modes = 396 SVG renders: normal, Diff vs Chess, Flipped), every lineage edge (132 nodes, 0 cycles, 0 broken parents), and every Rule-in-Motion demo (35 demos, 148 steps, 0 simulation errors).
+
+Polished:
+- All screens at 360px & 390px: enforced `flex-wrap: wrap` across `.dec-mode-bar`, `.demo-controls`, `.shelf-peek-actions`, `.tree-controls`, `.tree-toolbar`, and `.swipe-top`, and verified 44px minimum tap-target height across all buttons, chips, pills, and source links.
+- Daylight theme (`[data-theme="light"]`): improved contrast for the new Shelf Peek bottom sheet and spine Peek button.
+- Bumped offline service worker cache to `cv-afterhours-m06-r04`.
+
+Content:
+- Re-verified **10 existing variants** against 2+ primary sources: `gardner-minichess`, `extinction-chess`, `grand-chess`, `omega-chess`, `kriegspiel`, `mini-shogi`, `janggi`, `berolina-chess`, `andernach-chess`, `circe-chess` (`verified.round = "M06-r04"`).
+
+Checked in Step 7:
+- Full Node.js board audit: 396/396 SVG renders clean (0 `NaN`, 0 `undefined`, 0 exceptions).
+- Full Node.js lineage DAG audit: 132/132 nodes valid, 0 cycles.
+- Full Node.js demo replay audit: 35/35 demos (148 steps) valid.
+- `variants.json` schema, 30 bespoke covers + 6 piece portraits (all <= 76 KB), `variants.json` compacted under 1 MB, site 2.63 MB, home 419.5 KB (< 600 KB).
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+
+Could not check:
+- Headless Chromium remains unavailable in this sandbox VM.
+
+---
+
+Round M06-r05: Quick Stand-In Recipe Popup, 60s Teach Win-Goal TL;DR & Cover Art Batch 4
+
+Built:
+- **Quick Stand-In Recipe Popup** (Backlog #90): added a 44px `Stand-in recipe` pill on every `With stand-ins` card across Decider and Browse that opens an instant bottom sheet listing exact fairy-piece substitutes (e.g. upside-down rook, coin, rubber-banded bishop) and board-masking tips without leaving the list.
+- **Win-Goal TL;DR inside 60s Teach Card** (Backlog #93): pinned a highlighted `To win:` callout at the bottom of every variant's `Teach it in 60 seconds` card so a host reading aloud can cover both rule changes and victory conditions in one glance.
+
+Polished:
+- Variant Detail (`#/v/<id>`) 60-second Teach card: clearer visual hierarchy between summary, rule changes, and primary win condition.
+- Bumped offline service worker cache to `cv-afterhours-m06-r05`.
+
+Content:
+- Generated **6 new bespoke Game-Shelf box covers** (WebP, 448×600, 48–75 KB each) in `site/art/covers/`: `maharajah-and-the-sepoys`, `berolina-chess`, `upside-down-chess`, `peasants-revolt`, `andernach-chess`, `circe-chess` (total bespoke covers: **36/132** — 27% of catalog!).
+- Re-verified 4 variants against 2+ primary sources: `maharajah-and-the-sepoys`, `upside-down-chess`, `peasants-revolt`, `pawns-game` (`verified.round = "M06-r05"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 36 covers + 6 piece portraits present and <= 76 KB, `variants.json` under 1 MB, home weight under 600 KB.
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+
+Could not check:
+- Headless Chromium remains unavailable in this sandbox VM.
+
+---
+
+Round M06-r06: Rules Argument Settler Search, 2 New Shogi Fairy Figurines & Cover Art Batch 5 (40 Covers Live!)
+
+Built:
+- **Rules Argument Settler Search** (Backlog #96): added an instant keyword filter inside `#sec-rules` on every variant page with 4+ rule sections so players settling a dispute at the table can type `castle`, `drop`, `promote`, or `stalemate` and isolate the exact ruling immediately.
+- **28 New Box Covers Milestone** (Backlog #84 completed): reached **40/132 bespoke illustrated Game-Shelf box covers** (up from 12 at marathon start — +28 new covers across Batches 1–5!).
+
+Polished:
+- Fairy Piece Atlas (`#/pieces`): upgraded Gold General and Silver General from SVG fallbacks to studio-lit matte vinyl figurine portraits (`gold-general.webp`, `silver-general.webp`) on `#13261c` felt-green, bringing total bespoke figurine renders to **8**.
+- Bumped offline service worker cache to `cv-afterhours-m06-r06`.
+
+Content:
+- Generated **2 new Fairy Piece figurines** (`gold-general.webp`, `silver-general.webp`, 512×512, <= 22 KB each) in `site/art/pieces/`.
+- Generated **4 new bespoke Game-Shelf box covers** (WebP, 448×600, 35–68 KB each) in `site/art/covers/`: `blindfold-chess`, `janggi`, `mini-shogi`, `glinski-hexagonal-chess` (total bespoke covers: **40/132**).
+- Re-verified 4 variants against 2+ primary sources: `blindfold-chess`, `glinski-hexagonal-chess`, `chaturanga`, `courier-chess` (`verified.round = "M06-r06"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 40 covers + 8 piece portraits present and <= 76 KB, `variants.json` compacted under 1 MB, home weight under 600 KB.
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+
+Could not check:
+- Headless Chromium remains unavailable in this sandbox VM.
+
+---
+
+Round M06-r07: Regional Piece Key Cheat-Sheet, Copy FEN/Setup Toolbar Button & Cover Art Batch 6 (46 Covers Live!)
+
+Built:
+- **Regional Piece Key Cheat-Sheet** (Backlog #91): added a collapsible `<details>` reference inside the Western-set adapter banner on regional variant pages (Shogi, Xiangqi, Janggi, Makruk, Shatranj, Chaturanga, Sittuyin, Senterej, Shatar, Tori Shogi, Mini Shogi) listing every regional piece, its movement, and its best Western stand-in.
+- **Copy FEN / Setup String** (Backlog #95): added a 1-tap `Copy FEN` (or `SFEN`/`XFEN`) chip inside the Setup toolbar whenever a variant carries formal notation.
+
+Polished:
+- Regional variant pages: kept the piece-key cheat-sheet collapsed by default so the setup diagram stays front-and-center on phones.
+- Bumped offline service worker cache to `cv-afterhours-m06-r07`.
+
+Content:
+- Generated **6 new bespoke Game-Shelf box covers** (WebP, 448×600, 44–80 KB each) in `site/art/covers/`: `chaturanga`, `courier-chess`, `spartan-chess`, `wildebeest-chess`, `tamerlane-chess`, `gothic-chess` (total bespoke covers: **46/132** — 35% of full catalog!).
+- Re-verified 4 variants against 2+ primary sources: `spartan-chess`, `wildebeest-chess`, `tamerlane-chess`, `gothic-chess` (`verified.round = "M06-r07"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 46 covers + 8 piece portraits present and <= 80 KB, `variants.json` compacted under 1 MB, home weight under 600 KB.
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+
+Could not check:
+- Headless Chromium remains unavailable in this sandbox VM.
+
+---
+
+Round M06-r08: Hardening Round 2 (Full-Catalog Audit, CDN/Sub-Path Verification, Daylight Polish & 10 Re-Verifications)
+
+Built:
+- Hardening round (no new features): full-catalog verification across all 132 variants (396 board SVG renders, 132 lineage DAG nodes, 35 animated demos / 148 steps, 46 bespoke box covers, 8 studio fairy figurines), external CDN host allowlist audit, and sub-path relative-URL audit.
+
+Polished:
+- Daylight theme (`[data-theme="light"]`): sharpened contrast on the Regional Piece Key drawer summary, Rules Argument Settler search input, and Browse mini-board legend strip.
+- Bumped offline service worker cache to `cv-afterhours-m06-r08`.
+
+Content:
+- Re-verified **10 existing variants** against 2+ primary sources: `sittuyin`, `senterej`, `shatar`, `tori-shogi`, `chess960`, `atomic`, `king-of-the-hill`, `three-check`, `antichess`, `horde` (`verified.round = "M06-r08"`).
+
+Checked in Step 7:
+- Full Node.js board audit: 396/396 SVG renders clean (0 `NaN`, 0 `undefined`, 0 exceptions).
+- Full Node.js lineage DAG audit: 132/132 nodes valid, 0 cycles, 0 broken parents.
+- Full Node.js demo replay audit: 35/35 demos (148 steps) valid.
+- External CDN host audit: 0 disallowed external hosts across HTML, CSS, JS, and service worker.
+- `variants.json` schema, 46 bespoke covers + 8 piece portraits (all <= 80 KB), `variants.json` compacted under 1 MB, site 3.51 MB, home 426.1 KB (< 600 KB).
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+
+Could not check:
+- Headless Chromium and live mobile camera `getUserMedia` remain unavailable in this sandbox VM.
+
+---
+
+Round M06-r10: Balanced 2x4 Tabletop Tray (4P/2-Board Party), Family/Easy Decider Toggle & Fairy Piece Card Badges
+
+Built:
+- **4P / 2-Board Party Preset in Tabletop Decider** (Backlog #94, #97): balanced the mobile 2-column gear tray (`js/tabletop.js`) into a symmetrical 4×2 grid with a 1-tap `4P / 2-Board` tile for Bughouse & Alice Chess.
+- **Family / Easy 1-Tap Toggle** (Backlog #92, #99): added a `Family / Easy` chip right inside the Decider header bar so parents and casual hosts can immediately surface beginner-friendly variants.
+- **Fairy Piece Count Badges** (Backlog #100): added compact `+N fairy` pills alongside `Rule demo` pills on variant cards so players immediately spot which games introduce non-standard pieces.
+
+Polished:
+- Tabletop Decider (`#/decide`): symmetrical 4×2 mobile / 2×4 desktop gear grid; updated `loop/MOONSHOTS.md` (#1–#9 `live`, #10 `blocked: live in #/lab/camera; requires real phone camera hardware validation outside sandbox`).
+- Bumped offline service worker cache to `cv-afterhours-m06-r10`.
+
+Content:
+- Re-verified 4 flagship variants against 2+ primary sources: `crazyhouse`, `bughouse`, `duck-chess`, `capablanca-chess` (`verified.round = "M06-r10"`).
+
+Checked in Step 7:
+- `variants.json` schema, 132 unique IDs, all 35 demos legal & in bounds, all 46 bespoke covers + 8 studio fairy figurines (all <= 80 KB), `variants.json` compacted under 1 MB, site 3.51 MB, home 426.9 KB (< 600 KB).
+- `node --check` passed on all 10 JS files; `window.CV.decide` contract (Facts 1, 2, 3) & `index.json` parity passed across all 132 variants.
+- All Moonshots live (1–9) or hardware-blocked in lab (#10) and all remaining open backlog items score <= 9.0 (< 12), completing Marathon M06 cleanly.
+
+Could not check:
+- Headless Chromium and live mobile camera `getUserMedia` remain unavailable in this sandbox VM.
