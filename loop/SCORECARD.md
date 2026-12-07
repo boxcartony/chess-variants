@@ -1,6 +1,6 @@
 # SCORECARD: cv_M06_r10
 
-**PASS**: 12/12 hard gates; soft score **96%**; checked 2026-12-07 03:27
+**PASS**: 12/12 hard gates; soft score **96%**; checked 2026-12-07 03:49
 
 ## Hard gates
 
@@ -37,7 +37,7 @@
 | S11 | browse page works with the CDNs blocked | 100% | 132 cards |
 | S5 | tap targets at least 40x40 px | 100% | 1053/1053 |
 | S6 | buttons and links have an accessible name | 100% | 1049/1049 |
-| S7 | home ready fast (DOMContentLoaded, local) | 100% | 50 ms |
+| S7 | home ready fast (DOMContentLoaded, local) | 100% | 49 ms |
 | S8 | home page weight under 600 KB | 100% | 427 KB |
 
 ## Screenshots (390 px wide, for the owner's eye)
