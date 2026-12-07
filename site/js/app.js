@@ -1420,6 +1420,7 @@ root.innerHTML = `
     <button type="button" class="chip" id="cv-quick-only" aria-pressed="false">≤15m</button>
     <button type="button" class="chip" id="cv-easy-only" aria-pressed="false">Easy</button>
     <button type="button" class="chip" id="cv-art-only" aria-pressed="false">Box art</button>
+    <button type="button" class="chip" id="cv-nofairy-only" aria-pressed="false">No fairy</button>
     <button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button>
   </div>
   <span class="filter-label">Gear</span>
@@ -1462,6 +1463,7 @@ let multiOnly = false;
 let quickOnly = false;
 let easyOnly = false;
 let artOnly = false;
+let noFairyOnly = false;
 try {
 const hRaw = (window.location.hash || "").replace(/^#/, "");
 const qPos = hRaw.indexOf("?");
@@ -1481,6 +1483,7 @@ const multiBtn = root.querySelector("#cv-multi-only");
 const quickBtn = root.querySelector("#cv-quick-only");
 const easyBtn = root.querySelector("#cv-easy-only");
 const artBtn = root.querySelector("#cv-art-only");
+const noFairyBtn = root.querySelector("#cv-nofairy-only");
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
 const wraps = Array.from(root.querySelectorAll(".vcard-wrap"));

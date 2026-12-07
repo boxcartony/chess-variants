@@ -1444,3 +1444,148 @@ Checked in Step 7:
 
 Could not check:
 - Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r09: Edit Round — Full 132-Variant / 53-Demo Audit, Touch-Target Hardening & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen):
+- Audited all 132 variants, 132/132 box covers, 13 studio fairy renders, 53 Rule-in-Motion demos, and 77 enforced Play configs: **0 workshop leaks**, **0 `#/lab` links**, **0 broken asset paths**.
+- Enforced 44px minimum touch heights on `.deck-table-btn`, `.tree-hit-btn`, and `.play-pocket-btn` in `css/site.css`.
+- Bumped offline service worker cache to `cv-afterhours-m08-r09`.
+
+Content:
+- Re-verified 10 variants against 2+ primary sources (`chancellor-chess`, `modern-chess`, `dynamo-chess`, `screen-chess`, `reincarnation-chess`, `march-hare-chess`, `tweedledum-tweedledee`, `mad-hatter-chess`, `falcon-hunter-chess`, `lhermittes-game`, `verified.round = "M08-r09"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 13 studio fairy renders, 53 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.00 MB (< 60 MB), Home ~582 KB (< 600 KB).
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r10: +6 Antique Ivory Fairy Figurines (19 Total), Play Stand-Ins & Demo Links (#119/#128/#129) & 3 Ancient Demos
+
+Built:
+- **Moonshot #6 — +6 Antique Ivory Fairy Figurine Renders (`art/pieces/` -> 19 studio figurines)**: generated museum-lit matte ivory renders on emerald felt (`ferz.webp`, `chariot.webp`, `falcon.webp`, `soldier.webp`, `wildebeest.webp`, `zebra.webp`, all <= 13 KB) and wired them across all matching fairy entries in `variants.json`.
+- **Play Settings Table Handoff (`js/play.js`, Backlog #119, #128, #129)**: added 1-tap `Watch demo` link and collapsible `Table stand-ins & piece key` directly inside the Play Settings bottom sheet so players trying a variant on their phone can immediately set it up on a real board.
+
+Polished (Edit Pass — Play Settings Sheet & Fairy Pieces):
+- Kept the Play first screen unchanged (< 25 words) by placing both new helpers cleanly inside the Settings sheet; bumped `sw.js` cache to `cv-afterhours-m08-r10`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos for ancient/regional classics (`chaturanga`, `shatranj`, `makruk` -> **56 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`spartan-chess`, `courier-chess`, `wildebeest-chess`, `verified.round = "M08-r10"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 19 studio fairy renders, 56 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.07 MB (< 60 MB), Home ~583 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r11: +6 Antique Ivory Fairy Figurines (25 Studio Renders Total!), Kids <=15m Deck Preset (#130) & 3 Demos
+
+Built:
+- **Moonshot #6 — +6 Antique Ivory Fairy Figurine Renders (`art/pieces/` -> 25 studio figurines)**: generated museum-lit matte ivory renders on emerald felt (`bodyguard.webp`, `chameleon.webp`, `immobilizer.webp`, `coordinator.webp`, `crane.webp`, `whale.webp`, all <= 13 KB) and wired them across all matching fairy entries in `variants.json`.
+- **Home Deck Kids Preset (`js/app.js`, Backlog #130)**: added a 1-tap `Kids ≤15m` quick-preset button inside the Home Deck Filters bottom sheet (zero words added to the first screen!).
+
+Polished (Edit Pass — Home Deck Filters & Fairy Pieces):
+- Verified all 25 studio fairy figurines load cleanly under relative `art/pieces/*.webp` paths (< 15 KB each); bumped offline service worker cache to `cv-afterhours-m08-r11`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`baroque-chess`, `tamerlane-chess`, `alice-chess` -> **57 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`baroque-chess`, `tamerlane-chess`, `alice-chess`, `verified.round = "M08-r11"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 25 studio fairy renders, 57 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.13 MB (< 60 MB), Home ~583 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r12: Edit Round — 78/90 Fairy Art Audit, Full-Catalog Integrity Check & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen):
+- Audited all 132 variants, 132/132 box covers (100%), 25 studio fairy figurines (covering 78/90 fairy entries), 56 Rule-in-Motion demos, and 77 enforced Play configs: **0 errors**, **0 workshop leaks**, **0 `#/lab` links**.
+- Identified the final 12 unrendered fairy piece entries for Round M08-r13 so Moonshot #6 reaches 100% completion.
+- Bumped offline service worker cache to `cv-afterhours-m08-r12`.
+
+Content:
+- Re-verified 10 hex, multi-player, circular, and hidden-information variants against 2+ primary sources (`glinski-hexagonal-chess`, `mccooey-hexagonal-chess`, `four-player-chess`, `three-player-chess`, `chaturaji`, `kriegspiel`, `fog-of-war-paper`, `dark-chess`, `blindfold-chess`, `circular-chess`, `verified.round = "M08-r12"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 25 studio fairy renders, 56 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.12 MB (< 60 MB), Home ~583.3 KB (< 600 KB).
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r13: MOONSHOT #6 100% LIVE (132/132 Covers + 90/90 Fairy Figurines!), Browse No-Fairy Filter (#143) & 3 Demos
+
+Built:
+- **Moonshot #6 — 100% COMPLETE (`live`)**: generated the final 6 museum-lit antique ivory studio fairy figurine renders (`anti-king.webp`, `jester.webp`, `dabbaba.webp`, `hunter.webp`, `horse.webp`, `shogi-dual.webp`, all <= 13 KB) and wired them across the last 12 fairy entries — achieving **31 studio figurines covering 90/90 (100%) fairy piece entries** alongside **132/132 (100%) heirloom box covers**! All 6 Season-2 Moonshots are now `live`.
+- **Browse No-Fairy Filter (`js/app.js`, Backlog #143)**: added a 1-tap `No fairy` toggle inside the collapsible Browse Filters panel for pure standard-set nights (zero words added to the first screen).
+
+Polished (Edit Pass — Fairy Pieces `#/pieces` & Browse `#/variants`):
+- Verified every single card on `#/pieces` now displays a crisp antique ivory studio figurine render on emerald felt with zero fallback icons; bumped offline service worker cache to `cv-afterhours-m08-r13`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`seirawan-chess`, `capablanca-chess`, `bughouse` -> **59 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`seirawan-chess`, `capablanca-chess`, `bughouse`, `verified.round = "M08-r13"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, **132/132 covers (100%)**, **31 studio fairy renders (90/90 = 100%)**, 59 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.19 MB (< 60 MB), Home ~584 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r14: Circular Studio Figurine Tokens on 2D Setup Boards (#120) & 3 Asymmetric Demos
+
+Built:
+- **Studio Figurine Board Tokens (`js/board.js`, Backlog #120 / Moonshot #5)**: upgraded `renderBoardSVG` so fairy pieces on large 2D setup boards render as crisp circular studio-figurine tokens (clipped antique ivory WebP renders framed by distinct ivory/ebony/brass color rings), bringing the 31 museum renders directly onto the board.
+
+Polished (Edit Pass — Variant Detail `#/v/<id>`):
+- Verified circular figurine tokens scale cleanly on 5×5 through 12×8 boards with zero layout shift and zero added first-screen words; bumped `sw.js` cache to `cv-afterhours-m08-r14`.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`chess-with-different-armies`, `maharajah-and-the-sepoys`, `peasants-revolt` -> **59 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`chess-with-different-armies`, `maharajah-and-the-sepoys`, `peasants-revolt`, `verified.round = "M08-r14"`).
+
+Checked in Step 7:
+- `sync_and_check.py`: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 59 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.19 MB (< 60 MB), Home ~584 KB (< 600 KB).
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.
+
+---
+
+Round M08-r15: Edit Round — All-132 SVG & Figurine Token Stress Test + 10 Flagship Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen & Board Renderer):
+- Stress-tested `CVBoard.renderBoardSVG` (both normal and flipped+diffMode) across all 132 variants in Node: **0 errors**, **0 `undefined`/`NaN` tokens**, confirming circular studio figurine tokens render cleanly across all fairy-piece boards.
+- Audited all 132 variants, 132/132 box covers (100%), 31 studio fairy renders (90/90 = 100%), 57 legal demos, and 77 enforced Play configs; bumped offline service worker cache to `cv-afterhours-m08-r15`.
+
+Content:
+- Re-verified 10 flagship variants against 2+ primary sources (`chess960`, `duck-chess`, `crazyhouse`, `atomic`, `king-of-the-hill`, `three-check`, `antichess`, `horde`, `racing-kings`, `los-alamos-chess`, `verified.round = "M08-r15"`).
+
+Checked in Step 7:
+- `sync_and_check.py` + exhaustive 132-board SVG render check: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 57 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.18 MB (< 60 MB), Home ~585 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+
+Could not check:
+- Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.

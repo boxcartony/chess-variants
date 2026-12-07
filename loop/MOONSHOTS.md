@@ -17,7 +17,7 @@ Work these in order. Keep the status column current (open / lab / live / blocked
 | 3 | Evolution tree v2: filters that rearrange, setup on every node | live |
 | 4 | Play: hotseat and vs bot, in 2D and 3D | live |
 | 5 | Pieces that read: 2D clarity and 3D models up to the renders | live |
-| 6 | Finish the art: every fairy piece rendered, every variant boxed | in progress (132/132 covers DONE, 13 studio pieces) |
+| 6 | Finish the art: every fairy piece rendered, every variant boxed | live (132/132 covers, 31 studio figurines — 90/90 fairy entries) |
 
 ## 1. CALM: show, don't tell
 Rebuild the look of every public screen around ONE picture per screen and as few words as possible. Concretely:

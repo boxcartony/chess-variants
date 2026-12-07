@@ -495,3 +495,8 @@
 
 /* M08-r04 Play edit */
 .play-topbar h1{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* M08-r09 Edit Round */
+.deck-table-btn{min-height:44px;}
+.tree-hit-btn{min-height:44px;}
+.play-pocket-btn{min-height:44px;min-width:44px;}

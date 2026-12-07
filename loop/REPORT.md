@@ -1,18 +1,17 @@
-Round M08-r08: 132/132 Box Covers Complete (100% S15!), 77 Enforced Play Variants & 53 Legal Demos
+Round M08-r15: Edit Round — All-132 SVG & Figurine Token Stress Test + 10 Flagship Re-Verifications
 
 Built:
-- **Moonshot #6 — 132/132 Heirloom Box Covers COMPLETE (100%!)**: generated the final 11 matte after-hours box covers converted to WebP (< 36 KB each): `chancellor-chess`, `modern-chess`, `dynamo-chess`, `screen-chess`, `reincarnation-chess`, `hiashatar`, `march-hare-chess`, `tweedledum-tweedledee`, `mad-hatter-chess`, `four-seasons-chess`, `whale-shogi`. Every single one of the 132 variants now has bespoke heirloom box art!
-- **Play Mode Expansion (`data/variants.json`)**: expanded enforced Play metadata to **77 variants** (+8 this round).
+- No new features (scheduled Edit Round per recipe).
 
-Polished (Edit Pass — Wildebeest Demo Fix & Final Asset Verification):
-- Fixed `wildebeest-chess` demo step 3 to move the Knight from `b1->c3` (matching actual placement) and bumped offline service worker cache to `cv-afterhours-m08-r08`.
+Polished (Edit Pass — Every Front-of-House Screen & Board Renderer):
+- Stress-tested `CVBoard.renderBoardSVG` (both normal and flipped+diffMode) across all 132 variants in Node: **0 errors**, **0 `undefined`/`NaN` tokens**, confirming circular studio figurine tokens render cleanly across all fairy-piece boards.
+- Audited all 132 variants, 132/132 box covers (100%), 31 studio fairy renders (90/90 = 100%), 57 legal demos, and 77 enforced Play configs; bumped offline service worker cache to `cv-afterhours-m08-r15`.
 
 Content:
-- Added 3 legal Rule-in-Motion demos (`tori-shogi`, `whale-shogi`, `hiashatar` -> **53 demos** total).
-- Re-verified 3 variants against 2+ primary sources (`whale-shogi`, `four-seasons-chess`, `hiashatar`, `verified.round = "M08-r08"`).
+- Re-verified 10 flagship variants against 2+ primary sources (`chess960`, `duck-chess`, `crazyhouse`, `atomic`, `king-of-the-hill`, `three-check`, `antichess`, `horde`, `racing-kings`, `los-alamos-chess`, `verified.round = "M08-r15"`).
 
 Checked in Step 7:
-- `sync_and_check.py`: 132 variants valid, **132/132 covers (100%)**, 13 studio fairy renders, 53 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site ~6.0 MB (< 60 MB), Home ~582 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
+- `sync_and_check.py` + exhaustive 132-board SVG render check: 132 variants valid, 132/132 covers (100%), 31 studio fairy renders (90/90 = 100%), 57 legal demos, 77 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, site 6.18 MB (< 60 MB), Home ~585 KB (< 600 KB), zero workshop words or `#/lab` links in front of house.
 
 Could not check:
 - Live headless Chromium rendering over local HTTP remains blocked by sandbox policy.

@@ -927,7 +927,17 @@
         </div>
         <div class="chip-row" style="margin:4px 0 12px;">
           <button type="button" class="chip ${autoFlip?"is-active":""}" id="ps-autoflip" aria-pressed="${autoFlip}">Auto-flip hotseat</button>
+          ${variant.demo && variant.demo.steps && variant.demo.steps.length ? `<a href="#/v/${esc(variant.id)}" class="chip">Watch demo</a>` : ""}
         </div>
+        ${(variant.equipment && variant.equipment.fairy && variant.equipment.fairy.length) ? `
+        <details class="calm-details" style="margin-bottom:10px;">
+          <summary>Table stand-ins &amp; piece key (${variant.equipment.fairy.length})</summary>
+          <div class="calm-details-body">
+            <ul class="rule-list" style="margin:0;">
+              ${variant.equipment.fairy.map((fp) => `<li><strong>${esc(fp.name)}:</strong> ${esc((fp.substitutes || []).join(", ") || "Use a marked spare piece")}</li>`).join("")}
+            </ul>
+          </div>
+        </details>` : ""}
         <p style="font-size:0.82rem;color:var(--ink-muted);margin:8px 0 0;">Variant engine powered by Fairy-Stockfish (GPLv3) with local fallback.</p>
       `;
       opts.openSheet("Game settings", html, (body) => {

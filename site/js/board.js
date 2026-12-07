@@ -338,11 +338,21 @@ const row = flipped ? pos.rank - 1 : ranks - pos.rank;
 const x = pad + col * sqSize;
 const y = pad + row * sqSize;
 const colorKey = item.p === "D" ? "n" : item.c === "b" ? "b" : "w";
+const fairyArtMap = opts._fairyArtMap || (opts._fairyArtMap = Object.fromEntries(((eq && eq.fairy) || []).filter((fp) => fp.art).map((fp) => [fp.code, fp.art])));
+const fairyArt = fairyArtMap[item.p];
 const std = STD_START_MAP[item.sq];
 const isNewOrMoved = diffMode && (!std || std.p !== item.p || std.c !== item.c);
 const dropCls = dropRank != null && pos.rank === dropRank ? " cv-piece-drop" : "";
 const ringHtml = isNewOrMoved ? `<circle cx="${x + sqSize / 2}" cy="${y + sqSize / 2}" r="${(sqSize * 0.43).toFixed(1)}" fill="none" stroke="#e5c372" stroke-width="2.4"/>` : "";
-piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
+if (fairyArt && !opts.noArtTokens) {
+  const cx = x + sqSize / 2, cy = y + sqSize / 2, rad = sqSize * 0.41;
+  const clipId = `cv-ft-${item.sq}-${item.p}`;
+  const rimCol = colorKey === "b" ? "#141614" : colorKey === "n" ? "#e5c372" : "#f6f0e2";
+  const rimOuter = colorKey === "b" ? "#cfa651" : "#181410";
+  piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" data-piece="${item.p}" data-color="${colorKey}"><defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${(rad - 1.5).toFixed(1)}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="${rimCol}" stroke="${rimOuter}" stroke-width="1.8"/><image href="${fairyArt}" x="${(cx - rad + 1.5).toFixed(1)}" y="${(cy - rad + 1.5).toFixed(1)}" width="${((rad - 1.5) * 2).toFixed(1)}" height="${((rad - 1.5) * 2).toFixed(1)}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${(rad - 0.8).toFixed(1)}" fill="none" stroke="${rimCol}" stroke-width="2.2"/></g>`;
+} else {
+  piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
+}
 }
 const label = `${variant.name} starting position on a ${files} by ${ranks} board${flipped ? " (flipped for Black)" : ""}${diffMode ? " with standard chess diff overlay" : ""}`;
 return `
