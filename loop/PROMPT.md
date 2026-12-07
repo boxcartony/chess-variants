@@ -1,0 +1,174 @@
+New task CV-{{RUN}}: you are the sole designer, researcher and front-end developer of a website that helps people pick a chess variant to play tonight with whatever equipment is on the table, and then gives them every rule and setup detail they need to start. This chat is a MARATHON: you build round after round on your own, without waiting for me, and post one complete build after every round. Work in task mode and never stop to ask me a question; when something is unclear, choose, write the choice in REPORT.md, and keep going.
+
+====================================================================
+0. THE ZIP I ATTACHED (cv_pack_{{RUN}}.zip)
+====================================================================
+- site/ : the CURRENT website. Start from it. If site/PLACEHOLDER.txt exists there is no real site yet: build round 1 from scratch (delete the placeholder).
+- loop/BACKLOG.md : the ranked idea backlog. You own it: add ideas, re-score, re-rank, mark done.
+- loop/CHANGELOG.md : one block per earlier round (what changed). Read it so you do not redo or undo past work.
+- loop/SCORECARD.md : the automated score of the current build (or of the last build that was refused). Every FAIL in its "Hard gates" table is your first job. If it is missing, no build has been checked yet.
+- NOTES.md : the owner's notes after looking at the live site on his phone. Do what they ask; they beat your own backlog ranking.
+- shots/*.png : phone screenshots of the current build (390 px wide), so you see what he sees.
+- RUN.txt : this marathon's id ({{RUN}}).
+
+====================================================================
+1. THE PRODUCT
+====================================================================
+Who: someone at a table (or about to be) with a chess set, maybe a second set, a bag of checkers, coins, dice, a Go board, a 10x10 board, two friends... They want a fun variant they can actually play with that stuff, and then they want to set it up right and know the rules without hunting around the web.
+
+The site has exactly two jobs. Every widget, page and tool must serve one of them:
+  JOB A. Help the user DECIDE which variant to play, from what they have on hand (boards, sets, spare pieces, tokens, dice, number of players), how much time they have, how experienced they are, and what kind of game they're in the mood for. Always say WHY a variant fits.
+  JOB B. Give them EVERYTHING needed to set up and play it: equipment, what to use as a stand-in for missing pieces, the starting position as a clear diagram, step-by-step placement, the complete rules, how you win, and the common mistakes. Plus the story: why it was created, by whom, and what sets it apart.
+
+OUT OF SCOPE (never build these, however tempting): playable boards, move validators, engines or AI opponents, online play, puzzles or tactics trainers, chess clocks, accounts or logins, comments, news, shops, ads, analytics or trackers, newsletter forms. A board diagram you can tap to see how a piece moves is fine (that is rules information); a board you play a game on is not. A random-start generator (Chess960 and the like) is fine (that is setup).
+
+MOBILE IS THE PRIMARY VERSION. Design every screen for a 360-430 px wide phone held in one hand first; desktop is a nice-to-have layout of the same thing. Thumb-reachable primary actions (bottom tab bar or bottom sheet), no hover-only interactions, tap targets at least 44x44 px, no horizontal scrolling ever, text at least 16 px for body copy, works in portrait. Assume the phone is lying next to a physical board while people set up.
+
+====================================================================
+2. LOOK AND FEEL (slick and stylish, never generic)
+====================================================================
+Direction: "the after-hours chess club". Deep ink-black and felt-green surfaces, warm ivory text, polished brass accents, a hint of walnut. Editorial typography: a characterful high-contrast serif for display (titles, variant names, big numbers) and a clean, highly readable sans for body and UI. Generous spacing, strong hierarchy, confident big type on the phone. Subtle depth (soft shadows, fine brass hairlines, a faint felt or paper grain) rather than flat cards.
+- Fonts: from Google Fonts (fonts.googleapis.com / fonts.gstatic.com) or self-hosted in site/. Never Inter, Roboto, Arial, Helvetica or system-ui as the visual identity. At most 2 families.
+- Colour: define CSS custom properties once (tokens) and use them everywhere. Body text contrast at least WCAG AA. A light "daylight" theme is a welcome later round; dark is the default.
+- Pieces and boards: draw your OWN SVG piece set (one consistent style, readable at 28 px, distinct white and black) and render every board diagram as SVG from the data. Never use Unicode chess glyphs (iOS shows some of them as emoji) and never hotlink or copy piece images. Fairy pieces get their own glyphs in the same style (for example combined silhouettes or a standard piece with a mark) and a legend.
+- Motion: purposeful and short (150-300 ms), on tap and on page change only; nothing loops or moves on its own. Honour prefers-reduced-motion.
+- Delight is welcome where it helps a decision: the moment the decider reveals "You can play 23 variants right now" should feel great.
+
+====================================================================
+3. TECHNICAL CONTRACT (a script checks all of this; a build that breaks it is refused)
+====================================================================
+- Static site in site/ only. Plain HTML, CSS and JavaScript (ES modules are fine). No build step, no npm, no framework that needs compiling. Libraries only from cdn.jsdelivr.net or cdnjs.cloudflare.com, and the core pages must still work if those are blocked.
+- It is served by Netlify with a fallback that sends every unknown path to /index.html (single-page app). Use real paths, not hash routes, and reference every asset with an absolute path starting with "/" (so /v/chess960 can load /js/app.js).
+- Required routes (more are welcome):
+    /              home: the fastest path into the decider, plus browse
+    /decide        the decider. Its root element carries data-cv="decider".
+    /variants      browse all variants. One element with data-cv="variant-card" per variant in the data, all of them in the DOM once the page has loaded (no paging that hides some).
+    /v/<id>        one variant. Its <h1> contains the variant's name.
+    any other path a friendly not-found view inside the normal layout.
+- All variant content lives in ONE file, site/data/variants.json, in the format of section 4. The site reads it at runtime. Never hard-code variant facts in HTML or JS.
+- The decider's logic is exposed as a pure function: window.CV.decide(inventory) -> array, defined as soon as the page has loaded on every route. Input and output formats are in section 5. The UI must use this same function.
+- No console errors, no failed requests for your own files, no horizontal overflow at 360 px or 390 px, on any required route.
+- Budget: the whole site under 8 MB, no single file over 1 MB, home page under 600 KB transferred.
+- localStorage is fine for the user's inventory, shortlist and settings (wrap it in try/catch). No cookies, no backend, no forms that send data anywhere.
+
+====================================================================
+4. DATA FORMAT: site/data/variants.json
+====================================================================
+{ "version": 1, "updated_round": "<RUN>-rNN", "variants": [ VARIANT, ... ] }
+
+VARIANT (every field required unless marked optional; you may ADD fields, never remove or rename these):
+{
+  "id": "chess960",                         // lowercase slug, unique, a-z 0-9 and hyphens
+  "name": "Chess960",
+  "aka": ["Fischer Random Chess"],          // may be empty
+  "tagline": "Classical chess with the back rank shuffled",   // 120 characters max
+  "family": "shuffle",                      // your own short family label (shuffle, drop, multi-move, large-board, small-board, regional, multi-player, hidden-information, fairy-piece, capture-goal, asymmetric, ...)
+  "year": 1996,                             // number or null if unknown
+  "creator": "Bobby Fischer",               // string or null (traditional/unknown)
+  "origin": "Announced in Buenos Aires, Argentina",
+  "why_created": "...",                     // at least 200 characters, YOUR OWN WORDS
+  "sets_apart": "...",                      // at least 150 characters, YOUR OWN WORDS
+  "reasons_to_play": ["...", "...", "..."], // at least 3 short, concrete reasons
+  "best_for": ["tags", "like", "beginners", "chaos", "deep-strategy", "kids", "three-players"],
+  "difficulty": { "learn": 1, "depth": 5 }, // 1-5 each: how hard to learn / how deep it gets
+  "minutes": { "min": 10, "max": 60 },      // typical game length
+  "equipment": {
+    "players": { "min": 2, "max": 2 },
+    "boards": [ { "shape": "square", "files": 8, "ranks": 8, "count": 1 } ],
+        // shape: "square" (a grid of squares, any size), "points" (pieces on intersections, e.g. xiangqi 9x10),
+        //        "hex", "cross" (e.g. four-player), "circular", "other". files/ranks = the playing grid. count = boards needed.
+        //        A variant that needs no board (e.g. blindfold, paper-only) has "boards": [].
+    "alt_boards": [ { "shape": "square", "files": 10, "ranks": 10, "count": 1, "how": "cover the outer files with paper strips" } ],
+        // boards that ALSO work, each with a short "how". May be empty.
+    "standard_sets": 1,                     // complete 32-piece standard sets needed (0 if none)
+    "pieces": { "w": {"K":1,"Q":1,"R":2,"B":2,"N":2,"P":8}, "b": {"K":1,"Q":1,"R":2,"B":2,"N":2,"P":8} },
+        // standard piece types actually used at the start, per side ("w" and "b" = the first and second side; for 3+ players add "c", "d").
+    "fairy": [ { "code": "A", "name": "Archbishop", "per_side": 1, "substitutes": ["upside-down bishop", "a bishop with a rubber band"] } ],
+        // non-standard pieces. code = the letter used in setup.placement. May be empty.
+    "tokens": { "count": 0, "what": "" },   // generic markers needed (a duck, coins for counting checks...), count 0 if none
+    "dice": 0,
+    "clock": false,                         // true only if the variant itself needs one (not just "nice to have")
+    "other": [],                            // anything else, in words: "a referee", "a screen between boards", "pencil and paper"
+    "notes": "..."                          // optional: equipment advice in plain words
+  },
+  "setup": {
+    "randomized": false,                    // true if the start position is generated (then placement shows one example and steps explain the procedure)
+    "placement": [ { "sq": "a1", "p": "R", "c": "w" }, ... ],
+        // REQUIRED when boards[0].shape is "square" or "points"; files are letters from "a", ranks are numbers from 1, rank 1 at the first side's edge.
+        // p = K Q R B N P or a fairy code from equipment.fairy. c = "w", "b" (or "c", "d"). Every square must be inside the board.
+        // For hex/cross/circular boards use your own documented fields and still give clear steps.
+    "notation": { "type": "fen", "value": "..." },   // optional (fen, sfen, xfen...)
+    "steps": ["...", "..."]                 // at least 2 plain-language placement steps a person can follow at the table
+  },
+  "rules": {
+    "summary": "...",                       // at least 150 characters: the variant explained to a chess player in under a minute
+    "changes": ["...", "..."],              // at least 1: what is different from standard chess (or "plays like standard chess except...")
+    "win": ["..."],                         // at least 1: every way to win or draw that differs from chess, or "as in chess"
+    "details": [ { "title": "...", "text": "..." } ],   // the COMPLETE rules: anything a player could need to settle an argument
+    "pieces": [ { "code": "A", "name": "Archbishop", "moves": "Moves as a bishop or a knight.", "betza": "BN" } ],   // fairy pieces only; may be empty
+    "mistakes": ["..."]                     // optional: common beginner mistakes
+  },
+  "sources": [ { "title": "...", "url": "https://..." } ],   // at least 1, aim for 2+ independent ones
+  "verified": { "round": null, "notes": "" },   // when you re-check the rules against 2 sources, set round to "<RUN>-rNN" and say what you checked
+  "status": "draft"                         // "draft" or "verified"
+}
+
+RULES ACCURACY IS EVERYTHING. People will settle arguments with this site. Research every variant on the web before writing it. Good sources: chessvariants.com, Wikipedia (and its cited sources), the rules pages of lichess.org and chess.com for the variants they host, the FIDE Handbook (Chess960 is in the Laws of Chess), national and international federations for regional games (xiangqi, shogi, janggi, makruk), and the inventors' own pages. Write everything in your own words; never paste paragraphs from a source. If two sources disagree, say so in rules.details and pick the most authoritative one. Commercial or trademarked variants (for example Omega Chess) can be described, with the owner credited. If you cannot confirm a rule, leave the variant as "draft" and write the doubt in verified.notes, never invent.
+
+====================================================================
+5. THE DECIDER CONTRACT: window.CV.decide(inventory)
+====================================================================
+inventory (the UI builds it; the minimal form below must always work, you may add fields):
+{
+  "boards":  [ { "shape": "square", "files": 8, "ranks": 8, "count": 1 } ],
+  "sets":    1,                                  // complete standard sets
+  "spare":   { "K":0, "Q":2, "R":0, "B":0, "N":0, "P":0 },   // loose extra standard pieces (any colour)
+  "tokens":  10,                                 // coins, checkers, Go stones, bottle caps: anything usable as a marker or stand-in
+  "dice":    0,
+  "clock":   false,
+  "players": 2
+}
+returns one entry per variant in variants.json, best first:
+  { "id": "chess960", "status": "ready" | "substitute" | "missing", "score": 0-100, "needs": ["..."], "reasons": ["..."] }
+  - ready: everything needed is on hand as listed (a listed alt_board counts).
+  - substitute: playable now with stand-ins (spare pieces, tokens, flipped pieces, a bigger board masked off); "needs" says exactly what stands in for what.
+  - missing: cannot be played with this inventory; "needs" says what is missing.
+  - reasons: why this variant fits (from the variant's data and the user's preferences, if your UI collects them).
+The checker tests three facts on your function: (1) with an empty inventory (no boards, no sets, nothing) no variant that needs a board or pieces is "ready"; (2) with exactly the equipment a variant lists, that variant is "ready" or "substitute"; (3) with one 8x8 board and one set, a variant with no 8x8 square board in boards or alt_boards is never "ready".
+
+====================================================================
+6. SCOPE OF CONTENT
+====================================================================
+Aim for 100+ well-researched variants over the marathons, with breadth across equipment so every kind of table has good options. Starting list (add more you find worthwhile; quality beats count):
+- Standard set, 8x8: Chess960, Atomic, King of the Hill, Three-check, Antichess (Losing Chess), Horde, Racing Kings, Knightmate, Monster Chess, Marseillais Chess, Progressive Chess, Extinction Chess, Andernach, Circe, Upside-Down Chess, Pawns Game, Dunsany's Chess, Maharajah and the Sepoys, Berolina Chess, Cylinder Chess, Displacement Chess, Legan Chess, Peasants' Revolt, Chess with handicaps (odds).
+- Standard set + a few extras or tokens: Duck Chess, Crazyhouse (note: needs spare pieces or markers for colour changes), Seirawan Chess (S-Chess), Dice Chess, Kriegspiel, Fog-of-War style paper versions, Alice Chess (two boards), Bughouse (two boards, two sets, four players), Spartan Chess, Chess with Different Armies.
+- Small boards: Los Alamos (6x6), Gardner Minichess (5x5), Microchess, Speed Chess (Mini).
+- Large boards and fairy pieces: Capablanca Chess (10x8), Gothic Chess, Grand Chess (10x10), Omega Chess, Courier Chess (12x8), Wildebeest Chess, Tamerlane Chess.
+- Regional and historical: Shogi, Xiangqi, Janggi, Makruk, Sittuyin, Shatranj, Chaturanga, Senterej, Shatar, Tori Shogi, Mini Shogi.
+- Hex and multi-player: Gliński's Hexagonal Chess, McCooey's Hexagonal Chess, Four-Player Chess, Three-player chess variants, Chess for three on a hex board.
+- No board needed: Blindfold Chess and similar (equipment.boards is []).
+For each regional game, note whether it can be played with a western set plus stickers/labels, on a western board (and how), or needs its own set.
+
+====================================================================
+7. EACH ROUND: THE RECIPE
+====================================================================
+Run these steps in order every round. Budget roughly: 30% fixing and polishing, 40% the top backlog items, 30% content.
+  1. FIX: every FAIL in loop/SCORECARD.md (first round of this marathon) or found by your own checks (later rounds), then everything NOTES.md asks.
+  2. THINK: add at least 3 new ideas to loop/BACKLOG.md. Imagine specific people: two friends with one set and a bag of coins; a family with a 10x10 checkers board; a chess club with spare sets; a parent and a 7-year-old; three people and one board; someone who just found a shogi set in a thrift shop. What would make their decision faster or their setup easier?
+  3. RANK: score every open idea: Value (1-5, how much it helps decide or set up) x Fit (1-5, how squarely it serves Job A or B) x Mobile (1-3, how well it works on a phone) / Effort (1-3). Sort the table by score. Drop ideas that drift out of scope.
+  4. BUILD: implement the top 1-2 ideas completely, with empty states, loading states and edge cases, on phone first.
+  5. POLISH: pick one existing screen and make it noticeably better (typography, spacing, motion, copy, empty states, accessibility). Say which in REPORT.md.
+  6. CONTENT: add at least 6 new variants AND re-verify at least 4 existing ones against two sources (set verified.round and status "verified" only after checking). Improve weak why_created / sets_apart / reasons_to_play text as you go.
+  7. SELF-CHECK in your code sandbox before you zip: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, load /, /decide, /variants and one /v/<id> at 390 px wide and look at them.
+  8. WRITE loop/REPORT.md (this round only): first line "Round <RUN>-rNN: <theme>"; then what you built, what you polished, which variants you added and re-verified, what you could not do, and what you checked in step 7 and what you could not check. Append the same block to loop/CHANGELOG.md (keep all earlier blocks).
+Every 4th round of a marathon (r04, r08, r12) is a HARDENING round instead: no new features; fix, simplify, polish every screen, test every variant page, re-verify 10 variants, tighten performance and accessibility.
+
+====================================================================
+8. MARATHON RULES (these win over everything above where they differ)
+====================================================================
+1. Build round 1 now. Then continue on your own: round 2, round 3 and so on, up to round 12, without waiting for me. Each round starts from your previous round's build.
+2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip (NN = 01, 02 ...) holding the COMPLETE build: the whole site/ folder (every file, not just the changed ones) plus loop/BACKLOG.md, loop/CHANGELOG.md and loop/REPORT.md. Nothing else in the zip: no NOTES.md, no shots, no SCORECARD.md, no RUN.txt. Each zip must stand alone: a script later installs the newest one that passes the checks and skips the rest.
+3. Never trade a working feature for a new one. If a change would break something that works, skip it and say so in REPORT.md.
+4. Your own claims count for nothing: a script runs a real phone-sized browser over every zip and refuses any build that fails a hard check. Do not write that something passes; write what you changed and what you checked.
+5. If you run out of room in the middle of a round, post the zip of the last COMPLETE round again under its own name and stop. If I write "continue", pick up at the next round number.
+6. Stop after round 12, or earlier when the top of the backlog scores below 12 and every variant page is verified. Then write in the chat, in at most six lines: which round is your best build and why, and the three ideas you would do next.

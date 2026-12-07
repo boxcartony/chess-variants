@@ -1,0 +1,719 @@
+"""The judge. Checks one build (a folder holding site/ and loop/) and writes a scorecard.
+
+python check.py BUILD_DIR --out OUT_DIR [--no-browser]
+
+Exit code 0 = every hard gate passed, 1 = a hard gate failed, 2 = the checker itself broke.
+Writes OUT_DIR/SCORECARD.md, OUT_DIR/scorecard.json and OUT_DIR/shots/*.png.
+Needs only the Python standard library, plus Playwright with Chromium for the browser gates
+(py -m pip install playwright ; py -m playwright install chromium).
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import serve  # noqa: E402
+
+ALLOWED_LOOP = {"BACKLOG.md", "CHANGELOG.md", "REPORT.md"}
+ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"}
+SITE_MAX = 8 * 1024 * 1024
+FILE_MAX = 1024 * 1024
+HOME_MAX = 600 * 1024
+MIN_VARIANTS = 10
+TARGET_VARIANTS = 100
+SET = {"K": 2, "Q": 2, "R": 4, "B": 4, "N": 4, "P": 16}  # one standard set, both colours
+SHAPES = {"square", "points", "hex", "cross", "circular", "other"}
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SQ = re.compile(r"^([a-z])(\d{1,2})$")
+
+
+# ---------------------------------------------------------------- results
+class Card:
+    def __init__(self):
+        self.hard = []   # (id, name, ok, detail)
+        self.soft = []   # (id, name, score 0..1, detail)
+        self.warn = []
+        self.shots = []
+
+    def h(self, gid, name, ok, detail=""):
+        self.hard.append((gid, name, bool(ok), detail))
+
+    def s(self, gid, name, score, detail=""):
+        self.soft.append((gid, name, max(0.0, min(1.0, score)), detail))
+
+    @property
+    def passed(self):
+        return all(ok for _, _, ok, _ in self.hard)
+
+    @property
+    def soft_pct(self):
+        return round(100 * sum(x[2] for x in self.soft) / len(self.soft)) if self.soft else 0
+
+
+def short(items, n=12):
+    items = list(items)
+    more = f" ... and {len(items) - n} more" if len(items) > n else ""
+    return "; ".join(str(i) for i in items[:n]) + more
+
+
+# ---------------------------------------------------------------- layout
+def find_root(path):
+    """The folder that holds site/index.html (tolerates one wrapping folder)."""
+    if os.path.isfile(os.path.join(path, "site", "index.html")):
+        return path
+    entries = [e for e in os.listdir(path) if not e.startswith("__MACOSX")]
+    if len(entries) == 1 and os.path.isdir(os.path.join(path, entries[0])):
+        return find_root(os.path.join(path, entries[0]))
+    return path
+
+
+TOLERATED = {"NOTES.md", "RUN.txt", "shots", "loop/SCORECARD.md"}  # pack inputs echoed back: ignored, not installed
+
+
+def check_layout(root, card):
+    bad = []
+    for e in os.listdir(root):
+        p = os.path.join(root, e)
+        if e == "site" and os.path.isdir(p):
+            continue
+        if e == "loop" and os.path.isdir(p):
+            for f in os.listdir(p):
+                if "loop/" + f in TOLERATED:
+                    card.warn.append(f"loop/{f} was in the zip (ignored)")
+                elif f not in ALLOWED_LOOP:
+                    bad.append("loop/" + f)
+            continue
+        if e in TOLERATED or e.startswith("__MACOSX"):
+            card.warn.append(f"{e} was in the zip (ignored)")
+            continue
+        bad.append(e)
+    card.h("H1", "zip holds only site/** and loop/{BACKLOG,CHANGELOG,REPORT}.md", not bad, short(bad) if bad else "ok")
+    site = os.path.join(root, "site")
+    has_index = os.path.isfile(os.path.join(site, "index.html"))
+    placeholder = os.path.exists(os.path.join(site, "PLACEHOLDER.txt"))
+    card.h("H2", "site/index.html exists and the placeholder is gone", has_index and not placeholder,
+           "missing site/index.html" if not has_index else ("site/PLACEHOLDER.txt still there" if placeholder else "ok"))
+    if not os.path.isfile(os.path.join(root, "loop", "REPORT.md")):
+        card.warn.append("loop/REPORT.md is missing")
+    return site
+
+
+# ---------------------------------------------------------------- data
+def is_int(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def validate_variant(v, i):
+    e = []
+    tag = v.get("id", f"#{i}") if isinstance(v, dict) else f"#{i}"
+    if not isinstance(v, dict):
+        return [f"{tag}: not an object"]
+
+    def need(key, typ, cond=None, msg=""):
+        val = v.get(key, None)
+        if key not in v or not isinstance(val, typ) or (cond and not cond(val)):
+            e.append(f"{tag}.{key} {msg or 'missing or wrong type'}")
+            return None
+        return val
+
+    vid = need("id", str, lambda s: bool(SLUG.match(s)), "must be a lowercase slug")
+    need("name", str, lambda s: s.strip() != "")
+    need("aka", list)
+    need("tagline", str, lambda s: 0 < len(s) <= 120, "must be 1-120 characters")
+    need("family", str, lambda s: s.strip() != "")
+    if "year" not in v or not (v["year"] is None or is_int(v["year"])):
+        e.append(f"{tag}.year must be a number or null")
+    if "creator" not in v or not (v["creator"] is None or isinstance(v["creator"], str)):
+        e.append(f"{tag}.creator must be a string or null")
+    need("origin", str)
+    need("why_created", str, lambda s: len(s.strip()) >= 200, "must be at least 200 characters")
+    need("sets_apart", str, lambda s: len(s.strip()) >= 150, "must be at least 150 characters")
+    need("reasons_to_play", list, lambda a: len([x for x in a if isinstance(x, str) and x.strip()]) >= 3, "needs at least 3 reasons")
+    need("best_for", list)
+    d = need("difficulty", dict)
+    if d is not None:
+        for k in ("learn", "depth"):
+            if not (is_int(d.get(k)) and 1 <= d[k] <= 5):
+                e.append(f"{tag}.difficulty.{k} must be 1-5")
+    m = need("minutes", dict)
+    if m is not None and not (is_int(m.get("min")) and is_int(m.get("max")) and 0 < m["min"] <= m["max"]):
+        e.append(f"{tag}.minutes needs min <= max, both positive")
+
+    eq = need("equipment", dict)
+    fairy_codes = set()
+    board0 = None
+    if eq is not None:
+        p = eq.get("players")
+        if not (isinstance(p, dict) and is_int(p.get("min")) and is_int(p.get("max")) and 1 <= p["min"] <= p["max"]):
+            e.append(f"{tag}.equipment.players needs min <= max")
+        for key in ("boards", "alt_boards"):
+            bl = eq.get(key)
+            if not isinstance(bl, list):
+                e.append(f"{tag}.equipment.{key} must be a list")
+                continue
+            for j, b in enumerate(bl):
+                if not (isinstance(b, dict) and b.get("shape") in SHAPES):
+                    e.append(f"{tag}.equipment.{key}[{j}].shape must be one of {sorted(SHAPES)}")
+                    continue
+                if b["shape"] in ("square", "points") and not (is_int(b.get("files")) and is_int(b.get("ranks")) and b["files"] > 0 and b["ranks"] > 0):
+                    e.append(f"{tag}.equipment.{key}[{j}] needs files and ranks")
+                if not (is_int(b.get("count")) and b["count"] >= 1):
+                    e.append(f"{tag}.equipment.{key}[{j}].count must be 1 or more")
+                if key == "alt_boards" and not isinstance(b.get("how"), str):
+                    e.append(f"{tag}.equipment.alt_boards[{j}].how missing")
+        if isinstance(eq.get("boards"), list) and eq["boards"]:
+            board0 = eq["boards"][0] if isinstance(eq["boards"][0], dict) else None
+        if not (is_int(eq.get("standard_sets")) and eq["standard_sets"] >= 0):
+            e.append(f"{tag}.equipment.standard_sets must be 0 or more")
+        pcs = eq.get("pieces")
+        if not isinstance(pcs, dict):
+            e.append(f"{tag}.equipment.pieces must be an object of sides")
+        else:
+            for side, counts in pcs.items():
+                if not isinstance(counts, dict) or any(k not in SET or not is_int(n) or n < 0 for k, n in counts.items()):
+                    e.append(f"{tag}.equipment.pieces.{side} must map K Q R B N P to counts")
+        fl = eq.get("fairy")
+        if not isinstance(fl, list):
+            e.append(f"{tag}.equipment.fairy must be a list")
+        else:
+            for j, f in enumerate(fl):
+                if not (isinstance(f, dict) and isinstance(f.get("code"), str) and f["code"] and isinstance(f.get("name"), str)
+                        and is_int(f.get("per_side")) and isinstance(f.get("substitutes"), list)):
+                    e.append(f"{tag}.equipment.fairy[{j}] needs code, name, per_side, substitutes")
+                else:
+                    fairy_codes.add(f["code"])
+        t = eq.get("tokens")
+        if not (isinstance(t, dict) and is_int(t.get("count")) and t["count"] >= 0):
+            e.append(f"{tag}.equipment.tokens needs a count")
+        if not (is_int(eq.get("dice")) and eq["dice"] >= 0):
+            e.append(f"{tag}.equipment.dice must be 0 or more")
+        if not isinstance(eq.get("clock"), bool):
+            e.append(f"{tag}.equipment.clock must be true or false")
+        if not isinstance(eq.get("other"), list):
+            e.append(f"{tag}.equipment.other must be a list")
+
+    st = need("setup", dict)
+    if st is not None:
+        if not isinstance(st.get("randomized"), bool):
+            e.append(f"{tag}.setup.randomized must be true or false")
+        steps = st.get("steps")
+        if not (isinstance(steps, list) and len([s for s in steps if isinstance(s, str) and s.strip()]) >= 2):
+            e.append(f"{tag}.setup.steps needs at least 2 steps")
+        if board0 and board0.get("shape") in ("square", "points"):
+            pl = st.get("placement")
+            if not (isinstance(pl, list) and pl):
+                e.append(f"{tag}.setup.placement required for a {board0['shape']} board")
+            else:
+                files, ranks = board0.get("files", 0), board0.get("ranks", 0)
+                seen = set()
+                for j, x in enumerate(pl):
+                    if not isinstance(x, dict):
+                        e.append(f"{tag}.setup.placement[{j}] not an object")
+                        continue
+                    mm = SQ.match(str(x.get("sq", "")))
+                    if not mm or not (ord(mm.group(1)) - 96 <= files and 1 <= int(mm.group(2)) <= ranks):
+                        e.append(f"{tag}.setup.placement[{j}] square {x.get('sq')!r} is off a {files}x{ranks} board")
+                    elif x["sq"] in seen:
+                        e.append(f"{tag}.setup.placement square {x['sq']} used twice")
+                    else:
+                        seen.add(x["sq"])
+                    if not (x.get("p") in SET or x.get("p") in fairy_codes):
+                        e.append(f"{tag}.setup.placement[{j}] piece {x.get('p')!r} is not K Q R B N P or a fairy code")
+                    if not isinstance(x.get("c"), str):
+                        e.append(f"{tag}.setup.placement[{j}] needs a side c")
+
+    r = need("rules", dict)
+    if r is not None:
+        if not (isinstance(r.get("summary"), str) and len(r["summary"].strip()) >= 150):
+            e.append(f"{tag}.rules.summary must be at least 150 characters")
+        for k in ("changes", "win"):
+            if not (isinstance(r.get(k), list) and len(r[k]) >= 1):
+                e.append(f"{tag}.rules.{k} needs at least 1 entry")
+        dl = r.get("details")
+        if not (isinstance(dl, list) and all(isinstance(x, dict) and isinstance(x.get("title"), str) and isinstance(x.get("text"), str) for x in dl) and dl):
+            e.append(f"{tag}.rules.details needs at least 1 {{title, text}}")
+        if not isinstance(r.get("pieces"), list):
+            e.append(f"{tag}.rules.pieces must be a list (empty is fine)")
+        else:
+            defined = {x.get("code") for x in r["pieces"] if isinstance(x, dict)}
+            missing = fairy_codes - defined
+            if missing:
+                e.append(f"{tag}.rules.pieces does not explain fairy piece(s) {sorted(missing)}")
+
+    src = need("sources", list, lambda a: any(isinstance(x, dict) and str(x.get("url", "")).startswith(("http://", "https://")) for x in a),
+               "needs at least 1 source with an http(s) url")
+    ver = need("verified", dict)
+    if ver is not None and "round" not in ver:
+        e.append(f"{tag}.verified.round missing (null is fine)")
+    need("status", str, lambda s: s in ("draft", "verified"), "must be draft or verified")
+    return e
+
+
+def check_data(site, card):
+    path = os.path.join(site, "data", "variants.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        card.h("H3", "site/data/variants.json parses", False, "file missing")
+        return [], []
+    except Exception as ex:
+        card.h("H3", "site/data/variants.json parses", False, f"{type(ex).__name__}: {ex}")
+        return [], []
+    vs = data.get("variants") if isinstance(data, dict) else None
+    card.h("H3", "site/data/variants.json parses", isinstance(vs, list), "ok" if isinstance(vs, list) else 'no "variants" list at the top')
+    if not isinstance(vs, list):
+        return [], []
+    errs = []
+    for i, v in enumerate(vs):
+        errs += validate_variant(v, i)
+    ids = [v.get("id") for v in vs if isinstance(v, dict)]
+    dup = sorted({x for x in ids if ids.count(x) > 1})
+    if dup:
+        errs.append(f"duplicate ids: {dup}")
+    names = [v.get("name") for v in vs if isinstance(v, dict)]
+    dupn = sorted({x for x in names if names.count(x) > 1 and x})
+    if dupn:
+        errs.append(f"duplicate names: {dupn}")
+    card.h("H4", "every variant follows the data format (prompt section 4)", not errs,
+           f"{len(errs)} problem(s): " + short(errs, 25) if errs else f"{len(vs)} variants ok")
+    card.h("H5", f"at least {MIN_VARIANTS} variants", len(vs) >= MIN_VARIANTS, f"{len(vs)} variants")
+    good = [v for v in vs if isinstance(v, dict) and isinstance(v.get("id"), str)]
+    n = max(1, len(good))
+    two = sum(1 for v in good if len([s for s in v.get("sources", []) if isinstance(s, dict) and s.get("url")]) >= 2)
+    ver = sum(1 for v in good if v.get("status") == "verified")
+    sq = [v for v in good if (v.get("equipment") or {}).get("boards") and isinstance(v["equipment"]["boards"][0], dict)
+          and v["equipment"]["boards"][0].get("shape") in ("square", "points")]
+    diag = sum(1 for v in sq if isinstance((v.get("setup") or {}).get("placement"), list) and v["setup"]["placement"])
+    card.s("S1", f"variant count toward {TARGET_VARIANTS}", len(vs) / TARGET_VARIANTS, f"{len(vs)}")
+    card.s("S2", "variants with 2+ sources", two / n, f"{two}/{len(good)}")
+    card.s("S3", "variants marked verified", ver / n, f"{ver}/{len(good)}")
+    card.s("S4", "square/points variants with a placement diagram", diag / max(1, len(sq)), f"{diag}/{len(sq)}")
+    valid = [v for v in good if not validate_variant(v, 0)]
+    return good, valid
+
+
+# ---------------------------------------------------------------- files
+SRC_ATTR = re.compile(r"""<(script|img|source|link|iframe|audio|video|embed)\b[^>]*?\b(src|href|srcset)\s*=\s*["']([^"']+)["']""", re.I)
+LINK_REL = re.compile(r"""<link\b[^>]*\brel\s*=\s*["']([^"']+)["']""", re.I)
+CSS_URL = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)|@import\s+["']([^"']+)["']""", re.I)
+JS_IMPORT = re.compile(r"""(?:^|[;\s])(?:import|export)\s[^'"`;]*?from\s*["']([^"']+)["']|(?:^|[;\s(])import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)""", re.M)
+JS_FETCH_ABS = re.compile(r"""fetch\(\s*["'](https?://[^"']+)["']""")
+
+
+def host_of(url):
+    m = re.match(r"^(?:https?:)?//([^/:]+)", url)
+    return m.group(1).lower() if m else None
+
+
+def check_files(site, card):
+    total, big, bad_hosts, missing = 0, [], [], []
+    files = []
+    for dp, _, fs in os.walk(site):
+        for f in fs:
+            p = os.path.join(dp, f)
+            size = os.path.getsize(p)
+            total += size
+            rel = os.path.relpath(p, site).replace("\\", "/")
+            files.append(rel)
+            if size > FILE_MAX:
+                big.append(f"{rel} ({size // 1024} KB)")
+
+    def resolve(ref, base_rel):
+        ref = ref.split("#")[0].split("?")[0].strip()
+        if not ref or ref.startswith(("data:", "blob:", "mailto:", "tel:", "javascript:", "#")) or "${" in ref:
+            return
+        h = host_of(ref)
+        if h:
+            if h not in ALLOWED_HOSTS:
+                bad_hosts.append(f"{base_rel}: {ref}")
+            return
+        if ref.startswith("/"):
+            target = ref.lstrip("/")
+        else:
+            target = os.path.normpath(os.path.join(os.path.dirname(base_rel), ref)).replace("\\", "/")
+        if not os.path.isfile(os.path.join(site, target)):
+            missing.append(f"{base_rel}: {ref}")
+
+    for rel in files:
+        p = os.path.join(site, rel)
+        low = rel.lower()
+        if not low.endswith((".html", ".htm", ".css", ".js", ".mjs")):
+            continue
+        try:
+            text = open(p, encoding="utf-8", errors="replace").read()
+        except Exception:
+            continue
+        if low.endswith((".html", ".htm")):
+            for m in SRC_ATTR.finditer(text):
+                tag, attr, val = m.group(1).lower(), m.group(2).lower(), m.group(3)
+                if tag == "link":
+                    whole = m.group(0)
+                    rel_m = LINK_REL.search(whole)
+                    kinds = (rel_m.group(1).lower() if rel_m else "")
+                    if not any(k in kinds for k in ("stylesheet", "modulepreload", "preload", "icon", "manifest", "apple-touch-icon")):
+                        continue
+                    if "preconnect" in kinds or "dns-prefetch" in kinds:
+                        continue
+                if attr == "srcset":
+                    for part in val.split(","):
+                        resolve(part.strip().split(" ")[0], rel)
+                else:
+                    resolve(val, rel)
+            for style in re.findall(r"<style[^>]*>(.*?)</style>", text, re.S | re.I):
+                for a, b in CSS_URL.findall(style):
+                    resolve(a or b, rel)
+            for script in re.findall(r"<script\b[^>]*type\s*=\s*[\"']module[\"'][^>]*>(.*?)</script>", text, re.S | re.I):
+                for a, b, c in JS_IMPORT.findall(script):
+                    resolve(a or b or c, rel)
+        elif low.endswith(".css"):
+            for a, b in CSS_URL.findall(text):
+                resolve(a or b, rel)
+        else:
+            for a, b, c in JS_IMPORT.findall(text):
+                resolve(a or b or c, rel)
+            for u in JS_FETCH_ABS.findall(text):
+                resolve(u, rel)
+
+    card.h("H6", "outside resources only from jsdelivr, cdnjs or Google Fonts", not bad_hosts, short(bad_hosts) if bad_hosts else "ok")
+    card.h("H7", "every local file the pages reference exists", not missing, short(missing) if missing else "ok")
+    card.h("H8", "size: site under 8 MB, no file over 1 MB", total <= SITE_MAX and not big,
+           f"site {total / 1048576:.2f} MB" + (f"; too big: {short(big)}" if big else ""))
+    has_manifest = any(f.endswith((".webmanifest", "manifest.json")) for f in files)
+    has_sw = any(re.search(r"(^|/)(sw|service-worker|serviceworker)\.js$", f) for f in files)
+    card.s("S9", "offline support (manifest + service worker files)", (has_manifest + has_sw) / 2,
+           f"manifest {'yes' if has_manifest else 'no'}, service worker {'yes' if has_sw else 'no'}")
+
+
+# ---------------------------------------------------------------- decider facts
+def inventory_for(v):
+    eq = v["equipment"]
+    need = {k: 0 for k in SET}
+    for side in eq.get("pieces", {}).values():
+        for k, n in side.items():
+            need[k] += n
+    sets = eq.get("standard_sets", 0)
+    spare = {k: max(0, need[k] - sets * SET[k]) for k in SET}
+    sides = max(1, len(eq.get("pieces", {})) or eq["players"]["max"])
+    fairy = sum(f.get("per_side", 0) for f in eq.get("fairy", [])) * sides
+    return {
+        "boards": [{k: b.get(k) for k in ("shape", "files", "ranks", "count")} for b in eq.get("boards", [])],
+        "sets": sets, "spare": spare,
+        "tokens": eq.get("tokens", {}).get("count", 0) + fairy,
+        "dice": eq.get("dice", 0), "clock": eq.get("clock", False),
+        "players": eq["players"]["min"],
+    }
+
+
+EMPTY = {"boards": [], "sets": 0, "spare": {k: 0 for k in SET}, "tokens": 0, "dice": 0, "clock": False, "players": 2}
+BASIC = {"boards": [{"shape": "square", "files": 8, "ranks": 8, "count": 1}], "sets": 1, "spare": {k: 0 for k in SET},
+         "tokens": 0, "dice": 0, "clock": False, "players": 2}
+
+
+def needs_gear(v):
+    eq = v["equipment"]
+    return bool(eq.get("boards")) or eq.get("standard_sets", 0) > 0 or bool(eq.get("fairy")) or any(
+        n for side in eq.get("pieces", {}).values() for n in side.values())
+
+
+def has_8x8(v):
+    eq = v["equipment"]
+    return any(b.get("shape") == "square" and b.get("files") == 8 and b.get("ranks") == 8
+               for b in eq.get("boards", []) + eq.get("alt_boards", []))
+
+
+DECIDE_JS = """async (inv) => {
+  if (!window.CV || typeof window.CV.decide !== 'function') return {error: 'window.CV.decide is not a function'};
+  try { const r = await Promise.resolve(window.CV.decide(JSON.parse(JSON.stringify(inv))));
+        return {result: Array.isArray(r) ? r.map(x => ({id: x && x.id, status: x && x.status})) : null, type: typeof r}; }
+  catch (e) { return {error: String(e && e.stack || e)}; }
+}"""
+
+
+def check_decider(page, all_vars, variants, card):
+    problems = []
+    ids = [v["id"] for v in all_vars]
+
+    def run(inv, label):
+        out = page.evaluate(DECIDE_JS, inv)
+        if out.get("error"):
+            problems.append(f"{label}: {out['error'][:200]}")
+            return None
+        res = out.get("result")
+        if not isinstance(res, list):
+            problems.append(f"{label}: did not return an array")
+            return None
+        got = [x["id"] for x in res]
+        if sorted(got) != sorted(ids):
+            miss = sorted(set(ids) - set(got))
+            extra = sorted(set(got) - set(ids))
+            problems.append(f"{label}: must return each variant once (missing {miss[:5]}, unknown {extra[:5]}, {len(got)} entries for {len(ids)} variants)")
+        bad = [x for x in res if x.get("status") not in ("ready", "substitute", "missing")]
+        if bad:
+            problems.append(f"{label}: unknown status values {sorted({str(x.get('status')) for x in bad})[:5]}")
+        return {x["id"]: x.get("status") for x in res}
+
+    r = run(EMPTY, "empty inventory")
+    if r is None:
+        card.h("H12", "window.CV.decide follows the contract and the three facts (prompt section 5)", False, short(problems, 6))
+        return
+    wrong = [v["id"] for v in variants if needs_gear(v) and r.get(v["id"]) == "ready"]
+    if wrong:
+        problems.append(f"fact 1 (empty inventory): marked ready although they need gear: {short(wrong, 8)}")
+    if not problems:
+        wrong = []
+        for v in variants:
+            res = run(inventory_for(v), f"exact gear for {v['id']}")
+            if res is None or problems:
+                break
+            if res.get(v["id"]) not in ("ready", "substitute"):
+                wrong.append(f"{v['id']} -> {res.get(v['id'])}")
+        if wrong:
+            problems.append(f"fact 2 (exactly the listed gear): not ready/substitute: {short(wrong, 8)}")
+    r = run(BASIC, "one 8x8 board + one set")
+    if r:
+        wrong = [v["id"] for v in variants if v["equipment"].get("boards") and not has_8x8(v) and r.get(v["id"]) == "ready"]
+        if wrong:
+            problems.append(f"fact 3 (8x8 + one set): ready without any 8x8 board: {short(wrong, 8)}")
+    card.h("H12", "window.CV.decide follows the contract and the three facts (prompt section 5)", not problems,
+           short(problems, 6) if problems else "ok")
+
+
+# ---------------------------------------------------------------- browser
+TAP_JS = """() => {
+  const els = [...document.querySelectorAll('a[href],button,[role=button],input:not([type=hidden]),select,summary,textarea')];
+  let total = 0, big = 0, named = 0, named_total = 0;
+  for (const el of els) {
+    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const inline = el.tagName === 'A' && el.closest('p,li,td,dd,figcaption') && cs.display === 'inline';
+    if (!inline) { total++; if (r.width >= 40 && r.height >= 40) big++; }
+    if (el.matches('a[href],button,[role=button]')) {
+      named_total++;
+      const name = (el.innerText || '').trim() || el.getAttribute('aria-label') || el.getAttribute('title') ||
+        el.getAttribute('aria-labelledby') || [...el.querySelectorAll('img[alt],svg title')].map(x => x.alt || x.textContent).join('').trim();
+      if (name) named++;
+    }
+  }
+  return {total, big, named, named_total};
+}"""
+
+OVERFLOW_JS = "(w) => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0, window.innerWidth) - w"
+
+
+def check_browser(site, all_vars, variants, out, card):
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        for gid, name in (("H9", "required routes load with no errors"), ("H10", "no sideways scrolling at 360 and 390 px"),
+                          ("H11", "page hooks"), ("H12", "window.CV.decide contract")):
+            card.h(gid, name, False, "Playwright is not installed: run  py -m pip install playwright ; py -m playwright install chromium")
+        return
+    srv, port = serve.start(site, 0)
+    base = f"http://127.0.0.1:{port}"
+    os.makedirs(os.path.join(out, "shots"), exist_ok=True)
+    pick = []
+    if all_vars:
+        pick = [all_vars[0]["id"]]
+        if len(all_vars) > 2:
+            pick.append(all_vars[len(all_vars) // 2]["id"])
+        if len(all_vars) > 1:
+            pick.append(all_vars[-1]["id"])
+    names = {v["id"]: str(v.get("name")) for v in all_vars}
+    routes = [("home", "/"), ("decide", "/decide"), ("variants", "/variants")] + [(f"v-{i}", f"/v/{i}") for i in pick] + [("notfound", "/no-such-page-xyz")]
+    errors, overflow, hooks, taps = [], [], [], {"total": 0, "big": 0, "named": 0, "named_total": 0}
+    dcl, weight = None, None
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width in (390, 360):
+                ctx = browser.new_context(viewport={"width": width, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                                          service_workers="block")
+                page = ctx.new_page()
+                log = []
+
+                def on_console(msg, log=log):
+                    if msg.type != "error":
+                        return
+                    url = (msg.location or {}).get("url", "") if hasattr(msg, "location") else ""
+                    text = msg.text
+                    if "favicon" in text or "favicon" in url:
+                        return
+                    if text.startswith("Failed to load resource") and url and not url.startswith(base):
+                        return
+                    log.append(f"console: {text[:180]}")
+
+                page.on("console", on_console)
+                page.on("pageerror", lambda exc, log=log: log.append(f"page error: {str(exc)[:180]}"))
+                page.on("response", lambda r, log=log: log.append(f"HTTP {r.status} {r.url[len(base):]}")
+                        if r.url.startswith(base) and r.status >= 400 and "favicon" not in r.url else None)
+                page.on("requestfailed", lambda r, log=log: log.append(f"request failed {r.url[len(base):]}")
+                        if r.url.startswith(base) and "favicon" not in r.url else None)
+                for label, path in routes:
+                    log.clear()
+                    t0 = time.time()
+                    try:
+                        page.goto(base + path, wait_until="networkidle", timeout=20000)
+                    except Exception as ex:
+                        log.append(f"load: {str(ex).splitlines()[0][:150]}")
+                    page.wait_for_timeout(600)
+                    if width == 390:
+                        for item in log:
+                            errors.append(f"{path}: {item}")
+                        try:
+                            if page.evaluate(OVERFLOW_JS, width) > 1:
+                                overflow.append(f"{path} @390")
+                        except Exception:
+                            pass
+                        shot = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}.png")
+                        try:
+                            page.screenshot(path=shot)
+                            card.shots.append(os.path.basename(shot))
+                            if label in ("variants",) or label.startswith("v-"):
+                                h = page.evaluate("() => document.documentElement.scrollHeight")
+                                if h > 1200:
+                                    page.evaluate("() => window.scrollTo(0, Math.min(document.documentElement.scrollHeight, 900))")
+                                    page.wait_for_timeout(300)
+                                    shot2 = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}_scrolled.png")
+                                    page.screenshot(path=shot2)
+                                    card.shots.append(os.path.basename(shot2))
+                                    page.evaluate("() => window.scrollTo(0, 0)")
+                        except Exception:
+                            pass
+                        try:
+                            t = page.evaluate(TAP_JS)
+                            for k in taps:
+                                taps[k] += t[k]
+                        except Exception:
+                            pass
+                        if path == "/":
+                            try:
+                                nav = page.evaluate("() => { const n = performance.getEntriesByType('navigation')[0];"
+                                                    " const r = performance.getEntriesByType('resource');"
+                                                    " return {dcl: n ? n.domContentLoadedEventEnd : null,"
+                                                    " bytes: (n ? n.encodedBodySize : 0) + r.reduce((a, x) => a + (x.encodedBodySize || 0), 0)}; }")
+                                dcl, weight = nav["dcl"], nav["bytes"]
+                            except Exception:
+                                pass
+                        if path == "/decide":
+                            if page.locator('[data-cv="decider"]').count() < 1:
+                                hooks.append('/decide has no element with data-cv="decider"')
+                            if all_vars:
+                                check_decider(page, all_vars, variants, card)
+                        if path == "/variants":
+                            c = page.locator('[data-cv="variant-card"]').count()
+                            if c != len(all_vars):
+                                hooks.append(f'/variants shows {c} data-cv="variant-card" elements for {len(all_vars)} variants')
+                        if path.startswith("/v/"):
+                            vid = path[3:]
+                            try:
+                                h1 = page.locator("h1").first.inner_text(timeout=2000)
+                            except Exception:
+                                h1 = ""
+                            if names.get(vid, "\0").lower() not in h1.lower():
+                                hooks.append(f"{path}: <h1> is {h1[:60]!r}, should contain {names.get(vid)!r}")
+                        if label == "notfound":
+                            txt = page.evaluate("() => (document.body && document.body.innerText || '').trim().length")
+                            card.s("S10", "unknown paths show a not-found view", 1.0 if txt > 20 else 0.0, f"{txt} characters of text")
+                    else:
+                        try:
+                            if page.evaluate(OVERFLOW_JS, width) > 1:
+                                overflow.append(f"{path} @360")
+                        except Exception:
+                            pass
+                ctx.close()
+            # CDNs blocked: the browse page must still list every variant
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
+            ctx.route(re.compile(r"https?://(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)/.*"), lambda route: route.abort())
+            page = ctx.new_page()
+            try:
+                page.goto(base + "/variants", wait_until="networkidle", timeout=20000)
+                page.wait_for_timeout(500)
+                c = page.locator('[data-cv="variant-card"]').count()
+                card.s("S11", "browse page works with the CDNs blocked", 1.0 if all_vars and c == len(all_vars) else 0.0, f"{c} cards")
+            except Exception as ex:
+                card.s("S11", "browse page works with the CDNs blocked", 0.0, str(ex)[:120])
+            ctx.close()
+            browser.close()
+    finally:
+        srv.shutdown()
+
+    card.h("H9", "required routes load with no console errors, page errors or failed local requests", not errors,
+           short(errors, 10) if errors else "ok")
+    card.h("H10", "no sideways scrolling at 360 and 390 px", not overflow, short(overflow) if overflow else "ok")
+    card.h("H11", 'page hooks (data-cv="decider", one data-cv="variant-card" per variant, <h1> = name)', not hooks,
+           short(hooks) if hooks else "ok")
+    if not any(g[0] == "H12" for g in card.hard):
+        card.h("H12", "window.CV.decide contract", False, "not tested: /decide did not run or the data is broken")
+    if taps["total"]:
+        card.s("S5", "tap targets at least 40x40 px", taps["big"] / taps["total"], f"{taps['big']}/{taps['total']}")
+    if taps["named_total"]:
+        card.s("S6", "buttons and links have an accessible name", taps["named"] / taps["named_total"], f"{taps['named']}/{taps['named_total']}")
+    if dcl is not None:
+        card.s("S7", "home ready fast (DOMContentLoaded, local)", 1.0 if dcl <= 800 else max(0, 1 - (dcl - 800) / 2000), f"{dcl:.0f} ms")
+    if weight is not None:
+        card.s("S8", "home page weight under 600 KB", 1.0 if weight <= HOME_MAX else max(0, 1 - (weight - HOME_MAX) / HOME_MAX), f"{weight / 1024:.0f} KB")
+
+
+# ---------------------------------------------------------------- report
+def write(card, out, build):
+    os.makedirs(out, exist_ok=True)
+    js = {"build": build, "passed": card.passed, "soft_pct": card.soft_pct,
+          "hard": [dict(id=a, name=b, ok=c, detail=d) for a, b, c, d in card.hard],
+          "soft": [dict(id=a, name=b, score=round(c, 3), detail=d) for a, b, c, d in card.soft],
+          "warnings": card.warn, "shots": card.shots, "checked_at": time.strftime("%Y-%m-%d %H:%M")}
+    with open(os.path.join(out, "scorecard.json"), "w", encoding="utf-8") as f:
+        json.dump(js, f, indent=2)
+    fails = [x for x in card.hard if not x[2]]
+    lines = [f"# SCORECARD: {build}", "",
+             f"**{'PASS' if card.passed else 'FAIL'}**: {len(card.hard) - len(fails)}/{len(card.hard)} hard gates; soft score **{card.soft_pct}%**; checked {js['checked_at']}", ""]
+    if fails:
+        lines += ["## Fix these first", ""] + [f"- **{a}** {b}: {d}" for a, b, _, d in fails] + [""]
+    lines += ["## Hard gates", "", "| Gate | Check | Result | Detail |", "|---|---|---|---|"]
+    lines += [f"| {a} | {b} | {'PASS' if c else 'FAIL'} | {d.replace('|', '/')} |" for a, b, c, d in card.hard]
+    lines += ["", "## Soft score", "", "| Id | Measure | Score | Detail |", "|---|---|---|---|"]
+    lines += [f"| {a} | {b} | {round(c * 100)}% | {d.replace('|', '/')} |" for a, b, c, d in card.soft]
+    if card.warn:
+        lines += ["", "## Warnings", ""] + [f"- {w}" for w in card.warn]
+    if card.shots:
+        lines += ["", "## Screenshots (390 px wide, for the owner's eye)", ""] + [f"- shots/{s}" for s in card.shots]
+    lines += ["", "The checker cannot judge beauty, copy quality or whether the rules are right. That part is the owner's job (NOTES.md)."]
+    with open(os.path.join(out, "SCORECARD.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("build")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--name", default=None)
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args()
+    card = Card()
+    try:
+        root = find_root(os.path.abspath(a.build))
+        site = check_layout(root, card)
+        all_vars, variants = check_data(site, card)
+        if os.path.isdir(site):
+            check_files(site, card)
+        if not a.no_browser and os.path.isfile(os.path.join(site, "index.html")):
+            check_browser(site, all_vars, variants, a.out, card)
+    except Exception:
+        card.h("X", "checker crashed", False, traceback.format_exc().splitlines()[-1])
+        write(card, a.out, a.name or os.path.basename(a.build))
+        traceback.print_exc()
+        return 2
+    write(card, a.out, a.name or os.path.basename(a.build))
+    print(f"{'PASS' if card.passed else 'FAIL'}  hard {sum(1 for x in card.hard if x[2])}/{len(card.hard)}  soft {card.soft_pct}%")
+    for gid, name, ok, detail in card.hard:
+        if not ok:
+            print(f"  FAIL {gid} {name}: {detail[:300]}")
+    return 0 if card.passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
