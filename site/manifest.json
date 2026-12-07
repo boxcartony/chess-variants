@@ -1,0 +1,10 @@
+{
+  "name": "After-Hours Chess Variants",
+  "short_name": "Chess Variants",
+  "description": "Pick a chess variant with whatever is on your table—plus setup diagrams, stand-ins, and complete rules.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d0a",
+  "theme_color": "#0b0d0a"
+}
