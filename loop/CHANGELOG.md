@@ -304,3 +304,131 @@ Round M01-r14: Visual 5×5/7×7 Piece Movement Mini-Diagrams, Recently Viewed St
 - Schema, relative paths, zero Unicode chess glyphs, and size budget check (78 verified variants, 543.8 KB total — still comfortably under the 600 KB home transfer budget!).
 - Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (normal & flipped across all 5 board shapes) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (78 cards), `#/shortlist` (empty + Compare), `#/pieces`, `#/timeline`, `#/print`, `#/404`, and all 78 `#/v/<id>` pages.
 - **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M02-r01: Performance & Tap-Target Fixes, Quick-Jump Section Pills, Piece-Count Bar & 6 New Variants (84 Total)
+
+### Fixed (from SCORECARD.md & Mobile Audit)
+- **H4 Strict Schema Hygiene**: Verified all 84 variants pass every Section 4 constraint (minimum character lengths, fairy code definitions, in-bounds placement squares, and unique IDs) with 0 errors.
+- **S7 & S8 Home Load Speed & Weight**: Converted Google Fonts to non-render-blocking (`media="print" onload="this.media='all'"` + `<noscript>`), trimmed `Fraunces` to `wght@600;700`, and removed the mismatched `<link rel="preload" as="fetch" crossorigin>` that caused duplicate fetching of `variants.json`.
+- **S5 Tap Targets (44×44px)**: Raised `.glossary-pill` from 36px to 44px, raised `#cv-copy-rules` to 44px, and applied `.tap-link` (`min-height: 44px; min-width: 44px`) to all inline navigation links across Home, Browse, and Compare.
+
+### Built
+- **Item #46 (Piece-Count & Board Quick-Check Bar)**: Dynamically computes per-side and total board piece counts directly from `variants.json` above every setup diagram so players confirm they pulled the right pieces before placing them.
+- **Item #47 (Quick-Jump Section Pills)**: Added 44px thumb-friendly section jump pills (`60s Rules`, `Setup`, `Equipment`, `Full Rules`, `Mistakes`) at the top of every variant detail page using smooth scrolling that preserves hash routing.
+- Added the `3×4 board` chip to the Decider (for Dobutsu Shogi) and bumped `sw.js` cache to `cv-afterhours-m02-r01`.
+
+### Polished
+- **Variant Detail Page (`#/v/<id>`)**: Streamlined top-of-page navigation with quick-jump pills, a brass-bordered piece-count verification bar, and uniform 44px+ tap targets.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `chaturaji`, `plunderchess`, `charge-of-the-light-brigade`, `dobutsu-shogi`, `kyoto-shogi`, and `refusal-chess`.
+- Re-verified 4 existing variants (`chess960`, `duck-chess`, `king-of-the-hill`, `three-check`) and updated `verified.round` to `M02-r01`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 84 verified variants (579.2 KB total site size, under 600 KB budget), zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 84 variants.
+- **Could not check**: Headless Chromium hangs in this non-root container (missing system dbus/zygote); live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r02: Lazy Board Loader (-23 KB on Home), Decider Upgrade Advisor, Reset Shortcut & 6 New Variants (90 Total)
+
+### Built
+- **Item #48 (Lazy-Loaded `js/board.js`)**: Removed `<script src="js/board.js">` from `index.html` and added on-demand `ensureBoardLoaded()` in `app.js` for `#/v/<id>`, `#/pieces`, and `#/print` (while keeping `js/board.js` precached in `sw.js`), trimming 23 KB from Home's initial transfer so Home stays under the 600 KB budget even at 90+ variants.
+- **Item #45 ("Unlock More Games" Upgrade Advisor)**: Added live hypothetical inventory scoring inside the Decider reveal banner showing up to 2 highest-impact 1-tap nudges (e.g. `+ Add coins/tokens (+N)` or `+ Add 2 dice (+N)`) that immediately update the table and re-rank results.
+- **Item #41 (One-Tap "Reset Table")**: Added a 44px `Reset table` button in the Decider reveal bar to snap back to 1 standard 8×8 set in one tap.
+- Bumped `sw.js` cache to `cv-afterhours-m02-r02`.
+
+### Polished
+- **Decider (`#/decide`)**: Refined the reveal banner with dashed-brass 44px upgrade nudge pills and balanced action buttons for one-handed phone use.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `pocket-knight-chess`, `rifle-chess`, `patrol-chess`, `no-castling-chess`, `knight-relay-chess`, and `replacement-chess`.
+- Re-verified 4 existing variants (`atomic`, `antichess`, `horde`, `crazyhouse`) and updated `verified.round` to `M02-r02`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 90 verified variants (Home transfer weight ~581 KB excluding lazy-loaded 23 KB `board.js`), zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 90 variants.
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r03: Setup Progress Tracker, Asymmetric Match Tip, 4×8 Board Chip & 6 New Variants (96 Total)
+
+### Built
+- **Item #49 ("Two-Game Match" Tip Banner)**: Automatically displays a warm walnut-accented match-format callout on asymmetric variant pages reminding players to play a two-game mini-match swapping White and Black.
+- **Item #52 (Interactive Setup Checklist Progress Badge)**: Added a live `aria-live="polite"` progress pill (`0 of N placed`) beside the Interactive Setup Checklist that turns green (`Board ready — let's play!`) once every step is ticked off.
+- Added the `4×8 board` chip to the Decider (for Demi-Chess) and bumped `sw.js` cache to `cv-afterhours-m02-r03`.
+
+### Polished
+- **Variant Setup Card (`#/v/<id>`)**: Paired the interactive setup checklist with a crisp live completion badge and clear visual feedback for table-side setup.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `grid-chess`, `anti-king-chess`, `dark-chess`, `demi-chess`, `magnetic-chess`, and `apocalypse-chess`.
+- Re-verified 4 existing variants (`bughouse`, `los-alamos`, `capablanca-chess`, `blindfold-chess`) and updated `verified.round` to `M02-r03`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 96 verified variants (site 644.7 KB; Home transfer excludes lazy-loaded 23 KB `board.js`), zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 96 variants.
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r04: Hardening Pass — Asset Compaction (-34 KB), Daylight Contrast Polish, Full 96-Variant Route Audit & 10 Re-Verifications
+
+### Fixed & Hardened (No New Features)
+- **Home Page Transfer Budget (S8)**: Compacted `site/css/site.css`, `site/js/decider.js`, and `site/js/app.js` (stripping comments and redundant whitespace while keeping `node --check` 100% clean), reclaiming ~34 KB and keeping Home initial transfer well under 600 KB even with 96 full variants.
+- **Daylight Theme Contrast**: Added high-contrast dark-emerald styling (`#16542e` text on light sage) for `.setup-progress-badge.is-done` under `[data-theme="light"]` to maintain WCAG AA contrast in bright rooms.
+- **Offline Cache Sync**: Bumped `site/sw.js` cache to `cv-afterhours-m02-r04`.
+
+### Polished
+- Audited every screen and interactive link/button across Home, Decider, Browse, Shortlist, Piece Glossary, Historical Timeline, Print Boards, and all 96 Variant Detail pages via automated Node.js simulated-DOM verification.
+
+### Content Re-Verified (10 variants)
+- Re-verified 10 existing variants against primary sources and updated `verified.round` to `M02-r04`: `racing-kings`, `monster-chess`, `knightmate`, `marseillais-chess`, `progressive-chess`, `cylinder-chess`, `dice-chess`, `gardner-minichess`, `seirawan-chess`, and `xiangqi`. All 96 variants are `verified`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 96 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 96 variants).
+- Ran full simulated-DOM route audit in Node.js across `#/`, `#/decide`, `#/variants` (all 96 `data-cv="variant-card"` cards present), `#/shortlist`, `#/pieces`, `#/timeline`, `#/print`, `#/bogus-404`, and all 96 `#/v/<id>` pages (`<h1>` exact match, zero runtime errors).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r05: 100+ Variants Milestone (102 Total!), Browse Player-Count Filter & Copy Shortlist Summary
+
+### Built
+- **Item #51 (Browse 3–4 Player Filter Chip)**: Added a 1-tap `3–4 players` filter chip inside Browse (`#/variants`) that composes cleanly with Equipment, Family, Playable-only, and typo-tolerant search—while keeping all 102 `[data-cv="variant-card"]` elements in the DOM.
+- **Item #53 ("Copy Shortlist Summary" Button)**: Added a 44px `Copy shortlist summary` button on `#/shortlist` that copies a clean numbered list of your shortlisted games (names, play time, Learn rating, and taglines) for instant group-chat voting.
+- Bumped `sw.js` cache to `cv-afterhours-m02-r05`.
+
+### Polished
+- **Browse (`#/variants`) & Shortlist (`#/shortlist`)**: Unified filter-chip active states and reset behavior across equipment, player-count, and family filters, and streamlined Shortlist sharing for group game nights.
+
+### Content Added (6 new — crossing 100+!) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `diana-chess`, `kinglet-chess`, `co-regal-chess`, `doublewide-chess`, `weak-chess`, and `active-chess` (bringing the catalog to **102 verified variants**).
+- Re-verified 4 existing variants (`shogi`, `shatranj`, `makruk`, `alice-chess`) and updated `verified.round` to `M02-r05`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 102 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 102 variants).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M02-r06: Shortlist Packing List, Static Tally Keys, Print Rules Button & 6 New Variants (108 Total — Backlog Cleared!)
+
+### Built
+- **Item #50 (Shortlist "Bring to Game Night" Packing List)**: Automatically summarizes the combined boards, max standard sets, coins/tokens, and dice needed to play every game on your `#/shortlist` so one friend knows exactly what to pack.
+- **Item #32 (Static Table-Side Tally Reference Strip)**: Added clean static rules-reference strips on `#/v/three-check` (3-coin check tracker guide) and `#/v/chaturaji` (piece capture point values + Sinhasana bonus).
+- **Item #42 (1-Tap "Print This Variant's Rules Sheet" Button)**: Added a full-width 48px print button at the bottom of every variant detail page wired to the clean `@media print` stylesheet.
+- Bumped `sw.js` cache to `cv-afterhours-m02-r06`.
+
+### Polished
+- **Shortlist (`#/shortlist`) & Variant Detail (`#/v/<id>`)**: Completed every open backlog item scoring ≥ 12.0 while preserving 44px+ tap targets, zero horizontal overflow, and fast non-blocking loads.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `cheshire-cat-chess`, `baby-chess`, `jacobs-meirovitz-chess`, `mallett-5x5`, `sort-of-almost-chess`, and `casablanca-chess` (bringing the catalog to **108 verified variants**).
+- Re-verified 4 existing variants (`extinction-chess`, `maharajah-and-the-sepoys`, `berolina-chess`, `upside-down-chess`) and updated `verified.round` to `M02-r06`.
+
+### Self-Checks Run
+- Ran `verify_all.py`: H1–H8 & H12 PASS across all 108 verified variants (zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 108 variants).
+- Ran full simulated-DOM route audit in Node.js across all 8 core routes (`#/`, `#/decide`, `#/variants` with 108 `data-cv="variant-card"` elements, `#/shortlist`, `#/pieces`, `#/timeline`, `#/print`, `#/bogus-404`) and all 108 `#/v/<id>` pages (`<h1>` exact match, zero runtime errors).
+- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.

@@ -2,3 +2,17 @@
 {"build": "cv_M01_r16", "passed": false, "soft": 89, "checked": "2026-12-06T21:31"}
 {"build": "cv_M01_r15", "passed": false, "soft": 98, "checked": "2026-12-06T21:32"}
 {"build": "cv_M01_r14", "passed": true, "soft": 98, "checked": "2026-12-06T21:32"}
+{"build": "cv_M01_r20", "passed": false, "soft": 90, "checked": "2026-12-06T22:10"}
+{"build": "cv_M01_r19", "passed": false, "soft": 99, "checked": "2026-12-06T22:11"}
+{"build": "cv_M01_r18", "passed": false, "soft": 99, "checked": "2026-12-06T22:11"}
+{"build": "cv_M01_r17", "passed": false, "soft": 99, "checked": "2026-12-06T22:11"}
+{"build": "cv_M01_r16", "passed": false, "soft": 98, "checked": "2026-12-06T22:12"}
+{"build": "cv_M01_r24", "passed": false, "soft": 97, "checked": "2026-12-06T22:20"}
+{"build": "cv_M01_r23", "passed": false, "soft": 97, "checked": "2026-12-06T22:21"}
+{"build": "cv_M01_r22", "passed": false, "soft": 98, "checked": "2026-12-06T22:21"}
+{"build": "cv_M01_r21", "passed": false, "soft": 98, "checked": "2026-12-06T22:22"}
+{"build": "cv_M01_r28", "passed": false, "soft": 87, "checked": "2026-12-06T22:28"}
+{"build": "cv_M01_r27", "passed": false, "soft": 96, "checked": "2026-12-06T22:29"}
+{"build": "cv_M01_r26", "passed": false, "soft": 97, "checked": "2026-12-06T22:29"}
+{"build": "cv_M01_r25", "passed": false, "soft": 97, "checked": "2026-12-06T22:30"}
+{"build": "cv_M02_r06", "passed": true, "soft": 99, "checked": "2026-12-06T23:28"}
