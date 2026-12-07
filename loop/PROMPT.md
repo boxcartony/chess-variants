@@ -4,11 +4,12 @@ New task CV-{{RUN}}: you are the sole designer, researcher and front-end develop
 0. THE ZIP I ATTACHED (cv_pack_{{RUN}}.zip)
 ====================================================================
 - site/ : the CURRENT website. Start from it. If site/PLACEHOLDER.txt exists there is no real site yet: build round 1 from scratch (delete the placeholder).
-- loop/BACKLOG.md : the ranked idea backlog. You own it: add ideas, re-score, re-rank, mark done.
+- loop/MOONSHOTS.md : the owner's ranked list of big visual projects, with what "done" looks like for each. This marathon's main work: take them in order (section 7). Keep its status column current.
+- loop/BACKLOG.md : the ranked idea backlog for smaller things. You own it: add ideas, re-score, re-rank, mark done.
 - loop/CHANGELOG.md : one block per earlier round (what changed). Read it so you do not redo or undo past work.
 - loop/SCORECARD.md : the automated score of the current build (or of the last build that was refused). Every FAIL in its "Hard gates" table is your first job. If it is missing, no build has been checked yet.
 - NOTES.md : the owner's notes after looking at the live site on his phone. Do what they ask; they beat your own backlog ranking.
-- shots/*.png : phone screenshots of the current build (390 px wide), so you see what he sees.
+- shots/*.jpg : phone screenshots of the current build (390 px wide), so you see what he sees.
 - RUN.txt : this marathon's id ({{RUN}}).
 
 ====================================================================
@@ -31,7 +32,8 @@ Direction: "the after-hours chess club". Deep ink-black and felt-green surfaces,
 - Fonts: from Google Fonts (fonts.googleapis.com / fonts.gstatic.com) or self-hosted in site/. Never Inter, Roboto, Arial, Helvetica or system-ui as the visual identity. At most 2 families.
 - Colour: define CSS custom properties once (tokens) and use them everywhere. Body text contrast at least WCAG AA. A light "daylight" theme is a welcome later round; dark is the default.
 - Pieces and boards: draw your OWN SVG piece set (one consistent style, readable at 28 px, distinct white and black) and render every board diagram as SVG from the data. Never use Unicode chess glyphs (iOS shows some of them as emoji) and never hotlink or copy piece images. Fairy pieces get their own glyphs in the same style (for example combined silhouettes or a standard piece with a mark) and a legend.
-- Motion: purposeful and short (150-300 ms), on tap and on page change only; nothing loops or moves on its own. Honour prefers-reduced-motion.
+- Motion: purposeful. Interface motion is short (150-300 ms). Showpiece animations (board morphs, setup drops, rule demos) may run longer and a rule demo may loop while it is on screen, always with a pause control. Nothing else moves on its own. Honour prefers-reduced-motion (crossfades or still frames instead).
+- Visual first: on every screen a glance should show what makes a variant different before anyone reads a word (boards, pieces, shapes, art); text supports the picture, not the other way round.
 - Delight is welcome where it helps a decision: the moment the decider reveals "You can play 23 variants right now" should feel great.
 
 ====================================================================
@@ -53,7 +55,10 @@ Direction: "the after-hours chess club". Deep ink-black and felt-green surfaces,
 - All variant content lives in ONE file, site/data/variants.json, in the format of section 4. The site reads it at runtime. Never hard-code variant facts in HTML or JS.
 - The decider's logic is exposed as a pure function: window.CV.decide(inventory) -> array, defined as soon as the page has loaded on every route. Input and output formats are in section 5. The UI must use this same function.
 - No console errors, no failed requests for your own files, no horizontal overflow at 360 px or 390 px, on any required route.
-- Budget: the whole site under 8 MB, no single file over 1 MB, home page under 600 KB transferred.
+- Extra views (built for the moonshots): #/tree (the evolution tree, root element data-cv="tree"), #/pieces (the fairy piece atlas), #/lab (experiments in progress, linking to #/lab/<name>). The checker loads all three and refuses console errors on them.
+- three.js and d3 (pinned versions from cdn.jsdelivr.net) are welcome where they earn their place, loaded only when the view that needs them opens.
+- Generated art: you can and should generate images (see loop/MOONSHOTS.md). Convert them in your sandbox to WebP within the size limits there, and put them under site/art/ (art/pieces/, art/covers/, art/ui/). Never copy images from the web.
+- Budget: the whole site under 40 MB, no single file over 1 MB, every image under 300 KB, home page under 600 KB transferred (load art and the full variant data lazily; a slim generated data/index.json for lists is fine as long as data/variants.json stays the complete source).
 - localStorage is fine for the user's inventory, shortlist and settings (wrap it in try/catch). No cookies, no backend, no forms that send data anywhere.
 
 ====================================================================
@@ -118,6 +123,18 @@ VARIANT (every field required unless marked optional; you may ADD fields, never 
   "status": "draft"                         // "draft" or "verified"
 }
 
+4b. OPTIONAL FIELDS FOR THE MOONSHOTS (add them to variants; when present the checker validates them):
+  "lineage": { "parents": ["shatranj", {"name": "Ashtapada-era race game", "year": 400}], "note": "..." }
+      // parents = ids of variants in this file, or {name, year} waypoints that are not variants. Empty list only for a true root (chaturanga).
+  "traits": { "chaos": 1-5, "luck": 1-5, "interaction": 1-5 }      // integers 1-5; you may add more trait keys, same scale
+  "demo": { "caption": "...", "steps": [ { "from": "e2", "to": "e4", "note": "...",
+                                            "effects": [ {"type": "remove", "sq": "d5"}, {"type": "add", "sq": "e5", "p": "N", "c": "b"},
+                                                         {"type": "mark", "sq": "d4"} ] } ] }
+      // starts from setup.placement unless "start" (a placement list) is given; "from" may be null for a drop or placement
+      // (then "p" and "c" say what lands on "to"). Every square must be on the board; pieces as in placement. Must be LEGAL play.
+  "art": { "cover": "art/covers/<id>.webp" }                      // relative paths to files that exist in site/
+  Fairy pieces can carry "art": "art/pieces/<piece-id>.webp" inside equipment.fairy entries.
+
 RULES ACCURACY IS EVERYTHING. People will settle arguments with this site. Research every variant on the web before writing it. Good sources: chessvariants.com, Wikipedia (and its cited sources), the rules pages of lichess.org and chess.com for the variants they host, the FIDE Handbook (Chess960 is in the Laws of Chess), national and international federations for regional games (xiangqi, shogi, janggi, makruk), and the inventors' own pages. Write everything in your own words; never paste paragraphs from a source. If two sources disagree, say so in rules.details and pick the most authoritative one. Commercial or trademarked variants (for example Omega Chess) can be described, with the owner credited. If you cannot confirm a rule, leave the variant as "draft" and write the doubt in verified.notes, never invent.
 
 ====================================================================
@@ -157,14 +174,14 @@ For each regional game, note whether it can be played with a western set plus st
 ====================================================================
 7. EACH ROUND: THE RECIPE
 ====================================================================
-Run these steps in order every round. Budget roughly: 30% fixing and polishing, 40% the top backlog items, 30% content.
+Run these steps in order every round. Budget roughly: 25% fixing and polishing, 55% the next moonshot, 20% content.
   1. FIX: every FAIL in loop/SCORECARD.md (first round of this marathon) or found by your own checks (later rounds), then everything NOTES.md asks.
   2. THINK: add at least 3 new ideas to loop/BACKLOG.md. Imagine specific people: two friends with one set and a bag of coins; a family with a 10x10 checkers board; a chess club with spare sets; a parent and a 7-year-old; three people and one board; someone who just found a shogi set in a thrift shop. What would make their decision faster or their setup easier?
   3. RANK: score every open idea: Value (1-5, how much it helps decide or set up) x Fit (1-5, how squarely it serves Job A or B) x Mobile (1-3, how well it works on a phone) / Effort (1-3). Sort the table by score. Drop ideas that drift out of scope.
-  4. BUILD: implement the top 1-2 ideas completely, with empty states, loading states and edge cases, on phone first.
+  4. BUILD: the next moonshot in loop/MOONSHOTS.md that is not live yet (or the next chunk of it), following its "done" description, on phone first, behind #/lab until it is good enough for the main navigation. If a moonshot is blocked, write why in its status and move to the next. Only when every moonshot is live or blocked: the top 1-2 backlog ideas.
   5. POLISH: pick one existing screen and make it noticeably better (typography, spacing, motion, copy, empty states, accessibility). Say which in REPORT.md.
-  6. CONTENT: add at least 6 new variants AND re-verify at least 4 existing ones against two sources (set verified.round and status "verified" only after checking). Improve weak why_created / sets_apart / reasons_to_play text as you go.
-  7. SELF-CHECK in your code sandbox before you zip: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, serve the site from a sub-path (for example /test/), load #/, #/decide, #/variants and one #/v/<id> at 390 px wide and look at them.
+  6. CONTENT: this marathon the content work feeds the moonshots: add researched "lineage" to at least 20 variants per round until all have it (the tree needs it first), "traits" to at least 20, a legal "demo" to at least 5 of the most popular variants, and art batches as the current moonshot needs. Re-verify at least 4 existing variants against two sources. New variants are optional (at most 4 per round).
+  7. SELF-CHECK in your code sandbox before you zip: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, serve the site from a sub-path (for example /test/), load #/, #/decide, #/variants, #/tree, #/pieces, #/lab and one #/v/<id> at 390 px wide and look at them; check that every demo replays legally and every lineage parent id exists.
   8. WRITE loop/REPORT.md (this round only): first line "Round <RUN>-rNN: <theme>"; then what you built, what you polished, which variants you added and re-verified, what you could not do, and what you checked in step 7 and what you could not check. Append the same block to loop/CHANGELOG.md (keep all earlier blocks).
 Every 4th round of a marathon (r04, r08, r12) is a HARDENING round instead: no new features; fix, simplify, polish every screen, test every variant page, re-verify 10 variants, tighten performance and accessibility.
 
@@ -172,8 +189,8 @@ Every 4th round of a marathon (r04, r08, r12) is a HARDENING round instead: no n
 8. MARATHON RULES (these win over everything above where they differ)
 ====================================================================
 1. Build round 1 now. Then continue on your own: round 2, round 3 and so on, up to round 12, without waiting for me. Each round starts from your previous round's build.
-2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip (NN = 01, 02 ...) holding the COMPLETE build: the whole site/ folder (every file, not just the changed ones) plus loop/BACKLOG.md, loop/CHANGELOG.md and loop/REPORT.md. Nothing else in the zip: no NOTES.md, no shots, no SCORECARD.md, no RUN.txt. Each zip must stand alone: a script later installs the newest one that passes the checks and skips the rest. Installing publishes it live, so a passing build must be one you would show people.
+2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip (NN = 01, 02 ...) holding the COMPLETE build: the whole site/ folder (every file including all art, not just the changed ones) plus loop/MOONSHOTS.md, loop/BACKLOG.md, loop/CHANGELOG.md and loop/REPORT.md. Nothing else in the zip: no NOTES.md, no shots, no SCORECARD.md, no RUN.txt. Each zip must stand alone: a script later installs the newest one that passes the checks and skips the rest. Installing publishes it live, so a passing build must be one you would show people.
 3. Never trade a working feature for a new one. If a change would break something that works, skip it and say so in REPORT.md.
 4. Your own claims count for nothing: a script runs a real phone-sized browser over every zip and refuses any build that fails a hard check. Do not write that something passes; write what you changed and what you checked.
 5. If you run out of room in the middle of a round, post the zip of the last COMPLETE round again under its own name and stop. If I write "continue", pick up at the next round number.
-6. Stop after round 12, or earlier when the top of the backlog scores below 12 and every variant page is verified. Then write in the chat, in at most six lines: which round is your best build and why, and the three ideas you would do next.
+6. Stop after round 12, or earlier only when every moonshot is live or blocked AND the top of the backlog scores below 12. Then write in the chat, in at most six lines: which round is your best build and why, and the three ideas you would do next.

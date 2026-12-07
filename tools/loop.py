@@ -98,7 +98,7 @@ def cmd_pack(a):
         shutil.rmtree(send)
     os.makedirs(os.path.join(send, "loop"))
     shutil.copytree(SITE, os.path.join(send, "site"))
-    for f in ("BACKLOG.md", "CHANGELOG.md"):
+    for f in ("MOONSHOTS.md", "BACKLOG.md", "CHANGELOG.md"):
         if os.path.exists(p("loop", f)):
             shutil.copy2(p("loop", f), os.path.join(send, "loop", f))
     latest = os.path.join(WORK, "gate", "latest")
@@ -238,7 +238,7 @@ def cmd_install(a):
     backup = os.path.join(WORK, "versions", f"{stamp()}_before_{name}")
     shutil.copytree(SITE, os.path.join(backup, "site"))
     copytree_clean(os.path.join(root, "site"), SITE)
-    for f in ("BACKLOG.md", "CHANGELOG.md", "REPORT.md"):
+    for f in ("MOONSHOTS.md", "BACKLOG.md", "CHANGELOG.md", "REPORT.md"):
         src = os.path.join(root, "loop", f)
         if os.path.exists(src):
             shutil.copy2(src, p("loop", f))

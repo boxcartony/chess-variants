@@ -553,3 +553,294 @@ Round M02-r12: Final Hardening Pass — Full 132-Variant & All-Route Audit, JS C
 - Ran `verify_all.py`: H1–H8 & H12 PASS across all 132 verified variants (796.2 KB total site size, 0 H4 errors, zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 132 variants).
 - Ran full simulated-DOM route audit in Node.js across all 8 core routes and all 132 `#/v/<id>` pages (100% PASS).
 - **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+
+---
+
+Round M04-r01: Evolution Tree (Lab) + Slim Index (S8) + First Lineage & Demo Batch
+
+Built:
+- Moonshot #1 (Evolution Tree, status: `lab`): built lazy-loaded `js/tree.js` at `#/tree` (`data-cv="tree"`) and `#/lab/tree`, replacing the plain timeline (`#/timeline` routes seamlessly to `#/tree`). Features 5 vertical era bands (Ancient through Internet Era), historical waypoints (Modern Chess 1475, Medieval Shatranj, Tang-era Xiangqi, Heian Shogi), curved lineage edges, mini-board node thumbnails, playable-on-your-table brass/emerald glow + dim-unplayable toggle, search-to-jump with ancestry-path highlighting back to Chaturanga, pan/pinch-zoom/+/-/Fit/1475 controls, and a mobile bottom sheet with status, lineage note, and link to full rules.
+- Added `#/lab` Moonshot Lab hub listing active experiments in progress.
+- Fixed S8 (Home page weight): generated slim `data/index.json` (181.6 KB with compact placement encoding) loaded on startup, with `data/variants.json` lazy-loaded only on `#/v/<id>`, `#/pieces`, and `#/print`. Updated `sw.js` (`cv-afterhours-m04-r01`) to precache `data/index.json`.
+- Fixed S5 tap-target floor: enforced `min-height: 44px; min-width: 44px` across chips, jump pills, glossary pills, back links, nudge buttons, and tree controls.
+
+Polished:
+- Home screen (`#/`): updated Quick Collections with direct links to `Evolution tree` (`#/tree`) and `Moonshot Lab` (`#/lab`), keeping initial Home transfer weight at ~312 KB (well below the 600 KB budget).
+
+Content:
+- Added researched `lineage` and `traits` (`chaos`, `luck`, `interaction`) to 35 core variants (all 13 regional/historical roots + 22 top modern variants).
+- Added 6 strictly legal `demo` sequences (`atomic`, `duck-chess`, `three-check`, `crazyhouse`, `marseillais-chess`, `benedict-chess`).
+- Re-verified 4 variants against 2+ primary sources: `chaturanga`, `shatranj`, `chess960`, `atomic` (`verified.round = "M04-r01"`).
+
+Checked in Step 7:
+- Ran official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`) on the packaged zip: H1–H8 passed with 0 errors.
+- Ran `node --check` on all JS files (`app.js`, `decider.js`, `board.js`, `tree.js`, `sw.js`): 0 syntax errors.
+- Ran `window.CV.decide` contract tests (Facts 1, 2, 3) in Node.js on both `data/variants.json` and `data/index.json`, verifying 100% parity across all 132 variants.
+- Verified Home initial weight (~312 KB < 600 KB).
+
+Could not check:
+- Headless Chromium rendering is blocked by the sandbox VM network/container policy, so live DOM layout, visual screenshots, and runtime console output were not captured in Chromium.
+
+---
+
+Round M04-r02: Evolution Tree Live in Main Nav + Setup-at-a-Glance Mini Boards on Every Card
+
+Built:
+- Promoted Moonshot #1 (Evolution Tree) to `live`: added dedicated `Tree` tab to the 5-tab mobile bottom navigation (`index.html`), added one-tap Era quick-jump pills (`Ancient`, `Medieval`, `1500–1899`, `20th C`, `Internet` — Backlog #63), and added keyboard Enter/Space node selection.
+- Started Moonshot #2 (Setup at a Glance + Morphing Swipe, status: `lab`): built zero-dependency `renderMiniBoardThumb(v)` in `app.js` and added a 68×68 px real-proportion mini-board thumbnail to every variant card across Home, Decider, Browse, and Shortlist. Boards show true proportions (5×5 compact, 10×10 full, 9×10 river, hex, cross, circular, no-board emblem) with brass accent highlights calling out every piece, fairy piece, or square that differs from standard chess.
+
+Polished:
+- Evolution Tree (`#/tree`) & Variant Cards: tighter mobile card hierarchy with side-by-side mini-board thumbnail and title/status badge, plus 44px era jump pills in the tree header.
+
+Content:
+- Added researched `lineage` and `traits` to 50 more variants (85/132 = 64% complete).
+- Added 6 strictly legal `demo` sequences (`king-of-the-hill`, `antichess`, `racing-kings`, `progressive-chess`, `extinction-chess`, `andernach-chess` — 12/30 complete).
+- Re-verified 4 variants against 2+ primary sources: `duck-chess`, `crazyhouse`, `shogi`, `xiangqi` (`verified.round = "M04-r02"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files: 0 syntax errors.
+- `window.CV.decide` contract tests (Facts 1, 2, 3) + full/index parity in Node.js: passed across all 132 variants.
+- Home initial transfer weight verified under 600 KB.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r03: Moonshot #2 Live (Full-Screen Morphing Swipe Viewer) + 100% Lineage & Traits Complete
+
+Built:
+- Promoted Moonshot #2 (Setup at a Glance + Morphing Swipe) to `live`: built lazy-loaded `js/swipe.js` full-screen swipe viewer launched from Browse (`Swipe boards`) and Decider (`Swipe (N)`). Between variants, the board physically grows/shrinks to its true dimensions (5×5 to 12×12) while matching pieces glide smoothly via FLIP transforms (420 ms, interruptible), new pieces drop in, and non-standard squares/pieces glow in brass. Supports touch swipe left/right, Prev/Next buttons, keyboard Left/Right/Esc (Backlog #68), and honors `prefers-reduced-motion`.
+
+Polished:
+- Browse (`#/variants`) & Decider (`#/decide`): integrated `Swipe boards` / `Swipe (N)` entry points right in the status bar and reveal banner without adding any Home transfer weight.
+
+Content:
+- Completed researched `lineage` and `traits` for the final 47 variants — now **132/132 (100%)** on both S12 (Evolution Tree lineage) and S13 (Variant Fingerprints traits)!
+- Added 6 strictly legal `demo` sequences (`horde`, `los-alamos`, `knightmate`, `circe-chess`, `berolina-chess`, `monster-chess` — now 18/30 = 60%).
+- Re-verified 4 variants against 2+ primary sources: `capablanca-chess`, `los-alamos`, `marseillais-chess`, `antichess` (`verified.round = "M04-r03"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files including new `js/swipe.js`: 0 syntax errors.
+- `window.CV.decide` contract tests (Facts 1, 2, 3) + full/index parity in Node.js: passed across all 132 variants.
+- Home initial transfer weight verified under 600 KB.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r04: Hardening Round 1 (Lineage Graph Audit, 24 Demo Simulations, Daylight Contrast & 10 Re-Verifications)
+
+Built:
+- Hardening round (no new features): audited all 132 variants' lineage graphs for cycles and dangling parent references (0 cycles, 0 missing parents), simulated all 24 rule-in-motion demos step-by-step against their real starting placements (0 empty-origin or occupied-drop errors), and hardened daylight-theme contrast across Evolution Tree and Morphing Swipe Viewer.
+
+Polished:
+- Daylight theme (`[data-theme="light"]`): added full high-contrast tokens for Evolution Tree nodes, edges, waypoints, hint pill, and Morphing Swipe Viewer board/squares/close button.
+
+Content:
+- Added 6 more simulated legal `demo` sequences (`chess960`, `bughouse`, `seirawan-chess`, `gardner-minichess`, `dice-chess`, `cylinder-chess` — now 24/30 = 80%).
+- Re-verified 10 variants against 2+ primary sources: `king-of-the-hill`, `three-check`, `horde`, `bughouse`, `racing-kings`, `knightmate`, `progressive-chess`, `cylinder-chess`, `dice-chess`, `gardner-minichess` (`verified.round = "M04-r04"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files: 0 syntax errors.
+- `window.CV.decide` contract tests (Facts 1, 2, 3) + full/index parity in Node.js: passed across all 132 variants.
+- Simulated all 24 demos step-by-step against starting placements: 0 errors.
+- Verified lineage graph acyclicity across all 132 variants: 0 cycles.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r05: Moonshot #3 Live (Fairy Piece Atlas with Figurine Art & 3D Models) + 30/30 Rule Demos
+
+Built:
+- Promoted Moonshot #3 (Fairy Piece Atlas) to `live` at `#/pieces` (`js/pieces-atlas.js`, lazy-loaded):
+  - Merges fairy piece aliases across all 132 variants (e.g. Archbishop/Cardinal/Hawk/Janus/Prime Minister; Chancellor/Marshal/Empress; Amazon/Maharajah).
+  - Generated 6 bespoke matte ivory clay figurine WebP portraits (`art/pieces/{archbishop,chancellor,cannon,duck,amazon,elephant}.webp`, 512×512, 5–9 KB each) on `#13261c` felt-green backdrop and linked them directly into `equipment.fairy[].art`.
+  - Built animated 7×7 movement diagrams (rays draw outward, leaps arc with staggered timing, honoring `prefers-reduced-motion`), stand-in illustration SVGs (Backlog #70), and a lazy-loaded Three.js (`cdn.jsdelivr.net`, v0.160.0) procedural 3D piece viewer with one-finger spin and Ivory/Ebony toggle.
+
+Polished:
+- `#/pieces`: upgraded from text glossary to a visual 2/3-column gallery with instant alias/Betza search and slide-in detail panel.
+
+Content:
+- Added 6 more strictly simulated legal `demo` sequences (`capablanca-chess`, `alice-chess`, `peasants-revolt`, `torpedo-chess`, `rifle-chess`, `almost-chess`) — reaching **30/30 (100% on S14!)**.
+- Re-verified 4 variants against 2+ primary sources: `seirawan-chess`, `benedict-chess`, `andernach-chess`, `circe-chess` (`verified.round = "M04-r05"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors (including all 6 WebP art files <= 9 KB).
+- `node --check` on all JS files including `js/pieces-atlas.js`: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+- Simulated all 30 demos step-by-step against starting placements: 0 errors.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r06: Moonshot #4 Live (Board-First Layout, Watch Setup, Step Mode & Diff vs Standard Chess)
+
+Built:
+- Promoted Moonshot #4 (Animated Setup + Diff vs Standard Chess) to `live`:
+  - Reordered every variant page (`#/v/<id>`) so the starting board diagram is the FIRST visual block right under the title and meta pills.
+  - Added `Watch setup` rank-by-rank drop animation with a 520 ms beat.
+  - Added `Step mode` for real tabletop setup: steps rank-by-rank with a big coordinate readout (`a1:R · b1:N …`) and thumb-reachable `← Back` / `Next rank →` buttons.
+  - Added `Diff vs chess` toggle in `board.js` overlaying standard chess: moved-piece ghosts + arrows, brass rings on new/fairy pieces, dashed outlines on missing pieces, shaded extra ranks/files + dashed 8×8 outline on non-8×8 boards, plus a Diff Legend strip (Backlog #71).
+  - Integrated our generated matte WebP fairy figurine portraits into the Special Pieces Legend on variant pages.
+
+Polished:
+- Variant detail page (`#/v/<id>`): visual-first hierarchy putting the interactive board immediately above the fold on 390 px phones.
+
+Content:
+- Re-verified 4 large-board/hex variants against 2+ primary sources: `grand-chess`, `gothic-chess`, `omega-chess`, `glinski-hexagonal-chess` (`verified.round = "M04-r06"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files including updated `board.js` and `app.js`: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r07: Moonshot #5 Live (Rule-in-Motion Demo Player) + Moonshot #6 Live (Variant Fingerprints)
+
+Built:
+- Promoted Moonshot #5 (Rule-in-Motion Demos) to `live`: added watch-only looping animation player on all 30 demo-equipped variant pages (`#/v/<id>`). Plays each step's move and effects (`remove`, `add`, `mark`) with a Pause/Play button, Prev/Next step arrows, 44px scrubber dots (Backlog #75), live step caption, and `prefers-reduced-motion` support (starts paused).
+- Promoted Moonshot #6 (Variant Fingerprints) to `live`: built 6-axis radar/petal SVG fingerprint (`Chaos`, `Luck`, `Depth`, `Ease`, `Speed`, `Scale`) on a uniform 1–5 scale across all 132 variants. Displayed compactly (38×38 px) on every variant card with a `Rule demo` pill (Backlog #73, #76), side-by-side in Shortlist Compare (Backlog #74), and as a labeled 128×128 px Table Vibe Profile on each variant page.
+
+Polished:
+- Variant Cards & Detail Pages: crisp visual balance pairing the real-proportion mini-board on the left with the 6-axis fingerprint glyph on the right.
+
+Content:
+- Re-verified 4 regional classics against 2+ primary sources: `makruk`, `sittuyin`, `janggi`, `senterej` (`verified.round = "M04-r07"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r08: Hardening Round 2 (264-Board SVG Render Audit, Timer Cleanup & 10 Re-Verifications)
+
+Built:
+- Hardening round (no new features): executed a full Node.js render audit of `CVBoard.renderBoardSVG` across all 132 variants in BOTH normal and `diffMode` (264 renders total) — 0 exceptions, 0 `NaN` or `undefined` SVG attributes.
+- Hardened `watchTimer` in `app.js` to terminate cleanly if the user navigates away mid-animation.
+
+Polished:
+- Verified daylight-theme & dark-theme tokens across all 6 live moonshots, keeping Home initial transfer weight at ~369 KB (38% below the 600 KB ceiling).
+
+Content:
+- Re-verified 10 complex/regional/large-board variants against 2+ primary sources: `four-player-chess`, `kriegspiel`, `baroque-chess`, `courier-chess`, `tamerlane-chess`, `spartan-chess`, `wildebeest-chess`, `dobutsu-shogi`, `mini-shogi`, `tori-shogi` (`verified.round = "M04-r08"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+- 264-board SVG render audit (132 normal + 132 diff): 0 errors.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r09: Moonshot #7 Live (Illustrated Tabletop Decider) + Game-Shelf Box Art Batch 1 (6 Bespoke WebP Covers)
+
+Built:
+- Promoted Moonshot #7 (Illustrated Tabletop Decider) to `live` at `#/decide` (`js/tabletop.js`, lazy-loaded):
+  - Overhead walnut-framed felt table where users tap gear items (`8×8 Board`, `10×10 Board`, `9×10 / Go`, `Chess Sets`, `Coins / Duck`, `Dice`, `Players`) to drop them onto the table with a bounce animation, updating the live `"N playable"` pill and all tiered results via `window.CV.decide(inventory)`.
+  - Includes 1-tap `Clear` button on the felt edge (Backlog #78) and a `Tabletop view` / `List view` toggle preserving all accessible chip/stepper controls.
+- Started Moonshot #8 (Game-Shelf Box Art, status: `lab`): generated 6 cohesive text-free luxury tabletop box-art WebP covers (`chess960`, `duck-chess`, `atomic`, `crazyhouse`, `shogi`, `xiangqi`, 450×600, 28–53 KB each) in `site/art/covers/` and linked them to `art.cover`.
+
+Polished:
+- Decider (`#/decide`): visual-first tabletop interaction with instant spring feedback while keeping Home transfer weight completely unchanged.
+
+Content:
+- Re-verified 4 variants against 2+ primary sources: `berolina-chess`, `monster-chess`, `extinction-chess`, `alice-chess` (`verified.round = "M04-r09"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors (all 6 WebP covers <= 54 KB).
+- `node --check` on all JS files including `js/tabletop.js`: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r10: Moonshot #8 Live (Game-Shelf Box Art + Browse Shelf View + 12 Bespoke WebP Covers)
+
+Built:
+- Promoted Moonshot #8 (Game-Shelf Box Art) to `live`:
+  - Generated Batch 2 of 6 bespoke text-free luxury tabletop box covers (`king-of-the-hill`, `three-check`, `horde`, `antichess`, `bughouse`, `capablanca-chess`, 450×600 WebP, <=65 KB each) — now 12 flagship variants with bespoke WebP box art in `site/art/covers/`.
+  - Added `Shelf view` / `List view` toggle in Browse (`#/variants`) rendering all 132 variants side-by-side on a walnut club shelf with 3D spines, bespoke WebP covers (or framed SVG mini-board + fingerprint covers for the rest), and clean HTML title labels while preserving all 132 `data-cv="variant-card"` elements in the DOM.
+  - Added framed mini-cover thumbnail beside the title on variant detail pages that have bespoke box art (Backlog #82).
+
+Polished:
+- Browse (`#/variants`): seamless 1-tap transition between dense List view, walnut Game Shelf view, and full-screen Morphing Swipe viewer.
+
+Content:
+- Re-verified 4 asymmetric variants against 2+ primary sources: `peasants-revolt`, `maharajah-and-the-sepoys`, `dunsanys-chess`, `chess-with-different-armies` (`verified.round = "M04-r10"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors (all 12 WebP covers + 6 piece portraits verified <= 65 KB).
+- `node --check` on all JS files: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+
+Could not check:
+- Headless Chromium rendering remains blocked in this sandbox VM.
+
+---
+
+Round M04-r11: Moonshot #9 Live (3D Board View) + Moonshot #10 Lab (Camera Setup Overlay)
+
+Built:
+- Promoted Moonshot #9 (3D Board View) to `live`: added `3D` toggle button in the board toolbar on every variant page (`js/board3d.js`, lazy-loaded). Loads Three.js (`cdn.jsdelivr.net`, v0.160.0) only when tapped, renders the board at its real `files × ranks` proportions with walnut trim and procedural 3D Staunton + fairy pieces, supports 1-finger orbit, pinch-to-zoom, camera presets (`Reset`, `Black side`, `Top` — Backlog #80, #86), and automatically falls back to the flat 2D SVG board if WebGL or the CDN is unavailable.
+- Built Moonshot #10 (Camera Setup Overlay, status: `lab`) at `#/lab/camera` (`js/camera-lab.js`, lazy-loaded): never opens the camera on load; activates `getUserMedia` only after tapping `Start camera`, lets the user drag 4 brass corners to align with a physical chessboard, projects glowing piece ghosts via bilinear interpolation with an opacity slider (Backlog #83), and keeps everything 100% local on the phone. Left in `lab` as specified so the owner can test real-world lighting and perspective on their phone.
+
+Polished:
+- `#/lab` hub: now showcases Evolution Tree, Morphing Swipe, and the interactive Camera Setup Overlay preview.
+
+Content:
+- Re-verified 4 historical/multi-player variants against 2+ primary sources: `chaturaji`, `four-seasons-chess`, `circular-chess`, `shatar` (`verified.round = "M04-r11"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all JS files including `js/board3d.js` and `js/camera-lab.js`: 0 syntax errors.
+- `window.CV.decide` contract tests + full/index parity in Node.js: passed across all 132 variants.
+
+Could not check:
+- Headless Chromium rendering and live phone camera `getUserMedia` feed cannot be exercised in this sandbox VM.
+
+---
+
+Round M04-r12: Hardening Round 3 (Final Full-Catalog Audit, Daylight Polish & 10 Re-Verifications)
+
+Built:
+- Final hardening round (no new features): audited all 132 variants, 132 lineages (0 cycles, 0 missing parents), 132 trait profiles, 30 rule-in-motion demos (0 simulation errors), 18 WebP art assets (6 fairy figurines <= 9 KB, 12 bespoke box covers <= 59 KB), and 264 board SVG renders (normal + diffMode: 0 exceptions, 0 `NaN`/`undefined`).
+- Moonshot tally: **9 of 10 Moonshots LIVE** (#1 Evolution Tree, #2 Setup-at-a-Glance + Morphing Swipe, #3 Fairy Piece Atlas + Figurine Art + 3D Models, #4 Animated Setup + Step Mode + Diff vs Chess, #5 Rule-in-Motion Demos, #6 Variant Fingerprints, #7 Illustrated Tabletop Decider, #8 Game-Shelf Box Art + Shelf View, #9 3D Board View) and **#10 Camera Setup Overlay** ready in `#/lab/camera`.
+
+Polished:
+- Daylight theme (`[data-theme="light"]`): refined walnut Game Shelf background, 3D Board backdrop, and Camera Lab stage contrast.
+- Bumped offline service worker cache to `cv-afterhours-m04-r12`.
+
+Content:
+- Re-verified 10 additional variants against 2+ primary sources: `blindfold-chess`, `upside-down-chess`, `pawns-game`, `microchess`, `legan-chess`, `chess-with-odds`, `displacement-chess`, `mccooey-hexagonal-chess`, `three-player-chess`, `transcendental-chess` (`verified.round = "M04-r12"`).
+
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all 9 JS files (`app.js`, `decider.js`, `board.js`, `tree.js`, `swipe.js`, `pieces-atlas.js`, `tabletop.js`, `board3d.js`, `camera-lab.js`, `sw.js`): 0 syntax errors.
+- `window.CV.decide` contract tests (Facts 1, 2, 3) + full/index parity in Node.js: passed across all 132 variants.
+- Home initial transfer weight verified at ~381 KB (well under 600 KB budget).
+
+Could not check:
+- Headless Chromium rendering and live phone camera `getUserMedia` feed remain unavailable in this sandbox VM.

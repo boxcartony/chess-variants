@@ -471,7 +471,10 @@ if (raw === "/decide" || raw.startsWith("/decide?")) return { view: "decide" };
 if (raw === "/variants" || raw.startsWith("/variants?")) return { view: "variants" };
 if (raw === "/shortlist" || raw.startsWith("/shortlist?")) return { view: "shortlist" };
 if (raw === "/pieces" || raw.startsWith("/pieces?")) return { view: "pieces" };
-if (raw === "/timeline" || raw.startsWith("/timeline?")) return { view: "timeline" };
+if (raw === "/tree" || raw.startsWith("/tree?") || raw === "/timeline" || raw.startsWith("/timeline?")) return { view: "tree" };
+if (raw === "/lab" || raw === "/lab/") return { view: "lab" };
+const lm = /^\/lab\/([a-z0-9-]+)\/?$/i.exec(raw);
+if (lm) return { view: "lab-exp", name: lm[1].toLowerCase() };
 if (raw === "/print" || raw.startsWith("/print?")) return { view: "print" };
 const m = /^\/v\/([a-z0-9-]+)\/?$/i.exec(raw);
 if (m) return { view: "variant", id: m[1].toLowerCase() };
@@ -480,7 +483,7 @@ return { view: "notfound", raw };
 function updateNavActive(view) {
 document.querySelectorAll(".nav-item").forEach((el) => {
 const target = el.getAttribute("data-nav");
-const active = target === view || ((view === "variant" || view === "pieces" || view === "timeline" || view === "print") && target === "variants");
+const active = target === view || ((view === "variant" || view === "pieces" || view === "lab" || view === "lab-exp" || view === "print") && target === "variants") || (view === "lab-exp" && target === "tree");
 if (active) el.setAttribute("aria-current", "page");
 else el.removeAttribute("aria-current");
 });
@@ -492,6 +495,200 @@ const chosen = pool[Math.floor(Math.random() * pool.length)];
 lastPickedId = chosen.id;
 return chosen;
 }
+
+const STD_CHESS_MAP = {
+  a1:"Rw",b1:"Nw",c1:"Bw",d1:"Qw",e1:"Kw",f1:"Bw",g1:"Nw",h1:"Rw",
+  a2:"Pw",b2:"Pw",c2:"Pw",d2:"Pw",e2:"Pw",f2:"Pw",g2:"Pw",h2:"Pw",
+  a7:"Pb",b7:"Pb",c7:"Pb",d7:"Pb",e7:"Pb",f7:"Pb",g7:"Pb",h7:"Pb",
+  a8:"Rb",b8:"Nb",c8:"Bb",d8:"Qb",e8:"Kb",f8:"Bb",g8:"Nb",h8:"Rb"
+};
+
+function fingerprintMetrics(v) {
+  const tr = v.traits || { chaos: 3, luck: 1, interaction: 4 };
+  const diff = v.difficulty || { learn: 2, depth: 3 };
+  const mins = v.minutes || { min: 15, max: 45 };
+  const b0 = v.equipment && v.equipment.boards && v.equipment.boards[0];
+  const speed = mins.max <= 15 ? 5 : mins.max <= 30 ? 4 : mins.max <= 45 ? 3 : mins.max <= 75 ? 2 : 1;
+  const cells = b0 ? ((b0.files || 8) * (b0.ranks || 8)) : 36;
+  const players = (v.equipment && v.equipment.players && v.equipment.players.max) || 2;
+  const scale = Math.min(5, Math.max(1, Math.round((cells / 25) + (players > 2 ? 1.5 : 0))));
+  return [
+    { key: "Chaos", val: Math.min(5, Math.max(1, tr.chaos || 3)) },
+    { key: "Luck", val: Math.min(5, Math.max(1, tr.luck || 1)) },
+    { key: "Depth", val: Math.min(5, Math.max(1, diff.depth || 3)) },
+    { key: "Ease", val: Math.min(5, Math.max(1, 6 - (diff.learn || 2))) },
+    { key: "Speed", val: speed },
+    { key: "Scale", val: scale },
+  ];
+}
+function renderFingerprintSVG(v, size, labeled) {
+  const S = size || 40;
+  const cx = S / 2, cy = S / 2;
+  const maxR = labeled ? S * 0.31 : S * 0.42;
+  const ms = fingerprintMetrics(v);
+  const pts = ms.map((m, i) => {
+    const a = (Math.PI * 2 * i) / ms.length - Math.PI / 2;
+    const r = (m.val / 5) * maxR;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  });
+  let rings = "";
+  [0.4, 0.7, 1].forEach((f) => {
+    rings += `<circle cx="${cx}" cy="${cy}" r="${(maxR * f).toFixed(1)}" fill="none" stroke="rgba(207,166,81,0.22)" stroke-width="0.7"/>`;
+  });
+  let axes = "";
+  let labels = "";
+  ms.forEach((m, i) => {
+    const a = (Math.PI * 2 * i) / ms.length - Math.PI / 2;
+    const ax = cx + maxR * Math.cos(a), ay = cy + maxR * Math.sin(a);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="rgba(207,166,81,0.2)" stroke-width="0.7"/>`;
+    if (labeled) {
+      const lx = cx + (maxR + 13) * Math.cos(a), ly = cy + (maxR + 13) * Math.sin(a) + 3;
+      labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="fp-lbl">${m.key}</text>`;
+    }
+  });
+  return `<svg class="fp-svg${labeled ? " fp-svg--lg" : ""}" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="Variant fingerprint: ${ms.map((m) => m.key + " " + m.val + "/5").join(", ")}">
+    ${rings}${axes}
+    <polygon points="${pts.join(" ")}" fill="rgba(207,166,81,0.34)" stroke="#e5c372" stroke-width="${labeled ? "1.8" : "1.3"}" stroke-linejoin="round"/>
+    ${labels}
+  </svg>`;
+}
+function simulateDemoAt(v, stepIndex) {
+  const dm = v.demo;
+  const start = (dm && dm.start) || (v.setup && v.setup.placement) || [];
+  const board = new Map();
+  start.forEach((it) => board.set(it.sq, { sq: it.sq, p: it.p, c: it.c }));
+  const highlights = [];
+  if (dm && stepIndex >= 0) {
+    const lim = Math.min(stepIndex, dm.steps.length - 1);
+    for (let i = 0; i <= lim; i++) {
+      const st = dm.steps[i];
+      const isCur = i === lim;
+      if (st.from) {
+        const pc = board.get(st.from);
+        board.delete(st.from);
+        if (pc) board.set(st.to, { sq: st.to, p: pc.p, c: pc.c });
+        if (isCur) { highlights.push(st.from, st.to); }
+      } else if (st.to) {
+        board.set(st.to, { sq: st.to, p: st.p || "P", c: st.c || "w" });
+        if (isCur) { highlights.push(st.to); }
+      }
+      (st.effects || []).forEach((fx) => {
+        if (fx.type === "remove") board.delete(fx.sq);
+        else if (fx.type === "add") board.set(fx.sq, { sq: fx.sq, p: fx.p, c: fx.c });
+        if (isCur && fx.sq) highlights.push(fx.sq);
+      });
+    }
+  }
+  return { placement: Array.from(board.values()), highlights };
+}
+
+function renderMiniBoardThumb(v) {
+  const b0 = v && v.equipment && v.equipment.boards && v.equipment.boards[0];
+  const W = 68, H = 68;
+  if (!b0) {
+    return `<svg class="vcard-thumb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+      <rect x="4" y="4" width="60" height="60" rx="10" fill="#17281e" stroke="#cfa651" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <circle cx="34" cy="29" r="10" fill="none" stroke="#e5c372" stroke-width="1.6"/>
+      <path d="M22 47c4-6 20-6 24 0" fill="none" stroke="#e5c372" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (b0.shape === "hex") {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      pts.push(`${(34 + 28 * Math.cos(a)).toFixed(1)},${(34 + 28 * Math.sin(a)).toFixed(1)}`);
+    }
+    return `<svg class="vcard-thumb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+      <polygon points="${pts.join(" ")}" fill="#1b3024" stroke="#e5c372" stroke-width="1.6"/>
+      <polygon points="34,14 51,24 51,44 34,54 17,44 17,24" fill="rgba(229,195,114,0.16)" stroke="rgba(229,195,114,0.5)" stroke-width="1"/>
+      <circle cx="34" cy="20" r="3.2" fill="#111512" stroke="#e5c372" stroke-width="0.8"/>
+      <circle cx="34" cy="48" r="3.2" fill="#f3ede0" stroke="#e5c372" stroke-width="0.8"/>
+    </svg>`;
+  }
+  if (b0.shape === "circular") {
+    return `<svg class="vcard-thumb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+      <circle cx="34" cy="34" r="28" fill="#1b3024" stroke="#e5c372" stroke-width="1.5"/>
+      <circle cx="34" cy="34" r="20" fill="none" stroke="rgba(229,195,114,0.45)" stroke-width="1"/>
+      <circle cx="34" cy="34" r="11" fill="#0d120e" stroke="#e5c372" stroke-width="1.2"/>
+      <circle cx="15" cy="34" r="3" fill="#f3ede0"/><circle cx="53" cy="34" r="3" fill="#111512" stroke="#e5c372" stroke-width="0.8"/>
+    </svg>`;
+  }
+  if (b0.shape === "cross") {
+    return `<svg class="vcard-thumb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+      <path d="M22 5 h24 v17 h17 v24 h-17 v17 h-24 v-17 h-17 v-24 h17 z" fill="#1b3024" stroke="#e5c372" stroke-width="1.4"/>
+      <circle cx="34" cy="12" r="2.6" fill="#e07a70"/><circle cx="34" cy="56" r="2.6" fill="#f3ede0"/>
+      <circle cx="12" cy="34" r="2.6" fill="#6cb2eb"/><circle cx="56" cy="34" r="2.6" fill="#68c78a"/>
+    </svg>`;
+  }
+  // Square or Points board: real proportions!
+  const files = Math.max(3, b0.files || 8);
+  const ranks = Math.max(3, b0.ranks || 8);
+  const isStdSize = files === 8 && ranks === 8 && b0.shape === "square";
+  // Scale relative to 10x10 max so 5x5 looks noticeably compact and 10x10 fills the frame
+  const scaleFactor = Math.min(1, Math.max(0.66, Math.max(files, ranks) / 10));
+  const maxBox = 58 * scaleFactor;
+  const ratio = files / ranks;
+  let bw = maxBox, bh = maxBox;
+  if (ratio > 1) bh = maxBox / ratio;
+  else bw = maxBox * ratio;
+  const bx = (W - bw) / 2;
+  const by = (H - bh) / 2;
+  const cw = bw / files;
+  const ch = bh / ranks;
+  const pl = (v.setup && v.setup.placement) || [];
+  const plMap = {};
+  pl.forEach((it) => { plMap[it.sq] = it.p + it.c; });
+
+  let out = `<svg class="vcard-thumb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  out += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="#1b2c21" stroke="${isStdSize ? "rgba(207,166,81,0.5)" : "#e5c372"}" stroke-width="${isStdSize ? "1" : "1.5"}"/>`;
+  // Checkerboard shading (light squares) + diff highlights for missing standard squares
+  for (let r = 1; r <= ranks; r++) {
+    for (let f = 0; f < files; f++) {
+      const x = bx + f * cw;
+      const y = by + (ranks - r) * ch;
+      const sq = String.fromCharCode(97 + f) + r;
+      const isLight = (f + r) % 2 === 1;
+      const stdHere = STD_CHESS_MAP[sq];
+      const curHere = plMap[sq];
+      const isDiff = !isStdSize ? (f >= 8 || r > 8) : (stdHere && !curHere);
+      if (isDiff) {
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="rgba(229,195,114,0.28)"/>`;
+      } else if (isLight && b0.shape === "square") {
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="rgba(243,237,224,0.11)"/>`;
+      }
+    }
+  }
+  if (b0.shape === "points") {
+    const ry = by + bh / 2;
+    out += `<line x1="${bx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(bx + bw).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#e5c372" stroke-width="1" stroke-dasharray="2 2"/>`;
+  }
+  // Pieces — highlight non-standard or fairy pieces in brass accent!
+  for (let i = 0; i < pl.length; i++) {
+    const it = pl[i];
+    const m = /^([a-z])(\d+)$/.exec(it.sq || "");
+    if (!m) continue;
+    const f = m[1].charCodeAt(0) - 97;
+    const r = parseInt(m[2], 10);
+    if (f < 0 || f >= files || r < 1 || r > ranks) continue;
+    const px = bx + (f + 0.5) * cw;
+    const py = by + (ranks - r + 0.5) * ch;
+    const isFairy = !/^[KQRBNP]$/.test(it.p);
+    const differs = isFairy || !isStdSize || STD_CHESS_MAP[it.sq] !== (it.p + it.c);
+    const rad = Math.max(1.4, Math.min(cw, ch) * 0.36);
+    if (differs) {
+      out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(rad + 1.1).toFixed(1)}" fill="rgba(229,195,114,0.42)"/>`;
+    }
+    const fill = isFairy ? "#e5c372" : (it.c === "w" ? "#f3ede0" : "#111512");
+    const stroke = it.c === "b" && !isFairy ? "rgba(243,237,224,0.55)" : "none";
+    out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}"${stroke !== "none" ? ` stroke="${stroke}" stroke-width="0.6"` : ""}/>`;
+  }
+  if (v.setup && v.setup.randomized) {
+    out += `<rect x="${(bx + bw - 16).toFixed(1)}" y="${(by + 1).toFixed(1)}" width="15" height="11" rx="3" fill="#cfa651"/><text x="${(bx + bw - 8.5).toFixed(1)}" y="${(by + 9).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#0b0d0a">?</text>`;
+  }
+  out += `</svg>`;
+  return out;
+}
+
 function renderResultCard(v, res, includeDataAttr) {
 const attr = includeDataAttr ? ' data-cv="variant-card"' : "";
 const starred = shortlist.has(v.id);
@@ -508,15 +705,35 @@ return `
 (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
 )}">
 <a href="#/v/${esc(v.id)}" class="variant-card"${attr}>
+<div class="shelf-box-art" aria-hidden="true">
+  <span class="shelf-spine"></span>
+  ${v.art && v.art.cover
+    ? `<img src="${esc(v.art.cover)}" alt="" loading="lazy" width="225" height="300" class="shelf-cover-img">`
+    : `<div class="shelf-svg-cover">${renderMiniBoardThumb(v)}${renderFingerprintSVG(v, 54, false)}</div>`
+  }
+  <div class="shelf-label">
+    <span class="shelf-fam">${esc(formatFamily(v.family))}</span>
+    <strong>${esc(v.name)}</strong>
+  </div>
+</div>
+<div class="vcard-visual-row">
+${renderMiniBoardThumb(v)}
+<div class="vcard-visual-body">
 <div class="vcard-top">
 <span class="vcard-title">${esc(v.name)}</span>
 <span class="tier-badge ${badgeClass}">${badgeText}</span>
 </div>
 <p class="vcard-tagline">${esc(v.tagline)}</p>
+</div>
+</div>
+<div class="vcard-meta-row">
 <div class="vcard-meta">
 <span>${v.minutes.min}–${v.minutes.max} min</span>
 <span>${formatDifficulty(v.difficulty)}</span>
 <span>${esc(formatFamily(v.family))}</span>
+${v.has_demo || v.demo ? `<span class="demo-pill">Rule demo</span>` : ""}
+</div>
+${renderFingerprintSVG(v, 38, false)}
 </div>
 ${
 res.reasons && res.reasons.length
@@ -605,7 +822,8 @@ ${PRESETS.map(
 <a href="#/variants?fam=regional" class="chip">Regional classics</a>
 <a href="#/variants?gear=tokens" class="chip">With coins / tokens</a>
 <a href="#/pieces" class="chip">Piece glossary</a>
-<a href="#/timeline" class="chip">History timeline</a>
+<a href="#/tree" class="chip">Evolution tree</a>
+<a href="#/lab" class="chip">Moonshot Lab</a>
 <a href="#/print" class="chip">Print odd boards</a>
 </div>
 </section>
@@ -710,6 +928,12 @@ const playable = ready.concat(substitute);
 const activeMood = (inventory.prefs && inventory.prefs.mood) || "any";
 root.innerHTML = `
 <div data-cv="decider">
+<div class="dec-mode-bar" role="tablist" aria-label="Inventory input style">
+  <button type="button" class="chip ${deciderViewMode === "tabletop" ? "is-active" : ""}" id="dec-mode-tabletop" aria-pressed="${deciderViewMode === "tabletop" ? "true" : "false"}">Tabletop view</button>
+  <button type="button" class="chip ${deciderViewMode === "list" ? "is-active" : ""}" id="dec-mode-list" aria-pressed="${deciderViewMode === "list" ? "true" : "false"}">List view</button>
+</div>
+<div id="dec-tabletop-mount" ${deciderViewMode === "tabletop" ? "" : "hidden"}></div>
+<div id="dec-list-wrap" ${deciderViewMode === "list" ? "" : "hidden"}>
 <span class="eyebrow">Table Decider</span>
 <h1>What's on your table?</h1>
 <p>Tap what you have within reach. Saved automatically on this phone.</p>
@@ -828,6 +1052,7 @@ ${[
 ].map((t) => `<button type="button" class="chip" data-maxtime-opt="${t.val}" aria-pressed="${Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) === t.val ? "true" : "false"}">${t.label}</button>`).join("")}
 </div>
 </section>
+</div>
 <div class="reveal-banner" role="status" aria-live="polite">
 <div class="reveal-count">You can play <strong>${playable.length}</strong> ${
 playable.length === 1 ? "variant" : "variants"
@@ -836,7 +1061,7 @@ playable.length === 1 ? "variant" : "variants"
 <div class="share-row">
 ${
 playable.length > 0
-? `<button type="button" class="btn btn-primary" style="flex:1;" data-pick-for-us>Pick for us (${playable.length})</button>`
+? `<button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe (${playable.length})</button><button type="button" class="btn btn-primary" style="flex:1;" data-pick-for-us>Pick for us (${playable.length})</button>`
 : ""
 }
 <button type="button" class="btn btn-secondary" data-share-table>Share table link</button>
@@ -862,6 +1087,24 @@ ${renderTierSection("Missing equipment", "tier-badge--missing", sortDeciderTier(
 </div>
 `;
 bindDeciderEvents(root, playable);
+const ttBtn = root.querySelector("#dec-mode-tabletop");
+const lsBtn = root.querySelector("#dec-mode-list");
+const ttMount = root.querySelector("#dec-tabletop-mount");
+if (ttBtn) ttBtn.addEventListener("click", () => { deciderViewMode = "tabletop"; renderDecider(root); });
+if (lsBtn) lsBtn.addEventListener("click", () => { deciderViewMode = "list"; renderDecider(root); });
+if (deciderViewMode === "tabletop" && ttMount) {
+  ensureTabletopLoaded().then(() => {
+    if (window.CVTabletop && document.body.contains(ttMount)) {
+      window.CVTabletop.renderTabletop(ttMount, inventory, () => {
+        saveInventory();
+        renderDecider(root);
+      });
+    }
+  }).catch(() => {
+    deciderViewMode = "list";
+    renderDecider(root);
+  });
+}
 bindStarButtons(root);
 }
 function renderTierSection(title, badgeClass, items) {
@@ -983,6 +1226,13 @@ const reroll = slot.querySelector("[data-reroll-pick]");
 if (reroll) reroll.addEventListener("click", triggerPick);
 }
 }
+const decSwipeBtn = root.querySelector("#decider-swipe-btn");
+if (decSwipeBtn) {
+  decSwipeBtn.addEventListener("click", () => {
+    const entries = playable.map((r) => ({ v: variantsById.get(r.id), res: r })).filter((x) => x.v);
+    if (entries.length) launchSwipe(entries, 0);
+  });
+}
 const pickBtn = root.querySelector("[data-pick-for-us]");
 if (pickBtn) pickBtn.addEventListener("click", triggerPick);
 const rerollBtn = root.querySelector("[data-reroll-pick]");
@@ -1037,7 +1287,7 @@ formatFamily(f)
 </div>
 <div class="browse-status">
 <span id="cv-browse-count" aria-live="polite">Showing ${variants.length} of ${variants.length} variants</span>
-</div>
+<div class="browse-view-btns"><button type="button" class="chip" id="browse-shelf-btn" aria-pressed="false">Shelf view</button><button type="button" class="chip" id="browse-swipe-btn">Swipe</button></div></div>
 ${(() => {
 const letters = Array.from(new Set(variants.map((v) => (v.name || "A").charAt(0).toUpperCase()))).sort();
 return `<nav class="alpha-bar" aria-label="Jump by letter">${letters.map((L) => `<button type="button" class="alpha-btn" data-alpha="${L}">${L}</button>`).join("")}</nav>`;
@@ -1198,6 +1448,29 @@ b.classList.toggle("is-active", on);
 b.setAttribute("aria-pressed", on ? "true" : "false");
 });
 applyFilter();
+const browseShelfBtn = root.querySelector("#browse-shelf-btn");
+const browseListEl = root.querySelector("#browse-list") || root.querySelector(".variant-list");
+if (browseShelfBtn && browseListEl) {
+  browseShelfBtn.addEventListener("click", () => {
+    const on = !browseListEl.classList.contains("is-shelf");
+    browseListEl.classList.toggle("is-shelf", on);
+    browseShelfBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    browseShelfBtn.textContent = on ? "List view" : "Shelf view";
+  });
+}
+const browseSwipeBtn = root.querySelector("#browse-swipe-btn");
+if (browseSwipeBtn) {
+  browseSwipeBtn.addEventListener("click", () => {
+    const visible = [];
+    root.querySelectorAll(".vcard-wrap:not(.is-hidden)").forEach((w) => {
+      const id = w.getAttribute("data-wrap-id");
+      const v = variantsById.get(id);
+      const r = resMap.get(id);
+      if (v && r) visible.push({ v, res: r });
+    });
+    if (visible.length) launchSwipe(visible, 0);
+  });
+}
 }
 bindStarButtons(root);
 }
@@ -1402,7 +1675,10 @@ ${starSVG(starred)} <span>${starred ? "Shortlisted" : "Shortlist"}</span>
 <span class="eyebrow" style="margin:0;">${esc(formatFamily(v.family))}</span>
 ${evalRes ? `<span class="tier-badge ${badgeClass}">${badgeLabel}</span>` : ""}
 </div>
-<h1>${esc(v.name)}</h1>
+<div class="detail-title-row">
+  ${v.art && v.art.cover ? `<img src="${esc(v.art.cover)}" alt="${esc(v.name)} box art" class="detail-cover-thumb" width="66" height="88" loading="lazy">` : ""}
+  <div style="flex:1;min-width:0;"><h1>${esc(v.name)}</h1></div>
+</div>
 ${
 v.aka && v.aka.length
 ? `<p style="font-size:0.9rem;color:var(--ink-muted);margin:4px 0 8px;">Also known as: ${esc(v.aka.join(", "))}</p>`
@@ -1417,31 +1693,36 @@ v.aka && v.aka.length
 ${v.status === "verified" ? `<span class="meta-pill" style="border-color:var(--brass);color:var(--brass-hi);">Verified · ${(v.sources || []).length} sources</span>` : ""}
 </div>
 <nav class="jump-bar" aria-label="Jump to section">
-<button type="button" class="jump-pill" data-jump="sec-teach">60s Rules</button>
 <button type="button" class="jump-pill" data-jump="sec-setup">Setup</button>
+<button type="button" class="jump-pill" data-jump="sec-teach">60s Rules</button>
 <button type="button" class="jump-pill" data-jump="sec-equip">Equipment</button>
 <button type="button" class="jump-pill" data-jump="sec-rules">Full Rules</button>
 ${v.rules.mistakes && v.rules.mistakes.length ? `<button type="button" class="jump-pill" data-jump="sec-mistakes">Mistakes</button>` : ""}
 </nav>
-<section class="teach-card" id="sec-teach">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-<h2 style="margin:0;">Teach it in 60 seconds</h2>
-<button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy rules</button>
-</div>
-<p style="color:var(--ink-ivory);margin-bottom:10px;">${esc(v.rules.summary)}</p>
-<ul class="rule-list" style="color:var(--ink-ivory);">
-${v.rules.changes.map((c) => `<li>${esc(c)}</li>`).join("")}
-</ul>
-</section>
-${renderSeatCardHTML(v)}
-${renderDiceKeyHTML(v)}
-${v.id === "three-check" ? `<div class="tally-strip"><strong>Three-Check Tally Key:</strong> Keep 3 coins beside each player. Slide 1 coin forward after every check delivered — <strong>Check 1 → Check 2 → Check 3 = Instant Win!</strong></div>` : v.id === "chaturaji" ? `<div class="tally-strip"><strong>Chaturaji Capture Points:</strong> Pawn <strong>1</strong> · Boat <strong>2</strong> · Horse <strong>3</strong> · Elephant <strong>4</strong> · Raja <strong>5</strong> · All 3 Enemy Rajas <strong>+54 Bonus</strong>.</div>` : ""}
-${v.family === "asymmetric" ? `<div class="asym-banner"><strong>Two-Game Match Tip:</strong> Because the armies or rules are asymmetric, play a two-game mini-match swapping White and Black so both players try each side.</div>` : ""}
 <section class="club-card" id="sec-setup">
 <span class="eyebrow">Starting Position</span>
 <div class="board-toolbar">
 <h2 style="margin:0;">Set up the board</h2>
-${eq.boards.length > 0 ? `<button type="button" class="chip" id="cv-flip-board" aria-pressed="false" style="min-height:44px;">Flip board</button>` : ""}
+${eq.boards.length > 0 ? `<div class="board-tool-group">
+  <button type="button" class="chip" id="cv-diff-board" aria-pressed="false">Diff vs chess</button>
+  <button type="button" class="chip" id="cv-watch-setup">Watch setup</button>
+  <button type="button" class="chip" id="cv-step-mode" aria-pressed="false">Step mode</button>
+  <button type="button" class="chip" id="cv-3d-board" aria-pressed="false">3D</button>
+  <button type="button" class="chip" id="cv-flip-board" aria-pressed="false">Flip</button>
+</div>` : ""}
+</div>
+<div class="diff-legend" id="cv-diff-legend" hidden>
+  <span><i class="dl-swatch dl-ring"></i> New / moved piece</span>
+  <span><i class="dl-swatch dl-dash"></i> Missing from chess</span>
+  <span><i class="dl-swatch dl-arrow"></i> Shifted square</span>
+  <span><i class="dl-swatch dl-extra"></i> Extra ranks/files</span>
+</div>
+<div class="step-mode-bar" id="cv-step-bar" hidden>
+  <div class="step-mode-readout" id="cv-step-readout"></div>
+  <div class="step-mode-btns">
+    <button type="button" class="btn btn-secondary" id="cv-step-prev">&larr; Back</button>
+    <button type="button" class="btn btn-primary" id="cv-step-next">Next rank &rarr;</button>
+  </div>
 </div>
 ${
 v.id === "chess960"
@@ -1484,7 +1765,10 @@ ${v.rules.pieces
 .map(
 (p) => `
 <div class="fairy-row">
-<div class="fairy-icon">${window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 32)}</div>
+<div class="fairy-icon">${(() => {
+  const fm = (eq.fairy || []).find((x) => x.code === p.code);
+  return fm && fm.art ? `<img src="${esc(fm.art)}" alt="${esc(p.name)}" class="fairy-thumb-img" width="42" height="42" loading="lazy">` : window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 32);
+})()}</div>
 <div>
 <strong>${esc(p.name)}</strong>
 <p style="margin:2px 0 0;font-size:0.9rem;">${esc(p.moves)}</p>
@@ -1511,6 +1795,53 @@ ${v.setup.steps
 .join("")}
 </ul>
 </section>
+
+${v.demo && v.demo.steps && v.demo.steps.length ? `
+<section class="club-card demo-card" id="sec-demo">
+  <div class="demo-head">
+    <div>
+      <span class="eyebrow">Rule in Motion</span>
+      <h2 style="margin:0;">Watch the signature rule</h2>
+    </div>
+    <button type="button" class="chip" id="cv-demo-toggle" aria-pressed="true">Pause</button>
+  </div>
+  <p class="demo-caption">${esc(v.demo.caption)}</p>
+  <div class="board-frame" id="cv-demo-board"></div>
+  <div class="demo-step-note" id="cv-demo-note" aria-live="polite"></div>
+  <div class="demo-controls">
+    <button type="button" class="tree-ctrl-btn" id="cv-demo-prev" aria-label="Previous demo step">&larr;</button>
+    <div class="demo-dots" id="cv-demo-dots">
+      ${v.demo.steps.map((_, i) => `<button type="button" class="demo-dot" data-dstep="${i}" aria-label="Demo step ${i + 1}"></button>`).join("")}
+    </div>
+    <button type="button" class="tree-ctrl-btn" id="cv-demo-next" aria-label="Next demo step">&rarr;</button>
+  </div>
+</section>` : ""}
+<section class="club-card fp-detail-card">
+  <div class="fp-detail-row">
+    ${renderFingerprintSVG(v, 128, true)}
+    <div class="fp-detail-text">
+      <span class="eyebrow">Variant Fingerprint</span>
+      <h3 style="margin-bottom:4px;">Table Vibe Profile</h3>
+      <p style="margin:0;font-size:0.88rem;">Chaos ${((v.traits && v.traits.chaos) || 3)}/5 · Luck ${((v.traits && v.traits.luck) || 1)}/5 · Depth ${v.difficulty.depth}/5 · Learn ${v.difficulty.learn}/5 · ${v.minutes.min}–${v.minutes.max} min</p>
+    </div>
+  </div>
+</section>
+
+<section class="teach-card" id="sec-teach">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+<h2 style="margin:0;">Teach it in 60 seconds</h2>
+<button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy rules</button>
+</div>
+<p style="color:var(--ink-ivory);margin-bottom:10px;">${esc(v.rules.summary)}</p>
+<ul class="rule-list" style="color:var(--ink-ivory);">
+${v.rules.changes.map((c) => `<li>${esc(c)}</li>`).join("")}
+</ul>
+</section>
+${renderSeatCardHTML(v)}
+${renderDiceKeyHTML(v)}
+${v.id === "three-check" ? `<div class="tally-strip"><strong>Three-Check Tally Key:</strong> Keep 3 coins beside each player. Slide 1 coin forward after every check delivered — <strong>Check 1 → Check 2 → Check 3 = Instant Win!</strong></div>` : v.id === "chaturaji" ? `<div class="tally-strip"><strong>Chaturaji Capture Points:</strong> Pawn <strong>1</strong> · Boat <strong>2</strong> · Horse <strong>3</strong> · Elephant <strong>4</strong> · Raja <strong>5</strong> · All 3 Enemy Rajas <strong>+54 Bonus</strong>.</div>` : ""}
+${v.family === "asymmetric" ? `<div class="asym-banner"><strong>Two-Game Match Tip:</strong> Because the armies or rules are asymmetric, play a two-game mini-match swapping White and Black so both players try each side.</div>` : ""}
+
 <section class="club-card" id="sec-equip">
 <span class="eyebrow">Equipment &amp; Stand-Ins</span>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><h2 style="margin:0;">What you need on the table</h2><button type="button" class="chip" id="cv-copy-gear" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy gear plan</button></div>
@@ -1638,13 +1969,131 @@ ${info.sub ? `<p style="margin:4px 0 0;font-size:0.84rem;color:var(--brass-hi);"
 });
 }
 bindPieceTaps();
-function redrawBoard() {
+let diffMode = false;
+let stepActive = false;
+let stepIdx = 0;
+let watchTimer = null;
+function getActivePlacement() {
+  return customPlacement || (v.setup && v.setup.placement) || [];
+}
+function getRankGroups() {
+  const pl = getActivePlacement();
+  const byRank = new Map();
+  pl.forEach((it) => {
+    const m = /(\d+)$/.exec(it.sq || "");
+    const r = m ? parseInt(m[1], 10) : 0;
+    if (!byRank.has(r)) byRank.set(r, []);
+    byRank.get(r).push(it);
+  });
+  return Array.from(byRank.entries()).sort((a, b) => a[0] - b[0]);
+}
+function redrawBoard(overridePlacement, dropRank) {
 if (!frameEl) return;
 frameEl.innerHTML = window.CVBoard.renderBoardSVG(v, {
 flipped: boardFlipped,
-placement: customPlacement || undefined
+diffMode,
+dropRank,
+placement: overridePlacement || customPlacement || undefined
 });
 bindPieceTaps();
+}
+const b3dBtn = root.querySelector("#cv-3d-board");
+let mode3d = false;
+if (b3dBtn && frameEl) {
+  b3dBtn.addEventListener("click", () => {
+    mode3d = !mode3d;
+    b3dBtn.setAttribute("aria-pressed", mode3d ? "true" : "false");
+    b3dBtn.textContent = mode3d ? "2D" : "3D";
+    if (mode3d) {
+      ensureBoard3DLoaded().then(() => {
+        if (window.CVBoard3D && document.body.contains(frameEl)) {
+          window.CVBoard3D.mount3DBoard(frameEl, v, getActivePlacement(), () => {
+            mode3d = false;
+            b3dBtn.setAttribute("aria-pressed", "false");
+            b3dBtn.textContent = "3D";
+            redrawBoard();
+          });
+        }
+      }).catch(() => {
+        mode3d = false;
+        b3dBtn.setAttribute("aria-pressed", "false");
+        b3dBtn.textContent = "3D";
+        redrawBoard();
+      });
+    } else {
+      redrawBoard();
+    }
+  });
+}
+const diffBtn = root.querySelector("#cv-diff-board");
+const diffLegend = root.querySelector("#cv-diff-legend");
+if (diffBtn) {
+  diffBtn.addEventListener("click", () => {
+    diffMode = !diffMode;
+    diffBtn.setAttribute("aria-pressed", diffMode ? "true" : "false");
+    if (diffLegend) diffLegend.hidden = !diffMode;
+    redrawBoard();
+  });
+}
+const watchBtn = root.querySelector("#cv-watch-setup");
+if (watchBtn) {
+  watchBtn.addEventListener("click", () => {
+    if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+    const groups = getRankGroups();
+    if (!groups.length) return;
+    let gIdx = 0;
+    const acc = [];
+    watchBtn.textContent = "Placing…";
+    const stepDrop = () => {
+      if (!document.body.contains(frameEl) || gIdx >= groups.length) {
+        clearInterval(watchTimer); watchTimer = null;
+        watchBtn.textContent = "Watch setup";
+        redrawBoard();
+        return;
+      }
+      const [rk, items] = groups[gIdx];
+      items.forEach((it) => acc.push(it));
+      redrawBoard(acc.slice(), rk);
+      gIdx++;
+    };
+    stepDrop();
+    watchTimer = setInterval(stepDrop, 520);
+  });
+}
+const stepBtn = root.querySelector("#cv-step-mode");
+const stepBar = root.querySelector("#cv-step-bar");
+const stepReadout = root.querySelector("#cv-step-readout");
+const stepPrev = root.querySelector("#cv-step-prev");
+const stepNext = root.querySelector("#cv-step-next");
+function renderStepState() {
+  const groups = getRankGroups();
+  if (!groups.length || !stepBar) return;
+  stepIdx = Math.max(0, Math.min(groups.length - 1, stepIdx));
+  const acc = [];
+  for (let i = 0; i <= stepIdx; i++) groups[i][1].forEach((it) => acc.push(it));
+  const [rk, curItems] = groups[stepIdx];
+  const sorted = curItems.slice().sort((a, b) => a.sq.localeCompare(b.sq));
+  const desc = sorted.map((it) => `${it.sq}:${it.p}`).join(" · ");
+  stepReadout.innerHTML = `<strong>Step ${stepIdx + 1} of ${groups.length} — Rank ${rk}</strong><span>${esc(desc)}</span>`;
+  stepPrev.disabled = stepIdx === 0;
+  stepNext.textContent = stepIdx === groups.length - 1 ? "Done (show all)" : "Next rank →";
+  redrawBoard(acc, rk);
+}
+if (stepBtn && stepBar) {
+  stepBtn.addEventListener("click", () => {
+    if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+    stepActive = !stepActive;
+    stepBtn.setAttribute("aria-pressed", stepActive ? "true" : "false");
+    stepBar.hidden = !stepActive;
+    if (stepActive) { stepIdx = 0; renderStepState(); }
+    else redrawBoard();
+  });
+  stepPrev.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderStepState(); } });
+  stepNext.addEventListener("click", () => {
+    const groups = getRankGroups();
+    if (stepIdx < groups.length - 1) { stepIdx++; renderStepState(); }
+    else { stepActive = false; stepBtn.setAttribute("aria-pressed", "false"); stepBar.hidden = true; redrawBoard(); }
+  });
 }
 root.querySelectorAll("[data-jump]").forEach((btn) => {
 btn.addEventListener("click", () => {
@@ -1654,6 +2103,57 @@ target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 });
 });
+
+if (v.demo && v.demo.steps && v.demo.steps.length) {
+  const dBoard = root.querySelector("#cv-demo-board");
+  const dNote = root.querySelector("#cv-demo-note");
+  const dToggle = root.querySelector("#cv-demo-toggle");
+  const dPrev = root.querySelector("#cv-demo-prev");
+  const dNext = root.querySelector("#cv-demo-next");
+  const dDots = root.querySelectorAll("[data-dstep]");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let dIdx = 0;
+  let dPlaying = !reduceMotion;
+  let dTimer = null;
+
+  function renderDemoFrame() {
+    if (!dBoard || !document.body.contains(dBoard)) {
+      if (dTimer) clearInterval(dTimer);
+      return;
+    }
+    const sim = simulateDemoAt(v, dIdx);
+    dBoard.innerHTML = window.CVBoard.renderBoardSVG(v, { placement: sim.placement, highlights: sim.highlights });
+    const st = v.demo.steps[dIdx];
+    dNote.innerHTML = `<strong>Step ${dIdx + 1}/${v.demo.steps.length}:</strong> ${esc(st.note || "")}`;
+    dDots.forEach((dot, i) => dot.classList.toggle("is-active", i === dIdx));
+  }
+  function startLoop() {
+    if (dTimer) clearInterval(dTimer);
+    if (!dPlaying) return;
+    dTimer = setInterval(() => {
+      if (!document.body.contains(dBoard)) { clearInterval(dTimer); return; }
+      dIdx = (dIdx + 1) % v.demo.steps.length;
+      renderDemoFrame();
+    }, 1850);
+  }
+  if (dToggle) {
+    dToggle.textContent = dPlaying ? "Pause" : "Play";
+    dToggle.setAttribute("aria-pressed", dPlaying ? "true" : "false");
+    dToggle.addEventListener("click", () => {
+      dPlaying = !dPlaying;
+      dToggle.textContent = dPlaying ? "Pause" : "Play";
+      dToggle.setAttribute("aria-pressed", dPlaying ? "true" : "false");
+      if (dPlaying) startLoop();
+      else if (dTimer) clearInterval(dTimer);
+    });
+  }
+  if (dPrev) dPrev.addEventListener("click", () => { dIdx = (dIdx - 1 + v.demo.steps.length) % v.demo.steps.length; renderDemoFrame(); });
+  if (dNext) dNext.addEventListener("click", () => { dIdx = (dIdx + 1) % v.demo.steps.length; renderDemoFrame(); });
+  dDots.forEach((dot) => dot.addEventListener("click", () => { dIdx = parseInt(dot.getAttribute("data-dstep"), 10) || 0; renderDemoFrame(); }));
+  renderDemoFrame();
+  startLoop();
+}
+
 const copyGearBtn = root.querySelector("#cv-copy-gear");
 if (copyGearBtn) {
 copyGearBtn.addEventListener("click", () => {
@@ -1954,6 +2454,162 @@ root.innerHTML = `
 </section>
 `;
 }
+let fullVariantsLoaded = false;
+let fullVariantsPromise = null;
+function expandCompactPlacement(list) {
+  list.forEach((v) => {
+    if (v.setup && typeof v.setup.pl === "string" && !Array.isArray(v.setup.placement)) {
+      v.setup.placement = v.setup.pl ? v.setup.pl.split(",").map((tok) => {
+        const parts = tok.split(":");
+        return { sq: parts[0], p: parts[1], c: parts[2] };
+      }) : [];
+    }
+  });
+  return list;
+}
+function ensureFullVariantsLoaded() {
+  if (fullVariantsLoaded) return Promise.resolve();
+  if (fullVariantsPromise) return fullVariantsPromise;
+  fullVariantsPromise = fetch("data/variants.json", { cache: "no-cache" })
+    .then((resp) => {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.json();
+    })
+    .then((json) => {
+      const full = Array.isArray(json.variants) ? json.variants : [];
+      variants = full;
+      variantsById = new Map(variants.map((v) => [v.id, v]));
+      window.CV.setVariants(variants);
+      fullVariantsLoaded = true;
+    })
+    .catch((err) => {
+      fullVariantsPromise = null;
+      throw err;
+    });
+  return fullVariantsPromise;
+}
+let swipeLoadPromise = null;
+function ensureSwipeLoaded() {
+  if (window.CVSwipe) return Promise.resolve();
+  if (swipeLoadPromise) return swipeLoadPromise;
+  swipeLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/swipe.js";
+    s.onload = () => resolve();
+    s.onerror = () => { swipeLoadPromise = null; reject(new Error("Failed to load js/swipe.js")); };
+    document.head.appendChild(s);
+  });
+  return swipeLoadPromise;
+}
+function launchSwipe(entries, startIndex) {
+  ensureSwipeLoaded().then(() => {
+    if (window.CVSwipe) window.CVSwipe.openSwipeViewer(entries, startIndex || 0);
+  }).catch(() => {});
+}
+let board3dLoadPromise = null;
+function ensureBoard3DLoaded() {
+  if (window.CVBoard3D) return Promise.resolve();
+  if (board3dLoadPromise) return board3dLoadPromise;
+  board3dLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/board3d.js";
+    s.onload = () => resolve();
+    s.onerror = () => { board3dLoadPromise = null; reject(new Error("Failed to load js/board3d.js")); };
+    document.head.appendChild(s);
+  });
+  return board3dLoadPromise;
+}
+let cameraLabLoadPromise = null;
+function ensureCameraLabLoaded() {
+  if (window.CVCameraLab) return Promise.resolve();
+  if (cameraLabLoadPromise) return cameraLabLoadPromise;
+  cameraLabLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/camera-lab.js";
+    s.onload = () => resolve();
+    s.onerror = () => { cameraLabLoadPromise = null; reject(new Error("Failed to load js/camera-lab.js")); };
+    document.head.appendChild(s);
+  });
+  return cameraLabLoadPromise;
+}
+let deciderViewMode = "tabletop";
+let tabletopLoadPromise = null;
+function ensureTabletopLoaded() {
+  if (window.CVTabletop) return Promise.resolve();
+  if (tabletopLoadPromise) return tabletopLoadPromise;
+  tabletopLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/tabletop.js";
+    s.onload = () => resolve();
+    s.onerror = () => { tabletopLoadPromise = null; reject(new Error("Failed to load js/tabletop.js")); };
+    document.head.appendChild(s);
+  });
+  return tabletopLoadPromise;
+}
+let atlasLoadPromise = null;
+function ensureAtlasLoaded() {
+  if (window.CVAtlas) return Promise.resolve();
+  if (atlasLoadPromise) return atlasLoadPromise;
+  atlasLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/pieces-atlas.js";
+    s.onload = () => resolve();
+    s.onerror = () => { atlasLoadPromise = null; reject(new Error("Failed to load js/pieces-atlas.js")); };
+    document.head.appendChild(s);
+  });
+  return atlasLoadPromise;
+}
+let treeLoadPromise = null;
+function ensureTreeLoaded() {
+  if (window.CVTree) return Promise.resolve();
+  if (treeLoadPromise) return treeLoadPromise;
+  treeLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/tree.js";
+    s.onload = () => resolve();
+    s.onerror = () => { treeLoadPromise = null; reject(new Error("Failed to load js/tree.js")); };
+    document.head.appendChild(s);
+  });
+  return treeLoadPromise;
+}
+function renderLab(root) {
+  document.title = "Moonshot Lab — Chess Variants";
+  root.innerHTML = `
+    <section class="club-card">
+      <span class="eyebrow">Work in Progress</span>
+      <h1>Moonshot Lab</h1>
+      <p>Visual experiments built for phone-first chess nights before graduating to the main navigation.</p>
+      <div class="lab-grid">
+        <a href="#/lab/tree" class="lab-card">
+          <div class="lab-card-top">
+            <span class="vcard-title">Evolution Tree</span>
+            <span class="tier-badge tier-badge--ready">Live in nav</span>
+          </div>
+          <p class="vcard-tagline">Zoomable, pannable family tree from 6th-century Chaturanga to today—with playable glow and ancestry search.</p>
+        </a>
+        <a href="#/variants" class="lab-card">
+          <div class="lab-card-top">
+            <span class="vcard-title">Setup at a Glance + Morphing Swipe</span>
+            <span class="tier-badge tier-badge--ready">Live</span>
+          </div>
+          <p class="vcard-tagline">Real-proportion mini boards on every card and FLIP piece-morphing swipe viewer.</p>
+        </a>
+        <a href="#/lab/camera" class="lab-card">
+          <div class="lab-card-top">
+            <span class="vcard-title">Camera Setup Overlay</span>
+            <span class="tier-badge tier-badge--substitute">Experimental Lab</span>
+          </div>
+          <p class="vcard-tagline">Point your phone camera at a real board, drag 4 corners to align, and place pieces into local-only glowing ghosts.</p>
+        </a>
+      </div>
+    </section>
+  `;
+}
+function renderTreeRoute(root) {
+  document.title = "Evolution Tree — Chess Variants";
+  const results = window.CV.decide(inventory);
+  window.CVTree.renderTreeView(root, variants, results);
+}
 let boardLoadPromise = null;
 function ensureBoardLoaded() {
 if (window.CVBoard) return Promise.resolve();
@@ -1981,6 +2637,14 @@ return;
 applyHashQueryParams();
 const route = getRoute();
 updateNavActive(route.view);
+const needsFull = route.view === "variant" || route.view === "pieces" || route.view === "print";
+if (needsFull && !fullVariantsLoaded) {
+root.innerHTML = `<section class="club-card"><p>Loading full rules…</p></section>`;
+ensureFullVariantsLoaded().then(() => renderCurrentRoute()).catch(() => {
+root.innerHTML = `<section class="club-card"><h1>Could not load full rules</h1><p>Please reload the page.</p></section>`;
+});
+return;
+}
 const needsBoard = route.view === "variant" || route.view === "pieces" || route.view === "print";
 if (needsBoard && !window.CVBoard) {
 root.innerHTML = `<section class="club-card"><p>Drawing the board…</p></section>`;
@@ -1989,12 +2653,39 @@ root.innerHTML = `<section class="club-card"><h1>Board renderer unavailable</h1>
 });
 return;
 }
+const needsTree = route.view === "tree" || (route.view === "lab-exp" && route.name === "tree");
+if (needsTree && !window.CVTree) {
+root.innerHTML = `<section class="club-card"><p>Charting the evolution tree…</p></section>`;
+ensureTreeLoaded().then(() => renderCurrentRoute()).catch(() => {
+root.innerHTML = `<section class="club-card"><h1>Evolution tree unavailable</h1><p>Please reload the page.</p></section>`;
+});
+return;
+}
 if (route.view === "home") renderHome(root);
 else if (route.view === "decide") renderDecider(root);
 else if (route.view === "variants") renderVariantsBrowse(root);
 else if (route.view === "shortlist") renderShortlist(root);
-else if (route.view === "pieces") renderPiecesGlossary(root);
-else if (route.view === "timeline") renderTimeline(root);
+else if (route.view === "pieces") {
+  if (!window.CVAtlas) {
+    root.innerHTML = `<section class="club-card"><p>Opening the Fairy Piece Atlas…</p></section>`;
+    ensureAtlasLoaded().then(() => renderCurrentRoute()).catch(() => renderPiecesGlossary(root));
+    return;
+  }
+  document.title = "Fairy Piece Atlas — Chess Variants";
+  window.CVAtlas.renderAtlas(root, variants);
+}
+else if (route.view === "tree") renderTreeRoute(root);
+else if (route.view === "lab") renderLab(root);
+else if (route.view === "lab-exp" && route.name === "tree") renderTreeRoute(root);
+else if (route.view === "lab-exp" && route.name === "camera") {
+  if (!window.CVCameraLab) {
+    root.innerHTML = `<section class="club-card"><p>Opening Camera Setup Lab…</p></section>`;
+    ensureCameraLabLoaded().then(() => renderCurrentRoute()).catch(() => renderLab(root));
+    return;
+  }
+  document.title = "Camera Setup Overlay (Lab) — Chess Variants";
+  window.CVCameraLab.renderCameraLab(root, variants);
+}
 else if (route.view === "print") renderPrintBoards(root);
 else if (route.view === "variant") renderVariantDetail(root, route.id);
 else renderNotFound(root, route.raw);
@@ -2038,10 +2729,14 @@ navigator.serviceWorker.register("sw.js").catch(() => {});
 updateShortlistBadge();
 window.addEventListener("hashchange", renderCurrentRoute);
 try {
-const resp = await fetch("data/variants.json", { cache: "no-cache" });
-if (!resp.ok) throw new Error(`HTTP ${resp.status} loading data/variants.json`);
+let resp = await fetch("data/index.json", { cache: "no-cache" });
+if (!resp.ok) {
+  resp = await fetch("data/variants.json", { cache: "no-cache" });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading variant data`);
+  fullVariantsLoaded = true;
+}
 const json = await resp.json();
-variants = Array.isArray(json.variants) ? json.variants : [];
+variants = expandCompactPlacement(Array.isArray(json.variants) ? json.variants : []);
 variantsById = new Map(variants.map((v) => [v.id, v]));
 window.CV.setVariants(variants);
 dataLoaded = true;

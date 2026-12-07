@@ -147,6 +147,15 @@ placement,
 fen: `${backStr.toLowerCase()}/pppppppp/8/8/8/8/PPPPPPPP/${backStr} w KQkq - 0 1`
 };
 }
+
+const STD_START_LIST = [
+  {sq:"a1",p:"R",c:"w"},{sq:"b1",p:"N",c:"w"},{sq:"c1",p:"B",c:"w"},{sq:"d1",p:"Q",c:"w"},{sq:"e1",p:"K",c:"w"},{sq:"f1",p:"B",c:"w"},{sq:"g1",p:"N",c:"w"},{sq:"h1",p:"R",c:"w"},
+  {sq:"a2",p:"P",c:"w"},{sq:"b2",p:"P",c:"w"},{sq:"c2",p:"P",c:"w"},{sq:"d2",p:"P",c:"w"},{sq:"e2",p:"P",c:"w"},{sq:"f2",p:"P",c:"w"},{sq:"g2",p:"P",c:"w"},{sq:"h2",p:"P",c:"w"},
+  {sq:"a7",p:"P",c:"b"},{sq:"b7",p:"P",c:"b"},{sq:"c7",p:"P",c:"b"},{sq:"d7",p:"P",c:"b"},{sq:"e7",p:"P",c:"b"},{sq:"f7",p:"P",c:"b"},{sq:"g7",p:"P",c:"b"},{sq:"h7",p:"P",c:"b"},
+  {sq:"a8",p:"R",c:"b"},{sq:"b8",p:"N",c:"b"},{sq:"c8",p:"B",c:"b"},{sq:"d8",p:"Q",c:"b"},{sq:"e8",p:"K",c:"b"},{sq:"f8",p:"B",c:"b"},{sq:"g8",p:"N",c:"b"},{sq:"h8",p:"R",c:"b"}
+];
+const STD_START_MAP = Object.fromEntries(STD_START_LIST.map((x) => [x.sq, x]));
+
 function renderBoardSVG(variant, options) {
 const opts = options || {};
 const eq = variant.equipment || {};
@@ -218,6 +227,72 @@ const r = flipped ? row + 1 : ranks - row;
 const y = pad + row * sqSize + sqSize / 2 + 4;
 coordsHtml += `<text x="${pad - 11}" y="${y}" text-anchor="middle" class="cv-coord">${r}</text>`;
 }
+const diffMode = Boolean(opts.diffMode);
+const dropRank = opts.dropRank != null ? Number(opts.dropRank) : null;
+const plBySq = {};
+for (const it of placement) plBySq[it.sq] = it;
+
+let diffOverlayHtml = "";
+if (diffMode) {
+  // Shade extra files/ranks outside 8x8 and draw standard 8x8 outline on non-8x8 boards
+  if (files !== 8 || ranks !== 8) {
+    for (let row = 0; row < ranks; row++) {
+      const r = flipped ? row + 1 : ranks - row;
+      for (let col = 0; col < files; col++) {
+        const f = flipped ? files - 1 - col : col;
+        if (f >= 8 || r > 8) {
+          diffOverlayHtml += `<rect x="${pad + col * sqSize}" y="${pad + row * sqSize}" width="${sqSize}" height="${sqSize}" fill="rgba(229,195,114,0.28)"/>`;
+        }
+      }
+    }
+    const oFiles = Math.min(files, 8), oRanks = Math.min(ranks, 8);
+    const ox = flipped ? pad + (files - oFiles) * sqSize : pad;
+    const oy = flipped ? pad : pad + (ranks - oRanks) * sqSize;
+    diffOverlayHtml += `<rect x="${ox + 1}" y="${oy + 1}" width="${oFiles * sqSize - 2}" height="${oRanks * sqSize - 2}" fill="none" stroke="#e5c372" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  }
+  // Missing standard pieces (dashed outline) & moved-piece ghosts + arrows
+  const unmatchedStd = [];
+  const unmatchedNew = [];
+  for (const s of STD_START_LIST) {
+    const pos = parseSquare(s.sq);
+    if (!pos || pos.file >= files || pos.rank > ranks) continue;
+    const cur = plBySq[s.sq];
+    if (!cur || cur.p !== s.p || cur.c !== s.c) {
+      unmatchedStd.push(s);
+    }
+  }
+  for (const it of placement) {
+    const std = STD_START_MAP[it.sq];
+    if (!std || std.p !== it.p || std.c !== it.c) {
+      unmatchedNew.push(it);
+    }
+  }
+  const usedNew = new Set();
+  for (const s of unmatchedStd) {
+    const sp = parseSquare(s.sq);
+    const sc = flipped ? files - 1 - sp.file : sp.file;
+    const sr = flipped ? sp.rank - 1 : ranks - sp.rank;
+    const sx = pad + sc * sqSize, sy = pad + sr * sqSize;
+    // Try to pair with a same-piece moved elsewhere
+    const matchIdx = unmatchedNew.findIndex((n, i) => !usedNew.has(i) && n.p === s.p && n.c === s.c);
+    if (matchIdx !== -1) {
+      usedNew.add(matchIdx);
+      const target = unmatchedNew[matchIdx];
+      const tp = parseSquare(target.sq);
+      if (tp && tp.file < files && tp.rank <= ranks) {
+        const tc = flipped ? files - 1 - tp.file : tp.file;
+        const tr = flipped ? tp.rank - 1 : ranks - tp.rank;
+        const tx = pad + tc * sqSize + sqSize / 2, ty = pad + tr * sqSize + sqSize / 2;
+        diffOverlayHtml += `<g opacity="0.32" transform="translate(${sx}, ${sy}) scale(${(sqSize / 45).toFixed(4)})">${piecePaths(s.p, s.c)}</g>`;
+        diffOverlayHtml += `<line x1="${sx + sqSize / 2}" y1="${sy + sqSize / 2}" x2="${tx}" y2="${ty}" stroke="#e5c372" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#cv-diff-arrow)"/>`;
+      }
+    } else {
+      // Missing standard piece -> dashed outline
+      diffOverlayHtml += `<circle cx="${sx + sqSize / 2}" cy="${sy + sqSize / 2}" r="${(sqSize * 0.36).toFixed(1)}" fill="none" stroke="#e69d95" stroke-width="2" stroke-dasharray="4 3"/>`;
+    }
+  }
+}
+
 let piecesHtml = "";
 for (const item of placement) {
 const pos = parseSquare(item.sq);
@@ -227,14 +302,24 @@ const row = flipped ? pos.rank - 1 : ranks - pos.rank;
 const x = pad + col * sqSize;
 const y = pad + row * sqSize;
 const colorKey = item.p === "D" ? "n" : item.c === "b" ? "b" : "w";
-piecesHtml += `<g class="cv-piece-tap" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
+const std = STD_START_MAP[item.sq];
+const isNewOrMoved = diffMode && (!std || std.p !== item.p || std.c !== item.c);
+const dropCls = dropRank != null && pos.rank === dropRank ? " cv-piece-drop" : "";
+const ringHtml = isNewOrMoved ? `<circle cx="${x + sqSize / 2}" cy="${y + sqSize / 2}" r="${(sqSize * 0.43).toFixed(1)}" fill="none" stroke="#e5c372" stroke-width="2.4"/>` : "";
+piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
 }
-const label = `${variant.name} starting position on a ${files} by ${ranks} board${flipped ? " (flipped for Black)" : ""}`;
+const label = `${variant.name} starting position on a ${files} by ${ranks} board${flipped ? " (flipped for Black)" : ""}${diffMode ? " with standard chess diff overlay" : ""}`;
 return `
 <svg class="cv-board-svg" viewBox="0 0 ${totalW} ${totalH}" role="img" aria-label="${label}">
+<defs>
+  <marker id="cv-diff-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 8 5 L 0 9 z" fill="#e5c372"/>
+  </marker>
+</defs>
 <rect x="0" y="0" width="${totalW}" height="${totalH}" rx="10" fill="#181410" stroke="#c9a24a" stroke-opacity="0.35" stroke-width="1.5"/>
 <rect x="${pad - 2}" y="${pad - 2}" width="${boardW + 4}" height="${boardH + 4}" fill="none" stroke="#c9a24a" stroke-opacity="0.5" stroke-width="1.2"/>
 ${squaresHtml}
+${diffOverlayHtml}
 ${coordsHtml}
 ${piecesHtml}
 </svg>`;

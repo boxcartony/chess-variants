@@ -1,5 +1,5 @@
 /* Relative-path offline service worker for GitHub Pages sub-path hosting */
-const CACHE_NAME = "cv-afterhours-m02-r12";
+const CACHE_NAME = "cv-afterhours-m04-r12";
 const ASSETS = [
   "./",
   "index.html",
@@ -8,7 +8,7 @@ const ASSETS = [
   "js/decider.js",
   "js/board.js",
   "js/app.js",
-  "data/variants.json"
+  "data/index.json"
 ];
 
 self.addEventListener("install", (event) => {

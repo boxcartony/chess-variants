@@ -4,3 +4,247 @@
 .alpha-bar{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 12px}.alpha-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;border-radius:8px;background:var(--bg-felt);border:1px solid var(--brass-line);color:var(--brass-hi);font-size:.84rem;font-weight:700;cursor:pointer}.alpha-btn:hover,.alpha-btn:focus-visible{background:var(--brass-glow);border-color:var(--brass)}
 
 [data-theme="light"] .alpha-btn,[data-theme="light"] .nudge-btn{background:#ede6d6;color:#241c12;border-color:#a88743}[data-theme="light"] .tally-strip{background:#ede6d6;color:#1b150e;border-color:#a88743}
+
+/* Tap-target floor (S5) */
+.chip,.jump-pill,.glossary-pill,.back-link,.nudge-btn,.related-link,.tap-link{min-height:44px;min-width:44px;}
+
+/* Moonshot Lab */
+.lab-grid{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+.lab-card{display:block;padding:16px;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--brass-line);color:var(--ink-ivory);transition:border-color var(--t-fast);}
+.lab-card:hover{border-color:var(--brass);}
+.lab-card--soon{opacity:0.72;border-style:dashed;}
+.lab-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+
+/* Moonshot #1: Evolution Tree */
+.tree-shell{display:flex;flex-direction:column;gap:10px;}
+.tree-topbar{display:flex;flex-direction:column;gap:8px;}
+.tree-head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.tree-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.tree-search{flex:1 1 180px;margin-bottom:0;min-height:44px;}
+.tree-zoom-group{display:inline-flex;gap:6px;flex-shrink:0;}
+.tree-ctrl-btn{min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--brass-line);background:var(--bg-felt);color:var(--ink-ivory);font-family:var(--font-body);font-size:0.9rem;font-weight:700;cursor:pointer;}
+.tree-ctrl-btn:active{background:var(--brass);color:var(--bg-ink);}
+.tree-search-hits{display:flex;flex-wrap:wrap;gap:6px;}
+.tree-hit-btn{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--brass);background:var(--bg-felt-hi);color:var(--ink-ivory);font-size:0.86rem;font-weight:600;cursor:pointer;}
+.tree-hit-btn span{color:var(--brass-hi);margin-left:4px;font-weight:400;}
+.tree-hit-empty{font-size:0.88rem;color:var(--ink-muted);}
+.tree-stage{position:relative;width:100%;height:62vh;min-height:420px;max-height:680px;border-radius:var(--radius-lg);border:1px solid var(--brass-line);background:radial-gradient(circle at 50% 25%,rgba(28,52,38,0.65),var(--bg-ink));overflow:hidden;touch-action:none;user-select:none;}
+.tree-svg{width:100%;height:100%;display:block;cursor:grab;}
+.tree-svg:active{cursor:grabbing;}
+.tree-hint-pill{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(11,13,10,0.82);border:1px solid var(--brass-line);font-size:0.76rem;color:var(--ink-soft);pointer-events:none;white-space:nowrap;}
+.tree-era-title{fill:var(--brass-hi);font-family:var(--font-display);font-size:18px;font-weight:700;opacity:0.85;}
+.tree-era-sub{fill:var(--ink-muted);font-family:var(--font-body);font-size:12px;}
+.tree-edge{fill:none;stroke:rgba(207,166,81,0.28);stroke-width:1.6;}
+.tree-node{cursor:pointer;}
+.tree-card-bg{fill:#141e17;stroke:rgba(207,166,81,0.34);stroke-width:1.2;}
+.tree-node.is-playable .tree-card-bg{fill:#192e22;stroke:#cfa651;stroke-width:1.8;}
+.tree-node-name{fill:#f3ede0;font-family:var(--font-display);font-size:11.5px;font-weight:600;}
+.tree-node-year{fill:#9b9383;font-family:var(--font-body);font-size:9.5px;}
+.tree-node.is-playable .tree-node-year{fill:#7ee0a6;}
+.tree-wp-name{fill:#e5c372;font-family:var(--font-display);font-size:12.5px;font-weight:700;}
+.tree-wp-year{fill:#cdc4b2;font-family:var(--font-body);font-size:10px;}
+.tree-svg.is-zoomed-out .tree-node-thumb{opacity:0.25;}
+.tree-svg.is-dim-unplayable .tree-node.is-unplayable{opacity:0.2;}
+.tree-svg.is-dim-unplayable .tree-edge{opacity:0.12;}
+.tree-svg.has-ancestry .tree-node{opacity:0.25;}
+.tree-svg.has-ancestry .tree-edge{opacity:0.12;}
+.tree-svg.has-ancestry .tree-node.is-ancestor{opacity:1;}
+.tree-svg.has-ancestry .tree-node.is-selected .tree-card-bg{stroke:#e5c372;stroke-width:2.6;}
+.tree-svg.has-ancestry .tree-edge.is-ancestor{opacity:1;stroke:#e5c372;stroke-width:2.8;}
+.tree-sheet{padding:16px;border-radius:var(--radius-lg);background:linear-gradient(165deg,var(--bg-felt-hi) 0%,var(--bg-surface) 100%);border:1px solid var(--brass);box-shadow:var(--shadow-card);animation:fadeSlideIn 180ms ease-out;}
+.tree-sheet-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px;}
+.tree-sheet-thumb{flex-shrink:0;}
+.tree-sheet-title-col{flex:1;min-width:0;}
+.tree-sheet-title-col h2{margin-top:4px;font-size:1.25rem;}
+.tree-sheet-yr{font-size:0.95rem;color:var(--ink-muted);font-weight:400;}
+.tree-sheet-close{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--brass-line);background:rgba(11,13,10,0.5);color:var(--ink-ivory);font-size:1.4rem;line-height:1;cursor:pointer;flex-shrink:0;}
+.tree-sheet-tag{font-size:0.95rem;color:var(--ink-ivory);margin-bottom:6px;}
+.tree-sheet-note{font-size:0.88rem;color:var(--ink-soft);margin-bottom:10px;}
+.tree-sheet-actions{margin-top:10px;}
+
+/* Round 2: 5-tab nav + Tree era jumps + Mini-board card layout */
+.bottom-nav-inner--5{grid-template-columns:repeat(5,1fr);}
+.bottom-nav-inner--5 .nav-item{font-size:0.72rem;}
+.tree-era-jumps{display:flex;flex-wrap:wrap;gap:6px;}
+.tree-era-btn{min-height:44px;min-width:44px;padding:4px 11px;border-radius:999px;border:1px solid var(--brass-line);background:var(--bg-surface);color:var(--ink-soft);font-size:0.8rem;font-weight:600;cursor:pointer;}
+.tree-era-btn:hover,.tree-era-btn:focus-visible{border-color:var(--brass);color:var(--brass-hi);background:var(--brass-glow);}
+.vcard-visual-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px;}
+.vcard-thumb{width:68px;height:68px;flex-shrink:0;border-radius:10px;background:rgba(11,13,10,0.48);border:1px solid rgba(207,166,81,0.22);padding:2px;}
+[data-theme="light"] .vcard-thumb{background:rgba(24,28,23,0.06);}
+.vcard-visual-body{flex:1;min-width:0;}
+.vcard-visual-body .vcard-tagline{margin-bottom:0;}
+
+/* Moonshot #2: Morphing Swipe Viewer */
+.swipe-overlay{position:fixed;inset:0;z-index:120;background:rgba(8,10,8,0.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));}
+.swipe-shell{width:100%;max-width:440px;height:100%;max-height:760px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;}
+.swipe-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.swipe-counter{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--brass-hi);}
+.swipe-stage{flex:1 1 auto;display:grid;place-items:center;min-height:280px;touch-action:pan-y;}
+.swipe-board-box{position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--brass);box-shadow:0 16px 40px rgba(0,0,0,0.65);background:#1b2c21;transition:width 420ms cubic-bezier(0.22,1,0.36,1),height 420ms cubic-bezier(0.22,1,0.36,1);}
+.sw-grid{position:absolute;inset:0;display:grid;}
+.sw-sq.is-light{background:rgba(243,237,224,0.16);}
+.sw-sq.is-dark{background:rgba(16,30,22,0.55);}
+.sw-sq.is-diff{box-shadow:inset 0 0 0 2px rgba(229,195,114,0.75);background:rgba(229,195,114,0.22);}
+.sw-pieces{position:absolute;inset:0;pointer-events:none;}
+.sw-piece{position:absolute;top:0;left:0;display:grid;place-items:center;will-change:transform,opacity;}
+.sw-piece.is-diff{filter:drop-shadow(0 0 5px rgba(229,195,114,0.85));}
+.sw-piece-svg{width:86%;height:86%;}
+.sw-special-board{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle,var(--bg-felt-hi),var(--bg-surface));}
+.swipe-info{text-align:left;}
+.sw-meta-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;}
+.sw-title{font-size:1.5rem;margin-bottom:4px;}
+.sw-tagline{font-size:0.95rem;color:var(--ink-soft);margin:0;}
+.swipe-controls{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;}
+.sw-nav-btn{padding:10px 14px;min-width:82px;}
+.sw-open-btn{padding:10px 12px;}
+
+/* Round 4 Hardening: Daylight theme contrast & focus polish for Tree & Swipe */
+[data-theme="light"] .tree-stage{background:radial-gradient(circle at 50% 25%,#e1ebe4,#f4efe4);}
+[data-theme="light"] .tree-card-bg{fill:#fbf8f1;stroke:rgba(140,101,27,0.45);}
+[data-theme="light"] .tree-node.is-playable .tree-card-bg{fill:#e4f1e8;stroke:#1f6e3e;}
+[data-theme="light"] .tree-node-name{fill:#181c17;}
+[data-theme="light"] .tree-node-year{fill:#5c6359;}
+[data-theme="light"] .tree-node.is-playable .tree-node-year{fill:#165e35;}
+[data-theme="light"] .tree-wp-name{fill:#6e4e10;}
+[data-theme="light"] .tree-wp-year{fill:#4a4e47;}
+[data-theme="light"] .tree-edge{stroke:rgba(140,101,27,0.36);}
+[data-theme="light"] .tree-hint-pill{background:rgba(244,239,228,0.92);color:#2d342c;}
+[data-theme="light"] .swipe-overlay{background:rgba(244,239,228,0.97);}
+[data-theme="light"] .swipe-board-box{background:#d8e7dc;box-shadow:0 12px 30px rgba(24,28,23,0.16);}
+[data-theme="light"] .sw-sq.is-light{background:rgba(255,255,255,0.55);}
+[data-theme="light"] .sw-sq.is-dark{background:rgba(31,84,54,0.22);}
+[data-theme="light"] .tree-sheet-close{background:rgba(24,28,23,0.08);color:#181c17;}
+
+/* Moonshot #3: Fairy Piece Atlas */
+.atlas-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;}
+@media (min-width:520px){.atlas-grid{grid-template-columns:repeat(3,1fr);}}
+.atlas-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 10px;border-radius:var(--radius-md);background:linear-gradient(165deg,var(--bg-felt) 0%,var(--bg-surface) 100%);border:1px solid var(--brass-line);color:var(--ink-ivory);cursor:pointer;min-height:44px;transition:border-color var(--t-fast),transform var(--t-fast);}
+.atlas-card:hover{border-color:var(--brass);}
+.atlas-card:active{transform:scale(0.98);}
+.atlas-card[hidden]{display:none;}
+.atlas-card-media{width:96px;height:96px;border-radius:12px;overflow:hidden;background:#13261c;display:grid;place-items:center;margin-bottom:8px;border:1px solid rgba(207,166,81,0.28);}
+.atlas-img{width:100%;height:100%;object-fit:cover;}
+.atlas-card-body{display:flex;flex-direction:column;gap:3px;width:100%;}
+.atlas-card-name{font-family:var(--font-display);font-size:1rem;color:var(--ink-ivory);line-height:1.2;}
+.atlas-betza{font-size:0.78rem;color:var(--brass-hi);font-weight:700;letter-spacing:0.04em;}
+.atlas-var-count{font-size:0.78rem;color:var(--ink-muted);}
+.atlas-detail{padding:16px;margin:12px 0 16px;border-radius:var(--radius-lg);background:linear-gradient(165deg,var(--bg-felt-hi) 0%,var(--bg-surface) 100%);border:1px solid var(--brass);box-shadow:var(--shadow-card);animation:fadeSlideIn 180ms ease-out;}
+.atlas-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.atlas-aliases{font-size:0.86rem;color:var(--ink-muted);margin:4px 0 0;}
+.atlas-detail-visuals{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin-bottom:12px;}
+@media (max-width:420px){.atlas-detail-visuals{grid-template-columns:1fr;}}
+.atlas-portrait-box{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.atlas-detail-img{width:176px;height:176px;border-radius:14px;background:#13261c;border:1px solid var(--brass-line);object-fit:cover;}
+.atlas-svg-fallback--lg{width:140px;height:140px;border-radius:14px;background:#13261c;border:1px solid var(--brass-line);display:grid;place-items:center;}
+.atlas-3d-btn{min-height:44px;padding:6px 14px;font-size:0.88rem;}
+.atlas-move-box{display:grid;place-items:center;}
+.atlas-move-svg{border-radius:10px;border:1px solid var(--brass-line);max-width:190px;height:auto;}
+.atlas-ray{stroke:#e5c372;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160;animation:atlasDraw 650ms ease forwards;}
+.atlas-leap{fill:none;stroke:#7ee0a6;stroke-width:2;stroke-dasharray:120;stroke-dashoffset:120;animation:atlasDraw 600ms ease forwards;}
+@keyframes atlasDraw{to{stroke-dashoffset:0;}}
+.atlas-moves-text{font-size:0.95rem;color:var(--ink-ivory);margin:8px 0 10px;}
+.atlas-standin-box{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-md);background:rgba(11,13,10,0.45);border:1px solid var(--brass-line);margin-bottom:10px;}
+[data-theme="light"] .atlas-standin-box{background:rgba(24,28,23,0.05);}
+.atlas-3d-wrap{margin:10px 0;padding:10px;border-radius:var(--radius-md);background:#13261c;border:1px solid var(--brass-line);}
+.atlas-3d-canvas{width:100%;height:230px;display:grid;place-items:center;}
+.atlas-3d-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.atlas-3d-hint{font-size:0.8rem;color:var(--ink-muted);}
+.atlas-3d-status{font-size:0.88rem;color:var(--ink-soft);margin:8px 0;}
+
+/* Moonshot #4: Animated Setup, Step Mode & Diff vs Chess */
+.board-tool-group{display:flex;flex-wrap:wrap;gap:6px;}
+.diff-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 12px;margin:6px 0 8px;border-radius:var(--radius-sm);background:rgba(11,13,10,0.45);border:1px solid var(--brass-line);font-size:0.8rem;color:var(--ink-soft);}
+[data-theme="light"] .diff-legend{background:rgba(24,28,23,0.05);}
+.diff-legend span{display:inline-flex;align-items:center;gap:6px;}
+.dl-swatch{display:inline-block;width:12px;height:12px;border-radius:50%;}
+.dl-ring{border:2.2px solid #e5c372;}
+.dl-dash{border:2px dashed #e69d95;}
+.dl-arrow{width:14px;height:3px;border-radius:2px;background:#e5c372;}
+.dl-extra{border-radius:3px;background:rgba(229,195,114,0.35);border:1px solid #e5c372;}
+.step-mode-bar{margin:8px 0 10px;padding:12px 14px;border-radius:var(--radius-md);background:linear-gradient(155deg,rgba(207,166,81,0.16),var(--bg-felt));border:1px solid var(--brass);}
+.step-mode-readout strong{display:block;font-family:var(--font-display);font-size:1.05rem;color:var(--brass-hi);margin-bottom:3px;}
+.step-mode-readout span{display:block;font-size:0.9rem;color:var(--ink-ivory);word-spacing:2px;}
+.step-mode-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px;}
+.cv-piece-drop{animation:cvDropIn 260ms cubic-bezier(0.22,1,0.36,1);}
+@keyframes cvDropIn{from{opacity:0;}to{opacity:1;}}
+.fairy-thumb-img{width:42px;height:42px;border-radius:9px;object-fit:cover;background:#13261c;}
+
+/* Moonshot #5 (Rule-in-Motion Demo) & #6 (Variant Fingerprints) */
+.vcard-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.vcard-meta-row .vcard-meta{margin-bottom:0;}
+.demo-pill{padding:1px 7px;border-radius:999px;background:var(--brass-glow);border:1px solid var(--brass-line);color:var(--brass-hi);font-weight:600;}
+.fp-svg{flex-shrink:0;}
+.fp-lbl{fill:var(--ink-soft);font-family:var(--font-body);font-size:8.5px;font-weight:600;}
+.fp-detail-card{padding:14px 16px;}
+.fp-detail-row{display:flex;align-items:center;gap:14px;}
+.fp-detail-text{flex:1;min-width:0;}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.demo-caption{font-size:0.9rem;color:var(--ink-soft);margin-bottom:8px;}
+.demo-step-note{padding:10px 12px;border-radius:var(--radius-sm);background:rgba(11,13,10,0.48);border-left:3px solid var(--brass);font-size:0.92rem;color:var(--ink-ivory);margin:8px 0 10px;}
+[data-theme="light"] .demo-step-note{background:rgba(24,28,23,0.05);}
+.demo-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.demo-dots{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;flex:1;}
+.demo-dot{min-width:44px;min-height:44px;padding:0;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;}
+.demo-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:rgba(207,166,81,0.3);border:1px solid var(--brass-line);transition:transform var(--t-fast),background var(--t-fast);}
+.demo-dot.is-active::after{background:var(--brass-hi);transform:scale(1.35);}
+
+/* Moonshot #7: Illustrated Tabletop Decider */
+.dec-mode-bar{display:flex;gap:8px;margin-bottom:12px;}
+.tt-wrap{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.tt-felt{position:relative;min-height:210px;padding:38px 18px 26px;border-radius:24px;background:radial-gradient(ellipse at center,#1d3828 0%,#12251b 85%);border:8px solid #3c291b;box-shadow:inset 0 0 28px rgba(0,0,0,0.55),0 10px 26px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;}
+.tt-chair{position:absolute;background:#4a3322;border:1.5px solid var(--brass-line);border-radius:8px;opacity:0.22;transition:opacity var(--t-fast),transform var(--t-fast);}
+.tt-chair.is-on{opacity:1;border-color:var(--brass);}
+.tt-chair--top{top:-14px;left:50%;transform:translateX(-50%);width:54px;height:12px;}
+.tt-chair--bottom{bottom:-14px;left:50%;transform:translateX(-50%);width:54px;height:12px;}
+.tt-chair--left{left:-14px;top:50%;transform:translateY(-50%);width:12px;height:54px;}
+.tt-chair--right{right:-14px;top:50%;transform:translateY(-50%);width:12px;height:54px;}
+.tt-live-pill{position:absolute;top:10px;left:12px;padding:4px 10px;border-radius:999px;background:rgba(11,13,10,0.75);border:1px solid var(--brass-line);font-size:0.78rem;color:var(--ink-soft);}
+.tt-live-pill strong{color:var(--brass-hi);font-family:var(--font-display);font-size:0.95rem;}
+.tt-clear-btn{position:absolute;top:6px;right:8px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid rgba(243,237,224,0.2);background:rgba(11,13,10,0.55);color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;}
+.tt-surface{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;width:100%;}
+.tt-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:0.76rem;font-weight:600;color:var(--brass-hi);}
+.tt-bounce{animation:ttBounceIn 320ms cubic-bezier(0.22,1.28,0.36,1);}
+@keyframes ttBounceIn{from{opacity:0;transform:scale(0.65) translateY(-10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.tt-empty-hint{font-size:0.9rem;color:var(--ink-muted);text-align:center;margin:0;}
+.tt-tray{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media (min-width:480px){.tt-tray{grid-template-columns:repeat(4,1fr);}}
+.tt-tray-btn{min-height:52px;padding:8px 10px;border-radius:var(--radius-md);border:1px solid var(--brass-line);background:var(--bg-surface);color:var(--ink-ivory);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:border-color var(--t-fast),background var(--t-fast);}
+.tt-tray-btn.is-on{background:var(--brass-glow);border-color:var(--brass);}
+.tt-tray-btn strong{font-size:0.88rem;color:var(--ink-ivory);}
+.tt-tray-btn span{font-size:0.76rem;color:var(--brass-hi);}
+
+/* Moonshot #8: Game-Shelf Box Art & Shelf View */
+.browse-view-btns{display:inline-flex;gap:6px;flex-shrink:0;}
+.shelf-box-art{display:none;}
+.variant-list.is-shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 12px;padding:14px 10px 20px;border-radius:var(--radius-lg);background:linear-gradient(180deg,rgba(43,30,21,0.55),rgba(18,14,10,0.8));border:1px solid var(--brass-line);}
+@media (min-width:520px){.variant-list.is-shelf{grid-template-columns:repeat(3,1fr);}}
+.variant-list.is-shelf .vcard-wrap .variant-card{padding:0;overflow:hidden;border-radius:10px 12px 12px 10px;border:1px solid rgba(207,166,81,0.45);box-shadow:-4px 6px 14px rgba(0,0,0,0.55);}
+.variant-list.is-shelf .vcard-visual-row,.variant-list.is-shelf .vcard-meta-row,.variant-list.is-shelf .vcard-why,.variant-list.is-shelf .vcard-needs{display:none;}
+.variant-list.is-shelf .star-btn{top:6px;right:6px;background:rgba(11,13,10,0.72);}
+.variant-list.is-shelf .shelf-box-art{display:block;position:relative;aspect-ratio:3/4;width:100%;background:linear-gradient(155deg,#182c21,#0e1410);overflow:hidden;}
+.shelf-spine{position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#1a120b,#4a3322 65%,rgba(207,166,81,0.5));z-index:2;}
+.shelf-cover-img{width:100%;height:100%;object-fit:cover;display:block;}
+.shelf-svg-cover{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 10px 44px 18px;background:radial-gradient(circle at 50% 35%,rgba(207,166,81,0.14),transparent 70%);}
+.shelf-label{position:absolute;left:10px;right:0;bottom:0;padding:8px 10px;background:linear-gradient(180deg,transparent,rgba(11,13,10,0.94) 32%);z-index:3;}
+.shelf-fam{display:block;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--brass-hi);}
+.shelf-label strong{display:block;font-family:var(--font-display);font-size:0.96rem;color:#f3ede0;line-height:1.18;}
+.detail-title-row{display:flex;align-items:center;gap:12px;margin:4px 0 6px;}
+.detail-cover-thumb{width:64px;height:86px;border-radius:8px;object-fit:cover;border:1px solid var(--brass);box-shadow:0 6px 16px rgba(0,0,0,0.45);flex-shrink:0;}
+
+/* Moonshot #9 (3D Board View) & #10 (Camera Lab) */
+.b3d-loading{padding:48px 16px;text-align:center;color:var(--ink-soft);}
+.b3d-canvas{width:100%;height:320px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1a2e23,#0b0d0a);}
+.b3d-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.cam-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.cam-stage{position:relative;width:100%;aspect-ratio:1;max-width:380px;margin:0 auto;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--brass);background:radial-gradient(circle,#2a1e15,#110d09);touch-action:none;}
+.cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.cam-sim-bg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:0.86rem;color:var(--ink-muted);}
+.cam-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+.cam-handle{cursor:grab;}
+.cam-slider-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:0.88rem;color:var(--ink-soft);}
+.cam-slider-row input{flex:1;min-height:44px;}
+
+/* Round 12 Hardening: Daylight theme polish for Shelf View & 3D Board */
+[data-theme="light"] .variant-list.is-shelf{background:linear-gradient(180deg,rgba(140,101,27,0.16),rgba(140,101,27,0.08));}
+[data-theme="light"] .b3d-canvas{background:radial-gradient(circle at 50% 30%,#dce7df,#e8e1d2);}
+[data-theme="light"] .cam-stage{background:radial-gradient(circle,#e6dfd2,#d6cebe);}

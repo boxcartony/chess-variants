@@ -1,16 +1,21 @@
-Round M02-r12: Final Hardening Pass — Full 132-Variant & All-Route Audit, JS Compaction & 10 Re-Verifications
+Round M04-r12: Hardening Round 3 (Final Full-Catalog Audit, Daylight Polish & 10 Re-Verifications)
 
-### Fixed & Hardened (No New Features)
-- **Full 132-Variant Simulated-DOM Audit**: Verified every single core route (`#/`, `#/decide`, `#/variants` with all 132 `data-cv="variant-card"` elements, `#/shortlist` populated Compare + Packing List, `#/pieces`, `#/timeline`, `#/print`, `#/bogus-404`) and all 132 `#/v/<id>` pages render with exact `<h1>` titles and zero runtime errors.
-- **Asset Hygiene & Cache Sync**: Re-compacted `site/js/app.js` cleanly (`node --check` verified) and bumped `site/sw.js` cache to `cv-afterhours-m02-r12`.
+Built:
+- Final hardening round (no new features): audited all 132 variants, 132 lineages (0 cycles, 0 missing parents), 132 trait profiles, 30 rule-in-motion demos (0 simulation errors), 18 WebP art assets (6 fairy figurines <= 9 KB, 12 bespoke box covers <= 59 KB), and 264 board SVG renders (normal + diffMode: 0 exceptions, 0 `NaN`/`undefined`).
+- Moonshot tally: **9 of 10 Moonshots LIVE** (#1 Evolution Tree, #2 Setup-at-a-Glance + Morphing Swipe, #3 Fairy Piece Atlas + Figurine Art + 3D Models, #4 Animated Setup + Step Mode + Diff vs Chess, #5 Rule-in-Motion Demos, #6 Variant Fingerprints, #7 Illustrated Tabletop Decider, #8 Game-Shelf Box Art + Shelf View, #9 3D Board View) and **#10 Camera Setup Overlay** ready in `#/lab/camera`.
 
-### Polished
-- Confirmed every interactive button, link, and A–Z index cell across all screens meets 44×44px tap targets, zero Unicode chess glyphs exist anywhere in `site/`, and every open backlog item now scores below 12 (`6.0` max).
+Polished:
+- Daylight theme (`[data-theme="light"]`): refined walnut Game Shelf background, 3D Board backdrop, and Camera Lab stage contrast.
+- Bumped offline service worker cache to `cv-afterhours-m04-r12`.
 
-### Content Re-Verified (10 variants)
-- Re-verified 10 existing variants against primary sources and updated `verified.round` to `M02-r12`: `tamerlane-chess`, `chess-with-different-armies`, `three-player-chess`, `fog-of-war-paper`, `transcendental-chess`, `checkless-chess`, `kamikaze-chess`, `baroque-chess`, `circular-chess`, and `hexapawn`. All 132 variants are `verified` with 2+ sources.
+Content:
+- Re-verified 10 additional variants against 2+ primary sources: `blindfold-chess`, `upside-down-chess`, `pawns-game`, `microchess`, `legan-chess`, `chess-with-odds`, `displacement-chess`, `mccooey-hexagonal-chess`, `three-player-chess`, `transcendental-chess` (`verified.round = "M04-r12"`).
 
-### Self-Checks Run
-- Ran `verify_all.py`: H1–H8 & H12 PASS across all 132 verified variants (796.2 KB total site size, 0 H4 errors, zero Unicode chess glyphs, zero leading-slash paths, `node --check` clean on all JS files, all 3 `window.CV.decide` contract facts PASS, and normal + flipped SVGs PASS for all 132 variants).
-- Ran full simulated-DOM route audit in Node.js across all 8 core routes and all 132 `#/v/<id>` pages (100% PASS).
-- **Could not check**: Headless Chromium hangs in this non-root container; live browser rendering was not run in-sandbox.
+Checked in Step 7:
+- Official `tools/check.py` static gates (`check_layout`, `check_data`, `check_files`): H1–H8 passed with 0 errors.
+- `node --check` on all 9 JS files (`app.js`, `decider.js`, `board.js`, `tree.js`, `swipe.js`, `pieces-atlas.js`, `tabletop.js`, `board3d.js`, `camera-lab.js`, `sw.js`): 0 syntax errors.
+- `window.CV.decide` contract tests (Facts 1, 2, 3) + full/index parity in Node.js: passed across all 132 variants.
+- Home initial transfer weight verified at ~381 KB (well under 600 KB budget).
+
+Could not check:
+- Headless Chromium rendering and live phone camera `getUserMedia` feed remain unavailable in this sandbox VM.

@@ -18,9 +18,11 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serve  # noqa: E402
 
-ALLOWED_LOOP = {"BACKLOG.md", "CHANGELOG.md", "REPORT.md"}
+ALLOWED_LOOP = {"BACKLOG.md", "CHANGELOG.md", "REPORT.md", "MOONSHOTS.md"}
 ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"}
-SITE_MAX = 8 * 1024 * 1024
+SITE_MAX = 40 * 1024 * 1024
+IMAGE_MAX = 300 * 1024
+IMAGE_EXT = (".webp", ".png", ".jpg", ".jpeg", ".gif", ".avif")
 FILE_MAX = 1024 * 1024
 HOME_MAX = 600 * 1024
 MIN_VARIANTS = 10
@@ -91,7 +93,7 @@ def check_layout(root, card):
             card.warn.append(f"{e} was in the zip (ignored)")
             continue
         bad.append(e)
-    card.h("H1", "zip holds only site/** and loop/{BACKLOG,CHANGELOG,REPORT}.md", not bad, short(bad) if bad else "ok")
+    card.h("H1", "zip holds only site/** and loop/{MOONSHOTS,BACKLOG,CHANGELOG,REPORT}.md", not bad, short(bad) if bad else "ok")
     site = os.path.join(root, "site")
     has_index = os.path.isfile(os.path.join(site, "index.html"))
     placeholder = os.path.exists(os.path.join(site, "PLACEHOLDER.txt"))
@@ -250,6 +252,55 @@ def validate_variant(v, i):
     if ver is not None and "round" not in ver:
         e.append(f"{tag}.verified.round missing (null is fine)")
     need("status", str, lambda s: s in ("draft", "verified"), "must be draft or verified")
+
+    # ---- optional moonshot fields (validated only when present)
+    if "lineage" in v:
+        ln = v["lineage"]
+        if not (isinstance(ln, dict) and isinstance(ln.get("parents"), list)):
+            e.append(f"{tag}.lineage needs a parents list")
+        else:
+            for j, par in enumerate(ln["parents"]):
+                if not (isinstance(par, str) or (isinstance(par, dict) and isinstance(par.get("name"), str))):
+                    e.append(f"{tag}.lineage.parents[{j}] must be a variant id or {{name, year}}")
+    if "traits" in v:
+        tr = v["traits"]
+        if not (isinstance(tr, dict) and tr and all(is_int(x) and 1 <= x <= 5 for x in tr.values())):
+            e.append(f"{tag}.traits must map names to integers 1-5")
+    if "demo" in v:
+        e += validate_demo(v, tag, board0, fairy_codes)
+    return e
+
+
+def validate_demo(v, tag, board0, fairy_codes):
+    e = []
+    dm = v["demo"]
+    if not (isinstance(dm, dict) and isinstance(dm.get("caption"), str) and isinstance(dm.get("steps"), list) and dm["steps"]):
+        return [f"{tag}.demo needs a caption and at least 1 step"]
+    if not (board0 and board0.get("shape") in ("square", "points")):
+        return e  # hex/cross/circular demos use their own coordinates
+    files, ranks = board0.get("files", 0), board0.get("ranks", 0)
+
+    def on_board(sq):
+        m = SQ.match(str(sq))
+        return bool(m) and ord(m.group(1)) - 96 <= files and 1 <= int(m.group(2)) <= ranks
+
+    for j, st in enumerate(dm["steps"]):
+        if not isinstance(st, dict):
+            e.append(f"{tag}.demo.steps[{j}] not an object")
+            continue
+        if st.get("from") is not None and not on_board(st["from"]):
+            e.append(f"{tag}.demo.steps[{j}].from {st.get('from')!r} is off the board")
+        if "to" in st and st["to"] is not None and not on_board(st["to"]):
+            e.append(f"{tag}.demo.steps[{j}].to {st.get('to')!r} is off the board")
+        if st.get("from") is None and st.get("to") is not None and not (st.get("p") in SET or st.get("p") in fairy_codes):
+            e.append(f"{tag}.demo.steps[{j}] drops on {st.get('to')} but p is not a piece code")
+        for k, fx in enumerate(st.get("effects", []) or []):
+            if not (isinstance(fx, dict) and isinstance(fx.get("type"), str)):
+                e.append(f"{tag}.demo.steps[{j}].effects[{k}] needs a type")
+            elif "sq" in fx and not on_board(fx["sq"]):
+                e.append(f"{tag}.demo.steps[{j}].effects[{k}].sq {fx.get('sq')!r} is off the board")
+            elif fx.get("type") == "add" and not (fx.get("p") in SET or fx.get("p") in fairy_codes):
+                e.append(f"{tag}.demo.steps[{j}].effects[{k}] adds an unknown piece {fx.get('p')!r}")
     return e
 
 
@@ -272,6 +323,26 @@ def check_data(site, card):
     for i, v in enumerate(vs):
         errs += validate_variant(v, i)
     ids = [v.get("id") for v in vs if isinstance(v, dict)]
+    idset = set(ids)
+    for v in vs:
+        if not isinstance(v, dict):
+            continue
+        ln = v.get("lineage")
+        if isinstance(ln, dict) and isinstance(ln.get("parents"), list):
+            for par in ln["parents"]:
+                if isinstance(par, str) and par not in idset:
+                    errs.append(f"{v.get('id')}.lineage parent {par!r} is not a variant id (use {{name, year}} for waypoints)")
+                if par == v.get("id"):
+                    errs.append(f"{v.get('id')}.lineage lists itself as a parent")
+        arts = []
+        if isinstance(v.get("art"), dict):
+            arts += [x for x in v["art"].values() if isinstance(x, str)]
+        for f in ((v.get("equipment") or {}).get("fairy") or []):
+            if isinstance(f, dict) and isinstance(f.get("art"), str):
+                arts.append(f["art"])
+        for a in arts:
+            if a.startswith("/") or not os.path.isfile(os.path.join(site, *a.split("/"))):
+                errs.append(f"{v.get('id')}: art file {a!r} missing (paths are relative to site/)")
     dup = sorted({x for x in ids if ids.count(x) > 1})
     if dup:
         errs.append(f"duplicate ids: {dup}")
@@ -293,6 +364,14 @@ def check_data(site, card):
     card.s("S2", "variants with 2+ sources", two / n, f"{two}/{len(good)}")
     card.s("S3", "variants marked verified", ver / n, f"{ver}/{len(good)}")
     card.s("S4", "square/points variants with a placement diagram", diag / max(1, len(sq)), f"{diag}/{len(sq)}")
+    lin = sum(1 for v in good if isinstance(v.get("lineage"), dict))
+    trt = sum(1 for v in good if isinstance(v.get("traits"), dict))
+    dem = sum(1 for v in good if isinstance(v.get("demo"), dict))
+    cov = sum(1 for v in good if isinstance(v.get("art"), dict) and v["art"].get("cover"))
+    card.s("S12", "variants with researched lineage (evolution tree)", lin / n, f"{lin}/{len(good)}")
+    card.s("S13", "variants with traits (fingerprints)", trt / n, f"{trt}/{len(good)}")
+    card.s("S14", "rule-in-motion demos toward 30", dem / 30, f"{dem}")
+    card.s("S15", "variants with cover art", cov / n, f"{cov}/{len(good)}")
     valid = [v for v in good if not validate_variant(v, 0)]
     return good, valid
 
@@ -321,7 +400,7 @@ def check_files(site, card):
             total += size
             rel = os.path.relpath(p, site).replace("\\", "/")
             files.append(rel)
-            if size > FILE_MAX:
+            if size > FILE_MAX or (rel.lower().endswith(IMAGE_EXT) and size > IMAGE_MAX):
                 big.append(f"{rel} ({size // 1024} KB)")
 
     def resolve(ref, base_rel):
@@ -386,7 +465,7 @@ def check_files(site, card):
     card.h("H6", "outside resources only from jsdelivr, cdnjs or Google Fonts", not bad_hosts, short(bad_hosts) if bad_hosts else "ok")
     probs = [f"starts with / (breaks on GitHub Pages, use a relative path): {x}" for x in absolute] + [f"missing: {x}" for x in missing]
     card.h("H7", "every local file the pages reference exists, by a relative path", not probs, short(probs) if probs else "ok")
-    card.h("H8", "size: site under 8 MB, no file over 1 MB", total <= SITE_MAX and not big,
+    card.h("H8", "size: site under 40 MB, no file over 1 MB, no image over 300 KB", total <= SITE_MAX and not big,
            f"site {total / 1048576:.2f} MB" + (f"; too big: {short(big)}" if big else ""))
     has_manifest = any(f.endswith((".webmanifest", "manifest.json")) for f in files)
     has_sw = any(re.search(r"(^|/)(sw|service-worker|serviceworker)\.js$", f) for f in files)
@@ -530,7 +609,7 @@ def check_browser(site, all_vars, variants, out, card):
         if len(all_vars) > 1:
             pick.append(all_vars[-1]["id"])
     names = {v["id"]: str(v.get("name")) for v in all_vars}
-    routes = [("home", "#/"), ("decide", "#/decide"), ("variants", "#/variants")] + [(f"v-{i}", f"#/v/{i}") for i in pick] + [("notfound", "#/no-such-page-xyz")]
+    routes = [("home", "#/"), ("decide", "#/decide"), ("variants", "#/variants")] + [(f"v-{i}", f"#/v/{i}") for i in pick] + [("tree", "#/tree"), ("pieces", "#/pieces"), ("lab", "#/lab"), ("notfound", "#/no-such-page-xyz")]
     errors, overflow, hooks, taps = [], [], [], {"total": 0, "big": 0, "named": 0, "named_total": 0}
     dcl, weight = None, None
     try:
@@ -576,17 +655,17 @@ def check_browser(site, all_vars, variants, out, card):
                                 overflow.append(f"{path} @390")
                         except Exception:
                             pass
-                        shot = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}.png")
+                        shot = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}.jpg")
                         try:
-                            page.screenshot(path=shot)
+                            page.screenshot(path=shot, type="jpeg", quality=72)
                             card.shots.append(os.path.basename(shot))
                             if label in ("variants",) or label.startswith("v-"):
                                 h = page.evaluate("() => document.documentElement.scrollHeight")
                                 if h > 1200:
                                     page.evaluate("() => window.scrollTo(0, Math.min(document.documentElement.scrollHeight, 900))")
                                     page.wait_for_timeout(300)
-                                    shot2 = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}_scrolled.png")
-                                    page.screenshot(path=shot2)
+                                    shot2 = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}_scrolled.jpg")
+                                    page.screenshot(path=shot2, type="jpeg", quality=72)
                                     card.shots.append(os.path.basename(shot2))
                                     page.evaluate("() => window.scrollTo(0, 0)")
                         except Exception:
@@ -623,6 +702,9 @@ def check_browser(site, all_vars, variants, out, card):
                                 h1 = ""
                             if names.get(vid, "\0").lower() not in h1.lower():
                                 hooks.append(f"{path}: <h1> is {h1[:60]!r}, should contain {names.get(vid)!r}")
+                        if label == "tree":
+                            has_tree = page.locator('[data-cv="tree"]').count() > 0
+                            card.s("S16", 'evolution tree view at #/tree (data-cv="tree")', 1.0 if has_tree else 0.0, "found" if has_tree else "missing")
                         if label == "notfound":
                             txt = page.evaluate("() => (document.body && document.body.innerText || '').trim().length")
                             card.s("S10", "unknown paths show a not-found view", 1.0 if txt > 20 else 0.0, f"{txt} characters of text")
