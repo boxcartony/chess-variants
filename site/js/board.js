@@ -199,6 +199,9 @@
     if (b0.shape === "hex") {
       return renderHexBoard();
     }
+    if (b0.shape === "circular") {
+      return renderCircularBoard();
+    }
 
     const sqSize = 44;
     const pad = 22;
@@ -265,6 +268,36 @@
   }
 
 
+
+
+  function renderCircularBoard() {
+    const cx = 210, cy = 210;
+    const radii = [56, 92, 128, 164, 200];
+    let paths = "";
+    for (let ring = 0; ring < 4; ring++) {
+      const rIn = radii[ring], rOut = radii[ring + 1];
+      for (let w = 0; w < 16; w++) {
+        const a0 = (w * 22.5 - 90) * (Math.PI / 180);
+        const a1 = ((w + 1) * 22.5 - 90) * (Math.PI / 180);
+        const x0o = cx + rOut * Math.cos(a0), y0o = cy + rOut * Math.sin(a0);
+        const x1o = cx + rOut * Math.cos(a1), y1o = cy + rOut * Math.sin(a1);
+        const x1i = cx + rIn * Math.cos(a1), y1i = cy + rIn * Math.sin(a1);
+        const x0i = cx + rIn * Math.cos(a0), y0i = cy + rIn * Math.sin(a0);
+        const isLight = (ring + w) % 2 === 0;
+        const fill = isLight ? "#dfd6c3" : "#2b4637";
+        const d = `M ${x0o.toFixed(1)} ${y0o.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x1o.toFixed(1)} ${y1o.toFixed(1)} L ${x1i.toFixed(1)} ${y1i.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x0i.toFixed(1)} ${y0i.toFixed(1)} Z`;
+        paths += `<path d="${d}" fill="${fill}" stroke="#181410" stroke-width="0.9"/>`;
+      }
+    }
+    return `
+      <svg class="cv-board-svg" viewBox="0 0 420 420" role="img" aria-label="64-square Circular Chess board with 4 concentric rings of 16 wedges">
+        <rect x="0" y="0" width="420" height="420" rx="10" fill="#181410" stroke="#c9a24a" stroke-opacity="0.35" stroke-width="1.5"/>
+        ${paths}
+        <circle cx="210" cy="210" r="54" fill="#141813" stroke="#c9a24a" stroke-opacity="0.5" stroke-width="1.2"/>
+        <text x="210" y="207" text-anchor="middle" class="cv-coord" fill="#cfa651">4 RINGS</text>
+        <text x="210" y="222" text-anchor="middle" class="cv-coord">64 SQUARES</text>
+      </svg>`;
+  }
 
   function renderHexBoard() {
     const R = 17;
@@ -372,9 +405,103 @@
       </svg>`;
   }
 
+
+
+  function renderMoveMiniSVG(betza, code) {
+    const b = String(betza || "");
+    const n = (b.includes("C") || b.includes("Z") || b.includes("G")) ? 7 : 5;
+    const mid = Math.floor(n / 2);
+    const sq = n === 7 ? 14 : 18;
+    const total = n * sq + 4;
+    const targets = new Set();
+
+    function mark(df, dr) {
+      const c = mid + df, r = mid - dr;
+      if (c >= 0 && c < n && r >= 0 && r < n) targets.add(`${c},${r}`);
+    }
+    function ray(df, dr, minStep) {
+      for (let k = minStep || 1; k < n; k++) mark(df * k, dr * k);
+    }
+
+    if (b.includes("Q") || b.includes("R")) { ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+    if (b.includes("Q") || b.includes("B")) { ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); }
+    if (b.includes("N")) {
+      [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([x,y]) => mark(x,y));
+    }
+    if (b.includes("C")) {
+      [[1,3],[3,1],[-1,3],[-3,1],[1,-3],[3,-1],[-1,-3],[-3,-1]].forEach(([x,y]) => mark(x,y));
+    }
+    if (b.includes("W") && !b.includes("fW") && !b.includes("fsW")) {
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y]) => mark(x,y));
+    }
+    if (b.includes("fW")) mark(0,1);
+    if (b.includes("fsW")) { mark(0,1); mark(1,0); mark(-1,0); }
+    if (b.includes("F") && !b.includes("fF")) {
+      [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([x,y]) => mark(x,y));
+    }
+    if (b.includes("fF")) { mark(1,1); mark(-1,1); }
+    if (b.includes("A")) { [[2,2],[-2,2],[2,-2],[-2,-2]].forEach(([x,y]) => mark(x,y)); }
+    if (b.includes("D")) { [[2,0],[-2,0],[0,2],[0,-2]].forEach(([x,y]) => mark(x,y)); }
+    if (b.includes("K")) {
+      for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) if (dx||dy) mark(dx,dy);
+    }
+    if (b === "*") {
+      for (let x=0; x<n; x++) for (let y=0; y<n; y++) if (x!==mid || y!==mid) targets.add(`${x},${y}`);
+    }
+
+    let rects = "";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const isLight = (r + c) % 2 === 0;
+        const fill = isLight ? "#dfd6c3" : "#2b4637";
+        const x = 2 + c * sq, y = 2 + r * sq;
+        rects += `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${fill}"/>`;
+        if (c === mid && r === mid) {
+          rects += `<circle cx="${x + sq/2}" cy="${y + sq/2}" r="${(sq*0.34).toFixed(1)}" fill="#cfa651" stroke="#181b16" stroke-width="1"/>`;
+        } else if (targets.has(`${c},${r}`)) {
+          rects += `<circle cx="${x + sq/2}" cy="${y + sq/2}" r="${(sq*0.22).toFixed(1)}" fill="#e5c372"/>`;
+        }
+      }
+    }
+    return `<svg class="move-mini-svg" viewBox="0 0 ${total} ${total}" width="76" height="76" role="img" aria-label="Movement diagram for ${code || 'piece'}"><rect x="0" y="0" width="${total}" height="${total}" rx="6" fill="#181410"/>${rects}</svg>`;
+  }
+
+  function randomOppositeBishopRank() {
+    const rank = new Array(8).fill(null);
+    const lightIdx = [1, 3, 5, 7][Math.floor(Math.random() * 4)];
+    const darkIdx = [0, 2, 4, 6][Math.floor(Math.random() * 4)];
+    rank[lightIdx] = "B";
+    rank[darkIdx] = "B";
+    const rest = ["K", "Q", "R", "R", "N", "N"];
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    let k = 0;
+    for (let i = 0; i < 8; i++) if (!rank[i]) rank[i] = rest[k++];
+    return rank;
+  }
+
+  function randomTranscendental() {
+    const wRank = randomOppositeBishopRank();
+    const bRank = randomOppositeBishopRank();
+    const files = "abcdefgh";
+    const placement = [];
+    for (let i = 0; i < 8; i++) {
+      const f = files[i];
+      placement.push({ sq: `${f}1`, p: wRank[i], c: "w" });
+      placement.push({ sq: `${f}2`, p: "P", c: "w" });
+      placement.push({ sq: `${f}7`, p: "P", c: "b" });
+      placement.push({ sq: `${f}8`, p: bRank[i], c: "b" });
+    }
+    return { wRank, bRank, placement };
+  }
+
   global.CVBoard = {
     renderBoardSVG,
     renderPieceSVG,
-    chess960FromNumber
+    chess960FromNumber,
+    randomTranscendental,
+    renderMoveMiniSVG
   };
 })(typeof window !== "undefined" ? window : globalThis);

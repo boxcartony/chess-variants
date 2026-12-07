@@ -1343,3 +1343,242 @@ code,
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* Round 9 Additions: Seat & Turn Order Card + Browse Gear Filter Strip */
+.seat-card {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(150deg, rgba(74, 50, 34, 0.45), var(--bg-felt));
+  border: 1px solid var(--brass-line);
+}
+
+[data-theme="light"] .seat-card {
+  background: linear-gradient(150deg, rgba(140, 101, 27, 0.1), var(--bg-felt));
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.seat-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(11, 13, 10, 0.4);
+  border: 1px solid rgba(243, 237, 224, 0.08);
+  font-size: 0.86rem;
+}
+
+[data-theme="light"] .seat-box {
+  background: rgba(24, 28, 23, 0.05);
+}
+
+.seat-box strong {
+  display: block;
+  color: var(--brass-hi);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.filter-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-muted);
+  margin: 8px 0 4px;
+}
+
+/* Round 10 Additions: Regional Western-Set Adapter & Related Variants */
+.adapter-banner {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--brass-glow);
+  border: 1px solid var(--brass);
+}
+
+.adapter-banner strong {
+  display: block;
+  color: var(--brass-hi);
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.related-link {
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--brass-line);
+  color: var(--ink-ivory);
+  transition: border-color var(--t-fast);
+}
+
+.related-link:hover {
+  border-color: var(--brass);
+}
+
+.related-link strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--ink-ivory);
+}
+
+.related-link span {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+/* Round 11 Additions: Historical Timeline, Printable Odd Boards & @media print */
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 2px solid var(--brass-line);
+  padding-left: 14px;
+  margin: 10px 0 22px;
+}
+
+.timeline-item {
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--brass-line);
+  color: var(--ink-ivory);
+}
+
+.timeline-year {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--brass-hi);
+  margin-right: 8px;
+}
+
+.token-sheet {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.token-cut {
+  border: 1.5px dashed var(--brass);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  background: var(--bg-surface);
+  font-size: 0.72rem;
+}
+
+.token-cut strong {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  color: var(--ink-ivory);
+  margin-top: 2px;
+}
+
+@media print {
+  .site-header,
+  .bottom-nav,
+  .back-link,
+  .star-btn,
+  .board-toolbar button,
+  .c960-bar button,
+  .chip-row,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+  }
+  .site-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .club-card,
+  .teach-card,
+  .seat-card,
+  .board-frame {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #999999 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  h1, h2, h3, p, li, strong {
+    color: #111111 !important;
+  }
+}
+
+/* Round 12 Hardening: Narrow-screen token sheet & compare table polish */
+@media (max-width: 420px) {
+  .token-sheet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Round 13 Additions: Pocket Dice Piece-Key Strip */
+.dice-key-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dice-key-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--brass-line);
+  font-size: 0.86rem;
+}
+
+.dice-pip {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--brass);
+  color: var(--bg-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Round 14 Additions: Movement Mini-Diagram in Piece Glossary */
+.move-mini-svg {
+  border-radius: 8px;
+  border: 1px solid var(--brass-line);
+  flex-shrink: 0;
+}

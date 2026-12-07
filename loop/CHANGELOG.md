@@ -176,3 +176,131 @@ Round M01-r08: Hardening Pass — Payload Compression (-160 KB), 10 Re-Verificat
 - Schema, relative paths, zero Unicode chess glyphs, and size budget check (48 verified variants, **368.4 KB** total).
 - Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (normal & flipped across all board shapes) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (48 cards), `#/shortlist`, `#/pieces`, `#/404`, and all 48 `#/v/<id>` pages.
 - **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M01-r09: Seat & Turn Order Quick-Ref, Extra-Gear Browse Filters & 6 New Variants (54 Total)
+
+### Built
+- **Item #20 (Seat, Colour & Turn Order Quick-Ref Card)**: Automatically renders a concise table-side reference card below the Teach box on asymmetric, multi-move, and 3–4 player variant pages—highlighting headcount, format, army/turn cadence, and first-move notes directly from `variants.json`.
+- **Item #25 (Quick "Extra Gear" Filter Chips on Browse `#/variants`)**: Added a dedicated Equipment filter row (`Playable now`, `Any gear`, `Zero extra gear`, `Coins / Tokens`, `Dice`, `2+ sets / boards`, `Special boards`) that composes cleanly with Family chips and typo-tolerant search while keeping all 54 `[data-cv="variant-card"]` elements in the DOM.
+- Added the `11×10 board` chip to the Decider (for Wildebeest Chess) and bumped `sw.js` cache to `cv-afterhours-r09`.
+
+### Polished
+- **Browse Variants (`#/variants`)**: Separated Equipment and Family filter groups with crisp uppercase micro-labels and wired the Reset Filters button to clear both filter rows cleanly.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `displacement-chess`, `spartan-chess`, `wildebeest-chess`, `chaturanga`, `senterej`, and `shatar`.
+- Re-verified 4 existing variants (`kriegspiel`, `four-player-chess`, `glinski-hexagonal-chess`, `gothic-chess`) and updated `verified.round` to `M01-r09`.
+
+### Self-Checks Run
+- Schema, relative paths, zero Unicode chess glyphs, and size budget check (54 verified variants, 405.4 KB total).
+- Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (normal & flipped across all 54 variants) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (54 cards), `#/shortlist`, `#/pieces`, `#/404`, and all 54 `#/v/<id>` pages.
+- **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M01-r10: Western-Set Regional Adapter, Home Quick Collections, Related Variants & 6 New Variants (60 Total)
+
+### Built
+- **Item #26 ("Western-Set Adapter" Callout Banner)**: Added a dynamic compatibility callout inside the Equipment section of every regional variant (`Chaturanga`, `Shatranj`, `Makruk`, `Sittuyin`, `Senterej`, `Shatar`, `Xiangqi`, `Janggi`, `Shogi`, `Minishogi`, `Tori Shogi`) summarizing at a glance whether a standard Western 8×8 set works directly or what board/token adaptation is needed.
+- **Item #29 (Home Quick Collections)**: Added 1-tap shortcut pills (`Zero extra gear`, `Regional classics`, `With coins / tokens`, `Piece glossary`) to the Home screen wired to hash query filters (`#/variants?gear=...`, `#/variants?fam=...`).
+- **Item #30 ("Related Variants" Strip)**: Added a "Try Next" strip at the bottom of every variant detail page surfacing 3 related games sharing the same family, board geometry, or player count.
+- Added the `7×7 board` chip to the Decider (for Tori Shogi) and bumped `sw.js` cache to `cv-afterhours-r10`.
+
+### Polished
+- **Home (`#/`)**: Grouped table presets and quick collections cleanly with a brass hairline rule for faster thumb navigation on 390px screens.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `tori-shogi`, `mccooey-hexagonal-chess`, `tamerlane-chess`, `chess-with-different-armies`, `three-player-chess`, and `fog-of-war-paper`.
+- Re-verified 4 existing variants (`courier-chess`, `sittuyin`, `dunsanys-chess`, `chess-with-odds`) and updated `verified.round` to `M01-r10`.
+
+### Self-Checks Run
+- Schema, relative paths, zero Unicode chess glyphs, and size budget check (60 verified variants, 441.5 KB total — still well under 600 KB!).
+- Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (normal & flipped across all 60 variants) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (60 cards), `#/shortlist`, `#/pieces`, `#/404`, and all 60 `#/v/<id>` pages.
+- **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M01-r11: Circular Board SVG, Printable Odd Boards & Stand-In Tokens, Historical Timeline & 6 New Variants (66 Total)
+
+### Built
+- **Item #31 (Circular Board SVG Renderer)**: Added `renderCircularBoard()` to `site/js/board.js` rendering Circular Chess's 4 concentric rings × 16 wedges (64 squares) directly as SVG, plus added the `Circular (4×16)` board chip to the Decider.
+- **Item #15 & #34 (Printable Odd Boards, Cut-Out Stand-In Tokens & `@media print`)**: Added `#/print` offering 1-tap printable SVG grids for `10×8`, `10×10`, `9×10 points`, `9×9 Shogi`, `91-hex`, and `Circular (4×16)` boards alongside cut-out circular fairy/regional token labels, backed by clean black-on-white `@media print` styling for both `#/print` and individual `#/v/<id>` rules sheets.
+- **Item #14 (Historical Timeline — `#/timeline`)**: Added a chronological 1,500-year timeline view dynamically generated from `variants.json` grouping all 66 variants from 6th-century Chaturanga through 21st-century Duck Chess.
+
+### Polished
+- **Home & Navigation**: Linked `Piece glossary`, `History timeline`, and `Print odd boards` cleanly from Home's Quick Collections strip and bumped `sw.js` cache to `cv-afterhours-r11`.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `transcendental-chess`, `checkless-chess`, `kamikaze-chess`, `baroque-chess`, `circular-chess`, and `hexapawn`.
+- Re-verified 4 existing variants (`displacement-chess`, `spartan-chess`, `wildebeest-chess`, `chaturanga`) and updated `verified.round` to `M01-r11`.
+
+### Self-Checks Run
+- Schema, relative paths, zero Unicode chess glyphs, and size budget check (66 verified variants, 479.8 KB total — still comfortably under the 600 KB home transfer budget!).
+- Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (square, points, cross, 91-hex, and 4×16 circular) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (66 cards), `#/shortlist`, `#/pieces`, `#/404`, and all 66 `#/v/<id>` pages.
+- **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M01-r12: Final Hardening Pass — Full 66-Variant & All-Route Audit, 360px Token-Sheet Polish & 10 Re-Verifications
+
+### Fixed & Hardened (No New Features)
+- **Narrow-Screen Polish**: Updated `.token-sheet` to stack cleanly into 2 columns on screens ≤ 420px so printable stand-in tokens never squeeze or overflow horizontally on 360px phones.
+- **Exhaustive Multi-Route Verification**: Expanded the automated simulated-DOM audit to verify `#/timeline`, `#/print`, and populated `#/shortlist?sl=chess960,duck-chess,xiangqi` (verifying the Side-by-Side Compare table renders cleanly) in addition to `#/`, `#/decide`, `#/variants` (all 66 cards), `#/pieces`, `#/404`, and all 66 `#/v/<id>` pages.
+- **Offline Cache & Backlog Hygiene**: Bumped `site/sw.js` cache to `cv-afterhours-r12` and verified strict descending score sort in `loop/BACKLOG.md`.
+
+### Polished
+- Verified all 66 verified variant pages render exact `<h1>` titles, valid normal and flipped SVGs across all 5 board shapes (`square`, `points`, `cross`, `hex`, `circular`), zero `undefined`/`NaN` tokens, and zero Unicode chess glyphs—within a compact **480.1 KB** total site size (120 KB below the 600 KB home transfer budget).
+
+### Content Re-Verified (10 variants)
+- Re-verified 10 variants against primary sources and updated `verified.round` to `M01-r12`: `senterej`, `shatar`, `tori-shogi`, `mccooey-hexagonal-chess`, `tamerlane-chess`, `chess-with-different-armies`, `three-player-chess`, `fog-of-war-paper`, `baroque-chess`, and `circular-chess`. All 66 variants are `verified`.
+
+### Self-Checks Run
+- Schema, relative paths, zero Unicode chess glyphs, and size budget check (66 verified variants, **480.1 KB** total).
+- Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (normal & flipped across all 5 board geometries) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (66 cards), `#/shortlist` (empty + populated Compare), `#/pieces`, `#/timeline`, `#/print`, `#/404`, and all 66 `#/v/<id>` pages.
+- **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M01-r13: Pocket Dice Piece-Key, Transcendental Non-Mirrored Generator, Glossary Search & 6 New Variants (72 Total)
+
+### Built
+- **Item #36 (Pocket Dice Piece-Key Strip)**: Dynamically renders a 6-pip visual piece key (`1=Pawn` through `6=King` with custom SVG silhouettes) on any variant requiring dice (`equipment.dice > 0`).
+- **Item #33 (Transcendental Chess Non-Mirrored Start Generator)**: Added `CVBoard.randomTranscendental()` generating independent opposite-color-bishop back ranks for White and Black with dual `a8–h8` / `a1–h1` letter readouts and live SVG board updates on `#/v/transcendental-chess`.
+- **Item #39 (Piece Glossary Instant Search)**: Added a typo-tolerant search bar at the top of `#/pieces` so players can look up any fairy or regional piece in seconds.
+- Bumped `sw.js` cache to `cv-afterhours-r13`.
+
+### Polished
+- **Piece Glossary (`#/pieces`)**: Added live filtering and ensured every non-standard piece card links straight to its parent variants.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `benedict-chess`, `avalanche-chess`, `torpedo-chess`, `madrasi-chess`, `monochromatic-chess`, and `almost-chess`.
+- Re-verified 4 existing variants (`transcendental-chess`, `checkless-chess`, `kamikaze-chess`, `hexapawn`) and updated `verified.round` to `M01-r13`.
+
+### Self-Checks Run
+- Schema, relative paths, zero Unicode chess glyphs, and size budget check (72 verified variants, 511.2 KB total — well under 600 KB!).
+- Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (all 5 board shapes, normal & flipped) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (72 cards), `#/shortlist` (empty + Compare), `#/pieces`, `#/timeline`, `#/print`, `#/404`, and all 72 `#/v/<id>` pages.
+- **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.
+
+---
+
+Round M01-r14: Visual 5×5/7×7 Piece Movement Mini-Diagrams, Recently Viewed Strip, Timeline Era Filters & 6 New Variants (78 Total)
+
+### Built
+- **Item #37 (Visual Movement Mini-Diagrams in Piece Glossary)**: Added `CVBoard.renderMoveMiniSVG(betza, code)` rendering crisp 5×5 (or 7×7 for Camel/Wildebeest/Wizard 3,1 leaps) SVG movement diagrams directly beside every fairy and regional piece on `#/pieces`.
+- **Item #38 ("Recently Viewed" 3-Variant Strip on Home)**: Persists the last 3 opened variant pages in `localStorage` (`cv_recent_v1`, wrapped in `try/catch`) and displays a "Jump Back In" pill bar on `#/` for effortless table-side resumption.
+- **Item #40 (Timeline Era Filter Chips)**: Added 1-tap era filter chips at the top of `#/timeline` to jump straight to Ancient & Medieval, 17th–19th C., 20th C., 21st C., or Traditional variants.
+- Bumped `sw.js` cache to `cv-afterhours-r14`.
+
+### Polished
+- **Historical Timeline (`#/timeline`) & Piece Glossary (`#/pieces`)**: Added visual movement clarity to every glossary card and clean era scoping on the timeline.
+
+### Content Added (6 new) & Re-Verified (4 existing)
+- Added and verified against 2 independent sources each: `pre-chess`, `hostage-chess`, `janus-chess`, `embassy-chess`, `bird-chess`, and `silverman-4x5`.
+- Re-verified 4 existing variants (`benedict-chess`, `avalanche-chess`, `torpedo-chess`, `madrasi-chess`) and updated `verified.round` to `M01-r14`.
+
+### Self-Checks Run
+- Schema, relative paths, zero Unicode chess glyphs, and size budget check (78 verified variants, 543.8 KB total — still comfortably under the 600 KB home transfer budget!).
+- Node.js `window.CV.decide` 3-facts contract check + `CVBoard.renderBoardSVG` (normal & flipped across all 5 board shapes) + full simulated-DOM route audit across `#/`, `#/decide`, `#/variants` (78 cards), `#/shortlist` (empty + Compare), `#/pieces`, `#/timeline`, `#/print`, `#/404`, and all 78 `#/v/<id>` pages.
+- **Could not check**: Headless Chromium could not launch inside this non-root container due to dbus/zygote restrictions.

@@ -8,6 +8,7 @@
   const STORAGE_KEY = "cv_inventory_v1";
   const SHORTLIST_KEY = "cv_shortlist_v1";
   const THEME_KEY = "cv_theme_v1";
+  const RECENT_KEY = "cv_recent_v1";
 
   const DEFAULT_INVENTORY = {
     boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
@@ -107,13 +108,16 @@
     { key: "sq-10x10-1", label: "10×10 board", shape: "square", files: 10, ranks: 10, count: 1 },
     { key: "sq-10x8-1", label: "10×8 board", shape: "square", files: 10, ranks: 8, count: 1 },
     { key: "sq-9x9-1", label: "9×9 board", shape: "square", files: 9, ranks: 9, count: 1 },
+    { key: "sq-7x7-1", label: "7×7 board", shape: "square", files: 7, ranks: 7, count: 1 },
     { key: "sq-6x6-1", label: "6×6 board", shape: "square", files: 6, ranks: 6, count: 1 },
     { key: "sq-5x5-1", label: "5×5 board", shape: "square", files: 5, ranks: 5, count: 1 },
     { key: "sq-4x5-1", label: "4×5 board", shape: "square", files: 4, ranks: 5, count: 1 },
     { key: "pt-9x10-1", label: "9×10 points", shape: "points", files: 9, ranks: 10, count: 1 },
+    { key: "sq-11x10-1", label: "11×10 board", shape: "square", files: 11, ranks: 10, count: 1 },
     { key: "sq-12x8-1", label: "12×8 board", shape: "square", files: 12, ranks: 8, count: 1 },
     { key: "cr-14x14-1", label: "14×14 cross", shape: "cross", files: 14, ranks: 14, count: 1 },
-    { key: "hx-11x11-1", label: "91-hex board", shape: "hex", files: 11, ranks: 11, count: 1 }
+    { key: "hx-11x11-1", label: "91-hex board", shape: "hex", files: 11, ranks: 11, count: 1 },
+    { key: "ci-16x4-1", label: "Circular (4×16)", shape: "circular", files: 16, ranks: 4, count: 1 }
   ];
 
   const MOOD_OPTIONS = [
@@ -165,6 +169,22 @@
     } catch (_) {
       // ignore storage restrictions
     }
+  }
+
+
+  function loadRecent() {
+    try {
+      const arr = JSON.parse(window.localStorage.getItem(RECENT_KEY) || "[]");
+      if (Array.isArray(arr)) return arr.filter((x) => typeof x === "string").slice(0, 3);
+    } catch (_) {}
+    return [];
+  }
+
+  function recordRecent(id) {
+    try {
+      const next = [id].concat(loadRecent().filter((x) => x !== id)).slice(0, 3);
+      window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch (_) {}
   }
 
   function loadShortlist() {
@@ -359,6 +379,130 @@
     return { name: `Piece (${code})`, moves: "See the rules section below for movement details.", sub: "" };
   }
 
+
+  function gearCategoriesFor(v) {
+    const eq = v.equipment || {};
+    const cats = [];
+    const boards = eq.boards || [];
+    const isStd8x8 = boards.length === 1 && boards[0].shape === "square" && boards[0].files === 8 && boards[0].ranks === 8 && (boards[0].count || 1) === 1;
+    const isBoardless = boards.length === 0;
+    const hasTokens = eq.tokens && eq.tokens.count > 0;
+    const hasDice = (eq.dice || 0) > 0;
+    const multiSetOrBoard = (eq.standard_sets || 0) >= 2 || boards.some((b) => (b.count || 1) >= 2);
+
+    if ((isStd8x8 || isBoardless) && !hasTokens && !hasDice && !multiSetOrBoard && !eq.clock) {
+      cats.push("zero-extra");
+    }
+    if (hasTokens) cats.push("tokens");
+    if (hasDice) cats.push("dice");
+    if (multiSetOrBoard) cats.push("multi");
+    if (!isStd8x8 && !isBoardless) cats.push("odd-board");
+    return cats.join(" ");
+  }
+
+
+  function renderDiceKeyHTML(v) {
+    if (!v.equipment || !(v.equipment.dice > 0)) return "";
+    const map = [
+      [1, "P", "Pawn"], [2, "N", "Knight"], [3, "B", "Bishop"],
+      [4, "R", "Rook"], [5, "Q", "Queen"], [6, "K", "King"]
+    ];
+    return `
+      <section class="seat-card" aria-label="Dice to piece quick key">
+        <span class="eyebrow" style="margin:0;">Pocket Reference · Dice Piece Key</span>
+        <div class="dice-key-grid">
+          ${map
+            .map(
+              ([num, code, lbl]) => `
+            <div class="dice-key-cell">
+              <span class="dice-pip">${num}</span>
+              ${window.CVBoard.renderPieceSVG(code, "w", 24)}
+              <span>${lbl}</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </section>`;
+  }
+
+  function renderSeatCardHTML(v) {
+    const eq = v.equipment || {};
+    const isMultiPlayer = eq.players && eq.players.max > 2;
+    const isAsym = v.family === "asymmetric";
+    const isMultiMove = v.family === "multi-move";
+    if (!isMultiPlayer && !isAsym && !isMultiMove) return "";
+
+    const pText = eq.players.min === eq.players.max ? `${eq.players.min} players` : `${eq.players.min}–${eq.players.max} players`;
+    const firstStep = (v.setup && v.setup.steps && v.setup.steps[v.setup.steps.length - 1]) || "";
+    const turnHint = (v.rules && v.rules.changes && v.rules.changes[0]) || "";
+    return `
+      <section class="seat-card" aria-label="Seat, colour and turn order">
+        <span class="eyebrow" style="margin:0;">Table Quick-Ref · Seat &amp; Turn Order</span>
+        <div class="seat-grid">
+          <div class="seat-box"><strong>Headcount</strong>${esc(pText)}</div>
+          <div class="seat-box"><strong>Format</strong>${esc(formatFamily(v.family))}</div>
+        </div>
+        <p style="margin:8px 0 4px;font-size:0.9rem;color:var(--ink-ivory);"><strong>Turn / Army Note:</strong> ${esc(turnHint)}</p>
+        ${firstStep ? `<p style="margin:0;font-size:0.86rem;color:var(--ink-soft);">${esc(firstStep)}</p>` : ""}
+      </section>`;
+  }
+
+
+  function renderRegionalAdapterHTML(v) {
+    if (v.family !== "regional") return "";
+    const eq = v.equipment || {};
+    const b0 = (eq.boards && eq.boards[0]) || null;
+    const is8x8 = b0 && b0.shape === "square" && b0.files === 8 && b0.ranks === 8;
+    let headline = "Needs its own directional set or flat tiles";
+    if (eq.standard_sets >= 1 && is8x8) {
+      headline = "Plays directly with 1 standard Western 8×8 chess set!";
+    } else if (b0 && b0.shape === "points") {
+      headline = "Western pieces fit (16/side) — needs a 9×10 points board or masked Go board";
+    } else if (eq.alt_boards && eq.alt_boards.length > 0) {
+      headline = `Adaptable on a ${eq.alt_boards[0].files}×${eq.alt_boards[0].ranks} board with flat labeled tokens`;
+    }
+    return `
+      <div class="adapter-banner">
+        <strong>Western-Set Compatibility</strong>
+        <p style="margin:0 0 4px;color:var(--ink-ivory);font-weight:600;font-size:0.95rem;">${esc(headline)}</p>
+        ${eq.notes ? `<p style="margin:0;font-size:0.86rem;color:var(--ink-soft);">${esc(eq.notes)}</p>` : ""}
+      </div>`;
+  }
+
+  function renderRelatedVariantsHTML(v) {
+    const b0 = (v.equipment && v.equipment.boards && v.equipment.boards[0]) || null;
+    const scored = variants
+      .filter((other) => other.id !== v.id)
+      .map((other) => {
+        let pts = 0;
+        if (other.family === v.family) pts += 3;
+        const ob0 = (other.equipment && other.equipment.boards && other.equipment.boards[0]) || null;
+        if (b0 && ob0 && b0.shape === ob0.shape && b0.files === ob0.files && b0.ranks === ob0.ranks) pts += 2;
+        if (other.equipment.players.min === v.equipment.players.min && v.equipment.players.min > 2) pts += 3;
+        return { other, pts };
+      })
+      .sort((a, b) => b.pts - a.pts || a.other.name.localeCompare(b.other.name))
+      .slice(0, 3);
+
+    if (!scored.length) return "";
+    return `
+      <section class="club-card">
+        <span class="eyebrow">Try Next</span>
+        <h2>Related variants</h2>
+        <div class="related-grid">
+          ${scored
+            .map(
+              ({ other }) => `
+            <a href="#/v/${esc(other.id)}" class="related-link">
+              <strong>${esc(other.name)}</strong>
+              <span>${esc(other.tagline)}</span>
+            </a>`
+            )
+            .join("")}
+        </div>
+      </section>`;
+  }
+
   function formatFamily(fam) {
     return String(fam || "variant").replace(/-/g, " ");
   }
@@ -375,6 +519,8 @@
     if (raw === "/variants" || raw.startsWith("/variants?")) return { view: "variants" };
     if (raw === "/shortlist" || raw.startsWith("/shortlist?")) return { view: "shortlist" };
     if (raw === "/pieces" || raw.startsWith("/pieces?")) return { view: "pieces" };
+    if (raw === "/timeline" || raw.startsWith("/timeline?")) return { view: "timeline" };
+    if (raw === "/print" || raw.startsWith("/print?")) return { view: "print" };
     const m = /^\/v\/([a-z0-9-]+)\/?$/i.exec(raw);
     if (m) return { view: "variant", id: m[1].toLowerCase() };
     return { view: "notfound", raw };
@@ -383,7 +529,7 @@
   function updateNavActive(view) {
     document.querySelectorAll(".nav-item").forEach((el) => {
       const target = el.getAttribute("data-nav");
-      const active = target === view || ((view === "variant" || view === "pieces") && target === "variants");
+      const active = target === view || ((view === "variant" || view === "pieces" || view === "timeline" || view === "print") && target === "variants");
       if (active) el.setAttribute("aria-current", "page");
       else el.removeAttribute("aria-current");
     });
@@ -410,7 +556,7 @@
       res.status === "ready" ? "Ready" : res.status === "substitute" ? "Stand-ins" : "Missing";
 
     return `
-      <div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-search="${esc(
+      <div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
       (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
     )}">
         <a href="#/v/${esc(v.id)}" class="variant-card"${attr}>
@@ -507,7 +653,29 @@
             (p) => `<button type="button" class="chip" data-home-preset="${p.id}">${esc(p.label)}</button>`
           ).join("")}
         </div>
+        <div class="brass-rule" style="margin:12px 0;"></div>
+        <span class="eyebrow">Quick Collections</span>
+        <div class="chip-row" style="margin-bottom:0;">
+          <a href="#/variants?gear=zero-extra" class="chip">Zero extra gear</a>
+          <a href="#/variants?fam=regional" class="chip">Regional classics</a>
+          <a href="#/variants?gear=tokens" class="chip">With coins / tokens</a>
+          <a href="#/pieces" class="chip">Piece glossary</a>
+          <a href="#/timeline" class="chip">History timeline</a>
+          <a href="#/print" class="chip">Print odd boards</a>
+        </div>
       </section>
+
+      ${(() => {
+        const rec = loadRecent().map((id) => variantsById.get(id)).filter(Boolean);
+        if (!rec.length) return "";
+        return `
+        <section class="club-card" style="padding:14px 16px;">
+          <span class="eyebrow">Jump Back In</span>
+          <div class="chip-row" style="margin:6px 0 0;">
+            ${rec.map((rv) => `<a href="#/v/${esc(rv.id)}" class="chip">${esc(rv.name)} →</a>`).join("")}
+          </div>
+        </section>`;
+      })()}
 
       <section>
         <div class="tier-header">
@@ -839,8 +1007,19 @@
 
       <input type="search" id="cv-browse-search" class="search-box" placeholder="Search by name, alias, or vibe (e.g. Fischer, duck, 5x5, cannon)..." aria-label="Filter variants">
 
-      <div class="chip-row" role="group" aria-label="Filter by family">
-        <button type="button" class="chip" id="cv-playable-only" aria-pressed="false">Playable now only</button>
+      <span class="filter-label">By Equipment</span>
+      <div class="chip-row" role="group" aria-label="Filter by equipment" style="margin-top:4px;margin-bottom:8px;">
+        <button type="button" class="chip" id="cv-playable-only" aria-pressed="false">Playable now</button>
+        <button type="button" class="chip is-active" data-gear-filter="all" aria-pressed="true">Any gear</button>
+        <button type="button" class="chip" data-gear-filter="zero-extra" aria-pressed="false">Zero extra gear</button>
+        <button type="button" class="chip" data-gear-filter="tokens" aria-pressed="false">Coins / Tokens</button>
+        <button type="button" class="chip" data-gear-filter="dice" aria-pressed="false">Dice</button>
+        <button type="button" class="chip" data-gear-filter="multi" aria-pressed="false">2+ sets / boards</button>
+        <button type="button" class="chip" data-gear-filter="odd-board" aria-pressed="false">Special boards</button>
+      </div>
+
+      <span class="filter-label">By Family</span>
+      <div class="chip-row" role="group" aria-label="Filter by family" style="margin-top:4px;">
         <button type="button" class="chip is-active" data-fam-filter="all" aria-pressed="true">All (${variants.length})</button>
         ${families
           .map(
@@ -873,7 +1052,17 @@
     `;
 
     let activeFam = "all";
+    let activeGear = "all";
     let playableOnly = false;
+    try {
+      const hRaw = (window.location.hash || "").replace(/^#/, "");
+      const qPos = hRaw.indexOf("?");
+      if (qPos >= 0) {
+        const qp = new URLSearchParams(hRaw.slice(qPos + 1));
+        if (qp.get("fam")) activeFam = qp.get("fam");
+        if (qp.get("gear")) activeGear = qp.get("gear");
+      }
+    } catch (_) {}
     const searchEl = root.querySelector("#cv-browse-search");
     const playableBtn = root.querySelector("#cv-playable-only");
     const countEl = root.querySelector("#cv-browse-count");
@@ -885,9 +1074,11 @@
       let shown = 0;
       wraps.forEach((wrap) => {
         const famOk = activeFam === "all" || wrap.getAttribute("data-family") === activeFam;
+        const gearAttr = wrap.getAttribute("data-gear") || "";
+        const gearOk = activeGear === "all" || gearAttr.split(" ").includes(activeGear);
         const playOk = !playableOnly || wrap.getAttribute("data-status") !== "missing";
         const textOk = !q || fuzzyMatches(wrap.getAttribute("data-search") || "", q);
-        const visible = famOk && playOk && textOk;
+        const visible = famOk && gearOk && playOk && textOk;
         wrap.classList.toggle("is-hidden", !visible);
         if (visible) shown++;
       });
@@ -900,6 +1091,18 @@
       playableOnly = !playableOnly;
       playableBtn.setAttribute("aria-pressed", playableOnly ? "true" : "false");
       applyFilter();
+    });
+
+    root.querySelectorAll("[data-gear-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGear = btn.getAttribute("data-gear-filter");
+        root.querySelectorAll("[data-gear-filter]").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        applyFilter();
+      });
     });
 
     root.querySelectorAll("[data-fam-filter]").forEach((btn) => {
@@ -917,7 +1120,13 @@
     root.querySelector("#cv-reset-filters").addEventListener("click", () => {
       searchEl.value = "";
       activeFam = "all";
+      activeGear = "all";
       playableOnly = false;
+      root.querySelectorAll("[data-gear-filter]").forEach((b) => {
+        const on = b.getAttribute("data-gear-filter") === "all";
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       playableBtn.setAttribute("aria-pressed", "false");
       root.querySelectorAll("[data-fam-filter]").forEach((b) => {
         const on = b.getAttribute("data-fam-filter") === "all";
@@ -927,6 +1136,19 @@
       applyFilter();
     });
 
+    if (activeFam !== "all" || activeGear !== "all") {
+      root.querySelectorAll("[data-fam-filter]").forEach((b) => {
+        const on = b.getAttribute("data-fam-filter") === activeFam;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      root.querySelectorAll("[data-gear-filter]").forEach((b) => {
+        const on = b.getAttribute("data-gear-filter") === activeGear;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyFilter();
+    }
     bindStarButtons(root);
   }
 
@@ -1046,6 +1268,7 @@
       return;
     }
 
+    recordRecent(v.id);
     document.title = `${v.name} — Rules & Setup`;
     const evalRes = window.CV.decide(inventory).find((r) => r.id === v.id);
     const starred = shortlist.has(v.id);
@@ -1109,6 +1332,9 @@
         </ul>
       </section>
 
+      ${renderSeatCardHTML(v)}
+      ${renderDiceKeyHTML(v)}
+
       <section class="club-card">
         <span class="eyebrow">Starting Position</span>
         <div class="board-toolbar">
@@ -1126,6 +1352,17 @@
             <button type="button" class="btn btn-primary" id="c960-random" style="min-height:44px;padding:8px 14px;">Shuffle new start</button>
             <button type="button" class="btn btn-secondary" id="c960-518" style="min-height:44px;padding:8px 12px;">#518</button>
             <div class="c960-readout" id="c960-readout" aria-label="Back rank piece order"></div>
+          </div>`
+            : v.id === "transcendental-chess"
+            ? `
+          <div class="c960-bar" id="tc-controls">
+            <div style="flex:1;min-width:140px;">
+              <span class="eyebrow" style="margin:0;">Independent Back Ranks</span>
+              <div class="c960-num" style="font-size:1.05rem;">Non-Mirrored Shuffle</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="tc-random" style="min-height:44px;padding:8px 14px;">Shuffle both sides</button>
+            <div class="c960-readout" id="tc-readout-b" aria-label="Black back rank"></div>
+            <div class="c960-readout" id="tc-readout-w" aria-label="White back rank"></div>
           </div>`
             : v.setup.randomized
             ? `<p style="font-size:0.9rem;color:var(--brass-hi);">Example randomized layout shown below.</p>`
@@ -1175,6 +1412,7 @@
       <section class="club-card">
         <span class="eyebrow">Equipment &amp; Stand-Ins</span>
         <h2>What you need on the table</h2>
+        ${renderRegionalAdapterHTML(v)}
         ${
           evalRes
             ? `
@@ -1272,6 +1510,7 @@
             .join("")}
         </ul>
       </section>
+      ${renderRelatedVariantsHTML(v)}
     `;
 
     bindStarButtons(root);
@@ -1364,6 +1603,23 @@
       }
     }
 
+
+    if (v.id === "transcendental-chess") {
+      const rb = root.querySelector("#tc-readout-b");
+      const rw = root.querySelector("#tc-readout-w");
+      const files = "abcdefgh";
+      function applyTC() {
+        const gen = window.CVBoard.randomTranscendental();
+        customPlacement = gen.placement;
+        if (rb) rb.innerHTML = gen.bRank.map((pc, i) => `<div class="c960-cell"><span>${files[i]}8</span><strong>${pc}</strong></div>`).join("");
+        if (rw) rw.innerHTML = gen.wRank.map((pc, i) => `<div class="c960-cell"><span>${files[i]}1</span><strong>${pc}</strong></div>`).join("");
+        redrawBoard();
+      }
+      applyTC();
+      const tcBtn = root.querySelector("#tc-random");
+      if (tcBtn) tcBtn.addEventListener("click", applyTC);
+    }
+
     root.querySelectorAll("[data-setup-step]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const done = btn.getAttribute("aria-pressed") === "true";
@@ -1389,6 +1645,7 @@
             code: rp.code,
             name: rp.name,
             moves: rp.moves,
+            betza: rp.betza || "",
             subs: eqMatch && eqMatch.substitutes ? eqMatch.substitutes : [],
             variants: []
           });
@@ -1406,13 +1663,17 @@
       <span class="eyebrow">Rules Reference</span>
       <h1>Piece Glossary (${list.length})</h1>
       <p>Every non-standard fairy and regional piece across our ${variants.length} variants, with movement rules and table stand-ins.</p>
-      <div class="variant-list">
+      <input type="search" id="cv-glossary-search" class="search-box" placeholder="Filter pieces (e.g. Cannon, Camel, Hawk, Duck)..." aria-label="Filter piece glossary">
+      <div class="variant-list" id="cv-glossary-list">
         ${list
           .map(
             (p) => `
-          <div class="club-card" style="margin-bottom:0;">
+          <div class="club-card" style="margin-bottom:0;" data-gloss-item="${esc((p.name + " " + p.moves + " " + p.variants.map((x) => x.name).join(" ")).toLowerCase())}">
             <div class="fairy-row" style="padding:0;background:none;border:none;">
-              <div class="fairy-icon">${window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 36)}</div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;">
+                <div class="fairy-icon">${window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 36)}</div>
+                ${p.betza ? window.CVBoard.renderMoveMiniSVG(p.betza, p.code) : ""}
+              </div>
               <div>
                 <h2 style="font-size:1.18rem;margin-bottom:4px;">${esc(p.name)}</h2>
                 <p style="margin:0 0 6px;color:var(--ink-ivory);font-size:0.95rem;">${esc(p.moves)}</p>
@@ -1431,6 +1692,150 @@
           .join("")}
       </div>
     `;
+  }
+
+
+  function renderTimeline(root) {
+    document.title = "History & Family Tree — Chess Variants";
+    const eras = [
+      { title: "Ancient & Medieval Roots (550–1599)", items: [] },
+      { title: "17th–19th Century Classics (1600–1899)", items: [] },
+      { title: "20th Century Innovations (1900–1999)", items: [] },
+      { title: "21st Century Modern Variants (2000+)", items: [] },
+      { title: "Traditional & Collective Club Variants", items: [] }
+    ];
+    for (const v of variants) {
+      if (v.year == null) eras[4].items.push(v);
+      else if (v.year < 1600) eras[0].items.push(v);
+      else if (v.year < 1900) eras[1].items.push(v);
+      else if (v.year < 2000) eras[2].items.push(v);
+      else eras[3].items.push(v);
+    }
+    eras.forEach((e) => e.items.sort((a, b) => (a.year || 9999) - (b.year || 9999) || a.name.localeCompare(b.name)));
+
+    root.innerHTML = `
+      <a href="#/variants" class="back-link">← Back to Catalog</a>
+      <span class="eyebrow">1,500 Years of Chess</span>
+      <h1>Variant Timeline (${variants.length})</h1>
+      <p>Trace how 6th-century Indian Chaturanga branched into regional traditions, medieval grand boards, and modern club twists.</p>
+      <div class="chip-row" role="group" aria-label="Filter by era">
+        <button type="button" class="chip is-active" data-era-filter="all" aria-pressed="true">All eras</button>
+        ${eras.map((e, idx) => `<button type="button" class="chip" data-era-filter="${idx}" aria-pressed="false">${esc(e.title.split(" (")[0])}</button>`).join("")}
+      </div>
+      ${eras
+        .filter((e) => e.items.length > 0)
+        .map(
+          (era, idx) => `
+        <section data-era-sec="${idx}">
+          <h2>${esc(era.title)}</h2>
+          <div class="timeline-list">
+            ${era.items
+              .map(
+                (v) => `
+              <a href="#/v/${esc(v.id)}" class="timeline-item">
+                <div>
+                  <span class="timeline-year">${v.year ? v.year : "Trad."}</span>
+                  <strong>${esc(v.name)}</strong>
+                  <span style="font-size:0.82rem;color:var(--ink-muted);margin-left:6px;">(${esc(formatFamily(v.family))})</span>
+                </div>
+                <p style="margin:4px 0 0;font-size:0.88rem;color:var(--ink-soft);">${esc(v.origin || v.tagline)}</p>
+              </a>`
+              )
+              .join("")}
+          </div>
+        </section>`
+        )
+        .join("")}
+    `;
+    root.querySelectorAll("[data-era-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pick = btn.getAttribute("data-era-filter");
+        root.querySelectorAll("[data-era-filter]").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        root.querySelectorAll("[data-era-sec]").forEach((sec) => {
+          sec.classList.toggle("is-hidden", pick !== "all" && sec.getAttribute("data-era-sec") !== pick);
+        });
+      });
+    });
+  }
+
+  function renderPrintBoards(root) {
+    document.title = "Printable Odd Boards & Stand-In Labels — Chess Variants";
+    const templates = [
+      { id: "10x8", label: "10×8 (Capablanca / Gothic)", mock: { name: "10×8 Board", equipment: { boards: [{ shape: "square", files: 10, ranks: 8, count: 1 }] }, setup: { placement: [] } } },
+      { id: "10x10", label: "10×10 (Grand / Omega)", mock: { name: "10×10 Board", equipment: { boards: [{ shape: "square", files: 10, ranks: 10, count: 1 }] }, setup: { placement: [] } } },
+      { id: "9x10", label: "9×10 Points (Xiangqi / Janggi)", mock: { name: "9×10 Points Board", equipment: { boards: [{ shape: "points", files: 9, ranks: 10, count: 1 }] }, setup: { placement: [] } } },
+      { id: "9x9", label: "9×9 (Shogi)", mock: { name: "9×9 Shogi Board", equipment: { boards: [{ shape: "square", files: 9, ranks: 9, count: 1 }] }, setup: { placement: [] } } },
+      { id: "hex91", label: "91-Hex (Gliński / McCooey)", mock: { name: "91-Hex Board", equipment: { boards: [{ shape: "hex", files: 11, ranks: 11, count: 1 }] }, setup: { placement: [] } } },
+      { id: "circ", label: "Circular (4×16 Rings)", mock: { name: "Circular Chess Board", equipment: { boards: [{ shape: "circular", files: 16, ranks: 4, count: 1 }] }, setup: { placement: [] } } }
+    ];
+    let selected = templates[0];
+
+    const cutTokens = [
+      { code: "A", name: "Archbishop" }, { code: "C", name: "Chancellor" },
+      { code: "H", name: "Hawk" }, { code: "E", name: "Elephant" },
+      { code: "D", name: "Duck" }, { code: "M", name: "Maharajah" },
+      { code: "G", name: "Gold Gen." }, { code: "S", name: "Silver Gen." }
+    ];
+
+    function paint() {
+      root.innerHTML = `
+        <a href="#/decide" class="back-link">← Back to Decider</a>
+        <span class="eyebrow">Table Rescue Kit</span>
+        <h1>Printable Boards &amp; Stand-In Tokens</h1>
+        <p class="no-print">Missing a 10×8, 9×10, or 91-hex board? Pick a grid below and print a clean sheet right from your browser.</p>
+
+        <div class="chip-row no-print">
+          ${templates
+            .map(
+              (t) => `<button type="button" class="chip" data-print-tpl="${t.id}" aria-pressed="${
+                t.id === selected.id ? "true" : "false"
+              }">${esc(t.label)}</button>`
+            )
+            .join("")}
+        </div>
+
+        <div class="no-print" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-block" id="cv-do-print">Print this sheet</button>
+        </div>
+
+        <section class="club-card">
+          <h2 style="margin-bottom:10px;">${esc(selected.label)}</h2>
+          <div class="board-frame">
+            ${window.CVBoard.renderBoardSVG(selected.mock)}
+          </div>
+        </section>
+
+        <section class="club-card">
+          <h2>Cut-Out Stand-In Tokens</h2>
+          <p style="font-size:0.88rem;">Tape onto coins, bottle caps, or checkers for fairy and regional pieces.</p>
+          <div class="token-sheet">
+            ${cutTokens
+              .map(
+                (t) => `
+              <div class="token-cut">
+                ${window.CVBoard.renderPieceSVG(t.code, t.code === "D" ? "n" : "w", 28)}
+                <strong>${esc(t.name)}</strong>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+      `;
+
+      root.querySelectorAll("[data-print-tpl]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const hit = templates.find((t) => t.id === btn.getAttribute("data-print-tpl"));
+          if (hit) { selected = hit; paint(); }
+        });
+      });
+      const printBtn = root.querySelector("#cv-do-print");
+      if (printBtn) printBtn.addEventListener("click", () => { if (typeof window.print === "function") window.print(); });
+    }
+    paint();
   }
 
   function renderNotFound(root, badHash) {
@@ -1471,6 +1876,8 @@
     else if (route.view === "variants") renderVariantsBrowse(root);
     else if (route.view === "shortlist") renderShortlist(root);
     else if (route.view === "pieces") renderPiecesGlossary(root);
+    else if (route.view === "timeline") renderTimeline(root);
+    else if (route.view === "print") renderPrintBoards(root);
     else if (route.view === "variant") renderVariantDetail(root, route.id);
     else renderNotFound(root, route.raw);
 
