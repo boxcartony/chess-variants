@@ -366,7 +366,7 @@
         <div id="atlas-detail" class="atlas-detail" hidden></div>
         <div class="atlas-grid" id="atlas-grid">
           ${list.map((p) => `
-            <button type="button" class="atlas-card" data-atlas-id="${esc(p.id)}" data-search="${esc((p.name + " " + Array.from(p.aliases).join(" ") + " " + p.betza + " " + p.moves).toLowerCase())}">
+            <button type="button" class="atlas-card" aria-label="${esc(p.name)}" data-atlas-id="${esc(p.id)}" data-search="${esc((p.name + " " + Array.from(p.aliases).join(" ") + " " + p.betza + " " + p.moves).toLowerCase())}">
               <div class="atlas-card-media">
                 ${p.art
                   ? `<img src="${esc(p.art)}" alt="${esc(p.name)} figurine" loading="lazy" width="120" height="120" class="atlas-img">`

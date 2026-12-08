@@ -838,7 +838,7 @@ return `
 <div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${pMax >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-year="${v.year != null ? v.year : 2026}" data-has-art="${v.art && v.art.cover ? "1" : "0"}" data-name="${esc((v.name || "").toLowerCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
 (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
 )}">
-<a href="#/v/${esc(v.id)}" class="variant-card"${attr}>
+<a href="#/v/${esc(v.id)}" class="variant-card"${attr} aria-label="${esc(v.name)}">
 <div class="shelf-box-art" aria-hidden="true">
   <span class="shelf-spine"></span>
   ${v.art && v.art.cover
@@ -1058,6 +1058,7 @@ function matchesHomeDeckFilter(v) {
   if (homeDeckFilters.players === "3p" && v.equipment.players.max < 3) return false;
   if (homeDeckFilters.maxMinutes > 0 && v.minutes.max > homeDeckFilters.maxMinutes) return false;
     if (homeDeckFilters.zeroExtra && !gearCategoriesFor(v).includes("zero-extra")) return false;
+  if (homeDeckFilters.regional && v.family !== "regional") return false;
   if (homeDeckFilters.mood !== "any" || homeDeckFilters.zeroExtra) {
     const tags = (v.best_for || []).join(" ").toLowerCase();
     if (homeDeckFilters.mood === "chaos" && !tags.includes("chaos") && ((v.traits && v.traits.chaos) || 0) < 4) return false;
@@ -1068,7 +1069,7 @@ function matchesHomeDeckFilter(v) {
 }
 
 function openHomeTableSheet(onChanged) {
-  openBottomSheet("Your table", `<div class="chip-row" style="margin:0 0 8px;"><button type="button" class="chip" id="home-tt-std">1 set</button><button type="button" class="chip" id="home-tt-coins">1 set + coins</button><button type="button" class="chip" id="home-tt-party">3–4P party</button><button type="button" class="chip" id="home-tt-10x10">10×10 + 1 set</button><button type="button" class="chip" id="home-tt-nobd">No board</button></div><div id="home-tt-mount"></div><div style="margin-top:10px;"><a href="#/decide" class="btn btn-secondary btn-block" id="home-tt-full">All table options</a></div>`, (body, close) => {
+  openBottomSheet("Your table", `<div class="chip-row" style="margin:0 0 8px;"><button type="button" class="chip" id="home-tt-std">1 set</button><button type="button" class="chip" id="home-tt-coins">1 set + coins</button><button type="button" class="chip" id="home-tt-party">3–4P party</button><button type="button" class="chip" id="home-tt-10x10">10×10 + 1 set</button><button type="button" class="chip" id="home-tt-nobd">No board</button><button type="button" class="chip" id="home-tt-kids">Kids &amp; easy</button></div><div id="home-tt-mount"></div><div style="margin-top:10px;"><a href="#/decide" class="btn btn-secondary btn-block" id="home-tt-full">All table options</a></div>`, (body, close) => {
     const mount = body.querySelector("#home-tt-mount");
     const fullLink = body.querySelector("#home-tt-full");
     const coinsBtn = body.querySelector("#home-tt-coins");
@@ -1076,6 +1077,13 @@ function openHomeTableSheet(onChanged) {
     if (stdBtn) stdBtn.addEventListener("click", () => {
       inventory.boards = [{ shape: "square", files: 8, ranks: 8, count: 1 }];
       inventory.sets = 1; inventory.tokens = 0; inventory.dice = 0; inventory.players = 2;
+      saveInventory(); paint(); if (onChanged) onChanged();
+    });
+    const kidsBtn = body.querySelector("#home-tt-kids");
+    if (kidsBtn) kidsBtn.addEventListener("click", () => {
+      inventory.boards = [{ shape: "square", files: 8, ranks: 8, count: 1 }];
+      inventory.sets = 1; inventory.tokens = 0; inventory.dice = 0; inventory.players = 2;
+      homeDeckFilters.maxMinutes = 20; homeDeckFilters.mood = "casual";
       saveInventory(); paint(); if (onChanged) onChanged();
     });
     const noBdBtn = body.querySelector("#home-tt-nobd");
@@ -1134,7 +1142,7 @@ function openHomeFiltersSheet(onChanged) {
     <div class="chip-row" style="margin:4px 0 12px;">
       ${[["any","Any"],["chaos","Chaotic"],["strategy","Deep"],["casual","Easy"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.mood===k?"is-active":""}" data-df-mood="${k}" aria-pressed="${homeDeckFilters.mood===k}">${l}</button>`).join("")}
     </div>
-    <div class="chip-row" style="margin:0 0 12px;"><button type="button" class="chip ${homeDeckFilters.zeroExtra ? "is-active" : ""}" id="df-zero-extra" aria-pressed="${homeDeckFilters.zeroExtra}">Zero extra gear</button></div>
+    <div class="chip-row" style="margin:0 0 12px;"><button type="button" class="chip ${homeDeckFilters.zeroExtra ? "is-active" : ""}" id="df-zero-extra" aria-pressed="${homeDeckFilters.zeroExtra}">Zero extra gear</button><button type="button" class="chip ${homeDeckFilters.regional ? "is-active" : ""}" id="df-regional" aria-pressed="${Boolean(homeDeckFilters.regional)}">Regional</button></div>
     <button type="button" class="btn btn-secondary btn-block" id="df-reset">Reset filters</button>
   `;
   openBottomSheet("Deck filters", html, (body, close) => {
@@ -1159,9 +1167,16 @@ function openHomeFiltersSheet(onChanged) {
       zeBtn.setAttribute("aria-pressed", String(homeDeckFilters.zeroExtra));
       if (onChanged) onChanged();
     });
+    const regBtn = body.querySelector("#df-regional");
+    if (regBtn) regBtn.addEventListener("click", () => {
+      homeDeckFilters.regional = !homeDeckFilters.regional;
+      regBtn.classList.toggle("is-active", homeDeckFilters.regional);
+      regBtn.setAttribute("aria-pressed", String(homeDeckFilters.regional));
+      if (onChanged) onChanged();
+    });
     const resetBtn = body.querySelector("#df-reset");
     if (resetBtn) resetBtn.addEventListener("click", () => {
-      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any"; homeDeckFilters.zeroExtra = false;
+      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any"; homeDeckFilters.zeroExtra = false; homeDeckFilters.regional = false;
       if (onChanged) onChanged();
       close();
     });
@@ -1559,6 +1574,9 @@ root.innerHTML = `
     <button type="button" class="chip" id="cv-multi-move-only" aria-pressed="false">Multi-move</button>
     <button type="button" class="chip" id="cv-cap-only" aria-pressed="false">Capture-goal</button>
     <button type="button" class="chip" id="cv-fairy-only" aria-pressed="false">Fairy pieces</button>
+    <button type="button" class="chip" id="cv-fourp-only" aria-pressed="false">4-Player</button>
+    <button type="button" class="chip" id="cv-shuffle-only" aria-pressed="false">Shuffle</button>
+    <button type="button" class="chip" id="cv-kids-only" aria-pressed="false">Kids</button>
     <button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button>
   </div>
   <span class="filter-label">Gear</span>
@@ -1613,6 +1631,9 @@ let hiddenOnly = false;
 let multiMoveOnly = false;
 let capOnly = false;
 let fairyOnly = false;
+let fourpOnly = false;
+let shuffleOnly = false;
+let kidsOnly = false;
 try {
 const hRaw = (window.location.hash || "").replace(/^#/, "");
 const qPos = hRaw.indexOf("?");
@@ -1644,6 +1665,9 @@ const hiddenOnlyBtn = root.querySelector("#cv-hidden-only");
 const multiMoveOnlyBtn = root.querySelector("#cv-multi-move-only");
 const capOnlyBtn = root.querySelector("#cv-cap-only");
 const fairyOnlyBtn = root.querySelector("#cv-fairy-only");
+const fourpOnlyBtn = root.querySelector("#cv-fourp-only");
+const shuffleOnlyBtn = root.querySelector("#cv-shuffle-only");
+const kidsOnlyBtn = root.querySelector("#cv-kids-only");
 const variantById = new Map(variants.map((v) => [v.id, v]));
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
@@ -1689,15 +1713,18 @@ const okHidden = !hiddenOnly || fam === "hidden-information";
 const okMM = !multiMoveOnly || fam === "multi-move";
 const okCap = !capOnly || fam === "capture-goal";
 const okFairy = !fairyOnly || !!(vObj && vObj.equipment && vObj.equipment.fairy && vObj.equipment.fairy.length);
+const okFourp = !fourpOnly || !!(vObj && vObj.equipment && vObj.equipment.players && vObj.equipment.players.max >= 4);
+const okShuffle = !shuffleOnly || fam === "shuffle";
+const okKids = !kidsOnly || !!(vObj && ((vObj.best_for && (vObj.best_for.includes("kids") || vObj.best_for.includes("beginners"))) || (vObj.difficulty && vObj.difficulty.learn === 1 && vObj.minutes && vObj.minutes.max <= 20)));
 const okQ = !q || fuzzyMatches(hay, q);
-const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okNoFairy && okDemo && okBot && okSmall && okReg && okLarge && okAsym && okDrop && okHidden && okMM && okCap && okFairy && okQ;
+const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okNoFairy && okDemo && okBot && okSmall && okReg && okLarge && okAsym && okDrop && okHidden && okMM && okCap && okFairy && okFourp && okShuffle && okKids && okQ;
 wrap.classList.toggle("is-hidden", !vis);
 if (vis) shown++;
 });
 countEl.textContent = shown === variants.length ? `${variants.length}` : `${shown} / ${variants.length}`;
 emptyEl.hidden = shown > 0;
-const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly || noFairyOnly || demoOnly || botOnly || smallOnly || regionalOnly || largeOnly || asymOnly || dropOnly || hiddenOnly || multiMoveOnly || capOnly || fairyOnly;
-if (filtersBtn) filtersBtn.classList.toggle("has-filters", anyActive);
+const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly || noFairyOnly || demoOnly || botOnly || smallOnly || regionalOnly || largeOnly || asymOnly || dropOnly || hiddenOnly || multiMoveOnly || capOnly || fairyOnly || fourpOnly || shuffleOnly || kidsOnly;
+if (filtersBtn) { filtersBtn.classList.toggle("has-filters", anyActive); filtersBtn.textContent = anyActive ? `Filters (${shown})` : "Filters"; }
 }
 
 searchEl.addEventListener("input", applyFilter);
@@ -1718,6 +1745,9 @@ if (hiddenOnlyBtn) hiddenOnlyBtn.addEventListener("click", () => { hiddenOnly = 
 if (multiMoveOnlyBtn) multiMoveOnlyBtn.addEventListener("click", () => { multiMoveOnly = !multiMoveOnly; multiMoveOnlyBtn.classList.toggle("is-active", multiMoveOnly); multiMoveOnlyBtn.setAttribute("aria-pressed", String(multiMoveOnly)); applyFilter(); });
 if (capOnlyBtn) capOnlyBtn.addEventListener("click", () => { capOnly = !capOnly; capOnlyBtn.classList.toggle("is-active", capOnly); capOnlyBtn.setAttribute("aria-pressed", String(capOnly)); applyFilter(); });
 if (fairyOnlyBtn) fairyOnlyBtn.addEventListener("click", () => { fairyOnly = !fairyOnly; fairyOnlyBtn.classList.toggle("is-active", fairyOnly); fairyOnlyBtn.setAttribute("aria-pressed", String(fairyOnly)); applyFilter(); });
+if (fourpOnlyBtn) fourpOnlyBtn.addEventListener("click", () => { fourpOnly = !fourpOnly; fourpOnlyBtn.classList.toggle("is-active", fourpOnly); fourpOnlyBtn.setAttribute("aria-pressed", String(fourpOnly)); applyFilter(); });
+if (shuffleOnlyBtn) shuffleOnlyBtn.addEventListener("click", () => { shuffleOnly = !shuffleOnly; shuffleOnlyBtn.classList.toggle("is-active", shuffleOnly); shuffleOnlyBtn.setAttribute("aria-pressed", String(shuffleOnly)); applyFilter(); });
+if (kidsOnlyBtn) kidsOnlyBtn.addEventListener("click", () => { kidsOnly = !kidsOnly; kidsOnlyBtn.classList.toggle("is-active", kidsOnly); kidsOnlyBtn.setAttribute("aria-pressed", String(kidsOnly)); applyFilter(); });
 
 root.querySelectorAll("[data-gear-filter]").forEach((btn) => {
 btn.addEventListener("click", () => {
@@ -1738,8 +1768,8 @@ function resetAllFilters() {
 searchEl.value = "";
 activeFam = "all"; activeGear = "all";
 playableOnly = false; multiOnly = false; quickOnly = false; easyOnly = false; artOnly = false;
-noFairyOnly = false; demoOnly = false; botOnly = false; smallOnly = false; regionalOnly = false; largeOnly = false; asymOnly = false; dropOnly = false; hiddenOnly = false; multiMoveOnly = false; capOnly = false; fairyOnly = false;
-[playableBtn, multiBtn, quickBtn, easyBtn, artBtn, noFairyBtn, demoOnlyBtn, botOnlyBtn, smallOnlyBtn, regionalOnlyBtn, largeOnlyBtn, asymOnlyBtn, dropOnlyBtn, hiddenOnlyBtn, multiMoveOnlyBtn, capOnlyBtn, fairyOnlyBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
+noFairyOnly = false; demoOnly = false; botOnly = false; smallOnly = false; regionalOnly = false; largeOnly = false; asymOnly = false; dropOnly = false; hiddenOnly = false; multiMoveOnly = false; capOnly = false; fairyOnly = false; fourpOnly = false; shuffleOnly = false; kidsOnly = false;
+[playableBtn, multiBtn, quickBtn, easyBtn, artBtn, noFairyBtn, demoOnlyBtn, botOnlyBtn, smallOnlyBtn, regionalOnlyBtn, largeOnlyBtn, asymOnlyBtn, dropOnlyBtn, hiddenOnlyBtn, multiMoveOnlyBtn, capOnlyBtn, fairyOnlyBtn, fourpOnlyBtn, shuffleOnlyBtn, kidsOnlyBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
 root.querySelectorAll("[data-gear-filter]").forEach((b) => { const on = b.getAttribute("data-gear-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 root.querySelectorAll("[data-fam-filter]").forEach((b) => { const on = b.getAttribute("data-fam-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 applyFilter();
@@ -2041,15 +2071,18 @@ ${v.id === "chess960" ? `
 ${v.demo && v.demo.steps && v.demo.steps.length ? `
 <section class="club-card demo-card" id="sec-demo">
   <div class="demo-head">
-    <h2 style="margin:0;">Rule in motion</h2>
-    <button type="button" class="chip" id="cv-demo-toggle" aria-pressed="true">Pause</button>
+    <div>
+      <h2 style="margin:0;">Rule in motion</h2>
+      ${v.demo.caption ? `<p class="demo-caption">${esc(v.demo.caption)}</p>` : ""}
+    </div>
+    <button type="button" class="chip" id="cv-demo-toggle" aria-pressed="false">Autoplay</button>
   </div>
   <div class="board-frame" id="cv-demo-board"></div>
-  <div class="demo-step-note" id="cv-demo-note" aria-live="polite"></div>
+  <div class="demo-step-card" id="cv-demo-note" aria-live="polite"></div>
   <div class="demo-controls">
-    <button type="button" class="tree-ctrl-btn" id="cv-demo-prev" aria-label="Previous step">&larr;</button>
+    <button type="button" class="btn btn-secondary demo-arrow-btn" id="cv-demo-prev" aria-label="Previous step">&larr; Prev</button>
     <div class="demo-dots" id="cv-demo-dots">${v.demo.steps.map((_, i) => `<button type="button" class="demo-dot" data-dstep="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
-    <button type="button" class="tree-ctrl-btn" id="cv-demo-next" aria-label="Next step">&rarr;</button>
+    <button type="button" class="btn btn-primary demo-arrow-btn" id="cv-demo-next" aria-label="Next step">Next &rarr;</button>
   </div>
 </section>` : ""}
 
@@ -2089,7 +2122,7 @@ ${v.rules.pieces && v.rules.pieces.length ? `
     <ul class="setup-checklist">
       ${v.setup.steps.map((s, idx) => `<li><button type="button" class="setup-step-btn" data-setup-step="${idx}" aria-pressed="false"><span class="setup-check-box" aria-hidden="true"></span><span class="setup-step-text">${esc(s)}</span></button></li>`).join("")}
     </ul>
-    <div class="chip-row" style="margin:10px 0 0;"><button type="button" class="chip" id="cv-copy-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy steps</button><button type="button" class="chip" id="cv-reset-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Reset</button></div>
+    <div class="chip-row" style="margin:10px 0 0;"><button type="button" class="chip" id="cv-copy-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy steps</button>${v.setup.notation && v.setup.notation.value ? `<button type="button" class="chip" id="cv-copy-setup-fen" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy FEN</button>` : ""}<button type="button" class="chip" id="cv-share-setup-url" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Share link</button><button type="button" class="chip" id="cv-reset-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Reset</button></div>
   </div>
 </details>
 
@@ -2123,6 +2156,7 @@ ${v.rules.pieces && v.rules.pieces.length ? `
     ${v.rules.mistakes && v.rules.mistakes.length ? `<div class="brass-rule"></div><h3 style="color:#f2c872;margin-bottom:6px;">Common mistakes</h3><ul class="rule-list">${v.rules.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
     <div class="brass-rule"></div>
     <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">Sources: ${v.sources.map((s) => `<a href="${esc(s.url)}" class="source-link" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(" · ")}</p>
+    <div style="margin-top:12px;"><a href="#/play/${esc(v.id)}" class="btn btn-secondary btn-block">Play ${esc(v.name)}</a></div>
   </div>
 </details>
 
@@ -2319,9 +2353,8 @@ if (v.demo && v.demo.steps && v.demo.steps.length) {
   const dPrev = root.querySelector("#cv-demo-prev");
   const dNext = root.querySelector("#cv-demo-next");
   const dDots = root.querySelectorAll("[data-dstep]");
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let dIdx = 0;
-  let dPlaying = !reduceMotion;
+  let dPlaying = false;
   let dTimer = null;
 
   function renderDemoFrame() {
@@ -2332,8 +2365,14 @@ if (v.demo && v.demo.steps && v.demo.steps.length) {
     const sim = simulateDemoAt(v, dIdx);
     dBoard.innerHTML = window.CVBoard.renderBoardSVG(v, { placement: sim.placement, highlights: sim.highlights });
     const st = v.demo.steps[dIdx];
-    dNote.innerHTML = `<strong>Step ${dIdx + 1}/${v.demo.steps.length}:</strong> ${esc(st.note || "")}`;
+    const mvTag = st.from && st.to ? `<span class="demo-move-pill">${esc(st.from)} &rarr; ${esc(st.to)}</span>` : (st.to ? `<span class="demo-move-pill">Drop ${esc(st.to)}</span>` : "");
+    dNote.innerHTML = `<div class="demo-step-meta"><span class="demo-step-num">Step ${dIdx + 1} of ${v.demo.steps.length}</span>${mvTag}</div><p class="demo-step-body">${esc(st.note || "")}</p>`;
     dDots.forEach((dot, i) => dot.classList.toggle("is-active", i === dIdx));
+  }
+  function stopLoop() {
+    dPlaying = false;
+    if (dTimer) { clearInterval(dTimer); dTimer = null; }
+    if (dToggle) { dToggle.textContent = "Autoplay"; dToggle.setAttribute("aria-pressed", "false"); }
   }
   function startLoop() {
     if (dTimer) clearInterval(dTimer);
@@ -2342,24 +2381,23 @@ if (v.demo && v.demo.steps && v.demo.steps.length) {
       if (!document.body.contains(dBoard)) { clearInterval(dTimer); return; }
       dIdx = (dIdx + 1) % v.demo.steps.length;
       renderDemoFrame();
-    }, 1850);
+    }, 2400);
   }
   if (dToggle) {
-    dToggle.textContent = dPlaying ? "Pause" : "Play";
-    dToggle.setAttribute("aria-pressed", dPlaying ? "true" : "false");
+    dToggle.textContent = "Autoplay";
+    dToggle.setAttribute("aria-pressed", "false");
     dToggle.addEventListener("click", () => {
       dPlaying = !dPlaying;
-      dToggle.textContent = dPlaying ? "Pause" : "Play";
+      dToggle.textContent = dPlaying ? "Pause" : "Autoplay";
       dToggle.setAttribute("aria-pressed", dPlaying ? "true" : "false");
       if (dPlaying) startLoop();
-      else if (dTimer) clearInterval(dTimer);
+      else if (dTimer) { clearInterval(dTimer); dTimer = null; }
     });
   }
-  if (dPrev) dPrev.addEventListener("click", () => { dIdx = (dIdx - 1 + v.demo.steps.length) % v.demo.steps.length; renderDemoFrame(); });
-  if (dNext) dNext.addEventListener("click", () => { dIdx = (dIdx + 1) % v.demo.steps.length; renderDemoFrame(); });
-  dDots.forEach((dot) => dot.addEventListener("click", () => { dIdx = parseInt(dot.getAttribute("data-dstep"), 10) || 0; renderDemoFrame(); }));
+  if (dPrev) dPrev.addEventListener("click", () => { stopLoop(); dIdx = (dIdx - 1 + v.demo.steps.length) % v.demo.steps.length; renderDemoFrame(); });
+  if (dNext) dNext.addEventListener("click", () => { stopLoop(); dIdx = (dIdx + 1) % v.demo.steps.length; renderDemoFrame(); });
+  dDots.forEach((dot) => dot.addEventListener("click", () => { stopLoop(); dIdx = parseInt(dot.getAttribute("data-dstep"), 10) || 0; renderDemoFrame(); }));
   renderDemoFrame();
-  startLoop();
 }
 
 const copyGearBtn = root.querySelector("#cv-copy-gear");
@@ -2410,6 +2448,19 @@ if (resetStepsBtn) {
     stepBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
     const prog = root.querySelector("#cv-setup-progress");
     if (prog) prog.textContent = "0 of " + stepBtns.length + " placed";
+  });
+}
+const copySetupFenBtn = root.querySelector("#cv-copy-setup-fen");
+if (copySetupFenBtn && v.setup.notation && v.setup.notation.value) {
+  copySetupFenBtn.addEventListener("click", () => {
+    copyText(v.setup.notation.value, copySetupFenBtn, "FEN copied!");
+  });
+}
+const shareSetupBtn = root.querySelector("#cv-share-setup-url");
+if (shareSetupBtn) {
+  shareSetupBtn.addEventListener("click", () => {
+    const shareUrl = window.location.href.split("#")[0] + "#/v/" + v.id;
+    copyText(shareUrl, shareSetupBtn, "Link copied!");
   });
 }
 const copyStepsBtn = root.querySelector("#cv-copy-steps");

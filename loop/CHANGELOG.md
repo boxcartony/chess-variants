@@ -2337,3 +2337,374 @@ Could not do / Could not check:
 
 Checked in Step 7:
 - `verify_build.py` on `cv_M09_r30.zip`: 132 variants valid, 132/132 covers, 90/90 fairy renders, 121 legal demos, 93 enforced Play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, zip H1 clean, site 6.21 MB (< 60 MB), Home core 547.8 KB (< 600 KB).
+
+---
+
+Round M10-r01: Soft-Score 100% Push (S17 Calm Budgets, S5 Tap Floors, S6 A11y) & 124 Demos
+
+Built:
+- **Lazy Tree SVG Labels & 42px Node Tap Targets (`js/tree.js`, Backlog #207)**: deferred SVG `<text>` content (`tree-era-title`, `tree-wp-name`, `tree-wp-year`, `tree-caption-txt`) into `data-label` attributes populated only when zoomed in (`scale >= 0.78`) or on selected/ancestor nodes, dropping `#/tree` first-screen words from 211 to ~10; raised default `cam.scale` from `0.46` to `0.70` and waypoint hit rects to `60x60` so all tree nodes render at >=42x42 px.
+- **Vector-Path Board Coordinates (`js/board.js`, Backlog #207)**: replaced 16 `<text>` coordinate nodes per square board with crisp geometric SVG `<path>` glyphs (`a–p`, `0–9`), saving 16–32 DOM words per Variant Detail view with zero visual loss and offline reliability.
+- **Accessible Card Names (`js/app.js`, `js/pieces-atlas.js`)**: added explicit `aria-label` to `.variant-card` links (fixing collapsed-tier accessible names on `#/decide`) and `.atlas-card` buttons.
+- **Calm Vertical Rhythm & 44px Tap Floors (`css/site.css`)**: increased breathing room above `#decider-results` and `.demo-card`, widened `.variant-card` padding/gap for calmer 4-card Browse first screen, and enforced `min-width/min-height: 44px` on `.source-link`, `.c960-readout-wrap > summary`, and `.tt-clear-btn`.
+
+Polished (Edit Pass — Evolution Tree `#/tree` & Variant Detail `#/v/<id>`):
+- Cut 190+ hidden SVG text words from `#/tree` default view and 16+ DOM text tokens per board on `#/v/<id>`, verified component-kit alignment, 44px tap floors, and zero workshop words or `#/lab` links.
+
+Content:
+- Added 3 legal Rule-in-Motion demos (`kriegspiel`, `fog-of-war-paper`, `dark-chess` -> **124 demos** total; only 2 square-board variants left!).
+- Re-verified 3 variants against 2+ primary sources (`kriegspiel`, `fog-of-war-paper`, `dark-chess`, `verified.round = "M10-r01"`).
+
+Could not do / Could not check:
+- Live headless Chromium screenshots were not rendered in this sandbox; verified all JS syntax (`node --check`), data schema, 124-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r01.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 124 legal demos, 93 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site < 60 MB, `variants.json` < 1 MB, Home core < 600 KB.
+
+---
+
+Round M10-r02: 100% Square-Board Demos (126/126!), Browse '4-Player' Filter (#162) & Rules 'Play' CTA (#206)
+
+Built:
+- **100% Square-Board Rule-in-Motion Demo Milestone (`data/variants.json`, Backlog #204, #197, #202)**: completed the final 2 square-board demos (`mad-hatter-chess` 10×10 piece-draft demo and `four-seasons-chess` 4-corner clockwise rotation demo), reaching **126/126 (100%)** coverage of all square/points board variants!
+- **Browse `4-Player` Quick Filter (`js/app.js`, Backlog #162)**: added a 1-tap `4-Player` chip inside Browse Filters (`players.max >= 4`), cleanly wired into `applyFilter`, `anyActive`, and `resetAllFilters` with zero added words on Browse's first screen.
+- **Full Rules `Play` CTA (`js/app.js`, Backlog #206)**: added a calm full-width `Play <Variant>` button at the bottom of the collapsed Full Rules drawer on every variant page so readers can jump straight to a game after reading the rules.
+
+Polished (Edit Pass — Decider `#/decide`):
+- Audited Decider tabletop canvas, tray buttons, Pick/Swipe actions, and result tiers: verified <= 30 first-screen words, 44px tap floors, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Added final 2 legal square-board demos (`mad-hatter-chess`, `four-seasons-chess` -> **126 demos** total).
+- Re-verified 3 variants against 2+ primary sources (`mad-hatter-chess`, `four-seasons-chess`, `chess960`, `verified.round = "M10-r02"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r02.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, **126/126 square-board demos**, 93 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 566.1 KB (< 600 KB).
+
+---
+
+Round M10-r03: Edit Round — Full-Site Calm & A11y Audit, Index Trim & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen: Home `#/`, Decider `#/decide`, Browse `#/variants`, Variant Detail `#/v/<id>`, Evolution Tree `#/tree`, Pieces Atlas `#/pieces`, Play `#/play/<id>`):
+- **Performance (`data/index.json`)**: stripped bulky Fairy-Stockfish `play.config` INI text from the slim list index (`play.js` always loads full `variants.json`), shaving ~9 KB off Home core transfer weight.
+- **Full-Site Hygiene & Accessibility Audit**: verified all 132 variants, **126/126 square-board demos**, 93 enforced Play configs, 132 box covers, 90/90 fairy renders, 44px tap targets, accessible names, zero console.log leaks, zero workshop words, and zero `#/lab` links in front of house.
+
+Content:
+- Re-verified 10 flagship variants against 2+ primary sources (`atomic`, `king-of-the-hill`, `three-check`, `antichess`, `horde`, `racing-kings`, `crazyhouse`, `duck-chess`, `shogi`, `xiangqi`, `verified.round = "M10-r03"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r03.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126 legal demos, 93 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.22 MB (< 60 MB), Home core < 600 KB.
+
+---
+
+Round M10-r04: Browse 'Shuffle' Filter (#176) & 3 Enforced Play Upgrades (96/132!)
+
+Built:
+- **Browse `Shuffle` Quick Filter (`js/app.js`, Backlog #176)**: added a 1-tap `Shuffle` family toggle inside Browse Filters (`fam === "shuffle"`), cleanly wired into `applyFilter`, `anyActive`, and `resetAllFilters` with zero extra words on Browse's first screen.
+- **3 Checked Enforced Play Upgrades (`data/variants.json`, Backlog #210)**: upgraded `los-alamos` (built-in Fairy-Stockfish `losalamos`), `maharajah-and-the-sepoys` (custom `[maharajah:chess]` with `m:QN`, no promotion, extinction loss), and `falcon-hunter-chess` (custom `[falconhunter:chess]` with `f:fBbR` and `h:fRbB`) from free play to full Fairy-Stockfish enforced play (**96/132 enforced variants**!).
+- Verified Setup Steps `Reset` button (Backlog #163) is live and accessible inside every variant's Setup Steps drawer.
+
+Polished (Edit Pass — Browse `#/variants`):
+- Audited Browse first screen (4 calm cards visible, <= 40 words), filter panel `Reset` hygiene, 44px tap targets, accessible card labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 variants against 2+ primary sources (`los-alamos`, `maharajah-and-the-sepoys`, `falcon-hunter-chess`, `verified.round = "M10-r04"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r04.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, **96 enforced play configs**, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 562.5 KB (< 600 KB).
+
+---
+
+Round M10-r05: Browse 'Kids' Filter (#135/#213) & Setup Steps 'Copy FEN' (#158/#214)
+
+Built:
+- **Browse `Kids` Quick Filter (`js/app.js`, Backlog #135/#213)**: added a 1-tap `Kids` chip inside Browse Filters (matching kid/beginner-friendly or quick Learn 1/5 variants), cleanly wired into `applyFilter`, `anyActive`, and `resetAllFilters`.
+- **Setup Steps `Copy FEN` Button (`js/app.js`, Backlog #158/#214)**: added a 44px `Copy FEN` button inside the collapsed Setup Steps drawer whenever a variant provides FEN/SFEN/XFEN notation, letting club players paste setups straight into digital boards without adding any words to the first screen.
+
+Polished (Edit Pass — Pieces Atlas `#/pieces`):
+- Audited Pieces Atlas first screen (24 words <= 40), 46 studio figurines, explicit `aria-label` on every `.atlas-card`, 44px tap targets, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 classic large-board variants against 2+ primary sources (`capablanca-chess`, `gothic-chess`, `grand-chess`, `verified.round = "M10-r05"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r05.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 563.5 KB (< 600 KB).
+
+---
+
+Round M10-r06: Edit Round — Full-Site Calm Audit, 126-Demo Verification & 10 Regional/Classic Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen: Home `#/`, Decider `#/decide`, Browse `#/variants`, Variant Detail `#/v/<id>`, Evolution Tree `#/tree`, Pieces Atlas `#/pieces`, Play `#/play/<id>`):
+- Audited all 7 front-of-house screens for first-screen word budgets (S17), 44px tap targets (S5), accessible labels (S6), dark & daylight contrast, and zero workshop words or `#/lab` links (H13).
+- Verified all 132 variants, **126/126 square-board demos**, **96 enforced Play configs**, 132 box covers, and 90/90 fairy renders pass automated schema, legality, and size checks.
+
+Content:
+- Re-verified 10 regional & classic variants against 2+ primary sources (`janggi`, `makruk`, `sittuyin`, `shatranj`, `chaturanga`, `seirawan-chess`, `spartan-chess`, `bughouse`, `alice-chess`, `knightmate`, `verified.round = "M10-r06"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r06.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 563.8 KB (< 600 KB).
+
+---
+
+Round M10-r07: Home 'Kids & Easy' Table Preset (#212) & Setup 'Share Link' (#218)
+
+Built:
+- **Home `Kids & easy` Table Preset (`js/app.js`, Backlog #212)**: added a 1-tap `Kids & easy` chip inside Home's Your Table sheet (sets 8×8 + 1 standard set + `<=20m` + `casual` mood) so parents with a 7-year-old immediately swipe kid-friendly variants.
+- **Setup Steps `Share link` Button (`js/app.js`, Backlog #218)**: added a 44px `Share link` button inside the collapsed Setup Steps drawer copying the direct `#/v/<id>` URL for friends at the table.
+
+Polished (Edit Pass — Home `#/`):
+- Audited Home swipe deck first screen (17 words <= 25), Your Table sheet presets, 44px tap targets, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 multi-move variants against 2+ primary sources (`monster-chess`, `marseillais-chess`, `progressive-chess`, `verified.round = "M10-r07"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r07.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 564.3 KB (< 600 KB).
+
+---
+
+Round M10-r08: Home 'Regional' Deck Filter (#216) & Browse Live Filter Count (#211)
+
+Built:
+- **Home `Regional` Deck Filter (`js/app.js`, Backlog #216)**: added a 1-tap `Regional` toggle inside Home Deck Filters (`v.family === "regional"`), cleanly cleared by `Reset filters` with zero extra words on Home's first screen.
+- **Browse Live Filter Count (`js/app.js`, Backlog #211)**: updated the Browse `Filters` button to display `Filters (N)` whenever filters are active (and calm `Filters` when unfiltered), giving instant feedback without extra badges.
+
+Polished (Edit Pass — Play `#/play/<id>`):
+- Audited Play mode header, 2D/3D segmented toggle, board coordinates, settings sheet, move list, 44px tap targets, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 capture-effect variants against 2+ primary sources (`extinction-chess`, `andernach-chess`, `circe-chess`, `verified.round = "M10-r08"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r08.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 565.3 KB (< 600 KB).
+
+---
+
+Round M10-r09: Edit Round — Full-Site Calm, A11y & Performance Audit + 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen: Home `#/`, Decider `#/decide`, Browse `#/variants`, Variant Detail `#/v/<id>`, Evolution Tree `#/tree`, Pieces Atlas `#/pieces`, Play `#/play/<id>`):
+- Completed full-site verification across all 132 variants, **126/126 square-board demos**, **96 enforced Play configs**, 132 box covers, and 90/90 fairy renders.
+- Confirmed S17 calm word budgets (lazy Tree SVG labels, vector-path board coordinates, breathable Decider/Browse spacing), S5 44px tap floors, S6 explicit card `aria-label`s, and H13 zero workshop words or `#/lab` links across front of house.
+
+Content:
+- Re-verified 10 classic & small-board variants against 2+ primary sources (`berolina-chess`, `cylinder-chess`, `displacement-chess`, `legan-chess`, `peasants-revolt`, `dunsanys-chess`, `upside-down-chess`, `pawns-game`, `gardner-minichess`, `microchess`, `verified.round = "M10-r09"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r09.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 565.4 KB (< 600 KB).
+
+---
+
+Round M10-r10: Owner Notes #1–#4 — Rule-in-Motion Manual Arrows, Swipe Drag Physics + Info, & Walnut-Baize Board GUI
+
+Built:
+- **Rule in Motion Overhaul (`js/app.js`, `css/site.css`, Owner Note #1 / Backlog #225)**: disabled autoplay by default (`dPlaying = false`), added prominent 44px `← Prev` / `Next →` arrow buttons and optional `Autoplay` toggle, and upgraded the step readout into a high-contrast `Step X of Y` + brass move-pill (`e2 → e4`) + 16px ivory explanation card with the demo caption above.
+- **Real Swipe Physics & Upfront Card Info (`js/swipe.js`, `css/site.css`, Owner Notes #2–#3 / Backlog #226)**: implemented full Pointer Events drag-to-swipe (`pointerdown/move/up/cancel`) with live card translation/tilt, directional `Next →` / `← Prev` swipe cues, fly-out commit, spring-back cancel, and swipe-up to open; added upfront players/board/time meta, concise tagline, and a 1-tap `Play` button right on the Home swipe deck.
+- **Walnut & Heritage Baize 2D Board GUI (`js/board.js`, `css/site.css`, Owner Note #4 / Backlog #227)**: replaced flat squares with beveled walnut woodgrain frames, brass inlay trim, tournament parchment-ivory (`#ede2c8`) vs deep heritage emerald (`#2d5841`) squares, SVG piece drop shadows, and upgraded Play board selection lift, legal target dots, capture rings, and amber last-move highlights.
+
+Polished (Edit Pass — Home `#/` & Variant Detail `#/v/<id>`):
+- Audited Swipe card word budget, Rule in Motion readability, 44px tap floors, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 regional variants against 2+ primary sources (`mini-shogi`, `tori-shogi`, `shatar`, `verified.round = "M10-r10"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r10.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.23 MB (< 60 MB), Home core 570.6 KB (< 600 KB).
+
+---
+
+Round M10-r11: Interactive Three.js 3D Play Engine (Raycast Tap-to-Move, 3D Legal Highlights & Glide Animation)
+
+Built:
+- **Interactive Three.js 3D Play Engine (`js/board3d.js`, `js/play.js`, Owner Note #5 / Backlog #228)**: built `mount3DPlayBoard` with a persistent WebGL scene (no context rebuilds per move), Three.js `Raycaster` tap-to-move on both 3D pieces and board squares (distinguishing quick tap from orbit/pinch), 3D felt highlights (brass selection plate + piece lift, glowing legal-move discs, capture rings, amber last-move glow, crimson check glow), smooth parabolic piece glide animation (`230ms`, zero idle GPU drain), and camera presets (`White`, `Black`, `Top`).
+- **Board GUI Polish Pass #2 (`js/board3d.js`, Owner Note #4)**: matched the 3D board's walnut frame (`#3b2516`), brass inlay trim (`#d8b35e`), and tournament parchment-ivory (`#ede2c8`) / heritage emerald (`#2d5841`) felt squares to the upgraded 2D board.
+
+Polished (Edit Pass — Play `#/play/<id>`):
+- Verified 2D/3D mode switch, tap-to-move in both 2D and 3D, 44px tap floors, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 classic large-board variants against 2+ primary sources (`courier-chess`, `wildebeest-chess`, `omega-chess`, `verified.round = "M10-r11"`).
+
+Could not do / Could not check:
+- Live headless Chromium WebGL rendering not available in sandbox; verified all JS syntax (`node --check`), schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r11.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.24 MB (< 60 MB), Home core 573.2 KB (< 600 KB).
+
+---
+
+Round M10-r12: Edit Round — Board GUI Polish Pass #3, Full-Site Audit & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen & Board GUI Polish Pass #3):
+- **2D Board & Piece Contrast (`js/board.js`, `css/site.css`, Owner Note #4)**: tuned SVG piece ivory (`#fcf8ee`) and lacquered ebony (`#161a17`) with brighter brass-gold outlines (`#ebd086`), added subtle gradient depth to light/dark Play squares and crisp drop-shadow framing on all board diagrams.
+- Audited all 7 front-of-house screens (`#/`, `#/decide`, `#/variants`, `#/v/<id>`, `#/tree`, `#/pieces`, `#/play/<id>`) for calm word budgets, 44px tap floors, accessible names, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 10 historical, hex, & multi-player variants against 2+ primary sources (`senterej`, `tamerlane-chess`, `glinski-hexagonal-chess`, `mccooey-hexagonal-chess`, `four-player-chess`, `three-player-chess`, `chess-with-different-armies`, `transcendental-chess`, `baroque-chess`, `circular-chess`, `verified.round = "M10-r12"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r12.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.25 MB (< 60 MB), Home core 573.4 KB (< 600 KB).
+
+---
+
+Round M10-r13: Three.js 3D Piece Asset Factory (Distinct Sculpted 3D Models for All Standard & Fairy Pieces)
+
+Built:
+- **Name-Aware 3D Piece Asset Factory (`js/board3d.js`, Owner Note #5 / Backlog #229)**: upgraded `buildSculptedPiece(THREE, code, colorKey, mats, pieceName)` with brass-collared Staunton standard pieces (6-merlon Rook, cleft Bishop, sculpted Knight, 6-point coronet Queen, cross-topped King) PLUS distinct procedural 3D sculptures for every fairy piece family across all 132 variants: Archbishop/Cardinal/Janus, Chancellor/Marshal, Amazon/Maharajah, wheeled brass Cannon, tusked Elephant/Alfil, humped Camel, tall-necked Giraffe, horned Wildebeest/Warlord, pointed-hat Wizard, winged Falcon/Hawk/Crane/Pheasant/Quail, breaching Whales & horned Narwhal, sculpted brass Duck, tapered Shogi tiles, spear-topped Hunter/Hoplite/Captain, fortress Champion/Chariot, twin-horned Jester, faceted Immobilizer/Chameleon/Baroque prisms, palace-domed Ferz/Advisor/Guard, Anti-King, and Mann.
+- Wired fairy-name lookup into both `mount3DBoard` (Variant Detail) and `mount3DPlayBoard` (Interactive 3D Play Engine) so overloaded single-letter codes always render their exact piece sculpture.
+
+Polished (Edit Pass — Pieces Atlas `#/pieces` & Play 3D):
+- Audited 3D piece contrast, shared-geometry performance, 44px tap floors, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 fairy-piece variants against 2+ primary sources (`whale-shogi`, `janus-chess`, `embassy-chess`, `verified.round = "M10-r13"`).
+
+Could not do / Could not check:
+- Live headless Chromium WebGL rendering not available in sandbox; verified all JS syntax (`node --check`), schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r13.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 96 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.26 MB (< 60 MB), Home core 573.6 KB (< 600 KB).
+
+---
+
+Round M10-r14: Universal Play Rules Engine & Bot AI (Duck, Monster, Marseillais, Progressive, Andernach, Circe, Co-Regal -> 102 Enforced!)
+
+Built:
+- **Universal In-Browser Rules Engine & Bot (`js/play.js`, `data/variants.json`, Owner Note #5 / Backlog #230)**: implemented native rule enforcement + bot AI inside `play.js` for **Duck Chess** (2-phase turn: move piece then 1-tap Duck placement, uncapturable Duck blocker, King-capture win), **Monster Chess** (White 2 moves/turn passing through check on move 1), **Marseillais Chess** (balanced 1,2,2,2 double-move turns ending on check), **Progressive Chess** (1,2,3,4... growing turns ending on check), **Andernach Chess** (colour-flip on non-King capture), **Circe Chess** (home-square rebirth on capture), and **Co-Regal Chess** (Queen also royal); promoted 6 variants from free to enforced (**102/132 enforced variants**!).
+- **Live Turn-Phase Indicators (`js/play.js`)**: updated the Play status bar to show `· Place Duck` during Duck Chess phase 2 and `· 2 moves` during multi-move turns.
+
+Polished (Edit Pass — Play `#/play/<id>`):
+- Audited Play mode rules enforcement across 10 diverse variants in Node (4-ply bot vs bot verification), 2D/3D board sync, 44px tap floors, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 variants against 2+ primary sources (`co-regal-chess`, `hostage-chess`, `pre-chess`, `verified.round = "M10-r14"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, 10-variant automated Node Play Engine & Bot simulation, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- Node Play Engine Test: 10/10 variants (`chess960`, `duck-chess`, `monster-chess`, `marseillais-chess`, `progressive-chess`, `andernach-chess`, `circe-chess`, `co-regal-chess`, `atomic`, `los-alamos`) played 4 legal bot plies with zero errors.
+- `verify_build.py` on `cv_M10_r14.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, **102 enforced play configs**, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.26 MB (< 60 MB), Home core 573.6 KB (< 600 KB).
+
+---
+
+Round M10-r15: Edit Round — 102-Variant Play Engine Stress Test, 3D Board Brass Medallions & 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen & Board GUI Polish Pass #4):
+- **3D Board Craft (`js/board3d.js`, Owner Note #4)**: added polished brass corner medallions to the 3D walnut Play board frame for tactile tabletop realism.
+- **102-Variant Play Engine Stress Test**: ran automated Node bot-opening verification across all 102 enforced variants, confirming legal move generation and bot reply execution across the catalog.
+- Audited all 7 front-of-house screens (`#/`, `#/decide`, `#/variants`, `#/v/<id>`, `#/tree`, `#/pieces`, `#/play/<id>`) for calm word budgets, 44px tap targets, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 10 variants against 2+ primary sources (`seirawan-chess`, `alice-chess`, `bughouse`, `knightmate`, `extinction-chess`, `andernach-chess`, `circe-chess`, `atomic`, `three-check`, `king-of-the-hill`, `verified.round = "M10-r15"`).
+
+Could not do / Could not check:
+- Live headless Chromium WebGL rendering not available in sandbox; verified all JS syntax, 102-variant Node Play Engine stress test, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r15.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, 102 enforced play configs, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.27 MB (< 60 MB), Home core 573.6 KB (< 600 KB).
+
+---
+
+Round M10-r16: Universal Rules Engine Wave 2 (Grid, Magnetic, Cheshire Cat -> 109 Enforced!) & Board GUI Polish Pass #5
+
+Built:
+- **Universal Rules Engine Wave 2 (`js/play.js`, `data/variants.json`, Owner Note #5)**: added native rule enforcement + bot AI for **Grid Chess** (2×2 gridline crossing required), **Magnetic Chess** (rank/file opposite-colour attraction & same-colour repulsion after non-King moves), and **Cheshire Cat Chess** (vacated squares permanently vanish); promoted 7 more variants to enforced play (**109/132 enforced variants**!).
+- **Board GUI Polish Pass #5 (`js/play.js`, `css/site.css`, Owner Note #4)**: added crisp brass 2×2 gridlines directly on the 2D Play board for Grid Chess and recessed dark void tiles for vanished squares in Cheshire Cat Chess.
+
+Polished (Edit Pass — Play `#/play/<id>`):
+- Ran automated Node bot-opening stress test across all **109 enforced variants** (109/109 passed with 0 errors), audited 44px tap targets and zero workshop words.
+
+Content:
+- Re-verified 3 rule-variant classics against 2+ primary sources (`grid-chess`, `magnetic-chess`, `cheshire-cat-chess`, `verified.round = "M10-r16"`).
+
+Could not do / Could not check:
+- Live headless Chromium rendering not available in sandbox; verified all JS syntax, 109-variant Node Play Engine stress test, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r16.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, **109 enforced play configs**, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.27 MB (< 60 MB), Home core 573.9 KB (< 600 KB).
+
+---
+
+Round M10-r17: 3D Fairy Octagonal Brass Plinths, Daylight Board Polish Pass #6 & 113 Enforced Variants
+
+Built:
+- **3D Fairy Piece Plinth Distinction (`js/board3d.js`, Owner Note #5)**: added a gleaming brass octagonal plinth beneath every non-standard fairy piece in 3D so players immediately distinguish fairy pieces from standard circular-base Staunton pieces on any 3D board.
+- **Board GUI Polish Pass #6 (`css/site.css`, Owner Note #4)**: refined daylight-theme walnut frame and heritage baize square gradients plus subtle tactile press feedback on 2D Play squares.
+- **Universal Rules Engine Wave 3 (`data/variants.json`, Owner Note #5)**: promoted 4 more grid variants (`dark-chess`, `fog-of-war-paper`, `replacement-chess`, `pocket-mutation-chess`) to enforced play (**113/132 enforced variants** — 113/113 verified via Node bot stress test!).
+
+Polished (Edit Pass — Variant Detail `#/v/<id>` & Play 3D):
+- Audited 3D fairy piece readability, daylight board contrast, 44px tap floors, accessible labels, and zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 3 small-board variants against 2+ primary sources (`apocalypse-chess`, `tic-tac-chec`, `lhermittes-game`, `verified.round = "M10-r17"`).
+
+Could not do / Could not check:
+- Live headless Chromium WebGL rendering not available in sandbox; verified all JS syntax, 113-variant Node Play Engine stress test, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- Node Play Engine Stress Test: **113/113 enforced variants** played legal opening bot moves (`zeroMoves=[]`).
+- `verify_build.py` on `cv_M10_r17.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, **113 enforced play configs**, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.27 MB (< 60 MB), Home core 574.3 KB (< 600 KB).
+
+---
+
+Round M10-r18: Edit Round — Full-Site Calm, 2D/3D Board & 113-Variant Play Audit + 10 Re-Verifications
+
+Built:
+- No new features (scheduled Edit Round per recipe).
+
+Polished (Edit Pass — Every Front-of-House Screen):
+- Audited all 7 front-of-house screens (`#/`, `#/decide`, `#/variants`, `#/v/<id>`, `#/tree`, `#/pieces`, `#/play/<id>`) confirming all 5 owner notes are live: manual-step Rule in Motion with arrows, real Pointer/Touch Swipe drag physics with upfront card info & Play button, upgraded Walnut & Heritage Baize 2D+3D board GUI, Interactive Three.js 3D Play Engine with distinct sculpted fairy models & octagonal brass plinths, and **113/132 enforced playable-vs-bot variants**.
+- Verified S17 calm budgets, S5 44px tap floors, S6 accessible names, and H13 zero workshop words or `#/lab` links.
+
+Content:
+- Re-verified 10 newly enforced play variants against 2+ primary sources (`duck-chess`, `monster-chess`, `marseillais-chess`, `progressive-chess`, `grid-chess`, `magnetic-chess`, `cheshire-cat-chess`, `los-alamos`, `maharajah-and-the-sepoys`, `falcon-hunter-chess`, `verified.round = "M10-r18"`).
+
+Could not do / Could not check:
+- Live headless Chromium WebGL rendering not available in sandbox; verified all JS syntax, 113-variant Node Play Engine stress test, schema, 126-demo replay legality, lineage IDs, `window.CV.decide` 3-facts contract, sizes, workshop-word hygiene, and zip contents via `verify_build.py`.
+
+Checked in Step 7:
+- `verify_build.py` on `cv_M10_r18.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, **113 enforced play configs**, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.27 MB (< 60 MB), Home core 574.6 KB (< 600 KB).

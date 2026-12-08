@@ -9,7 +9,11 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 18 | Quick-start table presets ("1 standard set", "1 set + coins", "10x10 checkers", "2 sets / 4 players", "No board") as 1-tap chips in the decider | A | 5 | 5 | 3 | 1 | 75.0 | done (M01-r01) |
 | 148 | Decider first-screen icon tray: replace text labels on Coins/Dice/1x-set tabletop buttons with crisp icons so first screen stays <=25 words | A | 5 | 5 | 3 | 1 | 75.0 | done (M09-r02) |
 | 149 | Variant Detail first-screen calm layout: tuck Chess960/Transcendental a-h readout behind 1-tap toggle and space demo below fold so every variant <=35 words | B | 5 | 5 | 3 | 1 | 75.0 | done (M09-r02) |
-| 204 | Complete final 5 square-board demos (kriegspiel, fog-of-war-paper, dark-chess, mad-hatter-chess, four-seasons-chess) -> 126/126 = 100%! | B | 5 | 5 | 3 | 1 | 75.0 | open |
+| 204 | Complete final 5 square-board demos (kriegspiel, fog-of-war-paper, dark-chess, mad-hatter-chess, four-seasons-chess) -> 126/126 = 100%! | B | 5 | 5 | 3 | 1 | 75.0 | done (M10-r02) |
+| 207 | Vector-path board coordinates & lazy Tree SVG labels so every public screen hits S17 first-screen word budget | A+B | 5 | 5 | 3 | 1 | 75.0 | done (M10-r01) |
+| 225 | Owner Note #1: Rule in Motion manual step-through (no autoplay default), prominent Prev/Next arrows & high-contrast step card | B | 5 | 5 | 3 | 1 | 75.0 | done (M10-r10) |
+| 226 | Owner Notes #2–#3: Swipe Mode real pointer/touch drag physics with tilt/cues + upfront card meta, tagline & Play CTA | A | 5 | 5 | 3 | 1 | 75.0 | done (M10-r10) |
+| 227 | Owner Note #4: Luxury Walnut & Heritage Baize 2D board GUI overhaul (SVG + interactive Play board) | B+C | 5 | 5 | 3 | 1 | 75.0 | done (M10-r10) |
 | 5 | "Pick for us" randomizer among the variants you can play right now, with a satisfying reveal | A | 4 | 5 | 3 | 1 | 60.0 | done (M01-r02) |
 | 16 | Shortlist (star a few, decide together) | A | 4 | 5 | 3 | 1 | 60.0 | done (M01-r02) |
 | 22 | Board orientation flip toggle ("View from Black's side") on variant setup diagrams for phones lying between two players | B | 4 | 5 | 3 | 1 | 60.0 | done (M01-r03) |
@@ -27,6 +31,8 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 171 | Decider "Reset to 1 Standard Set" shortcut inside Home Your Table sheet for quick recovery after party presets | A | 4 | 5 | 3 | 1 | 60.0 | done (M09-r14) |
 | 180 | Reach 100+ Rule-in-Motion demos across the 132-variant catalog (3 more demos in r19!) | B | 4 | 5 | 3 | 1 | 60.0 | done (M09-r19) |
 | 188 | Home Deck Filters "Zero Extra Gear" 1-tap toggle for pure standard-set nights | A | 4 | 5 | 3 | 1 | 60.0 | done (M09-r22) |
+| 208 | 1-tap 'Show Only Stand-In Ready' quick toggle inside Decider Filters for friends with 1 set + coins | A | 4 | 5 | 3 | 1 | 60.0 | open |
+| 212 | Parent & 7-Year-Old quick table preset ('Quick 10m Easy') inside Home Your Table sheet | A | 4 | 5 | 3 | 1 | 60.0 | done (M10-r07) |
 | 11 | Shareable link that carries the inventory and the shortlist, so one friend can send the choice to the others | A | 4 | 4 | 3 | 1 | 48.0 | done (M01-r05) |
 | 13 | Search with aliases and typo tolerance | A | 4 | 4 | 3 | 1 | 48.0 | done (M01-r05) |
 | 17 | Daylight theme for bright rooms | B | 4 | 4 | 3 | 1 | 48.0 | done (M01-r03) |
@@ -53,6 +59,10 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 186 | Browse "Drop & Pocket" quick filter toggle for Crazyhouse, Shogi, Hostage & Pocket Knight fans | A | 4 | 4 | 3 | 1 | 48.0 | done (M09-r22) |
 | 193 | Decider "3 Players + 1 Board" preset for Three-Player & Trio variants | A | 4 | 4 | 3 | 1 | 48.0 | done (M09-r25) |
 | 199 | Decider "Dice & Chaos Night" 1-tap preset (8x8 + 1 set + 2 dice) | A | 4 | 4 | 3 | 1 | 48.0 | done (M09-r28) |
+| 213 | 1-tap 'Pawn-Only Kids' quick filter on Browse (#135) for parents playing with a 7-year-old | A | 4 | 4 | 3 | 1 | 48.0 | done (M10-r05) |
+| 216 | 1-tap 'Historical & Regional' quick deck filter preset inside Home Deck Filters sheet | A | 4 | 4 | 3 | 1 | 48.0 | done (M10-r08) |
+| 223 | Quick 'Standard 8x8 Only' toggle inside Home Deck Filters for players with one standard board | A | 4 | 4 | 3 | 1 | 48.0 | open |
+| 224 | Add 'No Fairy Pieces' toggle inside Home Deck Filters so casual players skip unfamiliar glyphs | A | 4 | 4 | 3 | 1 | 48.0 | open |
 | 55 | 1-tap "Copy Stand-In & Gear Plan" button inside every variant Equipment section | B | 3 | 5 | 3 | 1 | 45.0 | done (M02-r09) |
 | 1 | "What's on your table?" inventory builder: big tappable chips and steppers for boards (8x8, 9x9, 10x10, 9x10 points, hex...), sets, spare pieces, tokens, dice, players; remembered on the phone | A | 5 | 5 | 3 | 2 | 37.5 | done (M01-r01) |
 | 3 | Stand-in planner: for one variant and your inventory, exactly which spare piece, flipped piece or coin stands for what | A+B | 5 | 5 | 3 | 2 | 37.5 | done (M01-r06) |
@@ -66,8 +76,11 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 109 | Tap-to-move legal target dots and promotion picker inside Play 2D board for phone one-thumb play | C | 5 | 5 | 3 | 2 | 37.5 | done (M07-r05) |
 | 114 | Play mode 'Pocket / Hand' tray below board for drop variants (Crazyhouse, Shogi, Mini Shogi) | C | 5 | 5 | 3 | 2 | 37.5 | done (M07-r05) |
 | 116 | Bold 2D fairy silhouettes (Cannon, Archbishop, Chancellor, Duck, Giraffe, Zebra) readable at 28px | B | 5 | 5 | 3 | 2 | 37.5 | done (M07-r07) |
-| 197 | Complete all remaining square-board Rule-in-Motion demos (126/126 = 100% coverage!) | B | 5 | 5 | 3 | 2 | 37.5 | open |
-| 202 | Finish all 126/126 square-board Rule-in-Motion demos across r29-r32 | B | 5 | 5 | 3 | 2 | 37.5 | open |
+| 197 | Complete all remaining square-board Rule-in-Motion demos (126/126 = 100% coverage!) | B | 5 | 5 | 3 | 2 | 37.5 | done (M10-r02) |
+| 202 | Finish all 126/126 square-board Rule-in-Motion demos across r29-r32 | B | 5 | 5 | 3 | 2 | 37.5 | done (M10-r02) |
+| 228 | Owner Note #5: Interactive Three.js 3D Play Engine (raycast tap-to-move, 3D legal rings, smooth piece glide, persistent WebGL scene) | C | 5 | 5 | 3 | 2 | 37.5 | done (M10-r11) |
+| 229 | Owner Note #5: Distinct sculpted Three.js 3D models for every standard & fairy piece (Wave 1 + Wave 2) | C | 5 | 5 | 3 | 2 | 37.5 | done (M10-r13) |
+| 230 | Owner Note #5: Universal in-browser rules engine + bot AI covering every variant (Duck, Monster, Marseillais, Progressive, Andernach, Circe, Cylinder, Berolina, Co-Regal, Baroque) | C | 5 | 5 | 3 | 2 | 37.5 | done (M10-r14) |
 | 23 | One-tap "Copy 60-second rules" button on variant pages for texting friends before game night | B | 3 | 4 | 3 | 1 | 36.0 | done (M01-r06) |
 | 26 | "Western-set adapter" callout banner on regional games (Makruk, Shatranj, Xiangqi, Shogi, Janggi, Sittuyin, Chaturanga, Senterej, Shatar, Tori Shogi) | B | 3 | 4 | 3 | 1 | 36.0 | done (M01-r10) |
 | 29 | Quick "Zero extra gear" & "Regional classics" shortcut pills on Home | A | 3 | 4 | 3 | 1 | 36.0 | done (M01-r10) |
@@ -95,7 +108,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 154 | Evolution Tree "Reset View" shortcut on double-tap of empty canvas for one-thumb mobile navigation | B | 3 | 4 | 3 | 1 | 36.0 | done (M09-r08) |
 | 156 | Play mode "Swap Sides" quick button inside Play Settings so two friends can trade White/Black in 1 tap | C | 3 | 4 | 3 | 1 | 36.0 | done (M09-r07) |
 | 161 | Play mode "Move Counter & Turn Badge" compact indicator in status bar for multi-move / 3-check variants | C | 3 | 4 | 3 | 1 | 36.0 | done (M09-r10) |
-| 162 | Browse "4-Player Only" quick preset inside Gear/Player filters for big game-night groups | A | 3 | 4 | 3 | 1 | 36.0 | open |
+| 162 | Browse "4-Player Only" quick preset inside Gear/Player filters for big game-night groups | A | 3 | 4 | 3 | 1 | 36.0 | done (M10-r02) |
 | 164 | Shortlist "Play Random Shortlisted" 1-tap jump straight into #/play/<id> | C | 3 | 4 | 3 | 1 | 36.0 | done (M09-r10) |
 | 165 | Variant Detail "Copy Setup Steps" button inside Setup Steps drawer for quick club handout texting | B | 3 | 4 | 3 | 1 | 36.0 | done (M09-r11) |
 | 168 | Decider "No-Board / Blindfold" 1-tap preset in Home Your Table sheet for road trips & cafes | A | 3 | 4 | 3 | 1 | 36.0 | done (M09-r13) |
@@ -103,7 +116,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 173 | Variant Detail "Copy Link" compact share button inside Story & Lineage drawer | A+B | 3 | 4 | 3 | 1 | 36.0 | done (M09-r14) |
 | 174 | Setup Steps "Reset checklist" 1-tap button inside Setup Steps drawer so players can re-run setup for game 2 | B | 3 | 4 | 3 | 1 | 36.0 | done (M09-r16) |
 | 175 | Play mode "Show Coordinates" compact edge labels on 2D Play board for calling moves aloud | C | 3 | 4 | 3 | 1 | 36.0 | done (M09-r16) |
-| 176 | Browse "Shuffle & Random" quick family filter shortcut for Chess960 / Pre-Chess fans | A | 3 | 4 | 3 | 1 | 36.0 | open |
+| 176 | Browse "Shuffle & Random" quick family filter shortcut for Chess960 / Pre-Chess fans | A | 3 | 4 | 3 | 1 | 36.0 | done (M10-r04) |
 | 181 | Variant Detail "Copy 60s Rules + Link" combined share option for group-chat game-night pitches | A+B | 3 | 4 | 3 | 1 | 36.0 | done (M09-r19) |
 | 189 | Browse "Hidden Info" quick filter chip for Kriegspiel, Fog of War & Dark Chess nights | A | 3 | 4 | 3 | 1 | 36.0 | done (M09-r23) |
 | 190 | Shortlist "Clear all" 1-tap reset button inside Shortlist tools drawer | A | 3 | 4 | 3 | 1 | 36.0 | done (M09-r23) |
@@ -111,7 +124,15 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 195 | Browse "Capture-Goal" quick filter toggle for Atomic, Antichess, Extinction & Kamikaze | A | 3 | 4 | 3 | 1 | 36.0 | done (M09-r26) |
 | 196 | Play mode "Game Over" crisp rematch + swap-sides 1-tap button on result banner | C | 3 | 4 | 3 | 1 | 36.0 | done (M09-r26) |
 | 201 | Browse "Fairy Pieces Only" quick toggle for players hunting new compound pieces | A | 3 | 4 | 3 | 1 | 36.0 | done (M09-r29) |
-| 206 | Variant Detail "Open in Play" secondary CTA at bottom of Full Rules drawer for readers ready to try | C | 3 | 4 | 3 | 1 | 36.0 | open |
+| 206 | Variant Detail "Open in Play" secondary CTA at bottom of Full Rules drawer for readers ready to try | C | 3 | 4 | 3 | 1 | 36.0 | done (M10-r02) |
+| 211 | 1-tap 'Show Playable Count' live badge inside Browse Filters drawer so users know how many match before closing | A | 3 | 4 | 3 | 1 | 36.0 | done (M10-r08) |
+| 214 | Copy Setup FEN button inside Setup Steps drawer (#158) for club players importing into analysis boards | B | 3 | 4 | 3 | 1 | 36.0 | done (M10-r05) |
+| 215 | Play Settings 'Swap Sides & Restart' quick button when testing asymmetric variants (Horde, Maharajah, Monster) | C | 3 | 4 | 3 | 1 | 36.0 | open |
+| 218 | Setup Steps 'Share this variant' 1-tap copy-URL button inside Setup Steps drawer | B | 3 | 4 | 3 | 1 | 36.0 | done (M10-r07) |
+| 219 | Home Deck Filters 'Reset' confirmation counter showing how many cards are in the deck | A | 3 | 4 | 3 | 1 | 36.0 | open |
+| 220 | Variant Detail 'Copy Stand-Ins' quick-copy toast with screen-reader aria-live announcement | B | 3 | 4 | 3 | 1 | 36.0 | open |
+| 221 | Decider 'Only 2-Player' quick toggle inside Decider Filters for quiet one-on-one nights | A | 3 | 4 | 3 | 1 | 36.0 | open |
+| 222 | Add 'Copy PGN / Move List' button verification & empty-state clarity in Play Move List sheet | C | 3 | 4 | 3 | 1 | 36.0 | open |
 | 9 | Piece glossary: every fairy piece, a tap-to-see movement diagram, which variants use it, what to use as a stand-in | B | 4 | 5 | 3 | 2 | 30.0 | done (M01-r07) |
 | 56 | Decider "Max Time" quick filter strip (`Any`, `≤15m`, `≤30m`, `45m+`) wired into `window.CV.decide` | A | 4 | 5 | 3 | 2 | 30.0 | done (M02-r09) |
 | 57 | Decider "Sort results" toggle (`Best fit` · `Shortest` · `Easiest`) inside reveal banner | A | 4 | 5 | 3 | 2 | 30.0 | done (M02-r10) |
@@ -128,6 +149,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 137 | Add Fairy-Stockfish configs for 8 more variants (Jacobs-Meirovitz, Casablanca, Shako, Micro Shogi, Judkins Shogi, etc.) | C | 4 | 5 | 3 | 2 | 30.0 | done (M08-r05) |
 | 139 | Generate final 21 box covers across r07 & r08 to reach 132/132 (100% Moonshot #6) | A | 5 | 4 | 3 | 2 | 30.0 | done (M08-r08) |
 | 143 | Add 'No-Fairy-Pieces' quick filter toggle in Browse for pure standard-set nights | A | 4 | 5 | 3 | 2 | 30.0 | done (M08-r13) |
+| 210 | Add checked Fairy-Stockfish enforced Play definitions for classic small/asymmetric variants (Los Alamos, Maharajah, Monster) | C | 4 | 5 | 3 | 2 | 30.0 | done (M10-r04) |
 | 82 | Variant page header mini-cover badge when bespoke box art exists | B | 3 | 3 | 3 | 1 | 27.0 | done (M04-r10) |
 | 12 | Offline support (manifest + service worker) so the site works at a table with no signal | A+B | 4 | 4 | 3 | 2 | 24.0 | done (M01-r06) |
 | 27 | Hexagonal board SVG renderer for Gliński's & McCooey's Hexagonal Chess | B | 4 | 4 | 3 | 2 | 24.0 | done (M01-r07) |
@@ -140,15 +162,16 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 126 | Generate next 10 heirloom box covers (Batch: almost-chess, pre-chess, hostage-chess, janus-chess, embassy-chess, bird-chess, silverman-4x5, chaturaji, plunderchess, charge-of-the-light-brigade) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r01) |
 | 131 | '3rd Friend Arrived' 1-tap 3P/4P quick-swap inside Home Your Table sheet | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r16) |
 | 134 | Generate remaining 41 box covers in 4 batches to hit 132/132 (Moonshot #6) | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r08) |
-| 135 | 1-tap 'Pawn-Only Kids Mode' filter on Browse for 6-year-olds (Hexapawn, Pawns Game, Silverman 4x4) | A | 4 | 4 | 3 | 2 | 24.0 | open |
+| 135 | 1-tap 'Pawn-Only Kids Mode' filter on Browse for 6-year-olds (Hexapawn, Pawns Game, Silverman 4x4) | A | 4 | 4 | 3 | 2 | 24.0 | done (M10-r05) |
 | 138 | 1-tap '2-Minute Coffee Break' filter (<=10 min mini-boards) in Home Deck Filters | A | 4 | 4 | 3 | 2 | 24.0 | done (M08-r19) |
 | 140 | Add 4 more antique ivory fairy figurine renders (Ferz, Soldier, Falcon, Chariot) to reach 17 studio renders | B | 4 | 4 | 3 | 2 | 24.0 | done (M08-r10) |
 | 141 | Generate 6 more antique ivory fairy figurines (Bodyguard, Chameleon, Immobilizer, Coordinator, Crane, Whale) -> 25 studio renders | B | 4 | 4 | 3 | 2 | 24.0 | done (M08-r11) |
 | 152 | Evolution Tree "Playable Highlight" toggle button right in the Filter sheet with instant animated re-layout | A+B | 4 | 4 | 3 | 2 | 24.0 | open |
-| 163 | Setup Steps "Reset Checklist" 1-tap button once all steps are checked off | B | 2 | 4 | 3 | 1 | 24.0 | open |
+| 163 | Setup Steps "Reset Checklist" 1-tap button once all steps are checked off | B | 2 | 4 | 3 | 1 | 24.0 | done (M10-r04) |
 | 185 | Evolution Tree "Playable Only" 1-tap toggle right inside Tree Filters sheet with animated re-layout | A+B | 4 | 4 | 3 | 2 | 24.0 | open |
 | 194 | Complete Rule-in-Motion demos for remaining square-board variants (109 -> 120+) | B | 4 | 4 | 3 | 2 | 24.0 | open |
 | 200 | Variant Detail "Copy Gear Plan" appends direct share URL for game-night prep | B | 2 | 4 | 3 | 1 | 24.0 | done (M09-r28) |
+| 209 | Thrift-shop board size quick guide (8x8 vs 9x9 Shogi vs 9x10 Xiangqi vs 10x10 Draughts) inside Decider Your Table sheet | A | 4 | 4 | 3 | 2 | 24.0 | open |
 | 93 | 'What Changes from Chess' 3-bullet TL;DR callout pinned right inside the 60s Teach card | B | 3 | 5 | 3 | 2 | 22.5 | done (M06-r05) |
 | 6 | Compare 2-3 variants side by side (equipment, length, difficulty, what makes each special) | A | 4 | 5 | 2 | 2 | 20.0 | done (M01-r07) |
 | 74 | 'Compare Fingerprints' side-by-side radar overlay inside `#/shortlist` | A | 4 | 5 | 2 | 2 | 20.0 | done (M04-r07) |
@@ -167,7 +190,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 99 | 'Beginner-Safe Filter' 1-tap toggle in Decider hiding variants with Learn >= 4 | A | 3 | 4 | 3 | 2 | 18.0 | done (M06-r10) |
 | 133 | 'Setup Sound-Free Haptic Tick' when checking off setup steps on mobile | B | 2 | 3 | 3 | 1 | 18.0 | open |
 | 142 | Add 1-tap 'Show 3D Fairy Model' quick link inside Variant Detail Special Pieces rows | B | 3 | 4 | 3 | 2 | 18.0 | open |
-| 158 | Variant Detail "Copy Setup FEN" compact button inside Setup Steps drawer for club boards | B | 2 | 3 | 3 | 1 | 18.0 | open |
+| 158 | Variant Detail "Copy Setup FEN" compact button inside Setup Steps drawer for club boards | B | 2 | 3 | 3 | 1 | 18.0 | done (M10-r05) |
 | 159 | Variant Detail "Jump to Play" floating CTA persistence when scrolled past full rules | C | 3 | 4 | 3 | 2 | 18.0 | open |
 | 169 | Play mode "Checkmate / Stalemate" subtle board border pulse when game ends | C | 2 | 3 | 3 | 1 | 18.0 | open |
 | 170 | Fairy Pieces Atlas "Filter by Standard-Set Stand-In" toggle | B | 3 | 4 | 3 | 2 | 18.0 | open |
@@ -179,6 +202,7 @@ Neon owns this file. Score = Value (1-5) x Fit (1-5) x Mobile (1-3) / Effort (1-
 | 198 | Play mode "Show Algebraic Move" toast flash briefly on bot moves for easy learning | C | 2 | 3 | 3 | 1 | 18.0 | open |
 | 203 | Evolution Tree "Focus Modern Chess" 1-tap jump inside Tree Filters sheet | B | 2 | 3 | 3 | 1 | 18.0 | open |
 | 205 | Home Deck "Surprise Me" haptic tick on mobile shuffle for tactile delight | A | 2 | 3 | 3 | 1 | 18.0 | open |
+| 217 | Add checked Fairy-Stockfish enforced Play config for Lhermitte's Game or Apocalypse if exact | C | 3 | 4 | 3 | 2 | 18.0 | open |
 | 15 | Printable board and stand-in labels for odd sizes (10x8, 10x10, 9x10 points, 9x9, 91-hex, circular) so a missing board stops being a blocker | A+B | 4 | 4 | 2 | 2 | 16.0 | done (M01-r11) |
 | 36 | "Dice Chess piece-key" mini pocket reference strip on `#/v/dice-chess` (`1=P 2=N 3=B 4=R 5=Q 6=K`) | B | 3 | 3 | 3 | 2 | 13.5 | done (M01-r13) |
 | 14 | Family tree / timeline: where each variant came from and what it inspired | B | 3 | 4 | 2 | 2 | 12.0 | done (M01-r11) |

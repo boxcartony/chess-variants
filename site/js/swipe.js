@@ -188,10 +188,16 @@
               <button type="button" class="btn btn-secondary" id="deck-end-restart">Restart</button>
             </div>
           </div>
+          <div class="deck-swipe-hint deck-swipe-hint--left" id="deck-hint-left" aria-hidden="true">Next &rarr;</div>
+          <div class="deck-swipe-hint deck-swipe-hint--right" id="deck-hint-right" aria-hidden="true">&larr; Prev</div>
           <div class="deck-footer" id="deck-footer">
-            <div class="deck-title-col">
-              <span class="ready-dot ready-dot--ready" id="deck-status-dot" aria-hidden="true"></span>
-              <h1 id="deck-title">Chess Variants</h1>
+            <div class="deck-info-main">
+              <div class="deck-title-col">
+                <span class="ready-dot ready-dot--ready" id="deck-status-dot" aria-hidden="true"></span>
+                <h1 id="deck-title">Chess Variants</h1>
+              </div>
+              <div class="deck-meta-row" id="deck-meta"></div>
+              <p class="deck-tagline" id="deck-tagline"></p>
             </div>
             <div class="deck-fp-col">
               <span class="deck-counter" id="deck-counter"></span>
@@ -203,6 +209,7 @@
         <div class="deck-actions" id="deck-actions">
           <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Previous variant">&larr;</button>
           <button type="button" class="deck-heart-btn" id="deck-heart" aria-pressed="false" aria-label="Shortlist">${heartSVG(false)}</button>
+          <a href="#/" class="btn btn-secondary deck-play-btn" id="deck-play">Play</a>
           <a href="#/" class="btn btn-primary" id="deck-open">Open</a>
           <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Next variant">&rarr;</button>
         </div>
@@ -226,6 +233,11 @@
     const fpEl = container.querySelector("#deck-fp");
     const heartBtn = container.querySelector("#deck-heart");
     const openLink = container.querySelector("#deck-open");
+    const playLink = container.querySelector("#deck-play");
+    const metaEl = container.querySelector("#deck-meta");
+    const tagEl = container.querySelector("#deck-tagline");
+    const hintLeft = container.querySelector("#deck-hint-left");
+    const hintRight = container.querySelector("#deck-hint-right");
 
     function updateBadges() {
       const count = typeof opts.getTableCount === "function" ? opts.getTableCount() : items.length;
@@ -268,6 +280,20 @@
       counterEl.textContent = `${idx + 1}/${items.length}`;
       statusDot.className = "ready-dot " + (res.status === "ready" ? "ready-dot--ready" : res.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing");
       openLink.setAttribute("href", `#/v/${v.id}`);
+      if (playLink) playLink.setAttribute("href", `#/play/${v.id}`);
+      if (metaEl && v.equipment) {
+        const pMin = v.equipment.players.min, pMax = v.equipment.players.max;
+        const pTxt = pMin === pMax ? pMin + "P" : pMin + "–" + pMax + "P";
+        const b = v.equipment.boards && v.equipment.boards[0];
+        const bTxt = b ? `${b.files}×${b.ranks}` : "0×0";
+        const mTxt = v.minutes ? `${v.minutes.min}–${v.minutes.max}m` : "";
+        metaEl.textContent = `${pTxt} · ${bTxt} · ${mTxt}`;
+      }
+      if (tagEl) {
+        const rawTag = String(v.tagline || "").trim();
+        const words = rawTag.split(/\s+/);
+        tagEl.textContent = words.length > 7 ? words.slice(0, 7).join(" ") + "…" : rawTag;
+      }
       fpEl.innerHTML = typeof opts.renderFingerprint === "function" ? opts.renderFingerprint(v, 38) : "";
       paintHeart(v);
       prevPieceCoords = renderMorphBoard(boardBox, v, prevPieceCoords, animate, 290);
@@ -334,27 +360,74 @@
       updateBadges();
     });
 
+    let dragging = false, dragPid = null, dragDX = 0, dragDY = 0, wasDrag = false;
+    function resetCardTransform(animated) {
+      cardEl.style.transition = animated ? "transform 220ms cubic-bezier(0.22,1,0.36,1)" : "none";
+      cardEl.style.transform = "";
+      if (hintLeft) hintLeft.style.opacity = "0";
+      if (hintRight) hintRight.style.opacity = "0";
+    }
+    function commitSwipe(dir) {
+      const flyX = dir > 0 ? -360 : 360;
+      cardEl.style.transition = "transform 180ms ease-in, opacity 180ms ease-in";
+      cardEl.style.transform = `translate3d(${flyX}px, 0, 0) rotate(${dir > 0 ? -10 : 10}deg)`;
+      cardEl.style.opacity = "0.25";
+      setTimeout(() => {
+        cardEl.style.transition = "none";
+        cardEl.style.transform = "";
+        cardEl.style.opacity = "1";
+        if (hintLeft) hintLeft.style.opacity = "0";
+        if (hintRight) hintRight.style.opacity = "0";
+        step(dir);
+      }, 170);
+    }
+
     boardWrap.addEventListener("click", () => {
+      if (wasDrag) { wasDrag = false; return; }
       const entry = items[idx];
       if (entry && !endOfDeck) window.location.hash = `#/v/${entry.v.id}`;
     });
 
-    cardEl.addEventListener("touchstart", (ev) => {
-      if (ev.touches.length !== 1) return;
-      touchStartX = ev.touches[0].clientX;
-      touchStartY = ev.touches[0].clientY;
-    }, { passive: true });
+    cardEl.addEventListener("pointerdown", (ev) => {
+      if (ev.button && ev.button !== 0) return;
+      if (ev.target && ev.target.closest("button, a")) return;
+      dragging = true; dragPid = ev.pointerId; wasDrag = false;
+      touchStartX = ev.clientX; touchStartY = ev.clientY;
+      dragDX = 0; dragDY = 0;
+      cardEl.style.transition = "none";
+      try { cardEl.setPointerCapture(ev.pointerId); } catch (_) {}
+    });
 
-    cardEl.addEventListener("touchend", (ev) => {
-      if (!ev.changedTouches.length) return;
-      const dx = ev.changedTouches[0].clientX - touchStartX;
-      const dy = ev.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-        step(dx < 0 ? 1 : -1);
-      } else if (dy < -55 && Math.abs(dy) > Math.abs(dx) && !endOfDeck && items[idx]) {
-        window.location.hash = `#/v/${items[idx].v.id}`;
+    cardEl.addEventListener("pointermove", (ev) => {
+      if (!dragging || ev.pointerId !== dragPid) return;
+      dragDX = ev.clientX - touchStartX;
+      dragDY = ev.clientY - touchStartY;
+      if (Math.abs(dragDX) > 10 || Math.abs(dragDY) > 10) wasDrag = true;
+      if (Math.abs(dragDX) > Math.abs(dragDY) * 0.7) {
+        const rot = Math.max(-12, Math.min(12, dragDX * 0.04));
+        cardEl.style.transform = `translate3d(${dragDX.toFixed(1)}px, ${(dragDY * 0.12).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        const ratio = Math.min(1, Math.max(0, (Math.abs(dragDX) - 18) / 72));
+        if (hintLeft) hintLeft.style.opacity = dragDX < -18 ? ratio.toFixed(2) : "0";
+        if (hintRight) hintRight.style.opacity = dragDX > 18 ? ratio.toFixed(2) : "0";
       }
-    }, { passive: true });
+    });
+
+    function finishDrag(ev) {
+      if (!dragging || (ev && ev.pointerId !== dragPid)) return;
+      dragging = false;
+      try { if (dragPid != null) cardEl.releasePointerCapture(dragPid); } catch (_) {}
+      dragPid = null;
+      if (Math.abs(dragDX) > 52 && Math.abs(dragDX) > Math.abs(dragDY)) {
+        commitSwipe(dragDX < 0 ? 1 : -1);
+      } else if (dragDY < -60 && Math.abs(dragDY) > Math.abs(dragDX) && !endOfDeck && items[idx]) {
+        resetCardTransform(true);
+        window.location.hash = `#/v/${items[idx].v.id}`;
+      } else {
+        resetCardTransform(true);
+      }
+    }
+    cardEl.addEventListener("pointerup", finishDrag);
+    cardEl.addEventListener("pointercancel", finishDrag);
 
     activeHomeKeyHandler = function (ev) {
       if (!document.body.contains(container)) {

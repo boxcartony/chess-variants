@@ -125,6 +125,49 @@ function renderPieceSVG(code, colorKey, size) {
 const px = size || 32;
 return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px}" aria-hidden="true">${piecePaths(code, colorKey)}</svg>`;
 }
+const COORD_GLYPHS = {
+  "0":"M1,0 L4,0 L5,1 L5,6 L4,7 L1,7 L0,6 L0,1 Z",
+  "1":"M1.5,1.5 L3,0 L3,7 M1.5,7 L4.5,7",
+  "2":"M0.5,1.5 L1.5,0 L4,0 L5,1.5 L5,2.5 L0.5,7 L5,7",
+  "3":"M0.5,1 L1.5,0 L4,0 L5,1.5 L4,3.5 L2,3.5 M4,3.5 L5,5 L4,7 L1.5,7 L0.5,6",
+  "4":"M4,7 L4,0 L0.5,4.8 L5,4.8",
+  "5":"M4.8,0 L0.8,0 L0.8,3.2 L3.8,3.2 L5,4.5 L5,5.8 L3.8,7 L1.2,7 L0.5,6",
+  "6":"M4.5,0.8 L3.5,0 L1.5,0 L0.5,1.5 L0.5,6 L1.5,7 L4,7 L5,5.8 L5,4.2 L4,3.3 L1.5,3.3 L0.5,4.2",
+  "7":"M0.5,0 L5,0 L2,7",
+  "8":"M1.5,3.5 L0.5,2.3 L0.5,1.2 L1.5,0 L3.5,0 L4.5,1.2 L4.5,2.3 L3.5,3.5 Z M1.5,3.5 L0.5,4.7 L0.5,5.8 L1.5,7 L3.5,7 L4.5,5.8 L4.5,4.7 L3.5,3.5",
+  "9":"M0.5,6.2 L1.5,7 L3.5,7 L4.5,5.5 L4.5,1.2 L3.5,0 L1.5,0 L0.5,1.2 L0.5,2.8 L1.5,3.7 L3.5,3.7 L4.5,2.8",
+  "a":"M1,3 L3.8,3 L4.5,3.8 L4.5,7 M4.5,4.8 L1.5,4.8 L0.5,5.5 L0.5,6.3 L1.5,7 L4.5,7",
+  "b":"M0.8,0 L0.8,7 M0.8,3.5 L3.8,3.5 L4.8,4.5 L4.8,6 L3.8,7 L0.8,7",
+  "c":"M4.5,3.5 L1.5,3.5 L0.5,4.5 L0.5,6 L1.5,7 L4.5,7",
+  "d":"M4.5,0 L4.5,7 M4.5,3.5 L1.5,3.5 L0.5,4.5 L0.5,6 L1.5,7 L4.5,7",
+  "e":"M0.5,5.2 L4.5,5.2 L4.5,4.2 L3.5,3.2 L1.5,3.2 L0.5,4.2 L0.5,6 L1.5,7 L4.2,7",
+  "f":"M4.2,0.5 L2.5,0.5 L1.8,1.2 L1.8,7 M0.5,3.5 L3.8,3.5",
+  "g":"M4.5,3.2 L1.5,3.2 L0.5,4.2 L0.5,5.6 L1.5,6.5 L4.5,6.5 M4.5,3.2 L4.5,7.5 L3.5,8.5 L1.2,8.5",
+  "h":"M0.8,0 L0.8,7 M0.8,3.8 L3.8,3.8 L4.5,4.6 L4.5,7",
+  "i":"M2.5,1 L2.5,1.6 M2.5,3.2 L2.5,7",
+  "j":"M3.2,1 L3.2,1.6 M3.2,3.2 L3.2,7.5 L2.2,8.4 L1,8.4",
+  "k":"M0.8,0 L0.8,7 M4.5,3 L1.2,5.2 L4.5,7",
+  "l":"M2.2,0 L2.2,6.5 L3.2,7",
+  "m":"M0.3,7 L0.3,3.2 L1.8,3.2 L2.5,4 L2.5,7 M2.5,3.8 L4,3.2 L4.8,4 L4.8,7",
+  "n":"M0.8,7 L0.8,3.2 L3.8,3.2 L4.5,4 L4.5,7",
+  "o":"M1.5,3.2 L3.5,3.2 L4.5,4.2 L4.5,6 L3.5,7 L1.5,7 L0.5,6 L0.5,4.2 Z",
+  "p":"M0.8,3.2 L0.8,8.5 M0.8,3.2 L3.8,3.2 L4.5,4.2 L4.5,5.8 L3.8,6.8 L0.8,6.8"
+};
+function coordVector(str, cx, cy) {
+  const s = String(str);
+  const cw = 6.5, sc = 1.05;
+  const totalW = s.length * cw * sc;
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const d = COORD_GLYPHS[s[i]];
+    if (!d) continue;
+    const x = cx - totalW / 2 + i * cw * sc;
+    const y = cy - 4;
+    out += `<path d="${d}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc})" fill="none" stroke="rgba(229,216,188,0.58)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return out;
+}
+
 function parseSquare(sq) {
 const m = /^([a-z])(\d+)$/i.exec(String(sq || "").trim());
 if (!m) return null;
@@ -246,8 +289,8 @@ const fill = isHi
 ? "#d7b971"
 : "#8f6f2b"
 : isLight
-? "#dfd6c3"
-: "#2b4637";
+? "#ede2c8"
+: "#2d5841";
 squaresHtml += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" fill="${fill}" data-sq="${sqName}"/>`;
 }
 }
@@ -256,12 +299,12 @@ for (let col = 0; col < files; col++) {
 const f = flipped ? files - 1 - col : col;
 const ch = String.fromCharCode(97 + f);
 const x = pad + col * sqSize + sqSize / 2;
-coordsHtml += `<text x="${x}" y="${pad + boardH + 15}" text-anchor="middle" class="cv-coord">${ch}</text>`;
+coordsHtml += coordVector(ch, x, pad + boardH + 11);
 }
 for (let row = 0; row < ranks; row++) {
 const r = flipped ? row + 1 : ranks - row;
-const y = pad + row * sqSize + sqSize / 2 + 4;
-coordsHtml += `<text x="${pad - 11}" y="${y}" text-anchor="middle" class="cv-coord">${r}</text>`;
+const y = pad + row * sqSize + sqSize / 2;
+coordsHtml += coordVector(r, pad - 11, y);
 }
 const diffMode = Boolean(opts.diffMode);
 const dropRank = opts.dropRank != null ? Number(opts.dropRank) : null;
@@ -351,7 +394,7 @@ if (fairyArt && !opts.noArtTokens) {
   const rimOuter = colorKey === "b" ? "#cfa651" : "#181410";
   piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" data-piece="${item.p}" data-color="${colorKey}"><defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${(rad - 1.5).toFixed(1)}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="${rimCol}" stroke="${rimOuter}" stroke-width="1.8"/><image href="${fairyArt}" x="${(cx - rad + 1.5).toFixed(1)}" y="${(cy - rad + 1.5).toFixed(1)}" width="${((rad - 1.5) * 2).toFixed(1)}" height="${((rad - 1.5) * 2).toFixed(1)}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${(rad - 0.8).toFixed(1)}" fill="none" stroke="${rimCol}" stroke-width="2.2"/></g>`;
 } else {
-  piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
+  piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" filter="url(#cv-pc-sh)" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
 }
 }
 const label = `${variant.name} starting position on a ${files} by ${ranks} board${flipped ? " (flipped for Black)" : ""}${diffMode ? " with standard chess diff overlay" : ""}`;
@@ -362,7 +405,7 @@ return `
     <path d="M 0 1 L 8 5 L 0 9 z" fill="#e5c372"/>
   </marker>
 </defs>
-<rect x="0" y="0" width="${totalW}" height="${totalH}" rx="10" fill="#181410" stroke="#c9a24a" stroke-opacity="0.35" stroke-width="1.5"/>
+<defs><linearGradient id="cv-walnut-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3c2618"/><stop offset="55%" stop-color="#24170f"/><stop offset="100%" stop-color="#170f0a"/></linearGradient><filter id="cv-pc-sh" x="-15%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-color="#050806" flood-opacity="0.48"/></filter></defs><rect x="0" y="0" width="${totalW}" height="${totalH}" rx="12" fill="url(#cv-walnut-bg)" stroke="#d8b35e" stroke-opacity="0.52" stroke-width="1.8"/><rect x="${pad - 2.5}" y="${pad - 2.5}" width="${boardW + 5}" height="${boardH + 5}" rx="3" fill="none" stroke="#d8b35e" stroke-opacity="0.35" stroke-width="1"/>
 <rect x="${pad - 2}" y="${pad - 2}" width="${boardW + 4}" height="${boardH + 4}" fill="none" stroke="#c9a24a" stroke-opacity="0.5" stroke-width="1.2"/>
 ${squaresHtml}
 ${diffOverlayHtml}

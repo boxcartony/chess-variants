@@ -37,9 +37,20 @@
       extinction: id === "extinction-chess",
       knightmate: id === "knightmate",
       berolina: id === "berolina-chess",
-      drops: id === "crazyhouse" || id === "shogi" || id === "mini-shogi",
-      noDoublePawn: id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "silverman-4x5" || id === "hexapawn",
-      noCastling: id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "antichess" || id === "racing-kings" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "legan-chess" || id === "no-castling-chess" || id === "silverman-4x5" || id === "hexapawn" || id === "charge-of-the-light-brigade",
+      duck: id === "duck-chess",
+      monster: id === "monster-chess",
+      marseillais: id === "marseillais-chess",
+      progressive: id === "progressive-chess",
+      andernach: id === "andernach-chess",
+      circe: id === "circe-chess",
+      coregal: id === "co-regal-chess",
+      gridChess: id === "grid-chess",
+      magnetic: id === "magnetic-chess",
+      cheshire: id === "cheshire-cat-chess",
+      noCheck: id === "duck-chess" || id === "antichess" || id === "extinction-chess" || id === "fog-of-war-paper" || id === "dark-chess",
+      drops: id === "crazyhouse" || id === "shogi" || id === "mini-shogi" || id === "hostage-chess",
+      noDoublePawn: id === "los-alamos" || id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "silverman-4x5" || id === "hexapawn",
+      noCastling: id === "los-alamos" || id === "los-alamos-chess" || id === "gardner-minichess" || id === "microchess" || id === "antichess" || id === "racing-kings" || id === "shatranj" || id === "makruk" || id === "sittuyin" || id === "legan-chess" || id === "no-castling-chess" || id === "silverman-4x5" || id === "hexapawn" || id === "charge-of-the-light-brigade" || id === "transcendental-chess" || id === "pre-chess" || id === "monster-chess",
       blackStarts: id === "dunsanys-chess",
     };
   }
@@ -64,6 +75,11 @@
       rules,
       grid,
       turn: rules.blackStarts ? "b" : "w",
+      duckPhase: false,
+      duckPrev: null,
+      vanished: {},
+      movesLeft: rules.monster ? 2 : 1,
+      turnSeq: 1,
       checksGiven: { w: 0, b: 0 },
       pockets: { w: [], b: [] },
       epSq: null,
@@ -81,6 +97,11 @@
       rules: st.rules,
       grid: st.grid.map((row) => row.map((cell) => (cell ? { p: cell.p, c: cell.c, moved: cell.moved } : null))),
       turn: st.turn,
+      duckPhase: st.duckPhase,
+      duckPrev: st.duckPrev ? { f: st.duckPrev.f, r: st.duckPrev.r } : null,
+      vanished: Object.assign({}, st.vanished || {}),
+      movesLeft: st.movesLeft || 1,
+      turnSeq: st.turnSeq || 1,
       checksGiven: { w: st.checksGiven.w, b: st.checksGiven.b },
       pockets: { w: st.pockets.w.slice(), b: st.pockets.b.slice() },
       epSq: st.epSq ? { f: st.epSq.f, r: st.epSq.r } : null,
@@ -247,15 +268,25 @@
   }
 
   function isInCheck(st, color) {
-    if (st.rules.antichess || st.rules.extinction) return false;
-    const royal = findRoyal(st, color);
-    if (!royal) return false;
+    if (st.rules.antichess || st.rules.extinction || st.rules.noCheck) return false;
     const opp = color === "w" ? "b" : "w";
-    if (st.rules.atomic) {
-      const oppK = findRoyal(st, opp);
-      if (oppK && Math.abs(oppK.f - royal.f) <= 1 && Math.abs(oppK.r - royal.r) <= 1) return false;
+    const royal = findRoyal(st, color);
+    if (royal) {
+      if (st.rules.atomic) {
+        const oppK = findRoyal(st, opp);
+        if (oppK && Math.abs(oppK.f - royal.f) <= 1 && Math.abs(oppK.r - royal.r) <= 1) return false;
+      }
+      if (isSquareAttacked(st, royal.f, royal.r, opp)) return true;
     }
-    return isSquareAttacked(st, royal.f, royal.r, opp);
+    if (st.rules.coregal) {
+      for (let r = 0; r < st.ranks; r++) {
+        for (let f = 0; f < st.files; f++) {
+          const cell = st.grid[r][f];
+          if (cell && cell.c === color && cell.p === "Q" && isSquareAttacked(st, f, r, opp)) return true;
+        }
+      }
+    }
+    return false;
   }
 
   function applyMoveRaw(st, mv) {
@@ -264,6 +295,22 @@
     const opp = c === "w" ? "b" : "w";
     next.epSq = null;
 
+    if (mv.duckPlace) {
+      for (let rr = 0; rr < next.ranks; rr++) {
+        for (let ff = 0; ff < next.files; ff++) {
+          if (next.grid[rr][ff] && next.grid[rr][ff].p === "D") {
+            next.duckPrev = { f: ff, r: rr };
+            next.grid[rr][ff] = null;
+          }
+        }
+      }
+      next.grid[mv.to.r][mv.to.f] = { p: "D", c: "n", moved: true };
+      next.duckPhase = false;
+      next.lastMove = { from: null, to: mv.to, notation: `Duck@${sqName(mv.to.f, mv.to.r)}` };
+      next.history.push(next.lastMove.notation);
+      next.turn = opp;
+      return next;
+    }
     if (mv.drop) {
       const pIdx = next.pockets[c].indexOf(mv.drop);
       if (pIdx >= 0) next.pockets[c].splice(pIdx, 1);
@@ -302,12 +349,59 @@
           }
         }
       } else {
-        next.grid[mv.to.r][mv.to.f] = { p: finalP, c, moved: true };
+        const destColor = (next.rules.andernach && (captured || mv.ep) && finalP !== "K") ? opp : c;
+        next.grid[mv.to.r][mv.to.f] = { p: finalP, c: destColor, moved: true };
         if (next.rules.drops && captured && captured.p !== "K") {
           next.pockets[c].push(captured.p);
         }
+        if (next.rules.circe && captured && captured.p !== "K") {
+          const homeR = captured.c === "w" ? 0 : next.ranks - 1;
+          let rf = -1, rr = homeR;
+          const isDarkSq = (mv.to.f + mv.to.r) % 2 === 0;
+          if (captured.p === "P") { rf = mv.to.f; rr = captured.c === "w" ? 1 : next.ranks - 2; }
+          else if (captured.p === "Q") { rf = 3; }
+          else if (captured.p === "R") { rf = (isDarkSq === ((0 + homeR) % 2 === 0)) ? 0 : 7; }
+          else if (captured.p === "N") { rf = (isDarkSq === ((1 + homeR) % 2 === 0)) ? 1 : 6; }
+          else if (captured.p === "B") { rf = (isDarkSq === ((2 + homeR) % 2 === 0)) ? 2 : 5; }
+          if (rf >= 0 && rf < next.files && !next.grid[rr][rf]) {
+            next.grid[rr][rf] = { p: captured.p, c: captured.c, moved: false };
+          }
+        }
       }
 
+      if (next.rules.cheshire && mv.from) {
+        next.vanished[mv.from.f + "," + mv.from.r] = true;
+      }
+      if (next.rules.magnetic && piece.p !== "K") {
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (const [df, dr] of dirs) {
+          let cf = mv.to.f + df, cr = mv.to.r + dr;
+          while (inBounds(next, cf, cr)) {
+            const pc = next.grid[cr][cf];
+            if (pc) {
+              if (pc.p === "K") break;
+              if (pc.c !== c) {
+                // Opposite colour: pull adjacent to moved piece
+                const tf = mv.to.f + df, tr = mv.to.r + dr;
+                if ((tf !== cf || tr !== cr) && !next.grid[tr][tf]) {
+                  next.grid[tr][tf] = pc;
+                  next.grid[cr][cf] = null;
+                }
+              } else {
+                // Same colour: push to edge of board in direction [df, dr]
+                let pf = cf, pr = cr;
+                while (inBounds(next, pf + df, pr + dr) && !next.grid[pr + dr][pf + df]) { pf += df; pr += dr; }
+                if (pf !== cf || pr !== cr) {
+                  next.grid[pr][pf] = pc;
+                  next.grid[cr][cf] = null;
+                }
+              }
+              break;
+            }
+            cf += df; cr += dr;
+          }
+        }
+      }
       if (mv.doubleStep) {
         next.epSq = { f: mv.from.f, r: (mv.from.r + mv.to.r) / 2 };
       }
@@ -316,6 +410,30 @@
     }
 
     next.history.push(next.lastMove.notation);
+    if (next.rules.duck) {
+      if (!findRoyal(next, opp)) {
+        next.duckPhase = false;
+        next.turn = opp;
+      } else {
+        next.duckPhase = true;
+        next.turn = c;
+      }
+      return next;
+    }
+    if (next.rules.monster || next.rules.marseillais || next.rules.progressive) {
+      const gaveCheck = isInCheck(next, opp);
+      const rem = (next.movesLeft || 1) - 1;
+      if (rem > 0 && !((next.rules.marseillais || next.rules.progressive) && gaveCheck) && findRoyal(next, opp)) {
+        next.movesLeft = rem;
+        next.turn = c;
+        return next;
+      }
+      next.turn = opp;
+      if (next.rules.monster) next.movesLeft = opp === "w" ? 2 : 1;
+      else if (next.rules.marseillais) next.movesLeft = 2;
+      else if (next.rules.progressive) { next.turnSeq = (next.turnSeq || 1) + 1; next.movesLeft = next.turnSeq; }
+      return next;
+    }
     next.turn = opp;
     return next;
   }
@@ -325,6 +443,21 @@
     const c = st.turn;
     const opp = c === "w" ? "b" : "w";
 
+    if (st.rules.duck && st.duckPhase) {
+      const duckMoves = [];
+      let curDuck = null;
+      for (let r = 0; r < st.ranks; r++) for (let f = 0; f < st.files; f++) {
+        if (st.grid[r][f] && st.grid[r][f].p === "D") curDuck = { f, r };
+      }
+      for (let r = 0; r < st.ranks; r++) {
+        for (let f = 0; f < st.files; f++) {
+          if (st.grid[r][f]) continue;
+          if (curDuck && curDuck.f === f && curDuck.r === r) continue;
+          duckMoves.push({ duckPlace: true, to: { f, r }, capture: false });
+        }
+      }
+      return duckMoves;
+    }
     if (st.rules.mode === "free") {
       // Free play: any piece belonging to current turn (or either side) can move to any empty/occupied square
       const freeMoves = [];
@@ -352,6 +485,9 @@
         if (!cell || cell.c !== c) continue;
         const ms = pseudoMovesForSquare(st, f, r, false);
         for (const m of ms) {
+          if (st.grid[m.to.r][m.to.f] && st.grid[m.to.r][m.to.f].p === "D") continue;
+          if (st.rules.gridChess && Math.floor(f / 2) === Math.floor(m.to.f / 2) && Math.floor(r / 2) === Math.floor(m.to.r / 2)) continue;
+          if (st.rules.cheshire && st.vanished && st.vanished[m.to.f + "," + m.to.r]) continue;
           if (st.rules.atomic && cell.p === "K" && m.capture) continue; // King cannot capture in Atomic
           if (m.castle) {
             if (isInCheck(st, c)) continue;
@@ -387,6 +523,7 @@
         if (isInCheck(after, c) || isInCheck(after, opp)) return false;
         return true;
       }
+      if (st.rules.monster && c === "w" && (st.movesLeft || 1) > 1) return true;
       return !isInCheck(after, c);
     });
 
@@ -405,6 +542,15 @@
 
     // Check variant victory conditions
     if (next.rules.mode !== "free") {
+      if (next.rules.duck || next.rules.noCheck) {
+        if (!findRoyal(next, opp)) {
+          next.result = { winner: c, reason: "King captured!" };
+          return next;
+        }
+      }
+      if (next.duckPhase || next.turn === c) {
+        return next;
+      }
       if (next.rules.atomic && !findRoyal(next, opp)) {
         next.result = { winner: c, reason: "Atomic blast!" };
         return next;
@@ -692,11 +838,36 @@
       return out;
     }
 
+    let board3DHandle = null;
+    function get3DSyncPayload() {
+      const inChk = state.rules.mode === "enforced" && !state.rules.noCheck && isInCheck(state, state.turn);
+      const chkKing = inChk ? findRoyal(state, state.turn) : null;
+      return {
+        placement: currentPlacementList(),
+        selectedSq,
+        legalTargets: legalFromSel.map((m) => ({ f: m.to.f, r: m.to.r, capture: Boolean(m.capture) })),
+        lastMove: state.lastMove,
+        checkSq: chkKing,
+        flipped,
+        moveCount: state.moves.length
+      };
+    }
     function paint3D() {
       if (!view3D) return;
+      if (board3DHandle) {
+        board3DHandle.sync(get3DSyncPayload());
+        return;
+      }
       if (typeof opts.ensureBoard3D === "function") {
         opts.ensureBoard3D().then(() => {
-          if (global.CVBoard3D && document.body.contains(stage3D)) {
+          if (!view3D || !document.body.contains(stage3D)) return;
+          if (global.CVBoard3D && global.CVBoard3D.mount3DPlayBoard) {
+            board3DHandle = global.CVBoard3D.mount3DPlayBoard(stage3D, variant, {
+              onSquareTap: (f, r) => handleSquareTap(f, r),
+              onFallback: () => { stage3D.innerHTML = `<p style="padding:18px;text-align:center;">3D unavailable on this device.</p>`; }
+            });
+            board3DHandle.sync(get3DSyncPayload());
+          } else if (global.CVBoard3D) {
             global.CVBoard3D.mount3DBoard(stage3D, variant, currentPlacementList());
           }
         }).catch(() => {
@@ -771,6 +942,11 @@
     function handleSquareTap(f, r) {
       if (state.result) return;
       if (opponent === "bot" && state.turn !== playerSide) return;
+      if (state.rules.duck && state.duckPhase) {
+        const dm = getAllLegalMoves(state).find((m) => m.duckPlace && m.to.f === f && m.to.r === r);
+        if (dm) commitMove(dm);
+        return;
+      }
 
       // Check if tapping a legal target square
       const hit = legalFromSel.find((m) => m.to.f === f && m.to.r === r);
@@ -800,7 +976,8 @@
       const turnLabel = state.turn === "w" ? "White" : "Black";
       const mvCount = state.history ? Math.floor(state.history.length / 2) + 1 : 1;
       const mvTag = state.history && state.history.length > 0 ? ` · #${mvCount}` : "";
-      turnPill.innerHTML = `<span class="play-turn-dot ${state.turn === "w" ? "is-w" : "is-b"}"></span><span>${state.result ? esc(state.result.reason) : (inChk ? turnLabel + " · Check" : turnLabel + mvTag)}</span>`;
+      const phaseTag = state.duckPhase ? " · Place Duck" : ((state.movesLeft || 1) > 1 ? ` · ${state.movesLeft} moves` : "");
+      turnPill.innerHTML = `<span class="play-turn-dot ${state.turn === "w" ? "is-w" : "is-b"}"></span><span>${state.result ? esc(state.result.reason) : (inChk ? turnLabel + " · Check" : turnLabel + phaseTag + mvTag)}</span>`;
       modeNote.textContent = state.rules.mode === "free" ? "Free play" : (opponent === "bot" ? `vs Bot (${botLevel})` : "Hotseat");
 
       if (state.result) {
@@ -841,6 +1018,9 @@
             isLast ? "is-last" : "",
             isSel ? "is-sel" : "",
             isChkSq ? "is-check" : "",
+            (state.rules.cheshire && state.vanished && state.vanished[f + "," + r]) ? "is-vanished" : "",
+            (state.rules.gridChess && f % 2 === 1 && f < state.files - 1) ? "is-grid-r" : "",
+            (state.rules.gridChess && r % 2 === 0 && r > 0) ? "is-grid-b" : "",
             tgt ? (tgt.capture ? "is-capture" : "is-target") : ""
           ].filter(Boolean).join(" ");
           const pieceSVG = cell && global.CVBoard ? `<span class="play-piece-wrap">${global.CVBoard.renderPieceSVG(cell.p, cell.c, 36)}</span>` : (cell ? esc(cell.p) : "");

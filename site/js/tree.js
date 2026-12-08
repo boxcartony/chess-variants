@@ -339,7 +339,7 @@
       worldHTML += `
         <rect x="${bandX}" y="${b.minY}" width="${bandW}" height="${h}" fill="${b.fill}"/>
         <line x1="${bandX}" y1="${b.minY}" x2="${bandX + bandW}" y2="${b.minY}" stroke="rgba(207,166,81,0.18)" stroke-dasharray="6 6"/>
-        <text x="${minX + 18}" y="${b.minY + 28}" class="tree-era-title">${esc(b.label)}</text>
+        <text x="${minX + 18}" y="${b.minY + 28}" class="tree-era-title" data-label="${esc(b.label)}"></text>
       `;
     });
     worldHTML += `</g><g class="tree-edges" id="tree-edges">`;
@@ -355,10 +355,10 @@
       if (n.isWaypoint) {
         worldHTML += `
           <g class="tree-node tree-node--wp" data-node="${esc(n.id)}" style="transform:translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px)" tabindex="0" role="button" aria-label="${esc(n.name)} (${n.year})">
-            <rect x="-26" y="-26" width="52" height="52" fill="transparent"/>
+            <rect x="-30" y="-30" width="60" height="60" fill="transparent"/>
             <polygon points="0,-16 16,0 0,16 -16,0" fill="#2b1e15" stroke="#e5c372" stroke-width="2"/>
-            <text y="-22" text-anchor="middle" class="tree-wp-name">${esc(n.name)}</text>
-            <text y="30" text-anchor="middle" class="tree-wp-year">${esc(n.year)}</text>
+            <text y="-22" text-anchor="middle" class="tree-wp-name" data-label="${esc(n.name)}"></text>
+            <text y="30" text-anchor="middle" class="tree-wp-year" data-label="${esc(n.year)}"></text>
           </g>
         `;
       } else {
@@ -373,7 +373,7 @@
             <g class="tree-node-thumb">${miniBoardDots(n.variant, -24, -22, 48, 48)}</g>
             <g class="tree-node-caption" transform="translate(0,39)">
               <rect x="${(-capW / 2).toFixed(1)}" y="-10" width="${capW.toFixed(1)}" height="18" rx="6" class="tree-caption-bg"/>
-              <text y="2.5" text-anchor="middle" class="tree-caption-txt">${esc(shortName)}</text>
+              <text y="2.5" text-anchor="middle" class="tree-caption-txt" data-label="${esc(shortName)}"></text>
             </g>
           </g>
         `;
@@ -388,13 +388,29 @@
     svg.setAttribute("viewBox", `0 0 ${stageW} ${stageH}`);
 
     const modernNode = graph.nodes.get(graph.modernWpId) || graph.nodeList[0];
-    const cam = { scale: 0.46, tx: 0, ty: 0 };
+    const cam = { scale: 0.70, tx: 0, ty: 0 };
     cam.tx = stageW / 2 - modernNode.x * cam.scale;
     cam.ty = stageH * 0.18 - modernNode.y * cam.scale;
 
+    let lastZoomedOut = null;
+    function syncTreeLabels(force) {
+      const zoomedOut = cam.scale < 0.78;
+      if (!force && zoomedOut === lastZoomedOut) return;
+      lastZoomedOut = zoomedOut;
+      svg.classList.toggle("is-zoomed-out", zoomedOut);
+      viewport.querySelectorAll(".tree-era-title, .tree-wp-name, .tree-wp-year").forEach((el) => {
+        el.textContent = zoomedOut ? "" : (el.getAttribute("data-label") || "");
+      });
+      viewport.querySelectorAll(".tree-node").forEach((g) => {
+        const txt = g.querySelector(".tree-caption-txt");
+        if (!txt) return;
+        const show = !zoomedOut || g.classList.contains("is-selected") || g.classList.contains("is-ancestor");
+        txt.textContent = show ? (txt.getAttribute("data-label") || "") : "";
+      });
+    }
     function applyCamera() {
       viewport.setAttribute("transform", `translate(${cam.tx.toFixed(1)},${cam.ty.toFixed(1)}) scale(${cam.scale.toFixed(3)})`);
-      svg.classList.toggle("is-zoomed-out", cam.scale < 0.72);
+      syncTreeLabels(false);
     }
 
     function fitBounds(bMinX, bMaxX, bMinY, bMaxY) {

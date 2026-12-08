@@ -542,3 +542,79 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 /* M09-r16: Subtle CSS-only edge coordinates on 2D Play board */
 .play-sq[data-rk]::before{content:attr(data-rk);position:absolute;top:2px;left:3px;font-size:9px;font-weight:700;line-height:1;color:rgba(243,237,224,0.45);pointer-events:none;}
 .play-sq[data-fl]::after{content:attr(data-fl);position:absolute;bottom:2px;right:3px;font-size:9px;font-weight:700;line-height:1;color:rgba(243,237,224,0.45);pointer-events:none;}
+
+/* M10-r01: Calm vertical rhythm for first-screen word budgets & 44px tap floors */
+#decider-results, .decider-results { margin-top: 32px; }
+.tt-shell { margin-bottom: 16px; }
+.variant-list { gap: 14px; }
+.variant-card { padding: 16px 14px; }
+.demo-card { margin-top: 32px; }
+.source-link { min-height: 44px; min-width: 44px; }
+.c960-readout-wrap > summary { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.tt-clear-btn { min-width: 44px; min-height: 44px; }
+
+/* M10-r10: Owner Notes #1-#4 — Rule in Motion readability, Swipe physics/info, & Walnut-Baize Board GUI */
+.demo-caption { margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-muted); line-height: 1.35; }
+.demo-step-card { margin: 12px 0 10px; padding: 12px 14px; border-radius: var(--radius-md); background: rgba(11, 13, 10, 0.55); border: 1px solid var(--brass-line); }
+[data-theme="light"] .demo-step-card { background: rgba(24, 28, 23, 0.05); }
+.demo-step-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.demo-step-num { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--brass-hi); }
+.demo-move-pill { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; color: var(--bg-ink); background: var(--brass-hi); padding: 2px 9px; border-radius: 999px; }
+.demo-step-body { margin: 0; font-size: 1rem; line-height: 1.48; color: var(--ink-ivory); }
+.demo-arrow-btn { min-height: 44px; min-width: 78px; padding: 8px 12px; font-size: 0.88rem; flex-shrink: 0; }
+
+.deck-card { touch-action: pan-y; user-select: none; cursor: grab; position: relative; will-change: transform; }
+.deck-card:active { cursor: grabbing; }
+.deck-swipe-hint { position: absolute; top: 14px; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; pointer-events: none; opacity: 0; transition: opacity 80ms linear; z-index: 4; }
+.deck-swipe-hint--left { right: 14px; background: rgba(207, 166, 81, 0.92); color: #14110b; }
+.deck-swipe-hint--right { left: 14px; background: rgba(45, 88, 65, 0.94); color: #f6efe2; border: 1px solid var(--brass); }
+.deck-info-main { flex: 1; min-width: 0; }
+.deck-meta-row { font-size: 0.84rem; font-weight: 600; color: var(--brass-hi); margin-top: 2px; letter-spacing: 0.01em; }
+.deck-tagline { margin: 3px 0 0; font-size: 0.88rem; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-play-btn { min-height: 48px; padding: 0 14px; font-size: 0.92rem; }
+
+/* Luxury Walnut & Heritage Baize 2D Play Board */
+.play-board-wrap {
+  padding: 7px;
+  background: linear-gradient(145deg, #4a301e 0%, #2a1a10 55%, #1a100a 100%);
+  border: 1.5px solid rgba(216, 179, 94, 0.58);
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 185, 0.16);
+}
+.play-board {
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(216, 179, 94, 0.32);
+}
+.play-sq.is-light { background: #ede2c8; }
+.play-sq.is-dark { background: #2d5841; }
+.play-sq.is-light[data-rk]::before, .play-sq.is-light[data-fl]::after { color: rgba(34, 48, 38, 0.58); }
+.play-sq.is-dark[data-rk]::before, .play-sq.is-dark[data-fl]::after { color: rgba(237, 226, 200, 0.58); }
+.play-sq.is-last { background: linear-gradient(135deg, rgba(229, 195, 114, 0.52), rgba(207, 166, 81, 0.34)) !important; box-shadow: inset 0 0 0 2px rgba(229, 195, 114, 0.85); }
+.play-sq.is-sel { background: rgba(229, 195, 114, 0.58) !important; box-shadow: inset 0 0 0 3px #f2d58a; }
+.play-sq.is-sel .play-piece-wrap { transform: translateY(-2px) scale(1.06); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55)); transition: transform 140ms ease; }
+.play-sq .play-piece-wrap { filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.45)); }
+.play-sq.is-target::after { width: 28%; height: 28%; background: rgba(20, 26, 20, 0.32); box-shadow: 0 0 0 2px rgba(229, 195, 114, 0.85); }
+.play-sq.is-capture::after { inset: 6%; border: 3.5px solid rgba(229, 195, 114, 0.92); box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.35); }
+
+/* M10-r12 Edit Round: Board GUI Polish Pass #3 — Crisp walnut bevel & felt depth */
+.detail-board-first .cv-board-svg, .board-frame .cv-board-svg {
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+}
+.play-sq.is-light { background: linear-gradient(145deg, #f1e7d0 0%, #e7dac0 100%); }
+.play-sq.is-dark { background: linear-gradient(145deg, #315e46 0%, #274d39 100%); }
+
+/* M10-r16: Board GUI Polish Pass #5 — Grid Chess 2x2 brass gridlines & Cheshire Cat vanished voids */
+.play-sq.is-grid-r { border-right: 2px solid rgba(229, 195, 114, 0.72) !important; }
+.play-sq.is-grid-b { border-bottom: 2px solid rgba(229, 195, 114, 0.72) !important; }
+.play-sq.is-vanished { background: radial-gradient(circle, #0d100d 45%, #070907 100%) !important; opacity: 0.55; box-shadow: inset 0 0 8px rgba(0,0,0,0.85); }
+
+/* M10-r17: Board GUI Polish Pass #6 — Daylight walnut/baize harmony & tactile square press */
+[data-theme="light"] .play-board-wrap {
+  background: linear-gradient(145deg, #5a3c26 0%, #3b2618 60%, #2a1a10 100%);
+  border-color: rgba(168, 124, 42, 0.65);
+}
+[data-theme="light"] .play-sq.is-light { background: linear-gradient(145deg, #f3ebd6 0%, #e8dec5 100%); }
+[data-theme="light"] .play-sq.is-dark { background: linear-gradient(145deg, #3c6e52 0%, #2f5b43 100%); }
+.play-sq:active { filter: brightness(1.08); }
