@@ -1,6 +1,12 @@
 """The judge. Checks one build (a folder holding site/ and loop/) and writes a scorecard.
 
-python check.py BUILD_DIR --out OUT_DIR [--no-browser]
+python check.py BUILD_DIR --out OUT_DIR [--no-browser] [--intercept] [--repo] [--chrome PATH]
+
+--intercept serves the site to the browser by request interception on https://cv.test/chess-variants/
+instead of a local web server (for sandboxes that block local HTTP). Pinned CDN files are served from
+kit/vendor when present, so the checker also runs offline.
+--repo checks a repository working tree (the folder holding site/, loop/, tools/...) and skips the zip-layout gate.
+--chrome uses that browser binary; without it the checker falls back to $CHROME_PATH when Playwright has no browser.
 
 Exit code 0 = every hard gate passed, 1 = a hard gate failed, 2 = the checker itself broke.
 Writes OUT_DIR/SCORECARD.md, OUT_DIR/scorecard.json and OUT_DIR/shots/*.png.
@@ -17,6 +23,7 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serve  # noqa: E402
+import check_play  # noqa: E402
 
 ALLOWED_LOOP = {"BACKLOG.md", "CHANGELOG.md", "REPORT.md", "MOONSHOTS.md"}
 ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"}
@@ -74,10 +81,18 @@ def find_root(path):
     return path
 
 
-TOLERATED = {"NOTES.md", "RUN.txt", "shots", "loop/SCORECARD.md"}  # pack inputs echoed back: ignored, not installed
+TOLERATED = {"NOTES.md", "RUN.txt", "shots", "kit", "loop/SCORECARD.md"}  # pack inputs echoed back: ignored, not installed
 
 
-def check_layout(root, card):
+def check_layout(root, card, repo=False):
+    if repo:
+        card.h("H1", "zip holds only site/** and loop/{MOONSHOTS,BACKLOG,CHANGELOG,REPORT}.md", True,
+               "repo mode: checking a working tree, zip layout not judged")
+        site = os.path.join(root, "site")
+        has_index = os.path.isfile(os.path.join(site, "index.html"))
+        card.h("H2", "site/index.html exists and the placeholder is gone",
+               has_index and not os.path.exists(os.path.join(site, "PLACEHOLDER.txt")), "ok" if has_index else "missing site/index.html")
+        return site
     bad = []
     for e in os.listdir(root):
         p = os.path.join(root, e)
@@ -616,7 +631,109 @@ WORDS_JS = """() => {
 OVERFLOW_JS = "(w) => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0, window.innerWidth) - w"
 
 
-def check_browser(site, all_vars, variants, out, card):
+def site_router(site, prefix):
+    """Answer requests for https://cv.test<prefix>... from the site folder, like GitHub Pages (no rewrites)."""
+    root = os.path.realpath(site)
+
+    def handle(route):
+        from urllib.parse import urlsplit, unquote
+        path = unquote(urlsplit(route.request.url).path)
+        if not path.startswith(prefix):
+            return route.fulfill(status=404, body="outside the site")
+        rel = path[len(prefix):]
+        f = os.path.realpath(os.path.join(root, *[x for x in rel.split("/") if x]))
+        if not (f == root or f.startswith(root + os.sep)):
+            return route.fulfill(status=404, body="outside the site")
+        if os.path.isdir(f):
+            f = os.path.join(f, "index.html")
+        if not os.path.isfile(f):
+            return route.fulfill(status=404, body="not found")
+        with open(f, "rb") as fh:
+            body = fh.read()
+        ext = os.path.splitext(f)[1].lower()
+        ctype = check_play.CTYPE.get(ext) or {".woff2": "font/woff2", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                                               ".webmanifest": "application/manifest+json", ".txt": "text/plain"}.get(ext, "application/octet-stream")
+        route.fulfill(status=200, body=body, headers={"content-type": ctype})
+    return handle
+
+
+def interaction_shots(new_ctx, base, all_vars, card, shot_page):
+    """Pictures of things that only show when touched: a swipe in progress and a rule demo two steps in."""
+    ctx = new_ctx(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
+    page = ctx.new_page()
+    try:
+        page.goto(base + "#/", wait_until="networkidle", timeout=20000)
+        page.wait_for_timeout(700)
+        cardel = page.locator('[data-cv="deck-card"]').first
+        if cardel.count():
+            b = cardel.bounding_box()
+            x, y = b["x"] + b["width"] * 0.7, b["y"] + b["height"] * 0.5
+            page.mouse.move(x, y)
+            page.mouse.down()
+            for i in range(8):
+                page.mouse.move(x - i * 22, y + i * 2)
+                page.wait_for_timeout(16)
+            shot_page(page, "home_midswipe")
+            page.mouse.up()
+        else:
+            card.warn.append('home: the swipe card should carry data-cv="deck-card" (for the mid-swipe screenshot)')
+        demo = next((v["id"] for v in all_vars if isinstance(v.get("demo"), dict) and len(v["demo"].get("steps") or []) >= 3), None)
+        if demo:
+            page.goto(base + f"#/v/{demo}", wait_until="networkidle", timeout=20000)
+            page.wait_for_timeout(700)
+            nxt = page.locator('[data-cv="demo-next"]').first
+            if nxt.count():
+                nxt.scroll_into_view_if_needed()
+                for _ in range(2):
+                    nxt.click()
+                    page.wait_for_timeout(500)
+                nxt.evaluate("(el) => { el.scrollIntoView({block: 'end'}); window.scrollBy(0, 96); }")
+                page.wait_for_timeout(300)
+                shot_page(page, f"v-{demo}_demo_step2")
+            else:
+                card.warn.append('variant page: the demo Next button should carry data-cv="demo-next" (for the demo screenshot)')
+        # every 3D piece model side by side (behind the curtain, so labels are fine)
+        page.goto(base + "#/lab/lineup", wait_until="networkidle", timeout=20000)
+        has_canvas = False
+        for _ in range(16):
+            page.wait_for_timeout(500)
+            if page.locator("canvas").count():
+                has_canvas = True
+                break
+        if has_canvas:
+            page.wait_for_timeout(1500)
+            shot_page(page, "lab_lineup_3d")
+            h = page.evaluate("() => document.documentElement.scrollHeight")
+            if h > 1300:
+                page.evaluate("() => window.scrollTo(0, 840)")
+                page.wait_for_timeout(800)
+                shot_page(page, "lab_lineup_3d_more")
+        else:
+            card.warn.append("#/lab/lineup shows no 3D canvas (moonshot 4: every piece model in one turntable grid)")
+    except Exception as ex:
+        card.warn.append(f"interaction screenshots failed: {str(ex).splitlines()[0][:120]}")
+    finally:
+        ctx.close()
+
+
+GL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+
+
+def launch_browser(pw, chrome=None):
+    """Playwright's own Chromium if installed; otherwise a system Chrome (cloud sessions ship one at $CHROME_PATH)."""
+    import shutil
+    if chrome:
+        return pw.chromium.launch(executable_path=chrome, args=GL_ARGS)
+    try:
+        return pw.chromium.launch(args=GL_ARGS)
+    except Exception as first:
+        for exe in (os.environ.get("CHROME_PATH"), shutil.which("google-chrome"), shutil.which("chromium"), "/usr/bin/google-chrome"):
+            if exe and os.path.isfile(exe):
+                return pw.chromium.launch(executable_path=exe, args=GL_ARGS)
+        raise first
+
+
+def check_browser(site, all_vars, variants, out, card, intercept=False, chrome=None):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -624,9 +741,22 @@ def check_browser(site, all_vars, variants, out, card):
                           ("H11", "page hooks"), ("H12", "window.CV.decide contract")):
             card.h(gid, name, False, "Playwright is not installed: run  py -m pip install playwright ; py -m playwright install chromium")
         return
-    srv, port = serve.start(site, 0, prefix=serve.DEFAULT_PREFIX)
-    origin = f"http://127.0.0.1:{port}"
+    if intercept:
+        srv, origin = None, "https://cv.test"
+    else:
+        srv, port = serve.start(site, 0, prefix=serve.DEFAULT_PREFIX)
+        origin = f"http://127.0.0.1:{port}"
     base = origin + serve.DEFAULT_PREFIX
+    router = site_router(site, serve.DEFAULT_PREFIX)
+    overflow_text = {"n": 0, "bad": []}
+
+    def shot_page(page, label):
+        path = os.path.join(out, "shots", f"{len(card.shots) + 1:02d}_{label}.jpg")
+        try:
+            page.screenshot(path=path, type="jpeg", quality=72)
+            card.shots.append(os.path.basename(path))
+        except Exception:
+            pass
     os.makedirs(os.path.join(out, "shots"), exist_ok=True)
     pick = []
     if all_vars:
@@ -643,10 +773,18 @@ def check_browser(site, all_vars, variants, out, card):
     dcl, weight = None, None
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
+            browser = launch_browser(pw, chrome)
+
+            def new_ctx(**kw):
+                c = browser.new_context(**kw)
+                check_play.install_routes(c)
+                if intercept:
+                    c.route(re.compile(r"^https://cv\.test/.*"), router)
+                return c
+
             for width in (390, 360):
-                ctx = browser.new_context(viewport={"width": width, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
-                                          service_workers="block")
+                ctx = new_ctx(viewport={"width": width, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                              service_workers="block")
                 page = ctx.new_page()
                 log = []
 
@@ -705,6 +843,10 @@ def check_browser(site, all_vars, variants, out, card):
                                 taps[k] += t[k]
                         except Exception:
                             pass
+                        if label != "lab":
+                            ov = check_play.text_overflow(page)
+                            overflow_text["n"] += ov["n"]
+                            overflow_text["bad"] += [f"{path} '{b}'" for b in ov["bad"]]
                         if path == "#/":
                             try:
                                 nav = page.evaluate("() => { const n = performance.getEntriesByType('navigation')[0];"
@@ -767,7 +909,7 @@ def check_browser(site, all_vars, variants, out, card):
                             pass
                 ctx.close()
             # CDNs blocked: the browse page must still list every variant
-            ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
+            ctx = new_ctx(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
             ctx.route(re.compile(r"https?://(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)/.*"), lambda route: route.abort())
             page = ctx.new_page()
             try:
@@ -778,9 +920,16 @@ def check_browser(site, all_vars, variants, out, card):
             except Exception as ex:
                 card.s("S11", "browse page works with the CDNs blocked", 0.0, str(ex)[:120])
             ctx.close()
+            interaction_shots(new_ctx, base, all_vars, card, shot_page)
+            check_play.run(browser, new_ctx, base, all_vars, out, card, shot_page)
             browser.close()
     finally:
-        srv.shutdown()
+        if srv:
+            srv.shutdown()
+    if overflow_text["n"]:
+        bad = overflow_text["bad"]
+        card.s("S19", "no button or link whose label spills out of its box", 1 - len(bad) / overflow_text["n"],
+               (f"{len(bad)}: " + short(bad, 6)) if bad else "ok")
 
     card.h("H9", "required routes load with no console errors, page errors or failed local requests", not errors,
            short(errors, 10) if errors else "ok")
@@ -841,16 +990,19 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", default=None)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--intercept", action="store_true", help="serve the site by request interception instead of a local server")
+    ap.add_argument("--repo", action="store_true", help="check a repository working tree (skips the zip-layout gate H1)")
+    ap.add_argument("--chrome", default=None, help="path to a Chrome/Chromium binary (default: Playwright's, else $CHROME_PATH)")
     a = ap.parse_args()
     card = Card()
     try:
         root = find_root(os.path.abspath(a.build))
-        site = check_layout(root, card)
+        site = check_layout(root, card, repo=a.repo)
         all_vars, variants = check_data(site, card)
         if os.path.isdir(site):
             check_files(site, card)
         if not a.no_browser and os.path.isfile(os.path.join(site, "index.html")):
-            check_browser(site, all_vars, variants, a.out, card)
+            check_browser(site, all_vars, variants, a.out, card, intercept=a.intercept, chrome=a.chrome)
     except Exception:
         card.h("X", "checker crashed", False, traceback.format_exc().splitlines()[-1])
         write(card, a.out, a.name or os.path.basename(a.build))

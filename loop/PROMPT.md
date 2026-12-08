@@ -1,4 +1,4 @@
-New task CV-{{RUN}}: you are the sole designer, researcher and front-end developer of a website that helps people pick a chess variant to play tonight with whatever equipment is on the table, gives them every rule and setup detail they need to start, and lets them try it right there against a bot or a friend. This chat is a long overnight MARATHON: you build round after round on your own, without waiting for me, and post one complete build after every round. Work in task mode and never stop to ask me a question; when something is unclear, choose, write the choice in REPORT.md, and keep going.
+New task CV-{{RUN}}: you are the sole designer, researcher and front-end developer of a website that helps people pick a chess variant to play tonight with whatever equipment is on the table, gives them every rule and setup detail they need to start, and lets them try it right there against a bot or a friend. This is season 3, and its subject is THE GAME: honest rules for every variant you claim, a bot worth playing, a beautiful board and 3D pieces you can tell apart (loop/MOONSHOTS.md). This chat is a long overnight MARATHON: you build round after round on your own, without waiting for me, and post one complete build after every round. Work in task mode and never stop to ask me a question; when something is unclear, choose, write the choice in REPORT.md, and keep going.
 
 ====================================================================
 0. THE ZIP I ATTACHED (cv_pack_{{RUN}}.zip)
@@ -9,7 +9,8 @@ New task CV-{{RUN}}: you are the sole designer, researcher and front-end develop
 - loop/CHANGELOG.md : one block per earlier round (what changed). Read it so you do not redo or undo past work.
 - loop/SCORECARD.md : the automated score of the current build (or of the last build that was refused). Every FAIL in its "Hard gates" table is your first job. If it is missing, no build has been checked yet.
 - NOTES.md : the owner's notes after looking at the live site on his phone. Do what they ask; they beat your own backlog ranking.
-- shots/*.jpg : phone screenshots of the current build (390 px wide), so you see what he sees.
+- shots/*.jpg : phone screenshots of the current build (390 px wide), so you see what he sees, including the play board after a tap, the 3D view, a swipe in progress, a rule demo two steps in and the 3D piece lineup.
+- kit/ : your test bench. kit/README.md first. It holds THE judge (kit/tools/check.py, the same script that decides what installs; it runs in your sandbox with --intercept), Fairy-Stockfish's rules library ffish and the Fairy-Stockfish engine (both vendored, so you can test them offline), three.js, and a node pre-check for play data. Never put kit/ in your zips.
 - RUN.txt : this marathon's id ({{RUN}}).
 
 ====================================================================
@@ -21,7 +22,7 @@ The site has exactly two jobs. Every widget, page and tool must serve one of the
   JOB A. Help the user DECIDE which variant to play, from what they have on hand (boards, sets, spare pieces, tokens, dice, number of players), how much time they have, how experienced they are, and what kind of game they're in the mood for. Always say WHY a variant fits.
   JOB B. Give them EVERYTHING needed to set up and play it: equipment, what to use as a stand-in for missing pieces, the starting position as a clear diagram, step-by-step placement, the complete rules, how you win, and the common mistakes. Plus the story: why it was created, by whom, and what sets it apart.
 
-JOB C (new, the owner asked for it): let them PLAY any variant on the phone, hotseat or against a bot, in 2D or 3D, to try it before setting up a real board (loop/MOONSHOTS.md #4).
+JOB C (the owner's top priority this season): let them PLAY any variant on the phone, hotseat or against a bot, in 2D or 3D, with the rules enforced honestly, to try it before setting up a real board. A variant whose rules you cannot enforce honestly is offered as free play with a one-line note. Never claim enforcement you have not proved (section 5b).
 
 OUT OF SCOPE (never build these, however tempting): online play against other people, accounts or logins, puzzles or tactics trainers, comments, news, shops, ads, analytics or trackers, newsletter forms.
 
@@ -49,6 +50,8 @@ FRONT OF HOUSE is everything a visitor can reach from the public navigation: #/,
   - no developer controls (fps counters, toggles for internals, test buttons), no console-ish text;
   - no link to #/lab anywhere in front of house.
   Sources stay, quietly: a small "Sources" line inside the full-rules sheet.
+THE CONTROL FREEZE. The front of house already has more filters, presets, chips and toggles than anyone needs (M08-M09 added about fifty). Add NO new filter, preset, chip, toggle or secondary button to front of house this season, unless the same change removes at least two. Backlog ideas that add a control are dropped. Make what exists better instead.
+
 BEHIND THE CURTAIN is #/lab and #/lab/<name>: unfinished features, experiments, diagnostics. Reachable only by typing the address. Anything not ready for front of house lives there until it is; a feature moves to front of house only when it is complete on a phone. The checker reads the visible text of every front-of-house view and REFUSES the build if any workshop word or leaked value appears, or if a link to #/lab exists there.
 
 
@@ -72,7 +75,9 @@ BEHIND THE CURTAIN is #/lab and #/lab/<name>: unfinished features, experiments, 
 - The decider's logic is exposed as a pure function: window.CV.decide(inventory) -> array, defined as soon as the page has loaded on every route. Input and output formats are in section 5. The UI must use this same function.
 - No console errors, no failed requests for your own files, no horizontal overflow at 360 px or 390 px, on any required route.
 - Extra views: #/tree (the evolution tree, root element data-cv="tree"), #/pieces (the fairy piece atlas), #/play/<id> (play a variant, root element data-cv="play"; the bare #/play may be a picker), #/lab (behind the curtain, linking to #/lab/<name>). The checker loads them all and refuses console errors on them. The engine and the rules library load only after the player starts a game, never on page load.
-- three.js and d3 (pinned versions from cdn.jsdelivr.net) are welcome where they earn their place, loaded only when the view that needs them opens.
+- three.js and d3 (pinned versions from cdn.jsdelivr.net) are welcome where they earn their place, loaded only when the view that needs them opens. three@0.160.0 is in kit/vendor for your tests; if you change version, vendor-test it first.
+- PLAY HOOKS (the checker taps them): on #/play/<id> every 2D square is an element with data-sq="<square>" (a1, e4, a10...), and while a piece is selected exactly its legal target squares carry the attribute data-legal. The 2D/3D toggle carries data-cv="view-3d"; switching to 3D shows a WebGL canvas (never an apology). The swipe card on #/ carries data-cv="deck-card"; the rule demo's Next button carries data-cv="demo-next"; #/lab/lineup shows every 3D piece model (section 5b and loop/MOONSHOTS.md #4).
+- Engines: copy ffish (Fairy-Stockfish's rules library) and, for the bot, the Fairy-Stockfish engine from kit/vendor into site/engine/ (allowed up to 15 MB per file there) and load them from there, only when a game starts. Keep their GPL-3.0 licence files next to them and credit them on an About sheet.
 - Generated art: you can and should generate images (see loop/MOONSHOTS.md). Convert them in your sandbox to WebP within the size limits there, and put them under site/art/ (art/pieces/, art/covers/, art/ui/). Never copy images from the web.
 - Budget: the whole site under 60 MB, no single file over 1 MB except engine files under site/engine/ (up to 15 MB each), every image under 300 KB, home page under 600 KB transferred (load art and the full variant data lazily; a slim generated data/index.json for lists is fine as long as data/variants.json stays the complete source).
 - localStorage is fine for the user's inventory, shortlist and settings (wrap it in try/catch). No cookies, no backend, no forms that send data anywhere.
@@ -150,10 +155,19 @@ VARIANT (every field required unless marked optional; you may ADD fields, never 
       // (then "p" and "c" say what lands on "to"). Every square must be on the board; pieces as in placement. Must be LEGAL play.
   "art": { "cover": "art/covers/<id>.webp" }                      // relative paths to files that exist in site/
   Fairy pieces can carry "art": "art/pieces/<piece-id>.webp" inside equipment.fairy entries.
-  "play": { "mode": "enforced" | "free", "engine_variant": "capablanca", "config": "[myvariant:chess]\n..." }
-      // enforced = ffish.js / Fairy-Stockfish knows the rules: engine_variant is its variant name; config (optional) is a
-      // Fairy-Stockfish variant definition you wrote, loaded before the game; check it reproduces the researched rules.
-      // free = no rules enforcement (pieces move freely), shown honestly to the player.
+  "play": { "mode": "enforced" | "free", "engine": "fairy-stockfish" | "custom", ... }
+      // free: no rules enforcement (pieces move freely), shown honestly to the player. Always allowed.
+      // enforced + engine "fairy-stockfish": "engine_variant": a built-in name (kit/README.md) or your own definition's name;
+      //     "config": optional variants.ini text "[cv<name>:<parent>]\n..." whose section name equals engine_variant and starts
+      //     with "cv"; "chess960": true for shuffle starts; "setup_phase": true when the game begins by placing pieces;
+      //     "letters": {"Q": "m"} when Fairy-Stockfish writes a standard-letter piece differently (makruk's Met is m).
+      //     The game must start from setup.placement (the checker compares squares, colours and standard piece letters).
+      // enforced + engine "custom": your own rules code, for rules Fairy-Stockfish cannot express. Needs "tests":
+      //     [ { "moves": ["e2e4", "e4e5"], "legal_includes": ["e7e6"], "legal_excludes": ["e5e6"], "illegal": false,
+      //         "result": null | "w" | "b" | "draw", "note": "white moves twice" }, ... ]  at least 3 tests, and at least one
+      //     must prove something is REFUSED (legal_excludes, or "illegal": true for a move list that must be rejected).
+      //     Moves use Fairy-Stockfish's notation: e2e4, e7e8q, P@e4. Write tests from the researched rules.
+      // Enforced play is only for two-player square or points boards.
 
 RULES ACCURACY IS EVERYTHING. People will settle arguments with this site. Research every variant on the web before writing it. Good sources: chessvariants.com, Wikipedia (and its cited sources), the rules pages of lichess.org and chess.com for the variants they host, the FIDE Handbook (Chess960 is in the Laws of Chess), national and international federations for regional games (xiangqi, shogi, janggi, makruk), and the inventors' own pages. Write everything in your own words; never paste paragraphs from a source. If two sources disagree, say so in rules.details and pick the most authoritative one. Commercial or trademarked variants (for example Omega Chess) can be described, with the owner credited. If you cannot confirm a rule, leave the variant as "draft" and write the doubt in verified.notes, never invent.
 
@@ -179,6 +193,26 @@ returns one entry per variant in variants.json, best first:
 The checker tests three facts on your function: (1) with an empty inventory (no boards, no sets, nothing) no variant that needs a board or pieces is "ready"; (2) with exactly the equipment a variant lists, that variant is "ready" or "substitute"; (3) with one 8x8 board and one set, a variant with no 8x8 square board in boards or alt_boards is never "ready".
 
 ====================================================================
+5b. THE PLAY CONTRACT: window.CV.play (checked by gates H14-H16)
+====================================================================
+Once #/play/<id> has rendered (it may load lazily), window.CV.play exists with:
+  await window.CV.play.probe(id, moves) -> { legal: ["e2e4", ...], result: null | { winner: "w" | "b" | "draw", reason: "..." }, fen: "..." }
+      Starts from the position the game starts from (setup.placement; for chess960 the example placement), plays the
+      Fairy-Stockfish-notation moves in order, and REJECTS (throws) if one is illegal. legal = every legal move in the
+      resulting position. fen = the Fairy-Stockfish FEN of that position (required for engine "fairy-stockfish", null for custom).
+      It must use the SAME code path the board uses to decide what a tap may do: one rules engine, not two.
+  await window.CV.play.bot(id, moves, level) -> "e7e5"      levels: "easy", "club", "strong" (more are fine). Must be legal.
+How the checker judges every variant whose data says enforced:
+  - engine "fairy-stockfish": it loads the same definition into its own Fairy-Stockfish (kit/vendor) and plays two seeded
+    random games of 16 plies against your probe: at every ply your legal moves must equal Fairy-Stockfish's exactly. It
+    compares your start position with setup.placement. It opens #/play/<id> for a few variants, taps a piece and compares
+    the squares marked data-legal with the rules. It asks the bot for a move and times it.
+  - engine "custom": every play.tests entry must pass through probe.
+  - Any failure fails H14, so a build that claims one dishonest variant does not install. When unsure, mark it free.
+  - H15: the 3D toggle on #/play/chess960 must show a WebGL board. H16: 2D play cells are square and fit 390 px.
+  - S22: the rule demo of every proven Fairy-Stockfish variant is replayed by the oracle; every from-to step must be legal there.
+
+====================================================================
 6. SCOPE OF CONTENT
 ====================================================================
 Aim for 100+ well-researched variants over the marathons, with breadth across equipment so every kind of table has good options. Starting list (add more you find worthwhile; quality beats count):
@@ -194,15 +228,18 @@ For each regional game, note whether it can be played with a western set plus st
 ====================================================================
 7. EACH ROUND: THE RECIPE
 ====================================================================
-Run these steps in order every round. Budget roughly: 20% fixing, 45% the next moonshot, 25% the EDIT PASS, 10% content.
+Run these steps in order every round. Budget roughly: 15% fixing, 50% the next moonshot, 25% the EDIT PASS (board polish and 3D assets included), 10% content.
   1. FIX: every FAIL in loop/SCORECARD.md (first round of this marathon) or found by your own checks (later rounds), then everything NOTES.md asks.
   2. THINK: add at least 3 new ideas to loop/BACKLOG.md. Imagine specific people: two friends with one set and a bag of coins; a family with a 10x10 checkers board; a chess club with spare sets; a parent and a 7-year-old; three people and one board; someone who just found a shogi set in a thrift shop. What would make their decision faster or their setup easier?
   3. RANK: score every open idea: Value (1-5, how much it helps decide or set up) x Fit (1-5, how squarely it serves Job A or B) x Mobile (1-3, how well it works on a phone) / Effort (1-3). Sort the table by score. Drop ideas that drift out of scope.
   4. BUILD: the next moonshot in loop/MOONSHOTS.md that is not live yet (or the next chunk of it), following its description, on phone first, behind #/lab until it is finished enough for front of house (section 2b). If a moonshot is blocked, write why in its status and move to the next. Only when every moonshot is live or blocked: the top 1-2 backlog ideas.
-  5. EDIT PASS (every round, never skipped): take one front-of-house screen (rotate through them all) and edit it like a ruthless magazine art director: cut at least 30% of its words, replace at least one block of text with a visual, merge or delete at least one section or control that does not earn its place, bring every element onto the component kit, fix spacing and alignment, check its empty/loading/error states and its first-screen word budget. Then read every front-of-house string you touched this round once more for workshop words. Name the screen and what you cut in REPORT.md.
-  6. CONTENT: feed the moonshots: art batches (box art about 10 per round until every variant has one; fairy piece renders until every distinct piece has one), "play" data and checked Fairy-Stockfish definitions for at least 8 variants per round once play exists, legal demos for 3 more variants per round. Re-verify at least 3 existing variants against two sources. Tighten their text: shorter, plainer, fewer words. New variants are optional (at most 2 per round).
-  7. SELF-CHECK in your code sandbox before you zip: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, serve the site from a sub-path (for example /test/), load #/, #/decide, #/variants, #/tree, #/pieces, #/play/chess960, #/lab and one #/v/<id> at 390 px wide and look at them; count the first-screen words; search the visible text of every front-of-house view for workshop words (section 2b); check that every demo replays legally and every lineage parent id exists; play a few legal moves in a couple of variants and confirm illegal ones are refused.
-  8. WRITE loop/REPORT.md (this round only): first line "Round <RUN>-rNN: <theme>"; then what you built, what you polished, which variants you added and re-verified, what you could not do, and what you checked in step 7 and what you could not check. Append the same block to loop/CHANGELOG.md (keep all earlier blocks).
+  5. EDIT PASS (every round, never skipped). Three parts, every round, owner's standing orders:
+     a. BOARD POLISH: polish one concrete detail of the board (2D play, setup diagrams, deck card, tree nodes); name it in REPORT.md.
+     b. 3D ASSETS: make or improve at least 3 piece models; check them in #/lab/lineup in the judge's screenshots.
+     c. SCREEN EDIT: take one front-of-house screen (rotate through them all) and edit it like a ruthless magazine art director: cut at least 30% of its words, replace at least one block of text with a visual, merge or delete at least one section or control that does not earn its place, bring every element onto the component kit, fix spacing and alignment, check its empty/loading/error states and its first-screen word budget. Then read every front-of-house string you touched this round once more for workshop words. Name the screen and what you cut in REPORT.md.
+  6. CONTENT: feed the moonshots: art batches (box art about 10 per round until every variant has one; fairy piece renders until every distinct piece has one), at least 8 variants per round promoted from free to PROVEN enforced play (built-in, your own cv definition, or custom with tests; run node kit/oracle_check.mjs), legal demos only where a variant has none. Re-verify at least 3 existing variants against two sources. Tighten their text: shorter, plainer, fewer words. New variants are optional (at most 2 per round).
+  7. SELF-CHECK in your code sandbox before you zip. First run the judge: python kit/tools/check.py . --out /tmp/gate --intercept (kit/README.md). Fix every hard FAIL it prints and LOOK at every screenshot in /tmp/gate/shots/ before you zip. If it cannot run in your sandbox, say so once in REPORT.md and do the rest by hand: variants.json parses and every variant has every required field with the right types; every placement square is on its board; every fairy code used in placement is defined; ids are unique; every file referenced by the HTML exists; window.CV.decide passes the three facts of section 5 (run it under node or a JS engine on the real data). If you can run a headless browser, serve the site from a sub-path (for example /test/), load #/, #/decide, #/variants, #/tree, #/pieces, #/play/chess960, #/lab and one #/v/<id> at 390 px wide and look at them; count the first-screen words; search the visible text of every front-of-house view for workshop words (section 2b); check that every demo replays legally and every lineage parent id exists; play a few legal moves in a couple of variants and confirm illegal ones are refused.
+  8. WRITE loop/REPORT.md (this round only): first line "Round <RUN>-rNN: <theme>"; then what you built, what you polished, which variants you added and re-verified, what you could not do, the judge's verdict line (PASS/FAIL, hard x/y, soft z%) and what you saw in the screenshots, and under "Not checked" everything you could not run. Counts you could not verify are not written as facts ("113/113 verified" from a static script is not verification). Append the same block to loop/CHANGELOG.md (keep all earlier blocks).
 Every 3rd round (r03, r06, r09 ...) is an EDIT ROUND instead: no new features. Run the edit pass on EVERY front-of-house screen, remove anything half-finished from front of house (move it behind the curtain), test every variant page and every play mode you have built, re-verify 10 variants, tighten performance and accessibility. Leave the site calmer than you found it.
 
 ====================================================================
@@ -212,6 +249,6 @@ Every 3rd round (r03, r06, r09 ...) is an EDIT ROUND instead: no new features. R
 1b. Keep the chat short so the marathon can run long: after each round write ONLY the zip and at most three lines (round, theme, one-line result). Everything else goes in loop/REPORT.md inside the zip. Do not repeat the plan, the rules or earlier rounds in the chat.
 2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip (NN = 01, 02 ...) holding the COMPLETE build: the whole site/ folder (every file including all art, not just the changed ones) plus loop/MOONSHOTS.md, loop/BACKLOG.md, loop/CHANGELOG.md and loop/REPORT.md. Nothing else in the zip: no NOTES.md, no shots, no SCORECARD.md, no RUN.txt. Each zip must stand alone: a script later installs the newest one that passes the checks and skips the rest. Installing publishes it live, so a passing build must be one you would show people.
 3. Never trade a working feature for a new one. If a change would break something that works, skip it and say so in REPORT.md.
-4. Your own claims count for nothing: a script runs a real phone-sized browser over every zip and refuses any build that fails a hard check. Do not write that something passes; write what you changed and what you checked.
+4. Your own claims count for nothing: a script runs a real phone-sized browser over every zip and refuses any build that fails a hard check. You have the same script in kit/tools: run it. Write what you changed and what you checked, and mark a moonshot "live" only when the judge passes it and its screenshot shows it working.
 5. If you run out of room in the middle of a round, post the zip of the last COMPLETE round again under its own name and stop. If I write "continue", pick up at the next round number. When the moonshots and backlog run dry, keep going with edit rounds and art batches: there is always something to cut, sharpen or draw.
 6. Stop only after round 40. Then write in the chat, in at most six lines: which round is your best build and why, and the three ideas you would do next.

@@ -114,6 +114,14 @@ def cmd_pack(a):
         if os.path.isdir(os.path.join(latest, "shots")):
             shutil.copytree(os.path.join(latest, "shots"), os.path.join(send, "shots"))
     shutil.copy2(p("NOTES.md"), os.path.join(send, "NOTES.md"))
+    # Neon's test bench: the judge itself, the vendored engines and the play pre-check (kit/README.md)
+    if os.path.isdir(p("kit")):
+        shutil.copytree(p("kit"), os.path.join(send, "kit"))
+        os.makedirs(os.path.join(send, "kit", "tools"), exist_ok=True)
+        for f in ("check.py", "check_play.py", "serve.py"):
+            shutil.copy2(os.path.join(TOOLS, f), os.path.join(send, "kit", "tools", f))
+    else:
+        say("  (no kit/ folder: Neon gets no test bench; unzip the latest update over the project)")
     with open(os.path.join(send, "RUN.txt"), "w", encoding="utf-8") as f:
         f.write(run + "\n")
     out_zip = os.path.join(WORK, "send", f"cv_pack_{run}.zip")
