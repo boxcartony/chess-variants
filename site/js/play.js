@@ -230,7 +230,7 @@
       if (!pos) return out;
       for (let r = 0; r < ranks; r++) for (let f = 0; f < files; f++) {
         const cell = pos.grid[r] && pos.grid[r][f];
-        if (cell) out.push({ sq: sqName(f, r), p: cell.p, c: cell.neutral ? "n" : cell.c });
+        if (cell) out.push({ sq: sqName(f, r), p: cell.p, c: cell.neutral ? "n" : cell.c, promoted: !!cell.promoted });
       }
       return out;
     }

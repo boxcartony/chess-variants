@@ -96,7 +96,7 @@
       ivoryGroove: new THREE.MeshStandardMaterial({ color: 0x8c7650, roughness: 0.8 }),
       ebonyGroove: new THREE.MeshStandardMaterial({ color: 0x0c0907, roughness: 0.8 }),
       brass: new THREE.MeshStandardMaterial({ color: 0xe0b458, roughness: 0.3, metalness: 0.85, envMapIntensity: 1.6 }),
-      lacquer: new THREE.MeshPhysicalMaterial({ color: 0x5a1712, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }),
+      lacquer: new THREE.MeshPhysicalMaterial({ color: 0x9a2418, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }),
       eye: new THREE.MeshStandardMaterial({ color: 0x15100c, roughness: 0.25 }),
     };
     matCache.set(THREE, m);
@@ -476,13 +476,45 @@
       return t;
     });
   }
-  function xqDisc(THREE, mats, glyph, side) {
+  function xqDisc(THREE, mats) {
     const g = new THREE.Group();
     g.add(mesh(THREE, geoXqDisc(THREE), mats.body));
     const ring = mesh(THREE, memo(THREE, "xqring", () => new THREE.TorusGeometry(0.361, 0.009, 8, 72)), mats.brass, 0, 0.052, 0);
     ring.rotation.x = Math.PI / 2;
     g.add(ring);
     return g;
+  }
+  // A turned pedestal with shoulders, neck and head: the base of the xiangqi figures that are people.
+  function bust(THREE, g, mats, wide) {
+    g.add(mesh(THREE, memo(THREE, "bustped", () => lathe(THREE, [
+      [[0, 0.17], [0.17, 0.17]],
+      [[0.17, 0.17], [0.15, 0.2], [0.115, 0.25], [0.1, 0.28]],
+      collar(0.1, 0.28, 0.05),
+      [[0.1, 0.375], [0, 0.375]],
+    ])), mats.body));
+    g.add(mesh(THREE, memo(THREE, "torso:" + wide, () => {
+      const t = lathe(THREE, [
+        [[0, 0.36], [0.11, 0.36]],
+        [[0.11, 0.36], [0.135, 0.4], [0.155, 0.46], [0.16, 0.5], [0.145, 0.535], [0.1, 0.556], [0.05, 0.566], [0, 0.568]],
+      ], 48);
+      t.scale(wide, 1, 0.7);
+      return t;
+    }), mats.body));
+    g.add(mesh(THREE, memo(THREE, "neck", () => new THREE.CylinderGeometry(0.042, 0.05, 0.07, 16)), mats.body, 0, 0.58, 0));
+    const head = mesh(THREE, geoBall(THREE, 0.088), mats.body, 0, 0.66, 0.008);
+    head.scale.set(0.9, 1.08, 0.96);
+    g.add(head);
+    // eyes and nose so the head reads as a face
+    [-1, 1].forEach((sd) => g.add(mesh(THREE, geoBall(THREE, 0.011), mats.eye, sd * 0.03, 0.675, 0.085)));
+    g.add(mesh(THREE, memo(THREE, "nose", () => new THREE.ConeGeometry(0.012, 0.035, 8)), mats.body, 0, 0.655, 0.09));
+  }
+  // A group for the figure on top of a xiangqi disc, a little larger than life so busts read at board size.
+  function figure(THREE, g0) {
+    const fig = new THREE.Group();
+    fig.scale.setScalar(1.15);
+    fig.position.y = -0.17 * 0.15;
+    g0.add(fig);
+    return fig;
   }
   function geoRobe(THREE, top, r) {
     return memo(THREE, `robe:${top}:${r}`, () => lathe(THREE, [
@@ -608,42 +640,65 @@
       g.add(mi);
     },
 
-    "xq-general"(T, g, m, side) {
-      g.add(xqDisc(T, m, "帥", side));
-      g.add(mesh(T, geoRobe(T, 0.78, 1.1), m.body));
-      g.add(mesh(T, memo(T, "xqcollar", () => lathe(T, [collar(0.12, 0.74, 0.07)])), m.body));
-      // two-tier pagoda roof with upturned eaves and a brass spire
-      g.add(mesh(T, memo(T, "pagoda", () => lathe(T, [
-        [[0, 0.83], [0.1, 0.83]],
-        [[0.1, 0.83], [0.2, 0.86], [0.255, 0.885], [0.262, 0.905]],
-        [[0.262, 0.905], [0.22, 0.9], [0.17, 0.915], [0.12, 0.95], [0.1, 0.97]],
-        [[0.1, 0.97], [0.15, 0.985], [0.185, 1.0], [0.19, 1.015]],
-        [[0.19, 1.015], [0.15, 1.01], [0.1, 1.03], [0.06, 1.07], [0.035, 1.1]],
-        [[0.035, 1.1], [0, 1.1]],
-      ])), m.body));
-      g.add(mesh(T, memo(T, "spire", () => new T.ConeGeometry(0.025, 0.13, 16)), m.brass, 0, 1.16, 0));
-      g.add(mesh(T, geoBall(T, 0.032), m.brass, 0, 1.11, 0));
-      const band = mesh(T, memo(T, "pagodaband", () => new T.TorusGeometry(0.262, 0.01, 8, 64)), m.brass, 0, 0.903, 0);
-      band.rotation.x = Math.PI / 2;
-      g.add(band);
-    },
-    "xq-advisor"(T, g, m, side) {
-      g.add(xqDisc(T, m, "仕", side));
-      g.add(mesh(T, geoRobe(T, 0.64, 0.95), m.body));
-      g.add(mesh(T, memo(T, "xqcollar2", () => lathe(T, [collar(0.1, 0.6, 0.06)])), m.body));
-      g.add(mesh(T, geoBall(T, 0.1), m.body, 0, 0.77, 0));
-      // official's winged hat
-      g.add(mesh(T, memo(T, "hat", () => lathe(T, [
-        [[0, 0.8], [0.108, 0.8]],
-        [[0.108, 0.8], [0.112, 0.84], [0.1, 0.9], [0.07, 0.93], [0, 0.94]],
-      ], 40)), m.body));
-      g.add(mesh(T, memo(T, "hatband", () => new T.CylinderGeometry(0.112, 0.112, 0.03, 40)), m.brass, 0, 0.815, 0));
-      const wingGeo = memo(T, "hatwing", () => roundBox(T, 0.17, 0.04, 0.014, 0.006));
+    // General: an armoured commander's bust, brass pauldrons and chest mirror, a helmet with spike and red tassel.
+    "xq-general"(T, g0, m) {
+      g0.add(xqDisc(T, m));
+      const g = figure(T, g0);
+      bust(T, g, m, 1.2);
+      const pGeo = memo(T, "pauldron", () => { const q = new T.SphereGeometry(0.07, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2); q.scale(1.1, 0.75, 1.05); return q; });
       [-1, 1].forEach((sd) => {
-        const w = mesh(T, wingGeo, m.body, sd * 0.17, 0.87, -0.075);
-        w.rotation.z = sd * 0.08;
+        const pd = mesh(T, pGeo, m.brass, sd * 0.155, 0.515, 0);
+        pd.rotation.z = -sd * 0.5;
+        g.add(pd);
+      });
+      const mirror = mesh(T, memo(T, "mirror", () => { const c = new T.CylinderGeometry(0.05, 0.05, 0.012, 32); c.rotateX(Math.PI / 2); return c; }), m.brass, 0, 0.46, 0.112);
+      mirror.rotation.x = -0.25;
+      g.add(mirror);
+      g.add(mesh(T, memo(T, "helm", () => lathe(T, [
+        [[0, 0.675], [0.104, 0.675]],
+        [[0.104, 0.675], [0.115, 0.685], [0.098, 0.695], [0.096, 0.72], [0.085, 0.76], [0.05, 0.788], [0, 0.795]],
+      ], 48)), m.brass));
+      g.add(mesh(T, memo(T, "helmspike", () => new T.ConeGeometry(0.016, 0.13, 12)), m.brass, 0, 0.87, 0));
+      g.add(mesh(T, memo(T, "tasselball", () => { const q = new T.SphereGeometry(0.04, 20, 14); q.scale(1, 0.8, 1); return q; }), m.lacquer, 0, 0.81, 0));
+      const flapGeo = memo(T, "flap", () => roundBox(T, 0.024, 0.08, 0.06, 0.008));
+      [-1, 1].forEach((sd) => g.add(mesh(T, flapGeo, m.brass, sd * 0.088, 0.64, -0.015)));
+    },
+    // Advisor: a scholar-official's bust with a long beard, a dark winged hat and a folding fan.
+    "xq-advisor"(T, g0, m) {
+      g0.add(xqDisc(T, m));
+      const g = figure(T, g0);
+      bust(T, g, m, 1.0);
+      const lapel = memo(T, "lapel", () => roundBox(T, 0.018, 0.13, 0.016, 0.005));
+      [-1, 1].forEach((sd) => {
+        const l = mesh(T, lapel, m.brass, sd * 0.03, 0.5, 0.1);
+        l.rotation.z = sd * 0.45;
+        l.rotation.x = -0.3;
+        g.add(l);
+      });
+      const beard = mesh(T, memo(T, "beard", () => { const c = new T.ConeGeometry(0.045, 0.16, 16); c.scale(1, 1, 0.55); return c; }), m.body, 0, 0.56, 0.075);
+      beard.rotation.x = Math.PI + 0.3;
+      g.add(beard);
+      g.add(mesh(T, memo(T, "futou", () => lathe(T, [
+        [[0, 0.69], [0.088, 0.69]],
+        [[0.088, 0.69], [0.09, 0.72], [0.084, 0.745], [0.065, 0.755], [0, 0.757]],
+      ], 40)), m.eye));
+      g.add(mesh(T, memo(T, "futoubump", () => { const q = new T.SphereGeometry(0.05, 20, 14); q.scale(1, 1.05, 0.85); return q; }), m.eye, 0, 0.77, -0.025));
+      const wingGeo = memo(T, "futouwing", () => {
+        const sh = new T.Shape();
+        sh.moveTo(0, -0.006); sh.lineTo(0.2, -0.016);
+        sh.quadraticCurveTo(0.225, 0, 0.2, 0.016);
+        sh.lineTo(0, 0.006); sh.lineTo(0, -0.006);
+        return extrudeCentered(T, sh, 0.006, 0.002, 2);
+      });
+      [-1, 1].forEach((sd) => {
+        const w = mesh(T, wingGeo, m.eye, sd * 0.03, 0.735, -0.055);
+        w.rotation.y = sd < 0 ? Math.PI : 0;
+        w.rotation.z = sd * 0.06;
         g.add(w);
       });
+      const fan = mesh(T, memo(T, "fan", () => { const c = new T.CylinderGeometry(0.1, 0.1, 0.006, 24, 1, false, -Math.PI / 2, Math.PI); c.rotateX(-Math.PI / 2); return c; }), m.brass, 0.07, 0.4, 0.13);
+      fan.rotation.z = -0.35;
+      g.add(fan);
     },
     "xq-elephant"(T, g, m, side) {
       g.add(xqDisc(T, m, "相", side));
@@ -768,7 +823,8 @@
   };
 
   // ---------- shogi ----------
-  function shogiTile(THREE, kind, side) {
+  function shogiTile(THREE, kind, side, opts) {
+    opts = opts || {};
     const [w, h] = SHOGI_SIZE[kind] || [0.6, 0.69];
     const k = KIND_BY_ID.get(kind);
     const mats = sideMats(THREE, side);
@@ -827,21 +883,31 @@
       bd.rotation.y = Math.PI;
       g.add(bd);
     }
-    // stand it up, leaning back a little, as the renders show them
-    g.rotation.x = -0.2;
-    g.position.z = -0.02;
     const outer = new THREE.Group();
     outer.add(g);
+    if (opts.flat) {
+      // on a board: lying flat, point towards the opponent; a promoted piece is turned over, as in real play
+      g.rotation.set(-Math.PI / 2, opts.promoted ? Math.PI : 0, 0);
+      g.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(g);
+      const c = box.getCenter(new THREE.Vector3());
+      g.position.set(-c.x, -box.min.y, -c.z);
+    } else {
+      // stand it up, leaning back a little, as the renders show them
+      g.rotation.x = -0.2;
+      g.position.z = -0.02;
+    }
     return outer;
   }
 
   // ---------- public ----------
-  function build(THREE, kind, side) {
+  // opts.flat: shogi tiles lie on the board; opts.promoted: turn the tile over
+  function build(THREE, kind, side, opts) {
     side = side === "b" ? "b" : "w";
     const g = new THREE.Group();
     g.name = "piece:" + kind;
     if (String(kind).startsWith("sh-")) {
-      g.add(shogiTile(THREE, kind, side));
+      g.add(shogiTile(THREE, kind, side, opts));
     } else {
       const fn = BUILDERS[kind] || BUILDERS.pawn;
       fn(THREE, g, sideMats(THREE, side), side);
@@ -884,6 +950,40 @@
     if (/elephant/.test(n)) return "xq-elephant";
     const byCode = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight", P: "pawn", C: "chancellor", A: "archbishop" };
     return byCode[k] || "pawn";
+  }
+
+  // For a variant, a function from a board letter (and promoted flag) to a model id, or null when
+  // there is no model for that piece yet (the caller then keeps its own stand-in).
+  function forVariant(variant) {
+    const eq = (variant && variant.equipment) || {};
+    const id = String((variant && variant.id) || "");
+    const names = {};
+    (eq.fairy || []).forEach((fp) => { names[String(fp.code || "").toUpperCase()] = String(fp.name || "").toLowerCase(); });
+    const all = Object.values(names).join("|");
+    const xq = /chariot/.test(all) && /cannon/.test(all);
+    const shogi = /gold general/.test(all) && /silver general/.test(all) && /shogi/.test(id);
+    const XQ = { G: "xq-general", V: "xq-advisor", E: "xq-elephant", H: "xq-horse", X: "xq-chariot", O: "xq-cannon", S: "xq-soldier" };
+    const SH = { K: "sh-king", R: "sh-rook", B: "sh-bishop", G: "sh-gold", S: "sh-silver", N: "sh-knight", L: "sh-lance", P: "sh-pawn" };
+    const STD = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight", P: "pawn" };
+    const otherShogi = !shogi && /shogi/.test(id);
+    return function (code) {
+      const k = String(code || "").replace("+", "").toUpperCase();
+      if (xq) return XQ[k] || null;
+      if (shogi) return SH[k] || null;
+      if (otherShogi) return null; // animal and dual-name shogi sets keep their own stand-ins for now
+      const n = names[k];
+      if (n) {
+        if (/chancellor|marshal|empress|centaur/.test(n)) return "chancellor";
+        if (/archbishop|cardinal|janus|equerry|princess|hawk|paladin/.test(n)) return "archbishop";
+        if (/cannon/.test(n)) return "xq-cannon";
+        if (/chariot/.test(n)) return "xq-chariot";
+        if (/elephant|alfil/.test(n)) return "xq-elephant";
+        if (/^horse/.test(n)) return "xq-horse";
+        if (/^soldier/.test(n)) return "xq-soldier";
+        return null;
+      }
+      return STD[k] || null;
+    };
   }
 
   // A soft photographic studio for reflections: a dim room with three light panels (key, fill, rim),
@@ -940,5 +1040,5 @@
     return m;
   }
 
-  global.CVPieces3D = { KINDS, build, kindFor, studio, contactShadow, loadThree, materials };
+  global.CVPieces3D = { KINDS, build, kindFor, forVariant, studio, contactShadow, loadThree, materials };
 })(window);
