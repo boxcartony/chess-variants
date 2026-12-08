@@ -428,7 +428,8 @@
         return;
       }
       const royal = inChk ? checkSq() : null;
-      const tmap = new Map(targetSquares().map((x) => [x.f + "," + x.r, x]));
+      // free play: any square will do, so the board stays calm and only the picked piece is marked
+      const tmap = new Map((enforced ? targetSquares() : []).map((x) => [x.f + "," + x.r, x]));
       const sel = duckPending ? parseSq(duckPending[0].to) : selectedSq;
       let html = `<div class="play-grid" style="grid-template-columns:repeat(${files},minmax(0,1fr));grid-template-rows:repeat(${ranks},minmax(0,1fr));aspect-ratio:${files}/${ranks};">`;
       for (let ri = 0; ri < ranks; ri++) {
