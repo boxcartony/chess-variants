@@ -18,6 +18,68 @@
     return threePromise;
   }
 
+  // The kitbashed piece models (js/pieces3d.js). Optional: without them the stand-ins below are used.
+  let piecesPromise = null;
+  function loadPieces() {
+    if (global.CVPieces3D) return Promise.resolve(global.CVPieces3D);
+    if (piecesPromise) return piecesPromise;
+    piecesPromise = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = "js/pieces3d.js";
+      s.onload = () => resolve(global.CVPieces3D || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return piecesPromise;
+  }
+  function loadThreeAndPieces() {
+    return loadThree().then((THREE) => loadPieces().then(() => THREE));
+  }
+  // One piece for the board: the kitbashed model when there is one, otherwise the sculpted stand-in.
+  function makePieceFactory(THREE, variant) {
+    const P = global.CVPieces3D;
+    const eq = (variant && variant.equipment) || {};
+    const fairyNames = Object.fromEntries((eq.fairy || []).map((fp) => [String(fp.code).toUpperCase(), fp.name || ""]));
+    let mats = makeMaterials(THREE);
+    let modelFor = () => null;
+    if (P) {
+      const pm = P.materials(THREE);
+      mats = Object.assign({}, mats, { matW: pm.ivory, matB: pm.ebony, matBrass: pm.brass });
+      modelFor = P.forVariant(variant);
+    }
+    return function (it, ck) {
+      const kind = ck === "n" ? null : modelFor(it.p);
+      let g;
+      if (kind) {
+        g = P.build(THREE, kind, ck, { flat: true, promoted: !!it.promoted });
+      } else {
+        g = buildSculptedPiece(THREE, it.p, ck, mats, fairyNames[String(it.p).toUpperCase()]);
+        g.traverse((o) => { if (o.isMesh && o.material !== mats.matShadow) o.castShadow = true; });
+      }
+      return g;
+    };
+  }
+  // Studio reflections and soft shadows on a board scene (when the models are loaded).
+  function dressScene(THREE, renderer, scene, key, files, ranks, hemi) {
+    const P = global.CVPieces3D;
+    if (!P) return;
+    scene.environment = P.studio(THREE, renderer).env;
+    if (hemi) hemi.intensity *= 0.55;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    key.castShadow = true;
+    const span = Math.max(files, ranks) / 2 + 1.5;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -span; key.shadow.camera.right = span;
+    key.shadow.camera.top = span; key.shadow.camera.bottom = -span;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 40;
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.02;
+    key.shadow.camera.updateProjectionMatrix();
+    scene.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
+  }
+
   function makeLathe(THREE, pts, segs) {
     const vecs = pts.map(([x, y]) => new THREE.Vector2(x, y));
     return new THREE.LatheGeometry(vecs, segs || 20);
@@ -359,7 +421,7 @@
 
   function mount3DBoard(container, variant, placementOverride, onFallback) {
     container.innerHTML = `<div class="b3d-loading">Loading 3D…</div>`;
-    loadThree().then((THREE) => {
+    loadThreeAndPieces().then((THREE) => {
       const b0 = variant.equipment && variant.equipment.boards && variant.equipment.boards[0];
       const files = (b0 && b0.files) || 8;
       const ranks = (b0 && b0.ranks) || 8;
@@ -396,7 +458,8 @@
       host.appendChild(renderer.domElement);
 
       // 3-point studio lighting
-      scene.add(new THREE.HemisphereLight(0xf6efe2, 0x16261d, 0.95));
+      const hemi = new THREE.HemisphereLight(0xf6efe2, 0x16261d, 0.95);
+      scene.add(hemi);
       const key = new THREE.DirectionalLight(0xfff4df, 1.45);
       key.position.set(7, 14, 9);
       scene.add(key);
@@ -433,8 +496,8 @@
         }
       }
 
-      const fairyNames = Object.fromEntries(((eq && eq.fairy) || []).map((fp) => [String(fp.code).toUpperCase(), fp.name || ""]));
-      const mats = makeMaterials(THREE);
+      dressScene(THREE, renderer, scene, key, files, ranks, hemi);
+      const makePiece = makePieceFactory(THREE, variant);
       pl.forEach((it) => {
         const m = /^([a-z])(\d+)$/.exec(it.sq || "");
         if (!m) return;
@@ -442,14 +505,16 @@
         const r = parseInt(m[2], 10) - 1;
         if (f < 0 || f >= files || r < 0 || r >= ranks) return;
         const ck = it.p === "D" ? "n" : (it.c === "b" ? "b" : "w");
-        const pm = buildSculptedPiece(THREE, it.p, ck, mats, fairyNames[String(it.p).toUpperCase()]);
+        const pm = makePiece(it, ck);
         if (ck === "b") pm.rotation.y = Math.PI;
         pm.position.set(f - files / 2 + 0.5, 0.03, ranks / 2 - r - 0.5);
         scene.add(pm);
       });
 
       const maxSpan = Math.max(files, ranks);
-      let theta = 0.0, phi = 0.82, radius = maxSpan * 1.46;
+      // far enough that every file fits a narrow phone canvas
+      const baseRadius = Math.max(maxSpan * 1.46, (files + 0.8) * 1.72 * (h / w));
+      let theta = 0.0, phi = 0.82, radius = baseRadius;
 
       // Render on demand (zero idle battery drain!)
       function renderOnce() {
@@ -497,9 +562,9 @@
       dom.addEventListener("pointerup", up);
       dom.addEventListener("pointercancel", up);
 
-      container.querySelector("#b3d-reset").addEventListener("click", () => { theta = 0; phi = 0.82; radius = maxSpan * 1.46; renderOnce(); });
-      container.querySelector("#b3d-black").addEventListener("click", () => { theta = Math.PI; phi = 0.82; radius = maxSpan * 1.46; renderOnce(); });
-      container.querySelector("#b3d-top").addEventListener("click", () => { theta = 0; phi = 0.22; radius = maxSpan * 1.42; renderOnce(); });
+      container.querySelector("#b3d-reset").addEventListener("click", () => { theta = 0; phi = 0.82; radius = baseRadius; renderOnce(); });
+      container.querySelector("#b3d-black").addEventListener("click", () => { theta = Math.PI; phi = 0.82; radius = baseRadius; renderOnce(); });
+      container.querySelector("#b3d-top").addEventListener("click", () => { theta = 0; phi = 0.22; radius = baseRadius * 0.97; renderOnce(); });
       container.querySelector("#b3d-flat").addEventListener("click", () => { if (onFallback) onFallback(); });
     }).catch(() => {
       if (onFallback) onFallback();
@@ -540,7 +605,7 @@
       }
     };
 
-    loadThree().then((THREE) => {
+    loadThreeAndPieces().then((THREE) => {
       if (destroyed) return;
       const wrap = container.querySelector("#b3d-play-canvas-wrap");
       if (!wrap || !document.body.contains(wrap)) return;
@@ -565,7 +630,8 @@
       wrap.appendChild(renderer.domElement);
 
       // Club lighting rig
-      scene.add(new THREE.HemisphereLight(0xf8f0e0, 0x182b20, 1.0));
+      const hemi = new THREE.HemisphereLight(0xf8f0e0, 0x182b20, 1.0);
+      scene.add(hemi);
       const key = new THREE.DirectionalLight(0xfff4df, 1.5);
       key.position.set(6, 13, 8);
       scene.add(key);
@@ -617,13 +683,13 @@
         }
       }
 
+      dressScene(THREE, renderer, scene, key, files, ranks, hemi);
       const piecesGroup = new THREE.Group();
       const overlaysGroup = new THREE.Group();
       scene.add(overlaysGroup);
       scene.add(piecesGroup);
 
-      const fairyNames = Object.fromEntries(((eq && eq.fairy) || []).map((fp) => [String(fp.code).toUpperCase(), fp.name || ""]));
-      const mats = makeMaterials(THREE);
+      const makePiece = makePieceFactory(THREE, variant);
       const ovMatSel = new THREE.MeshBasicMaterial({ color: 0xf2d58a, transparent: true, opacity: 0.45, depthWrite: false });
       const ovMatLast = new THREE.MeshBasicMaterial({ color: 0xd8b35e, transparent: true, opacity: 0.34, depthWrite: false });
       const ovMatCheck = new THREE.MeshBasicMaterial({ color: 0xe0584c, transparent: true, opacity: 0.55, depthWrite: false });
@@ -738,7 +804,7 @@
           const r = parseInt(m[2], 10) - 1;
           if (f < 0 || f >= files || r < 0 || r >= ranks) return;
           const ck = it.p === "D" ? "n" : (it.c === "b" ? "b" : "w");
-          const pm = buildSculptedPiece(THREE, it.p, ck, mats, fairyNames[String(it.p).toUpperCase()]);
+          const pm = makePiece(it, ck);
           if (ck === "b") pm.rotation.y = Math.PI;
           const pos = sqToWorld(f, r);
           const isSel = info.selectedSq && info.selectedSq.f === f && info.selectedSq.r === r;
