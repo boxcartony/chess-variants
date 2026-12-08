@@ -46,6 +46,71 @@ players: 2
 }
 },
 {
+id: "kids-easy",
+label: "Kids & 7-year-old",
+inv: {
+boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
+sets: 1,
+spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
+tokens: 5,
+dice: 0,
+clock: false,
+players: 2
+}
+},
+{
+id: "dice-chaos",
+label: "Dice & chaos",
+inv: {
+boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
+sets: 1,
+spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
+tokens: 5,
+dice: 2,
+clock: false,
+players: 2
+}
+},
+{
+id: "three-players",
+label: "3 players + 1 board",
+inv: {
+boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
+sets: 1,
+spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
+tokens: 15,
+dice: 0,
+clock: false,
+players: 3
+}
+},
+{
+id: "two-boards",
+label: "2 sets + 2 boards",
+inv: {
+boards: [{ shape: "square", files: 8, ranks: 8, count: 2 }],
+sets: 2,
+spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
+tokens: 0,
+dice: 0,
+clock: false,
+players: 4
+}
+},
+{
+id: "shogi-9x9",
+label: "9×9 Shogi set",
+inv: {
+boards: [{ shape: "square", files: 9, ranks: 9, count: 1 }],
+sets: 1,
+spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
+tokens: 20,
+dice: 0,
+clock: false,
+players: 2
+}
+},
+{
 id: "std-dice",
 label: "1 set + 2 dice",
 inv: {
@@ -744,6 +809,25 @@ const b = v.equipment && v.equipment.boards && v.equipment.boards[0];
 if (!b) return "No board";
 return (b.count > 1 ? b.count + "×" : "") + b.files + "×" + b.ranks;
 }
+function renderStandInIcons(v, res) {
+  const icons = [];
+  const eq = v.equipment || {};
+  const needsTxt = (res.needs || []).join(" ").toLowerCase();
+  if ((eq.fairy && eq.fairy.length) || /spare|flipped|upside|fairy|piece/.test(needsTxt)) {
+    icons.push('<span class="sub-icon-pill" title="Flipped or spare piece stand-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M9 17h6l-1-6 2-4H8l2 4-1 6Z"/><path d="M12 3v3"/></svg></span>');
+  }
+  if ((eq.tokens && eq.tokens.count > 0) || /coin|token|marker|duck/.test(needsTxt)) {
+    icons.push('<span class="sub-icon-pill" title="Coins or tokens stand-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span>');
+  }
+  if (/board|mask|cover|grid/.test(needsTxt)) {
+    icons.push('<span class="sub-icon-pill" title="Masked or alternate board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>');
+  }
+  if (!icons.length) {
+    icons.push('<span class="sub-icon-pill" title="Playable with stand-ins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1 3-6Z"/></svg></span>');
+  }
+  return '<div class="sub-icon-strip" aria-label="Stand-ins">' + icons.join("") + '</div>';
+}
+
 function renderResultCard(v, res, includeDataAttr) {
 const attr = includeDataAttr ? ' data-cv="variant-card"' : "";
 const starred = shortlist.has(v.id);
@@ -777,7 +861,7 @@ ${renderMiniBoardThumb(v)}
 <span>${esc(shortBoardLabel(v))}</span>
 <span>${v.minutes.min}–${v.minutes.max}m</span>
 </div>
-${!includeDataAttr && res.needs && res.needs.length ? `<div class="vcard-needs" style="margin-top:6px;padding:4px 8px;font-size:0.8rem;">${esc(res.needs[0])}</div>` : ""}
+${!includeDataAttr && res.status === "substitute" ? renderStandInIcons(v, res) : (!includeDataAttr && res.needs && res.needs.length ? `<div class="vcard-needs" style="margin-top:6px;padding:4px 8px;font-size:0.8rem;">${esc(res.needs[0])}</div>` : "")}
 </div>
 ${renderFingerprintSVG(v, 38, false)}
 </div>
@@ -924,7 +1008,7 @@ if (onToggle) onToggle(id, starred);
 });
 });
 }
-const homeDeckFilters = { board: "any", players: "any", maxMinutes: 0, mood: "any" };
+const homeDeckFilters = { board: "any", players: "any", maxMinutes: 0, mood: "any", zeroExtra: false };
 
 function openBottomSheet(title, bodyHTML, onMount) {
   const prev = document.getElementById("cv-active-sheet");
@@ -973,7 +1057,8 @@ function matchesHomeDeckFilter(v) {
   if (homeDeckFilters.players === "2p" && v.equipment.players.min > 2) return false;
   if (homeDeckFilters.players === "3p" && v.equipment.players.max < 3) return false;
   if (homeDeckFilters.maxMinutes > 0 && v.minutes.max > homeDeckFilters.maxMinutes) return false;
-  if (homeDeckFilters.mood !== "any") {
+    if (homeDeckFilters.zeroExtra && !gearCategoriesFor(v).includes("zero-extra")) return false;
+  if (homeDeckFilters.mood !== "any" || homeDeckFilters.zeroExtra) {
     const tags = (v.best_for || []).join(" ").toLowerCase();
     if (homeDeckFilters.mood === "chaos" && !tags.includes("chaos") && ((v.traits && v.traits.chaos) || 0) < 4) return false;
     if (homeDeckFilters.mood === "strategy" && v.difficulty.depth < 4) return false;
@@ -983,9 +1068,38 @@ function matchesHomeDeckFilter(v) {
 }
 
 function openHomeTableSheet(onChanged) {
-  openBottomSheet("Your table", `<div id="home-tt-mount"></div><div style="margin-top:10px;"><a href="#/decide" class="btn btn-secondary btn-block" id="home-tt-full">All table options</a></div>`, (body, close) => {
+  openBottomSheet("Your table", `<div class="chip-row" style="margin:0 0 8px;"><button type="button" class="chip" id="home-tt-std">1 set</button><button type="button" class="chip" id="home-tt-coins">1 set + coins</button><button type="button" class="chip" id="home-tt-party">3–4P party</button><button type="button" class="chip" id="home-tt-10x10">10×10 + 1 set</button><button type="button" class="chip" id="home-tt-nobd">No board</button></div><div id="home-tt-mount"></div><div style="margin-top:10px;"><a href="#/decide" class="btn btn-secondary btn-block" id="home-tt-full">All table options</a></div>`, (body, close) => {
     const mount = body.querySelector("#home-tt-mount");
     const fullLink = body.querySelector("#home-tt-full");
+    const coinsBtn = body.querySelector("#home-tt-coins");
+    const stdBtn = body.querySelector("#home-tt-std");
+    if (stdBtn) stdBtn.addEventListener("click", () => {
+      inventory.boards = [{ shape: "square", files: 8, ranks: 8, count: 1 }];
+      inventory.sets = 1; inventory.tokens = 0; inventory.dice = 0; inventory.players = 2;
+      saveInventory(); paint(); if (onChanged) onChanged();
+    });
+    const noBdBtn = body.querySelector("#home-tt-nobd");
+    if (noBdBtn) noBdBtn.addEventListener("click", () => {
+      inventory.boards = []; inventory.sets = 0; inventory.tokens = 0; inventory.dice = 0; inventory.players = 2;
+      saveInventory(); paint(); if (onChanged) onChanged();
+    });
+    const b10Btn = body.querySelector("#home-tt-10x10");
+    if (b10Btn) b10Btn.addEventListener("click", () => {
+      inventory.boards = [{ shape: "square", files: 10, ranks: 10, count: 1 }];
+      inventory.sets = 1; inventory.tokens = 10; inventory.dice = 0; inventory.players = 2;
+      saveInventory(); paint(); if (onChanged) onChanged();
+    });
+    const partyBtn = body.querySelector("#home-tt-party");
+    if (partyBtn) partyBtn.addEventListener("click", () => {
+      inventory.boards = [{ shape: "square", files: 8, ranks: 8, count: 2 }];
+      inventory.sets = 2; inventory.tokens = 0; inventory.dice = 0; inventory.players = 4;
+      saveInventory(); paint(); if (onChanged) onChanged();
+    });
+    if (coinsBtn) coinsBtn.addEventListener("click", () => {
+      inventory.boards = [{ shape: "square", files: 8, ranks: 8, count: 1 }];
+      inventory.sets = 1; inventory.tokens = 10; inventory.dice = 0; inventory.players = 2;
+      saveInventory(); paint(); if (onChanged) onChanged();
+    });
     if (fullLink) fullLink.addEventListener("click", close);
     function paint() {
       ensureTabletopLoaded().then(() => {
@@ -1020,6 +1134,7 @@ function openHomeFiltersSheet(onChanged) {
     <div class="chip-row" style="margin:4px 0 12px;">
       ${[["any","Any"],["chaos","Chaotic"],["strategy","Deep"],["casual","Easy"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.mood===k?"is-active":""}" data-df-mood="${k}" aria-pressed="${homeDeckFilters.mood===k}">${l}</button>`).join("")}
     </div>
+    <div class="chip-row" style="margin:0 0 12px;"><button type="button" class="chip ${homeDeckFilters.zeroExtra ? "is-active" : ""}" id="df-zero-extra" aria-pressed="${homeDeckFilters.zeroExtra}">Zero extra gear</button></div>
     <button type="button" class="btn btn-secondary btn-block" id="df-reset">Reset filters</button>
   `;
   openBottomSheet("Deck filters", html, (body, close) => {
@@ -1037,9 +1152,16 @@ function openHomeFiltersSheet(onChanged) {
     bindGroup("data-df-players", "players", false);
     bindGroup("data-df-time", "maxMinutes", true);
     bindGroup("data-df-mood", "mood", false);
+    const zeBtn = body.querySelector("#df-zero-extra");
+    if (zeBtn) zeBtn.addEventListener("click", () => {
+      homeDeckFilters.zeroExtra = !homeDeckFilters.zeroExtra;
+      zeBtn.classList.toggle("is-active", homeDeckFilters.zeroExtra);
+      zeBtn.setAttribute("aria-pressed", String(homeDeckFilters.zeroExtra));
+      if (onChanged) onChanged();
+    });
     const resetBtn = body.querySelector("#df-reset");
     if (resetBtn) resetBtn.addEventListener("click", () => {
-      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any";
+      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any"; homeDeckFilters.zeroExtra = false;
       if (onChanged) onChanged();
       close();
     });
@@ -1428,6 +1550,15 @@ root.innerHTML = `
     <button type="button" class="chip" id="cv-nofairy-only" aria-pressed="false">No fairy</button>
     <button type="button" class="chip" id="cv-demo-only" aria-pressed="false">Demos</button>
     <button type="button" class="chip" id="cv-bot-only" aria-pressed="false">Bot rules</button>
+    <button type="button" class="chip" id="cv-small-only" aria-pressed="false">Small ≤6×6</button>
+    <button type="button" class="chip" id="cv-regional-only" aria-pressed="false">Regional</button>
+    <button type="button" class="chip" id="cv-large-only" aria-pressed="false">Large ≥10</button>
+    <button type="button" class="chip" id="cv-asym-only" aria-pressed="false">Asymmetric</button>
+    <button type="button" class="chip" id="cv-drop-only" aria-pressed="false">Drop</button>
+    <button type="button" class="chip" id="cv-hidden-only" aria-pressed="false">Hidden info</button>
+    <button type="button" class="chip" id="cv-multi-move-only" aria-pressed="false">Multi-move</button>
+    <button type="button" class="chip" id="cv-cap-only" aria-pressed="false">Capture-goal</button>
+    <button type="button" class="chip" id="cv-fairy-only" aria-pressed="false">Fairy pieces</button>
     <button type="button" class="chip" id="browse-sort-btn" data-sort="az">Sort: A–Z</button>
   </div>
   <span class="filter-label">Gear</span>
@@ -1473,6 +1604,15 @@ let artOnly = false;
 let noFairyOnly = false;
 let demoOnly = false;
 let botOnly = false;
+let smallOnly = false;
+let regionalOnly = false;
+let largeOnly = false;
+let asymOnly = false;
+let dropOnly = false;
+let hiddenOnly = false;
+let multiMoveOnly = false;
+let capOnly = false;
+let fairyOnly = false;
 try {
 const hRaw = (window.location.hash || "").replace(/^#/, "");
 const qPos = hRaw.indexOf("?");
@@ -1495,6 +1635,16 @@ const artBtn = root.querySelector("#cv-art-only");
 const noFairyBtn = root.querySelector("#cv-nofairy-only");
 const demoOnlyBtn = root.querySelector("#cv-demo-only");
 const botOnlyBtn = root.querySelector("#cv-bot-only");
+const smallOnlyBtn = root.querySelector("#cv-small-only");
+const regionalOnlyBtn = root.querySelector("#cv-regional-only");
+const largeOnlyBtn = root.querySelector("#cv-large-only");
+const asymOnlyBtn = root.querySelector("#cv-asym-only");
+const dropOnlyBtn = root.querySelector("#cv-drop-only");
+const hiddenOnlyBtn = root.querySelector("#cv-hidden-only");
+const multiMoveOnlyBtn = root.querySelector("#cv-multi-move-only");
+const capOnlyBtn = root.querySelector("#cv-cap-only");
+const fairyOnlyBtn = root.querySelector("#cv-fairy-only");
+const variantById = new Map(variants.map((v) => [v.id, v]));
 const countEl = root.querySelector("#cv-browse-count");
 const emptyEl = root.querySelector("#cv-browse-empty");
 const wraps = Array.from(root.querySelectorAll(".vcard-wrap"));
@@ -1526,14 +1676,27 @@ const okMulti = !multiOnly || playersTag === "3p";
 const okQuick = !quickOnly || maxMin <= 15;
 const okEasy = !easyOnly || learnLvl <= 1;
 const okArt = !artOnly || hasArt;
+const vObj = variantById.get(wrap.getAttribute("data-wrap-id"));
+const okNoFairy = !noFairyOnly || !(vObj && vObj.equipment && vObj.equipment.fairy && vObj.equipment.fairy.length);
+const okDemo = !demoOnly || !!(vObj && (vObj.has_demo || (vObj.demo && vObj.demo.steps && vObj.demo.steps.length)));
+const okBot = !botOnly || !!(vObj && vObj.play && vObj.play.mode === "enforced");
+const okSmall = !smallOnly || !!(vObj && vObj.equipment && vObj.equipment.boards && vObj.equipment.boards.length && vObj.equipment.boards[0].files <= 6 && vObj.equipment.boards[0].ranks <= 6);
+const okReg = !regionalOnly || fam === "regional";
+const okLarge = !largeOnly || !!(vObj && vObj.equipment && vObj.equipment.boards && vObj.equipment.boards.length && (vObj.equipment.boards[0].files >= 10 || vObj.equipment.boards[0].ranks >= 10));
+const okAsym = !asymOnly || fam === "asymmetric";
+const okDrop = !dropOnly || fam === "drop";
+const okHidden = !hiddenOnly || fam === "hidden-information";
+const okMM = !multiMoveOnly || fam === "multi-move";
+const okCap = !capOnly || fam === "capture-goal";
+const okFairy = !fairyOnly || !!(vObj && vObj.equipment && vObj.equipment.fairy && vObj.equipment.fairy.length);
 const okQ = !q || fuzzyMatches(hay, q);
-const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okQ;
+const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okNoFairy && okDemo && okBot && okSmall && okReg && okLarge && okAsym && okDrop && okHidden && okMM && okCap && okFairy && okQ;
 wrap.classList.toggle("is-hidden", !vis);
 if (vis) shown++;
 });
 countEl.textContent = shown === variants.length ? `${variants.length}` : `${shown} / ${variants.length}`;
 emptyEl.hidden = shown > 0;
-const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly;
+const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly || noFairyOnly || demoOnly || botOnly || smallOnly || regionalOnly || largeOnly || asymOnly || dropOnly || hiddenOnly || multiMoveOnly || capOnly || fairyOnly;
 if (filtersBtn) filtersBtn.classList.toggle("has-filters", anyActive);
 }
 
@@ -1543,6 +1706,18 @@ multiBtn.addEventListener("click", () => { multiOnly = !multiOnly; multiBtn.clas
 quickBtn.addEventListener("click", () => { quickOnly = !quickOnly; quickBtn.classList.toggle("is-active", quickOnly); quickBtn.setAttribute("aria-pressed", String(quickOnly)); applyFilter(); });
 easyBtn.addEventListener("click", () => { easyOnly = !easyOnly; easyBtn.classList.toggle("is-active", easyOnly); easyBtn.setAttribute("aria-pressed", String(easyOnly)); applyFilter(); });
 if (artBtn) artBtn.addEventListener("click", () => { artOnly = !artOnly; artBtn.classList.toggle("is-active", artOnly); artBtn.setAttribute("aria-pressed", String(artOnly)); applyFilter(); });
+if (noFairyBtn) noFairyBtn.addEventListener("click", () => { noFairyOnly = !noFairyOnly; noFairyBtn.classList.toggle("is-active", noFairyOnly); noFairyBtn.setAttribute("aria-pressed", String(noFairyOnly)); applyFilter(); });
+if (demoOnlyBtn) demoOnlyBtn.addEventListener("click", () => { demoOnly = !demoOnly; demoOnlyBtn.classList.toggle("is-active", demoOnly); demoOnlyBtn.setAttribute("aria-pressed", String(demoOnly)); applyFilter(); });
+if (botOnlyBtn) botOnlyBtn.addEventListener("click", () => { botOnly = !botOnly; botOnlyBtn.classList.toggle("is-active", botOnly); botOnlyBtn.setAttribute("aria-pressed", String(botOnly)); applyFilter(); });
+if (smallOnlyBtn) smallOnlyBtn.addEventListener("click", () => { smallOnly = !smallOnly; smallOnlyBtn.classList.toggle("is-active", smallOnly); smallOnlyBtn.setAttribute("aria-pressed", String(smallOnly)); applyFilter(); });
+if (regionalOnlyBtn) regionalOnlyBtn.addEventListener("click", () => { regionalOnly = !regionalOnly; regionalOnlyBtn.classList.toggle("is-active", regionalOnly); regionalOnlyBtn.setAttribute("aria-pressed", String(regionalOnly)); applyFilter(); });
+if (largeOnlyBtn) largeOnlyBtn.addEventListener("click", () => { largeOnly = !largeOnly; largeOnlyBtn.classList.toggle("is-active", largeOnly); largeOnlyBtn.setAttribute("aria-pressed", String(largeOnly)); applyFilter(); });
+if (asymOnlyBtn) asymOnlyBtn.addEventListener("click", () => { asymOnly = !asymOnly; asymOnlyBtn.classList.toggle("is-active", asymOnly); asymOnlyBtn.setAttribute("aria-pressed", String(asymOnly)); applyFilter(); });
+if (dropOnlyBtn) dropOnlyBtn.addEventListener("click", () => { dropOnly = !dropOnly; dropOnlyBtn.classList.toggle("is-active", dropOnly); dropOnlyBtn.setAttribute("aria-pressed", String(dropOnly)); applyFilter(); });
+if (hiddenOnlyBtn) hiddenOnlyBtn.addEventListener("click", () => { hiddenOnly = !hiddenOnly; hiddenOnlyBtn.classList.toggle("is-active", hiddenOnly); hiddenOnlyBtn.setAttribute("aria-pressed", String(hiddenOnly)); applyFilter(); });
+if (multiMoveOnlyBtn) multiMoveOnlyBtn.addEventListener("click", () => { multiMoveOnly = !multiMoveOnly; multiMoveOnlyBtn.classList.toggle("is-active", multiMoveOnly); multiMoveOnlyBtn.setAttribute("aria-pressed", String(multiMoveOnly)); applyFilter(); });
+if (capOnlyBtn) capOnlyBtn.addEventListener("click", () => { capOnly = !capOnly; capOnlyBtn.classList.toggle("is-active", capOnly); capOnlyBtn.setAttribute("aria-pressed", String(capOnly)); applyFilter(); });
+if (fairyOnlyBtn) fairyOnlyBtn.addEventListener("click", () => { fairyOnly = !fairyOnly; fairyOnlyBtn.classList.toggle("is-active", fairyOnly); fairyOnlyBtn.setAttribute("aria-pressed", String(fairyOnly)); applyFilter(); });
 
 root.querySelectorAll("[data-gear-filter]").forEach((btn) => {
 btn.addEventListener("click", () => {
@@ -1563,8 +1738,8 @@ function resetAllFilters() {
 searchEl.value = "";
 activeFam = "all"; activeGear = "all";
 playableOnly = false; multiOnly = false; quickOnly = false; easyOnly = false; artOnly = false;
-noFairyOnly = false; demoOnly = false; botOnly = false;
-[playableBtn, multiBtn, quickBtn, easyBtn, artBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
+noFairyOnly = false; demoOnly = false; botOnly = false; smallOnly = false; regionalOnly = false; largeOnly = false; asymOnly = false; dropOnly = false; hiddenOnly = false; multiMoveOnly = false; capOnly = false; fairyOnly = false;
+[playableBtn, multiBtn, quickBtn, easyBtn, artBtn, noFairyBtn, demoOnlyBtn, botOnlyBtn, smallOnlyBtn, regionalOnlyBtn, largeOnlyBtn, asymOnlyBtn, dropOnlyBtn, hiddenOnlyBtn, multiMoveOnlyBtn, capOnlyBtn, fairyOnlyBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
 root.querySelectorAll("[data-gear-filter]").forEach((b) => { const on = b.getAttribute("data-gear-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 root.querySelectorAll("[data-fam-filter]").forEach((b) => { const on = b.getAttribute("data-fam-filter") === "all"; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
 applyFilter();
@@ -1675,6 +1850,7 @@ function renderShortlist(root) {
     <div class="home-cta-row" style="margin-bottom:14px;">
       <button type="button" class="btn btn-primary" id="shortlist-swipe-btn">Swipe (${items.length})</button>
       <button type="button" class="btn btn-secondary" id="shortlist-pick-btn">Pick one</button>
+      <button type="button" class="btn btn-secondary" id="shortlist-play-btn">Play random</button>
     </div>
     <div id="shortlist-spotlight"></div>
     <div class="variant-list" style="margin-bottom:14px;">
@@ -1709,13 +1885,21 @@ function renderShortlist(root) {
         <div class="share-row">
           <button type="button" class="btn btn-secondary" id="shortlist-share">Share link</button>
           <button type="button" class="btn btn-secondary" id="shortlist-copy-txt">Copy list</button>
+          <button type="button" class="btn btn-secondary" id="shortlist-clear-all">Clear all</button>
         </div>
       </div>
     </details>
   `;
   const swBtn = root.querySelector("#shortlist-swipe-btn");
   if (swBtn) swBtn.addEventListener("click", () => launchSwipe(items, 0));
-  const pickBtn = root.querySelector("#shortlist-pick-btn");
+  const playRndBtn = root.querySelector("#shortlist-play-btn");
+if (playRndBtn) {
+  playRndBtn.addEventListener("click", () => {
+    const pick = items[Math.floor(Math.random() * items.length)];
+    if (pick) location.hash = "#/play/" + pick.id;
+  });
+}
+const pickBtn = root.querySelector("#shortlist-pick-btn");
   if (pickBtn) pickBtn.addEventListener("click", () => {
     const picked = pickRandomFrom(items.map((x) => x.res));
     const slot = root.querySelector("#shortlist-spotlight");
@@ -1725,7 +1909,7 @@ function renderShortlist(root) {
   if (clearBtn) clearBtn.addEventListener("click", () => { shortlist.clear(); saveShortlist(); renderShortlist(root); });
   const shareBtn = root.querySelector("#shortlist-share");
   if (shareBtn) shareBtn.addEventListener("click", () => copyShareLink("#/shortlist", shareBtn));
-  const copyTxtBtn = root.querySelector("#shortlist-copy-txt");
+  const copyTxtBtn = (root.querySelector("#shortlist-clear-all") && root.querySelector("#shortlist-clear-all").addEventListener("click", () => { shortlist.clear(); saveShortlist(); updateShortlistBadge(); renderRoute(); }), root.querySelector("#shortlist-copy-txt"));
   if (copyTxtBtn) copyTxtBtn.addEventListener("click", () => {
     const txt = items.map((x) => `${x.v.name} (${shortBoardLabel(x.v)}, ${x.v.minutes.min}–${x.v.minutes.max}m)`).join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
@@ -1846,13 +2030,12 @@ ${v.id === "chess960" ? `
   <div style="flex:1;min-width:120px;"><div class="c960-num" id="c960-sp-label">#760</div></div>
   <button type="button" class="btn btn-primary" id="c960-random" style="min-height:44px;padding:8px 14px;">Shuffle</button>
   <button type="button" class="btn btn-secondary" id="c960-518" style="min-height:44px;padding:8px 12px;">#518</button>
-  <div class="c960-readout" id="c960-readout" aria-label="Back rank piece order"></div>
+  <details class="c960-readout-wrap"><summary aria-label="Show file by file back rank">a–h</summary><div class="c960-readout" id="c960-readout" aria-label="Back rank piece order"></div></details>
 </div>` : v.id === "transcendental-chess" ? `
 <div class="c960-bar" id="tc-controls">
   <div style="flex:1;min-width:120px;"><div class="c960-num" style="font-size:1rem;">Shuffle</div></div>
   <button type="button" class="btn btn-primary" id="tc-random" style="min-height:44px;padding:8px 14px;">Roll</button>
-  <div class="c960-readout" id="tc-readout-b" aria-label="Black back rank"></div>
-  <div class="c960-readout" id="tc-readout-w" aria-label="White back rank"></div>
+  <details class="c960-readout-wrap"><summary aria-label="Show file by file back ranks">a–h</summary><div class="c960-readout" id="tc-readout-b" aria-label="Black back rank"></div><div class="c960-readout" id="tc-readout-w" aria-label="White back rank"></div></details>
 </div>` : ""}
 
 ${v.demo && v.demo.steps && v.demo.steps.length ? `
@@ -1906,6 +2089,7 @@ ${v.rules.pieces && v.rules.pieces.length ? `
     <ul class="setup-checklist">
       ${v.setup.steps.map((s, idx) => `<li><button type="button" class="setup-step-btn" data-setup-step="${idx}" aria-pressed="false"><span class="setup-check-box" aria-hidden="true"></span><span class="setup-step-text">${esc(s)}</span></button></li>`).join("")}
     </ul>
+    <div class="chip-row" style="margin:10px 0 0;"><button type="button" class="chip" id="cv-copy-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy steps</button><button type="button" class="chip" id="cv-reset-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Reset</button></div>
   </div>
 </details>
 
@@ -1938,7 +2122,7 @@ ${v.rules.pieces && v.rules.pieces.length ? `
     <div id="cv-rules-details-list">${v.rules.details.map((d) => `<div class="detail-item"><h3>${esc(d.title)}</h3><p style="margin:0;">${esc(d.text)}</p></div>`).join("")}</div>
     ${v.rules.mistakes && v.rules.mistakes.length ? `<div class="brass-rule"></div><h3 style="color:#f2c872;margin-bottom:6px;">Common mistakes</h3><ul class="rule-list">${v.rules.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
     <div class="brass-rule"></div>
-    <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">Sources: ${v.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(" · ")}</p>
+    <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">Sources: ${v.sources.map((s) => `<a href="${esc(s.url)}" class="source-link" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(" · ")}</p>
   </div>
 </details>
 
@@ -1949,6 +2133,7 @@ ${v.rules.pieces && v.rules.pieces.length ? `
     <p>${esc(v.why_created)}</p>
     <p>${esc(v.sets_apart)}</p>
     ${renderLineageStripHTML(v)}
+    <div style="margin-top:10px;"><button type="button" class="chip" id="cv-copy-link" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy link</button></div>
   </div>
 </details>
 
@@ -2209,6 +2394,29 @@ if (copyFenBtn && v.setup && v.setup.notation && v.setup.notation.value) {
         setTimeout(() => { copyFenBtn.textContent = "Copy " + (v.setup.notation.type || "FEN").toUpperCase(); }, 1800);
       }).catch(() => {});
     }
+  });
+}
+const copyLinkBtn = root.querySelector("#cv-copy-link");
+if (copyLinkBtn) {
+  copyLinkBtn.addEventListener("click", () => {
+    const url = location.href.split("#")[0] + "#/v/" + v.id;
+    copyText(url, copyLinkBtn, "Copied!");
+  });
+}
+const resetStepsBtn = root.querySelector("#cv-reset-steps");
+if (resetStepsBtn) {
+  resetStepsBtn.addEventListener("click", () => {
+    const stepBtns = root.querySelectorAll("[data-setup-step]");
+    stepBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
+    const prog = root.querySelector("#cv-setup-progress");
+    if (prog) prog.textContent = "0 of " + stepBtns.length + " placed";
+  });
+}
+const copyStepsBtn = root.querySelector("#cv-copy-steps");
+if (copyStepsBtn) {
+  copyStepsBtn.addEventListener("click", () => {
+    const txt = v.name + " setup:\n" + v.setup.steps.map((s, i) => (i + 1) + ". " + s).join("\n");
+    copyText(txt, copyStepsBtn, "Copied!");
   });
 }
 const copyRulesBtn = root.querySelector("#cv-copy-rules");

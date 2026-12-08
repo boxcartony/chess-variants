@@ -388,9 +388,9 @@
     svg.setAttribute("viewBox", `0 0 ${stageW} ${stageH}`);
 
     const modernNode = graph.nodes.get(graph.modernWpId) || graph.nodeList[0];
-    const cam = { scale: 0.68, tx: 0, ty: 0 };
+    const cam = { scale: 0.46, tx: 0, ty: 0 };
     cam.tx = stageW / 2 - modernNode.x * cam.scale;
-    cam.ty = stageH * 0.42 - modernNode.y * cam.scale;
+    cam.ty = stageH * 0.18 - modernNode.y * cam.scale;
 
     function applyCamera() {
       viewport.setAttribute("transform", `translate(${cam.tx.toFixed(1)},${cam.ty.toFixed(1)}) scale(${cam.scale.toFixed(3)})`);
@@ -729,6 +729,9 @@
     root.querySelector("#tree-zoom-in").addEventListener("click", () => zoomBy(1.28));
     root.querySelector("#tree-zoom-out").addEventListener("click", () => zoomBy(0.78));
     root.querySelector("#tree-fit").addEventListener("click", fitAll);
+    svg.addEventListener("dblclick", (e) => {
+      if (!e.target.closest(".tree-node")) fitAll();
+    });
     filterToggle.addEventListener("click", openFilterSheet);
     searchToggle.addEventListener("click", () => {
       const open = searchWrap.hidden;

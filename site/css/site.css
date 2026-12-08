@@ -44,7 +44,8 @@
 .tree-node.is-playable .tree-node-year{fill:#7ee0a6;}
 .tree-wp-name{fill:#e5c372;font-family:var(--font-display);font-size:12.5px;font-weight:700;}
 .tree-wp-year{fill:#cdc4b2;font-family:var(--font-body);font-size:10px;}
-.tree-svg.is-zoomed-out .tree-node-thumb{opacity:0.25;}
+.tree-svg.is-zoomed-out .tree-node-thumb{opacity:1;}
+.tree-svg.is-zoomed-out .tree-era-title,.tree-svg.is-zoomed-out .tree-wp-name,.tree-svg.is-zoomed-out .tree-wp-year{display:none;}
 .tree-svg.is-dim-unplayable .tree-node.is-unplayable{opacity:0.2;}
 .tree-svg.is-dim-unplayable .tree-edge{opacity:0.12;}
 .tree-svg.has-ancestry .tree-node{opacity:0.25;}
@@ -500,3 +501,44 @@
 .deck-table-btn{min-height:44px;}
 .tree-hit-btn{min-height:44px;}
 .play-pocket-btn{min-height:44px;min-width:44px;}
+
+/* M09-r01: Tap-target 44px floor, Play board spacing & Stand-in Icon Strip */
+.cv-seg-btn{min-width:44px;min-height:44px;}
+.brand-link{min-height:44px;}
+.skip-link{min-height:44px;display:inline-flex;align-items:center;}
+.source-link{display:inline-flex;align-items:center;min-height:40px;padding:4px 2px;}
+.play-board-wrap{padding:2px;}
+.sub-icon-strip{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:var(--brass-hi);}
+.sub-icon-pill{display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--brass-hi);opacity:0.92;}
+.sub-icon-pill svg{width:15px;height:15px;flex-shrink:0;}
+
+/* M09-r02: Calm first-screen rhythm on Decide, Browse & Variant Detail */
+.tt-ic-row{display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+.tt-felt{min-height:220px;}
+.variant-list{gap:12px;}
+.variant-card{padding:15px 56px 15px 15px;}
+.detail-board-first{margin:10px 0 14px;}
+.cv-stat-row{margin:14px 0 22px;}
+.c960-readout-wrap{width:100%;margin-top:4px;}
+.c960-readout-wrap>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--brass-line);color:var(--brass-hi);font-size:0.84rem;font-weight:700;list-style:none;}
+.c960-readout-wrap>summary::-webkit-details-marker{display:none;}
+
+/* M09-r03 Edit Round: Play topbar clarity, focus ring & calm spacing */
+.play-shell .detail-calm-bar{gap:6px;}
+.play-shell .detail-calm-title h1{font-size:1.05rem;line-height:1.2;}
+.play-shell .cv-seg-btn{padding:6px 8px;min-width:40px;}
+.play-status-bar{padding:8px 12px;}
+
+/* M09-r06 Edit Round: Consistent focus-visible & reduced-motion polish */
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){
+  .tree-node,.tree-edge,.tt-bounce,.deck-card{transition:none !important;animation:none !important;}
+}
+
+/* M09-r09 Edit Round: Daylight contrast polish for new calm controls */
+[data-theme="light"] .c960-readout-wrap>summary{color:#6e4e10;border-color:rgba(140,101,27,0.45);}
+[data-theme="light"] .sub-icon-strip,[data-theme="light"] .sub-icon-pill{color:#7a4f04;}
+
+/* M09-r16: Subtle CSS-only edge coordinates on 2D Play board */
+.play-sq[data-rk]::before{content:attr(data-rk);position:absolute;top:2px;left:3px;font-size:9px;font-weight:700;line-height:1;color:rgba(243,237,224,0.45);pointer-events:none;}
+.play-sq[data-fl]::after{content:attr(data-fl);position:absolute;bottom:2px;right:3px;font-size:9px;font-weight:700;line-height:1;color:rgba(243,237,224,0.45);pointer-events:none;}

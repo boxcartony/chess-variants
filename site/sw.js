@@ -1,5 +1,5 @@
 /* Relative-path offline + cross-origin isolation service worker (COOP + COEP credentialless) */
-const CACHE_NAME = "cv-afterhours-m08-r21";
+const CACHE_NAME = "cv-afterhours-m09-r30";
 const ASSETS = [
   "./",
   "index.html",

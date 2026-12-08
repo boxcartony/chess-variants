@@ -75,7 +75,7 @@
             ${!has8 && !has10 && !hasPts && sets === 0 && tokens === 0 && dice === 0 ? `<p class="tt-empty-hint">Tap any gear below to drop it onto the felt</p>` : ""}
           </div>
 
-          <button type="button" class="tt-clear-btn" data-tt-act="clear" aria-label="Clear table">Clear</button>
+          <button type="button" class="tt-clear-btn" data-tt-act="clear" aria-label="Clear table">&times;</button>
         </div>
 
         <div class="tt-tray--calm" role="group" aria-label="Table gear">
@@ -89,13 +89,13 @@
             <strong>9&times;10</strong>
           </button>
           <button type="button" class="tt-tray-btn--calm ${sets > 0 ? "is-on" : ""}" data-tt-act="sets" aria-pressed="${sets > 0 ? "true" : "false"}" aria-label="Cycle chess sets (${sets})">
-            <strong>${sets}&times; set</strong>
+            <span class="tt-ic-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 20h10v-2H7v2Zm1-4h8l-1-6c0-3-1.5-5-4-6l-1-2-1 2c-2 1-3 3-3 5l2 1 1-1c0 2-1 4-1 7Z"/></svg><strong>${sets}&times;</strong></span>
           </button>
           <button type="button" class="tt-tray-btn--calm ${tokens > 0 ? "is-on" : ""}" data-tt-act="tokens" aria-pressed="${tokens > 0 ? "true" : "false"}" aria-label="Cycle coins or tokens (${tokens})">
-            <strong>${tokens ? tokens + "c" : "Coins"}</strong>
+            <span class="tt-ic-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>${tokens ? `<strong>${tokens}</strong>` : ""}</span>
           </button>
           <button type="button" class="tt-tray-btn--calm ${dice > 0 ? "is-on" : ""}" data-tt-act="dice" aria-pressed="${dice > 0 ? "true" : "false"}" aria-label="Cycle dice (${dice})">
-            <strong>${dice ? dice + "d" : "Dice"}</strong>
+            <span class="tt-ic-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>${dice ? `<strong>${dice}</strong>` : ""}</span>
           </button>
           <button type="button" class="tt-tray-btn--calm ${players > 2 ? "is-on" : ""}" data-tt-act="players" aria-label="Cycle player count (${players} players)">
             <strong>${players}P</strong>

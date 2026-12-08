@@ -798,14 +798,18 @@
     function paint() {
       const inChk = isInCheck(state, state.turn);
       const turnLabel = state.turn === "w" ? "White" : "Black";
-      turnPill.innerHTML = `<span class="play-turn-dot ${state.turn === "w" ? "is-w" : "is-b"}"></span><span>${state.result ? esc(state.result.reason) : (inChk ? turnLabel + " · Check" : turnLabel)}</span>`;
+      const mvCount = state.history ? Math.floor(state.history.length / 2) + 1 : 1;
+      const mvTag = state.history && state.history.length > 0 ? ` · #${mvCount}` : "";
+      turnPill.innerHTML = `<span class="play-turn-dot ${state.turn === "w" ? "is-w" : "is-b"}"></span><span>${state.result ? esc(state.result.reason) : (inChk ? turnLabel + " · Check" : turnLabel + mvTag)}</span>`;
       modeNote.textContent = state.rules.mode === "free" ? "Free play" : (opponent === "bot" ? `vs Bot (${botLevel})` : "Hotseat");
 
       if (state.result) {
         const winTxt = state.result.winner === "draw" ? "Draw" : (state.result.winner === "w" ? "White wins" : "Black wins");
-        resultSlot.innerHTML = `<div class="play-result-banner"><div><strong>${winTxt}</strong><div style="font-size:0.84rem;color:var(--ink-soft);">${esc(state.result.reason)}</div></div><button type="button" class="btn btn-primary" id="play-rematch" style="min-height:44px;padding:6px 14px;">Rematch</button></div>`;
+        resultSlot.innerHTML = `<div class="play-result-banner"><div><strong>${winTxt}</strong><div style="font-size:0.84rem;color:var(--ink-soft);">${esc(state.result.reason)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary" id="play-swap-rematch" style="min-height:44px;padding:6px 12px;">Swap</button><button type="button" class="btn btn-primary" id="play-rematch" style="min-height:44px;padding:6px 14px;">Rematch</button></div></div>`;
         const rm = resultSlot.querySelector("#play-rematch");
         if (rm) rm.addEventListener("click", resetGame);
+        const srm = resultSlot.querySelector("#play-swap-rematch");
+        if (srm) srm.addEventListener("click", () => { playerSide = playerSide === "w" ? "b" : "w"; resetGame(); });
       } else {
         resultSlot.innerHTML = "";
       }
@@ -840,7 +844,9 @@
             tgt ? (tgt.capture ? "is-capture" : "is-target") : ""
           ].filter(Boolean).join(" ");
           const pieceSVG = cell && global.CVBoard ? `<span class="play-piece-wrap">${global.CVBoard.renderPieceSVG(cell.p, cell.c, 36)}</span>` : (cell ? esc(cell.p) : "");
-          html += `<button type="button" class="${cls}" data-sq-f="${f}" data-sq-r="${r}" aria-label="${sqName(f, r)}${cell ? " " + cell.p : ""}">${pieceSVG}</button>`;
+          const rkAttr = fi === 0 ? ` data-rk="${r + 1}"` : "";
+          const flAttr = ri === state.ranks - 1 ? ` data-fl="${String.fromCharCode(97 + f)}"` : "";
+          html += `<button type="button" class="${cls}" data-sq-f="${f}" data-sq-r="${r}"${rkAttr}${flAttr} aria-label="${sqName(f, r)}${cell ? " " + cell.p : ""}">${pieceSVG}</button>`;
         }
       }
       html += `</div>`;
@@ -897,7 +903,7 @@
         rows.push(`<div>${Math.floor(i / 2) + 1}. ${esc(state.history[i])}</div><div>${esc(state.history[i + 1] || "")}</div>`);
       }
       const pgn = state.history.map((m, i) => (i % 2 === 0 ? `${Math.floor(i / 2) + 1}. ${m}` : m)).join(" ");
-      opts.openSheet("Moves", rows.length ? `<div class="play-moves-list">${rows.join("")}</div><button type="button" class="btn btn-secondary btn-block" id="play-copy-pgn" style="margin-top:12px;">Copy moves</button>` : `<p>No moves yet.</p>`, (body) => {
+      opts.openSheet(state.history.length ? `Moves (${state.history.length})` : "Moves", rows.length ? `<div class="play-moves-list">${rows.join("")}</div><button type="button" class="btn btn-secondary btn-block" id="play-copy-pgn" style="margin-top:12px;">Copy moves</button>` : `<p>No moves yet.</p>`, (body) => {
         const cp = body.querySelector("#play-copy-pgn");
         if (cp) cp.addEventListener("click", () => {
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pgn).catch(() => {});
@@ -918,6 +924,7 @@
         <div class="chip-row" style="margin:4px 0 10px;">
           <button type="button" class="chip ${playerSide==="w"?"is-active":""}" data-ps-side="w">White</button>
           <button type="button" class="chip ${playerSide==="b"?"is-active":""}" data-ps-side="b">Black</button>
+          <button type="button" class="chip" id="ps-swap-sides">Swap sides</button>
         </div>
         <span class="filter-label">Bot strength</span>
         <div class="chip-row" style="margin:4px 0 10px;">
@@ -929,6 +936,16 @@
           <button type="button" class="chip ${autoFlip?"is-active":""}" id="ps-autoflip" aria-pressed="${autoFlip}">Auto-flip hotseat</button>
           ${variant.demo && variant.demo.steps && variant.demo.steps.length ? `<a href="#/v/${esc(variant.id)}" class="chip">Watch demo</a>` : ""}
         </div>
+        ${(variant.rules && variant.rules.changes && variant.rules.changes.length) ? `
+        <details class="calm-details" style="margin-bottom:10px;">
+          <summary>60s rules</summary>
+          <div class="calm-details-body">
+            <ul class="rule-list" style="margin:0;">
+              ${variant.rules.changes.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}
+            </ul>
+            ${variant.rules.win && variant.rules.win.length ? `<p style="margin:8px 0 0;font-size:0.86rem;color:var(--brass-hi);"><strong>Win:</strong> ${esc(variant.rules.win[0])}</p>` : ""}
+          </div>
+        </details>` : ""}
         ${(variant.equipment && variant.equipment.fairy && variant.equipment.fairy.length) ? `
         <details class="calm-details" style="margin-bottom:10px;">
           <summary>Table stand-ins &amp; piece key (${variant.equipment.fairy.length})</summary>
@@ -956,6 +973,14 @@
           body.querySelectorAll("[data-ps-lvl]").forEach((x) => x.classList.toggle("is-active", x === b));
           paint();
         }));
+        const swapBtn = body.querySelector("#ps-swap-sides");
+        if (swapBtn) swapBtn.addEventListener("click", () => {
+          playerSide = playerSide === "w" ? "b" : "w";
+          flipped = !flipped;
+          body.querySelectorAll("[data-ps-side]").forEach((x) => x.classList.toggle("is-active", x.getAttribute("data-ps-side") === playerSide));
+          paint();
+          if (opponent === "bot") maybeTriggerBot();
+        });
         const af = body.querySelector("#ps-autoflip");
         if (af) af.addEventListener("click", () => { autoFlip = !autoFlip; af.classList.toggle("is-active", autoFlip); af.setAttribute("aria-pressed", String(autoFlip)); });
       });
