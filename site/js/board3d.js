@@ -18,6 +18,10 @@
     return threePromise;
   }
 
+  // Board look, tuned for 390 px phones: sage and forest-green felt so ivory reads on the light squares
+  // and ebony on the dark ones; pieces a little larger than a square's turned base.
+  const SQ_LIGHT = 0x93a07a, SQ_DARK = 0x2f5b45, PIECE_SCALE = 1.12, PLAY_PHI = 0.7;
+
   // The kitbashed piece models (js/pieces3d.js). Optional: without them the stand-ins below are used.
   let piecesPromise = null;
   function loadPieces() {
@@ -56,6 +60,7 @@
         g = buildSculptedPiece(THREE, it.p, ck, mats, fairyNames[String(it.p).toUpperCase()]);
         g.traverse((o) => { if (o.isMesh && o.material !== mats.matShadow) o.castShadow = true; });
       }
+      g.scale.setScalar(PIECE_SCALE);
       return g;
     };
   }
@@ -65,6 +70,7 @@
     if (!P) return;
     scene.environment = P.studio(THREE, renderer).env;
     if (hemi) hemi.intensity *= 0.55;
+    renderer.toneMappingExposure = 1.02; // keep shading on the ivory
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -483,8 +489,8 @@
       scene.add(trim);
 
       // Felt board squares
-      const lightSqMat = new THREE.MeshStandardMaterial({ color: 0xede2c8, roughness: 0.76 });
-      const darkSqMat = new THREE.MeshStandardMaterial({ color: 0x2d5841, roughness: 0.82 });
+      const lightSqMat = new THREE.MeshStandardMaterial({ color: SQ_LIGHT, roughness: 0.92, envMapIntensity: 0.4 });
+      const darkSqMat = new THREE.MeshStandardMaterial({ color: SQ_DARK, roughness: 0.94, envMapIntensity: 0.4 });
       const sqGeo = new THREE.BoxGeometry(1, 0.04, 1);
 
       for (let r = 0; r < ranks; r++) {
@@ -662,8 +668,8 @@
         scene.add(stud);
       });
 
-      const lightSqMat = new THREE.MeshStandardMaterial({ color: 0xede2c8, roughness: 0.76 });
-      const darkSqMat = new THREE.MeshStandardMaterial({ color: 0x2d5841, roughness: 0.82 });
+      const lightSqMat = new THREE.MeshStandardMaterial({ color: SQ_LIGHT, roughness: 0.92, envMapIntensity: 0.4 });
+      const darkSqMat = new THREE.MeshStandardMaterial({ color: SQ_DARK, roughness: 0.94, envMapIntensity: 0.4 });
       const sqGeo = new THREE.BoxGeometry(1, 0.04, 1);
       const sqMeshes = [];
 
@@ -704,7 +710,7 @@
       const fitPts = [];
       const ex = files / 2 + 0.39, ez = ranks / 2 + 0.39, px = files / 2 - 0.15, pz = ranks / 2 - 0.15;
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-        fitPts.push(new THREE.Vector3(sx * ex, -0.37, sz * ez), new THREE.Vector3(sx * ex, 0.0, sz * ez), new THREE.Vector3(sx * px, 1.1, sz * pz));
+        fitPts.push(new THREE.Vector3(sx * ex, -0.37, sz * ez), new THREE.Vector3(sx * ex, 0.0, sz * ez), new THREE.Vector3(sx * px, 1.35, sz * pz));
       });
       const fitTmp = new THREE.Vector3();
       function placeCamera(rad) {
@@ -734,13 +740,13 @@
         for (let i = 0; i < 18; i++) {
           const mid = (lo + hi) / 2;
           const b = fitBox(mid);
-          if (b.ok && b.x1 - b.x0 <= 1.9 && b.y1 - b.y0 <= 1.9) hi = mid; else lo = mid;
+          if (b.ok && b.x1 - b.x0 <= 1.97 && b.y1 - b.y0 <= 1.97) hi = mid; else lo = mid;
         }
         const b = fitBox(hi);
         camera.setViewOffset(w, h, ((b.x0 + b.x1) / 2) * w / 2, -((b.y0 + b.y1) / 2) * h / 2, w, h);
         return hi;
       }
-      let theta = 0.0, phi = 0.78, radius = fitRadius();
+      let theta = 0.0, phi = PLAY_PHI, radius = fitRadius();
       let lastAnimKey = "";
       let animRaf = null;
       let lastFlipped = null;
@@ -906,8 +912,8 @@
       const bW = container.querySelector("#b3dp-white");
       const bB = container.querySelector("#b3dp-black");
       const bT = container.querySelector("#b3dp-top");
-      if (bW) bW.addEventListener("click", () => { theta = 0; phi = 0.78; radius = fitRadius(); renderOnce(); });
-      if (bB) bB.addEventListener("click", () => { theta = Math.PI; phi = 0.78; radius = fitRadius(); renderOnce(); });
+      if (bW) bW.addEventListener("click", () => { theta = 0; phi = PLAY_PHI; radius = fitRadius(); renderOnce(); });
+      if (bB) bB.addEventListener("click", () => { theta = Math.PI; phi = PLAY_PHI; radius = fitRadius(); renderOnce(); });
       if (bT) bT.addEventListener("click", () => { phi = 0.22; radius = fitRadius(); renderOnce(); });
 
       if (pendingState) syncFn(pendingState);
