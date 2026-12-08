@@ -282,11 +282,10 @@
     if (prof.mode !== "enforced") return new FreeGame(v, prof, opts.placement);
     const ff = await load();
     let fen = opts.fen || null;
-    if (!fen && prof.chess960) {
+    if (!fen && (prof.chess960 || opts.placement)) {
+      // a shuffle start (or a fresh deal): the board comes from the placement, castling as the variant allows
       const src = opts.placement ? Object.assign({}, v, { setup: { placement: opts.placement } }) : v;
-      const board = placementFen(src, prof);
-      const castle = prof.ev === "chess" || prof.ev === "fischerandom" ? "KQkq" : "-";
-      fen = `${board} w ${castle} - 0 1`;
+      fen = `${placementFen(src, prof)} w ${prof.chess960 ? "KQkq" : "-"} - 0 1`;
     }
     return new Game(ff, v, prof, fen);
   }

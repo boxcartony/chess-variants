@@ -469,6 +469,9 @@
       if (prof.chess960 && files === 8 && global.CVBoard && global.CVBoard.chess960FromNumber) {
         return global.CVBoard.chess960FromNumber(Math.floor(Math.random() * 960)).placement;
       }
+      if (variant.id === "transcendental-chess" && global.CVBoard && global.CVBoard.randomTranscendental) {
+        return global.CVBoard.randomTranscendental().placement;
+      }
       return null;
     }
     function resetGame(fresh) {
