@@ -2850,6 +2850,19 @@ function ensureCameraLabLoaded() {
   });
   return cameraLabLoadPromise;
 }
+let lineupLoadPromise = null;
+function ensureLineupLoaded() {
+  if (window.CVLineup) return Promise.resolve();
+  if (lineupLoadPromise) return lineupLoadPromise;
+  lineupLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/lineup-lab.js";
+    s.onload = () => resolve();
+    s.onerror = () => { lineupLoadPromise = null; reject(new Error("Failed to load js/lineup-lab.js")); };
+    document.head.appendChild(s);
+  });
+  return lineupLoadPromise;
+}
 let deciderViewMode = "tabletop";
 let tabletopLoadPromise = null;
 function ensureTabletopLoaded() {
@@ -2911,6 +2924,13 @@ function renderLab(root) {
             <span class="tier-badge tier-badge--ready">Live</span>
           </div>
           <p class="vcard-tagline">Real-proportion mini boards on every card and FLIP piece-morphing swipe viewer.</p>
+        </a>
+        <a href="#/lab/lineup" class="lab-card">
+          <div class="lab-card-top">
+            <span class="vcard-title">3D Piece Lineup</span>
+            <span class="tier-badge tier-badge--substitute">Experimental Lab</span>
+          </div>
+          <p class="vcard-tagline">Every 3D piece model on a slow turntable, kitbashed from shared turned parts. Tap one to compare it with its render.</p>
         </a>
         <a href="#/lab/camera" class="lab-card">
           <div class="lab-card-top">
@@ -3024,6 +3044,14 @@ else if (route.view === "lab-exp" && route.name === "camera") {
   }
   document.title = "Camera Setup Overlay (Lab) — Chess Variants";
   window.CVCameraLab.renderCameraLab(root, variants);
+}
+else if (route.view === "lab-exp" && route.name === "lineup") {
+  if (!window.CVLineup) {
+    root.innerHTML = `<section class="club-card"><p>Opening the piece lineup…</p></section>`;
+    ensureLineupLoaded().then(() => renderCurrentRoute()).catch(() => renderLab(root));
+    return;
+  }
+  window.CVLineup.render(root);
 }
 else if (route.view === "print") renderPrintBoards(root);
 else if (route.view === "play") {
