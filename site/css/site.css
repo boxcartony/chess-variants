@@ -620,3 +620,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 [data-theme="light"] .play-sq.is-light { background: linear-gradient(145deg, #f3ebd6 0%, #e8dec5 100%); }
 [data-theme="light"] .play-sq.is-dark { background: linear-gradient(145deg, #3c6e52 0%, #2f5b43 100%); }
 .play-sq:active { filter: brightness(1.08); }
+
+/* play: free-play note and promoted pieces */
+.play-free-note{margin:0;padding:0 4px;font-size:0.84rem;line-height:1.4;color:var(--ink-soft);text-align:center;}
+.play-piece-wrap.is-promoted{position:relative;}
+.play-piece-wrap.is-promoted::after{content:"";position:absolute;top:6%;right:6%;width:22%;height:22%;border-radius:50%;background:#c8463a;box-shadow:0 0 0 1.5px #f3ede0;}
