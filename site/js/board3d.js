@@ -546,7 +546,8 @@
       if (!wrap || !document.body.contains(wrap)) return;
       wrap.innerHTML = "";
       const w = Math.max(280, wrap.clientWidth || 350);
-      const h = 360;
+      const h = Math.round(Math.min(360, w * 0.82));
+      wrap.style.height = h + "px";
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
@@ -633,19 +634,54 @@
       const ovRingGeo = new THREE.RingGeometry(0.35, 0.44, 24);
 
       const maxSpan = Math.max(files, ranks);
-      let theta = 0.0, phi = 0.78, radius = maxSpan * 1.44;
+      // Fit the camera distance so the whole board (frame and edge pieces) stays inside a narrow phone canvas.
+      const fitPts = [];
+      const ex = files / 2 + 0.39, ez = ranks / 2 + 0.39, px = files / 2 - 0.15, pz = ranks / 2 - 0.15;
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+        fitPts.push(new THREE.Vector3(sx * ex, -0.37, sz * ez), new THREE.Vector3(sx * ex, 0.0, sz * ez), new THREE.Vector3(sx * px, 1.1, sz * pz));
+      });
+      const fitTmp = new THREE.Vector3();
+      function placeCamera(rad) {
+        camera.position.set(
+          rad * Math.sin(phi) * Math.sin(theta),
+          rad * Math.cos(phi),
+          rad * Math.sin(phi) * Math.cos(theta)
+        );
+        camera.lookAt(0, 0.2, 0);
+        camera.updateMatrixWorld();
+      }
+      function fitBox(rad) {
+        placeCamera(rad);
+        let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+        fitPts.forEach((v) => {
+          fitTmp.copy(v).project(camera);
+          if (fitTmp.z >= 1) ok = false;
+          x0 = Math.min(x0, fitTmp.x); x1 = Math.max(x1, fitTmp.x);
+          y0 = Math.min(y0, fitTmp.y); y1 = Math.max(y1, fitTmp.y);
+        });
+        return { ok, x0, x1, y0, y1 };
+      }
+      // Find the closest distance where the board fits, then centre it in the canvas with a view offset.
+      function fitRadius() {
+        camera.clearViewOffset();
+        let lo = maxSpan * 0.6, hi = maxSpan * 4;
+        for (let i = 0; i < 18; i++) {
+          const mid = (lo + hi) / 2;
+          const b = fitBox(mid);
+          if (b.ok && b.x1 - b.x0 <= 1.9 && b.y1 - b.y0 <= 1.9) hi = mid; else lo = mid;
+        }
+        const b = fitBox(hi);
+        camera.setViewOffset(w, h, ((b.x0 + b.x1) / 2) * w / 2, -((b.y0 + b.y1) / 2) * h / 2, w, h);
+        return hi;
+      }
+      let theta = 0.0, phi = 0.78, radius = fitRadius();
       let lastAnimKey = "";
       let animRaf = null;
       let lastFlipped = null;
 
       function renderOnce() {
         if (destroyed || !document.body.contains(renderer.domElement)) return;
-        camera.position.set(
-          radius * Math.sin(phi) * Math.sin(theta),
-          radius * Math.cos(phi),
-          radius * Math.sin(phi) * Math.cos(theta)
-        );
-        camera.lookAt(0, 0.2, 0);
+        placeCamera(radius);
         renderer.render(scene, camera);
       }
 
@@ -668,6 +704,7 @@
         if (lastFlipped !== info.flipped) {
           lastFlipped = info.flipped;
           theta = info.flipped ? Math.PI : 0;
+          radius = fitRadius();
         }
 
         clearGroup(overlaysGroup);
@@ -771,7 +808,7 @@
         } else if (pts.size === 2) {
           const a = Array.from(pts.values());
           const d = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) || 1;
-          radius = Math.max(maxSpan * 0.75, Math.min(maxSpan * 2.4, radius * (pinchD / d)));
+          radius = Math.max(maxSpan * 0.6, Math.min(maxSpan * 3, radius * (pinchD / d)));
           pinchD = d;
           renderOnce();
         }
@@ -803,9 +840,9 @@
       const bW = container.querySelector("#b3dp-white");
       const bB = container.querySelector("#b3dp-black");
       const bT = container.querySelector("#b3dp-top");
-      if (bW) bW.addEventListener("click", () => { theta = 0; phi = 0.78; radius = maxSpan * 1.44; renderOnce(); });
-      if (bB) bB.addEventListener("click", () => { theta = Math.PI; phi = 0.78; radius = maxSpan * 1.44; renderOnce(); });
-      if (bT) bT.addEventListener("click", () => { phi = 0.22; radius = maxSpan * 1.42; renderOnce(); });
+      if (bW) bW.addEventListener("click", () => { theta = 0; phi = 0.78; radius = fitRadius(); renderOnce(); });
+      if (bB) bB.addEventListener("click", () => { theta = Math.PI; phi = 0.78; radius = fitRadius(); renderOnce(); });
+      if (bT) bT.addEventListener("click", () => { phi = 0.22; radius = fitRadius(); renderOnce(); });
 
       if (pendingState) syncFn(pendingState);
       else renderOnce();

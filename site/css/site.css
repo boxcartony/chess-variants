@@ -185,8 +185,9 @@
 .demo-step-note{padding:10px 12px;border-radius:var(--radius-sm);background:rgba(11,13,10,0.48);border-left:3px solid var(--brass);font-size:0.92rem;color:var(--ink-ivory);margin:8px 0 10px;}
 [data-theme="light"] .demo-step-note{background:rgba(24,28,23,0.05);}
 .demo-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.demo-dots{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;flex:1;}
-.demo-dot{min-width:44px;min-height:44px;padding:0;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;}
+.demo-dots{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:nowrap;flex:1;min-width:0;overflow:hidden;}
+.demo-dot{flex:0 1 20px;min-width:0;height:20px;display:grid;place-items:center;}
+.demo-head .chip{flex-shrink:0;white-space:nowrap;}
 .demo-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:rgba(207,166,81,0.3);border:1px solid var(--brass-line);transition:transform var(--t-fast),background var(--t-fast);}
 .demo-dot.is-active::after{background:var(--brass-hi);transform:scale(1.35);}
 
@@ -411,7 +412,8 @@
 .deck-title-col h1{font-size:clamp(1.25rem,5vw,1.6rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .deck-fp-col{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;}
 .deck-counter{font-size:0.8rem;font-weight:600;color:var(--ink-muted);white-space:nowrap;}
-.deck-actions{display:grid;grid-template-columns:48px 48px 1fr 48px;gap:8px;align-items:center;}
+.deck-actions{display:grid;grid-template-columns:48px 48px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center;}
+.deck-actions .btn{min-width:0;padding:0 10px;min-height:48px;}
 .deck-heart-btn{width:48px;height:48px;border-radius:var(--radius-md);border:1px solid var(--brass-line);background:var(--bg-surface);color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;transition:transform var(--t-fast),color var(--t-fast),border-color var(--t-fast),background var(--t-fast);}
 .deck-heart-btn:active{transform:scale(0.92);}
 .deck-heart-btn[aria-pressed="true"]{background:rgba(214,96,96,0.18);border-color:#e07a7a;color:#f08c8c;}

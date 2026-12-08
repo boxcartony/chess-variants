@@ -177,7 +177,7 @@
           </div>
         </div>
 
-        <div class="deck-card" id="deck-card">
+        <div class="deck-card" id="deck-card" data-cv="deck-card">
           <div class="deck-board-wrap" id="deck-board-wrap">
             <div class="swipe-board-box" id="deck-board-box"></div>
           </div>

@@ -1031,10 +1031,13 @@ function openBottomSheet(title, bodyHTML, onMount) {
   `;
   function close() {
     document.removeEventListener("keydown", onKey);
+    window.removeEventListener("hashchange", close);
     backdrop.remove();
   }
   function onKey(ev) { if (ev.key === "Escape") close(); }
   document.addEventListener("keydown", onKey);
+  // a sheet belongs to the screen that opened it: leaving the screen (Back, a link) closes it
+  window.addEventListener("hashchange", close);
   backdrop.addEventListener("click", (ev) => { if (ev.target === backdrop) close(); });
   document.body.appendChild(backdrop);
   const closeBtn = backdrop.querySelector("#cv-sheet-close");
@@ -2081,8 +2084,8 @@ ${v.demo && v.demo.steps && v.demo.steps.length ? `
   <div class="demo-step-card" id="cv-demo-note" aria-live="polite"></div>
   <div class="demo-controls">
     <button type="button" class="btn btn-secondary demo-arrow-btn" id="cv-demo-prev" aria-label="Previous step">&larr; Prev</button>
-    <div class="demo-dots" id="cv-demo-dots">${v.demo.steps.map((_, i) => `<button type="button" class="demo-dot" data-dstep="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
-    <button type="button" class="btn btn-primary demo-arrow-btn" id="cv-demo-next" aria-label="Next step">Next &rarr;</button>
+    <div class="demo-dots" id="cv-demo-dots" aria-hidden="true">${v.demo.steps.map((_, i) => `<span class="demo-dot" data-dstep="${i}"></span>`).join("")}</div>
+    <button type="button" class="btn btn-primary demo-arrow-btn" id="cv-demo-next" data-cv="demo-next" aria-label="Next step">Next &rarr;</button>
   </div>
 </section>` : ""}
 
@@ -2396,7 +2399,6 @@ if (v.demo && v.demo.steps && v.demo.steps.length) {
   }
   if (dPrev) dPrev.addEventListener("click", () => { stopLoop(); dIdx = (dIdx - 1 + v.demo.steps.length) % v.demo.steps.length; renderDemoFrame(); });
   if (dNext) dNext.addEventListener("click", () => { stopLoop(); dIdx = (dIdx + 1) % v.demo.steps.length; renderDemoFrame(); });
-  dDots.forEach((dot) => dot.addEventListener("click", () => { stopLoop(); dIdx = parseInt(dot.getAttribute("data-dstep"), 10) || 0; renderDemoFrame(); }));
   renderDemoFrame();
 }
 
@@ -2981,6 +2983,8 @@ function ensurePlayLoaded() {
 function renderCurrentRoute() {
 const root = document.getElementById("app-root");
 if (!root) return;
+const staleSheet = document.getElementById("cv-active-sheet");
+if (staleSheet) staleSheet.remove();
 if (dataError) {
 root.innerHTML = `<section class="club-card"><h1>Could not load variants</h1><p>${esc(dataError)}</p></section>`;
 return;

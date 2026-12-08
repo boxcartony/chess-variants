@@ -1,0 +1,57 @@
+# Runs the judge (tools/check.py) on every pull request and uploads its scorecard and phone screenshots.
+# A hard-gate FAIL marks the check red; the screenshots are uploaded either way.
+name: Judge
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run the judge
+        id: judge
+        run: |
+          set -o pipefail
+          python tools/check.py . --out gate --repo 2>&1 | tee gate-log.txt
+      - name: Play data vs Fairy-Stockfish
+        if: always()
+        continue-on-error: true
+        run: node kit/oracle_check.mjs 2>&1 | tail -40
+      - name: Verdict in the run summary
+        if: always()
+        run: |
+          if [ -f gate/SCORECARD.md ]; then
+            sed -n '1,40p' gate/SCORECARD.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The judge wrote no scorecard; see the log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload scorecard and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-${{ github.event.pull_request.number || github.run_number }}
+          path: |
+            gate/
+            gate-log.txt
+          retention-days: 30
