@@ -130,9 +130,9 @@
     const w = Math.max(size.x, size.z, 0.6);
     camera.aspect = aspect;
     const vfov = (camera.fov * Math.PI) / 180;
-    const fitH = (h * 1.18) / (2 * Math.tan(vfov / 2));
-    const fitW = (w * 1.3) / (2 * Math.tan(vfov / 2) * aspect);
-    const d = Math.max(fitH, fitW) + w * 0.5;
+    const fitH = (h * 1.04) / (2 * Math.tan(vfov / 2));
+    const fitW = (w * 1.12) / (2 * Math.tan(vfov / 2) * aspect);
+    const d = Math.max(fitH, fitW) + w * 0.35;
     const cy = h * 0.47;
     const elev = 0.32; // radians above horizontal
     camera.position.set(0, cy + Math.sin(elev) * d, Math.cos(elev) * d);
@@ -178,7 +178,7 @@
       <div class="lu-head"><div><h1>Piece lineup</h1><p class="lu-sub">${P.KINDS.length} models, turning. Tap one to turn it by hand.</p></div>
         <div class="lu-side" role="group" aria-label="Piece colour"><button type="button" data-side="w" aria-pressed="true">Ivory</button><button type="button" data-side="b" aria-pressed="false">Ebony</button></div></div>
       ${families.map((f) => `<h2 class="lu-fam">${esc(f.name)}</h2><div class="lu-grid">${f.kinds.map((k) => `
-        <figure class="lu-cell" data-kind="${esc(k.id)}" tabindex="0" role="button" aria-label="${esc(k.family + " " + k.name)}"><canvas width="10" height="10"></canvas><figcaption><b>${esc(k.name)}</b><span>${esc([k.glyph, k.note].filter(Boolean).join(" · ") || k.family)}</span></figcaption></figure>`).join("")}</div>`).join("")}
+        <figure class="lu-cell" data-kind="${esc(k.id)}" tabindex="0" role="button" aria-label="${esc(k.family + " " + k.name)}"><canvas width="10" height="10"></canvas><figcaption><b>${esc(k.name)}</b><span>${esc([k.glyph, k.note].filter(Boolean).join(" · ")) || "&nbsp;"}</span></figcaption></figure>`).join("")}</div>`).join("")}
     </section>`;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });

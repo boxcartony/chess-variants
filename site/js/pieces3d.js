@@ -31,8 +31,8 @@
     { id: "bishop", name: "Bishop", family: "Chess" },
     { id: "knight", name: "Knight", family: "Chess" },
     { id: "pawn", name: "Pawn", family: "Chess" },
-    { id: "chancellor", name: "Chancellor", family: "Chess", art: "art/pieces/chancellor.webp" },
-    { id: "archbishop", name: "Archbishop", family: "Chess", art: "art/pieces/archbishop.webp" },
+    { id: "chancellor", name: "Chancellor", note: "rook + knight", family: "Chess", art: "art/pieces/chancellor.webp" },
+    { id: "archbishop", name: "Archbishop", note: "bishop + knight", family: "Chess", art: "art/pieces/archbishop.webp" },
     { id: "xq-general", name: "General", family: "Xiangqi", glyph: "帥" },
     { id: "xq-advisor", name: "Advisor", family: "Xiangqi", glyph: "仕" },
     { id: "xq-elephant", name: "Elephant", family: "Xiangqi", glyph: "相", art: "art/pieces/elephant.webp" },
@@ -59,6 +59,10 @@
     "sh-king": [0.66, 0.76], "sh-rook": [0.63, 0.72], "sh-bishop": [0.63, 0.72], "sh-dragon": [0.63, 0.72], "sh-horse": [0.63, 0.72],
     "sh-gold": [0.6, 0.69], "sh-silver": [0.6, 0.69], "sh-knight": [0.57, 0.66], "sh-lance": [0.55, 0.65], "sh-pawn": [0.53, 0.62], "sh-tokin": [0.53, 0.62],
   };
+
+  // What the other face of each shogi piece says.
+  const SHOGI_BACK = { "sh-rook": "龍王", "sh-bishop": "龍馬", "sh-silver": "成銀", "sh-knight": "成桂", "sh-lance": "成香", "sh-pawn": "と",
+    "sh-dragon": "飛車", "sh-horse": "角行", "sh-tokin": "歩兵" };
 
   // ---------- materials ----------
   const matCache = new WeakMap();
@@ -87,7 +91,7 @@
     if (m) return m;
     const grain = noiseTexture(THREE);
     m = {
-      ivory: new THREE.MeshPhysicalMaterial({ color: 0xefe3c6, roughness: 0.42, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: new THREE.Color(0xfff4dc), sheenRoughness: 0.6, bumpMap: grain, bumpScale: 0.12 }),
+      ivory: new THREE.MeshPhysicalMaterial({ color: 0xe8d3ab, roughness: 0.46, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: new THREE.Color(0xfff0d0), sheenRoughness: 0.6, bumpMap: grain, bumpScale: 0.12 }),
       ebony: new THREE.MeshPhysicalMaterial({ color: 0x2b211b, roughness: 0.32, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.18, bumpMap: grain, bumpScale: 0.1 }),
       ivoryGroove: new THREE.MeshStandardMaterial({ color: 0x8c7650, roughness: 0.8 }),
       ebonyGroove: new THREE.MeshStandardMaterial({ color: 0x0c0907, roughness: 0.8 }),
@@ -207,13 +211,13 @@
     }
   }
   function geoBishop(THREE) {
-    return memo(THREE, "bishop", () => lathe(THREE, foot(0.32).concat([
+    return memo(THREE, "bishop", () => carveSlit(lathe(THREE, foot(0.32).concat([
       [[0.245, 0.118], [0.21, 0.16], [0.16, 0.26], [0.125, 0.4], [0.11, 0.5]],
       collar(0.11, 0.5, 0.075),
       [[0.11, 0.595], [0.095, 0.605]],
       [[0.095, 0.605], [0.125, 0.64], [0.16, 0.7], [0.172, 0.76], [0.16, 0.82], [0.125, 0.875], [0.08, 0.915], [0.045, 0.94], [0.03, 0.952]],
       [[0.03, 0.952], [0.0, 0.952]],
-    ])));
+    ]), 96), 0.8, 0.62, 0.022, 0.05, 0.64, 0.93));
   }
   function geoQueen(THREE) {
     return memo(THREE, "queen", () => lathe(THREE, foot(0.35).concat([
@@ -248,62 +252,130 @@
   }
 
   // ---------- the horse head (knight, chancellor, archbishop, xiangqi horse) ----------
-  // Side silhouette, facing +X; then thickness tapers towards the muzzle and the poll so it reads as carved, not cut.
+  // "Inflate" a side silhouette into a rounded, carved-looking solid: a grid inside the outline, with
+  // thickness halfT(x, y) that rounds off to zero at the outline (radius R). Edges below y = 0 stay open
+  // (they are buried in the collar). Returns an indexed BufferGeometry facing +X.
+  function inflate(THREE, poly, halfT, R, step) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    poly.forEach(([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
+    const n = poly.length;
+    function inside(x, y) {
+      let c = false;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    }
+    function nearest(x, y) {
+      let best = Infinity, bx = x, by = y;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const [x1, y1] = poly[j], [x2, y2] = poly[i];
+        if (y1 < minY + 1e-6 && y2 < minY + 1e-6) continue; // open bottom
+        const dx = x2 - x1, dy = y2 - y1;
+        const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+        const px = x1 + t * dx, py = y1 + t * dy;
+        const d = Math.hypot(x - px, y - py);
+        if (d < best) { best = d; bx = px; by = py; }
+      }
+      return [best, bx, by];
+    }
+    const nx = Math.ceil((maxX - minX) / step) + 3, ny = Math.ceil((maxY - minY) / step) + 2;
+    const ox = minX - step, oy = minY;
+    const vx = [], vy = [], vz = [], inn = [];
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        let x = ox + i * step, y = Math.min(maxY + step, oy + j * step);
+        const isIn = inside(x, y) || (j === 0 && inside(x, y + 1e-4));
+        const [d, bx, by] = nearest(x, y);
+        let z = 0;
+        if (isIn) {
+          const u = Math.min(1, d / R);
+          z = halfT(x, y) * Math.sqrt(1 - (1 - u) * (1 - u));
+        } else { x = bx; y = by; }
+        vx.push(x); vy.push(y); vz.push(z); inn.push(isIn);
+      }
+    }
+    const pos = [], idx = [];
+    const N = vx.length;
+    for (let k = 0; k < N; k++) pos.push(vx[k], vy[k], vz[k]);
+    for (let k = 0; k < N; k++) pos.push(vx[k], vy[k], -vz[k]);
+    const id = (i, j) => j * nx + i;
+    for (let j = 0; j < ny - 1; j++) {
+      for (let i = 0; i < nx - 1; i++) {
+        const a = id(i, j), b = id(i + 1, j), c = id(i + 1, j + 1), d = id(i, j + 1);
+        if (!(inn[a] || inn[b] || inn[c] || inn[d])) continue;
+        idx.push(a, b, c, a, c, d);
+        idx.push(N + a, N + c, N + b, N + a, N + d, N + c);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+  const gauss = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) * (x - cx)) / (2 * sx * sx) + ((y - cy) * (y - cy)) / (2 * (sy || sx) * (sy || sx))));
+  function headOutline(THREE) {
+    const s = new THREE.Shape();
+    s.moveTo(-0.175, -0.05);
+    s.lineTo(-0.18, 0);
+    s.splineThru([
+      new THREE.Vector2(-0.195, 0.1), new THREE.Vector2(-0.185, 0.22), new THREE.Vector2(-0.15, 0.34),
+      new THREE.Vector2(-0.09, 0.44), new THREE.Vector2(-0.035, 0.5),
+    ]);
+    s.splineThru([
+      new THREE.Vector2(0.0, 0.508), new THREE.Vector2(0.06, 0.48), new THREE.Vector2(0.13, 0.425),
+      new THREE.Vector2(0.2, 0.35), new THREE.Vector2(0.25, 0.29), new THREE.Vector2(0.266, 0.24),
+    ]);
+    s.splineThru([new THREE.Vector2(0.255, 0.198), new THREE.Vector2(0.22, 0.178), new THREE.Vector2(0.175, 0.18)]);
+    s.splineThru([
+      new THREE.Vector2(0.13, 0.19), new THREE.Vector2(0.08, 0.175), new THREE.Vector2(0.062, 0.14),
+      new THREE.Vector2(0.085, 0.07), new THREE.Vector2(0.11, 0.0),
+    ]);
+    s.lineTo(0.11, -0.05);
+    s.lineTo(-0.175, -0.05);
+    const pts = s.getPoints(14).map((p) => [p.x, p.y]);
+    return pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1e-4);
+  }
   function geoHorseHead(THREE) {
     return memo(THREE, "horsehead", () => {
-      const s = new THREE.Shape();
-      s.moveTo(-0.175, 0);
-      s.splineThru([
-        new THREE.Vector2(-0.195, 0.1), new THREE.Vector2(-0.185, 0.22), new THREE.Vector2(-0.15, 0.34),
-        new THREE.Vector2(-0.09, 0.44), new THREE.Vector2(-0.035, 0.5),
-      ]);
-      s.splineThru([
-        new THREE.Vector2(0.0, 0.505), new THREE.Vector2(0.06, 0.475), new THREE.Vector2(0.13, 0.42),
-        new THREE.Vector2(0.2, 0.345), new THREE.Vector2(0.248, 0.285), new THREE.Vector2(0.262, 0.235),
-      ]);
-      s.splineThru([
-        new THREE.Vector2(0.25, 0.195), new THREE.Vector2(0.215, 0.175), new THREE.Vector2(0.175, 0.178),
-      ]);
-      s.splineThru([
-        new THREE.Vector2(0.13, 0.19), new THREE.Vector2(0.075, 0.175), new THREE.Vector2(0.06, 0.14),
-        new THREE.Vector2(0.085, 0.07), new THREE.Vector2(0.11, 0.0),
-      ]);
-      s.lineTo(-0.175, 0);
-      const depth = 0.15, bevel = 0.045;
-      const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: 0.03, bevelSegments: 6, curveSegments: 40 });
-      g.translate(0, 0, -depth / 2);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i);
-        let f = 1;
-        if (x > 0.08) f *= 1 - Math.min(1, (x - 0.08) / 0.2) * 0.32; // narrower muzzle
-        if (y > 0.36) f *= 1 - Math.min(1, (y - 0.36) / 0.16) * 0.3; // narrower poll
-        if (y < 0.1) f *= 1 + (0.1 - y) * 0.9; // broader chest
-        p.setZ(i, p.getZ(i) * f);
-      }
-      g.computeVertexNormals();
-      return g;
+      const halfT = (x, y) => {
+        let t = 0.112;
+        if (x > 0.06) t -= Math.min(1, (x - 0.06) / 0.2) * 0.042; // the muzzle narrows
+        if (y > 0.38) t -= Math.min(1, (y - 0.38) / 0.13) * 0.035; // and the poll
+        if (y < 0.12) t += (0.12 - Math.max(-0.05, y)) * 0.22; // broad chest
+        t += 0.018 * gauss(x, y, 0.0, 0.3, 0.06, 0.07); // cheek
+        t -= 0.016 * gauss(x, y, 0.085, 0.39, 0.02); // eye socket
+        t -= 0.01 * gauss(x, y, 0.235, 0.24, 0.016); // nostril
+        t -= 0.012 * gauss(x, y, 0.12, 0.225, 0.05, 0.008); // jaw line
+        return t;
+      };
+      return inflate(THREE, headOutline(THREE), halfT, 0.075, 0.0065);
     });
   }
   function geoMane(THREE) {
     return memo(THREE, "mane", () => {
-      const s = new THREE.Shape();
-      const pts = [];
-      const n = 7;
+      // a ridge along the back of the neck, with a carved, scalloped edge
+      const poly = [];
+      const n = 64;
+      const back = (t) => {
+        const y = -0.03 + t * 0.53;
+        const x = -0.2 + Math.pow(t, 2.2) * 0.17 + Math.sin(t * Math.PI) * 0.005;
+        return [x, y];
+      };
       for (let i = 0; i <= n; i++) {
         const t = i / n;
-        const y = 0.03 + t * 0.44;
-        const x = -0.195 + Math.sin(t * Math.PI * 0.55) * 0.02 + t * t * 0.14;
-        pts.push([x, y]);
+        const [x, y] = back(t);
+        const sc = 0.016 * Math.abs(Math.sin(t * Math.PI * 7));
+        poly.push([x - 0.022 - sc, y]);
       }
-      s.moveTo(pts[0][0] + 0.06, pts[0][1]);
-      pts.forEach(([x, y], i) => {
-        s.lineTo(x - 0.03, y - 0.02);
-        if (i < n) s.lineTo(x - 0.012, y + 0.03);
-      });
-      s.lineTo(pts[n][0] + 0.06, pts[n][1] - 0.04);
-      s.lineTo(pts[0][0] + 0.06, pts[0][1]);
-      return extrudeCentered(THREE, s, 0.05, 0.014, 2);
+      for (let i = n; i >= 0; i--) {
+        const t = i / n;
+        const [x, y] = back(t);
+        poly.push([x + 0.07, y - 0.02]);
+      }
+      return inflate(THREE, poly, (x, y) => 0.045 - Math.max(0, y - 0.38) * 0.12, 0.03, 0.005);
     });
   }
   function horseHead(THREE, mats, opts) {
@@ -316,26 +388,19 @@
       const e = mesh(THREE, ear, mats.body, -0.045, 0.52, sd * 0.04);
       e.rotation.z = 0.35; e.rotation.x = sd * 0.15;
       h.add(e);
-      const eye = mesh(THREE, geoBall(THREE, 0.022), mats.eye, 0.085, 0.385, sd * 0.088);
-      eye.scale.set(1.2, 0.8, 0.5);
+      const eye = mesh(THREE, geoBall(THREE, 0.02), mats.eye, 0.085, 0.39, sd * 0.084);
+      eye.scale.set(1.1, 0.85, 0.6);
       h.add(eye);
-      const nos = mesh(THREE, geoBall(THREE, 0.014), mats.groove, 0.245, 0.235, sd * 0.042);
+      const nos = mesh(THREE, geoBall(THREE, 0.012), mats.groove, 0.236, 0.24, sd * 0.052);
       h.add(nos);
     });
     // mouth line
-    const mouth = mesh(THREE, memo(THREE, "mouth", () => new THREE.BoxGeometry(0.07, 0.008, 0.1)), mats.groove, 0.225, 0.195, 0);
-    mouth.rotation.z = -0.25;
-    h.add(mouth);
-    if (opts.bridle) {
+        if (opts.bridle) {
       const band = memo(THREE, "bridle", () => new THREE.TorusGeometry(0.07, 0.011, 8, 28));
       const b1 = mesh(THREE, band, mats.brass, 0.19, 0.265, 0);
       b1.rotation.y = Math.PI / 2; b1.rotation.x = 0.0; b1.rotation.z = 0; b1.scale.set(1, 1.2, 1);
       b1.rotation.set(0, Math.PI / 2, -0.75);
       h.add(b1);
-      const b2 = mesh(THREE, memo(THREE, "bridle2", () => new THREE.TorusGeometry(0.1, 0.011, 8, 28)), mats.brass, 0.02, 0.4, 0);
-      b2.rotation.set(0, Math.PI / 2, -0.15);
-      b2.scale.set(1, 1, 1.0);
-      h.add(b2);
       const tassel = mesh(THREE, memo(THREE, "tassel", () => new THREE.ConeGeometry(0.035, 0.09, 12)), mats.lacquer, 0.06, 0.17, 0);
       tassel.rotation.z = Math.PI;
       h.add(tassel);
@@ -352,12 +417,31 @@
     ])));
   }
   function geoMitre(THREE) {
-    return memo(THREE, "mitre", () => lathe(THREE, [[[0, 0], [0.09, 0]], [[0.09, 0], [0.11, 0.05], [0.112, 0.1], [0.09, 0.16], [0.05, 0.2], [0.02, 0.215], [0, 0.218]]], 40));
+    return memo(THREE, "mitre", () => carveSlit(lathe(THREE, [[[0, 0], [0.085, 0]], [[0.085, 0], [0.11, 0.05], [0.125, 0.11], [0.115, 0.17], [0.085, 0.23], [0.045, 0.275], [0.015, 0.29], [0, 0.292]]], 80), 0.15, 0.62, 0.017, 0.035, 0.04, 0.27));
   }
-  function mitreSlit(THREE, mats, y, r) {
-    const sl = mesh(THREE, memo(THREE, "slit:" + r, () => new THREE.BoxGeometry(r * 2.2, 0.018, r * 1.1)), mats.groove, 0, y, r * 0.55);
-    sl.rotation.z = 0.62;
-    return sl;
+  // Carve the bishop's slit into a turned mitre: vertices near a tilted plane on the front are pushed inwards.
+  function carveSlit(geo, yc, tilt, width, depth, yMin, yMax) {
+    geo.rotateY(Math.PI); // lathe seam to the back
+    const p = geo.attributes.position;
+    const nx = -Math.sin(tilt), ny = Math.cos(tilt);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (y < yMin || y > yMax) continue;
+      const r = Math.hypot(x, z);
+      if (r < 1e-4) continue;
+      const d = x * nx + (y - yc) * ny;
+      if (Math.abs(d) > width) continue;
+      // only on the front-right quarter, fading out towards its ends
+      const a = Math.atan2(x, z); // 0 = front
+      const span = Math.max(0, 1 - Math.abs(a - 0.35) / 1.25);
+      if (span <= 0) continue;
+      const fall = Math.cos((d / width) * Math.PI * 0.5);
+      const k = Math.max(0, 1 - (depth * fall * Math.min(1, span * 2)) / r);
+      p.setX(i, x * k);
+      p.setZ(i, z * k);
+    }
+    geo.computeVertexNormals();
+    return geo;
   }
 
   // ---------- xiangqi shared parts ----------
@@ -398,15 +482,6 @@
     const ring = mesh(THREE, memo(THREE, "xqring", () => new THREE.TorusGeometry(0.361, 0.009, 8, 72)), mats.brass, 0, 0.052, 0);
     ring.rotation.x = Math.PI / 2;
     g.add(ring);
-    if (glyph) {
-      // the piece's character, inlaid on the front of the disc rim
-      const col = side === "b" ? "#cfa24a" : "#7a1f17";
-      const mat = memo(THREE, "xqglyphmat:" + glyph + side, () => new THREE.MeshStandardMaterial({ map: glyphTexture(THREE, glyph, col, "xq"), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
-      const geo = memo(THREE, "xqglyphgeo", () => new THREE.CylinderGeometry(0.3612, 0.3612, 0.075, 24, 1, true, -0.22, 0.44));
-      const d = new THREE.Mesh(geo, mat);
-      d.position.y = 0.053;
-      g.add(d);
-    }
     return g;
   }
   function geoRobe(THREE, top, r) {
@@ -467,7 +542,6 @@
     },
     bishop(T, g, m) {
       g.add(mesh(T, geoBishop(T), m.body));
-      g.add(mitreSlit(T, m, 0.79, 0.17));
       g.add(mesh(T, geoBall(T, 0.045), m.body, 0, 0.985, 0));
     },
     knight(T, g, m) {
@@ -495,11 +569,22 @@
       g.add(mesh(T, geoCross(T), m.brass, 0, 1.125, 0));
     },
     chancellor(T, g, m) {
-      g.add(mesh(T, geoRook(T), m.body));
-      addMerlons(T, g, m, 0.692, 0.255, 0.19, 5, 0.075);
+      // a tall, slim tower (as in the render) with the horse rising out of the battlements
+      g.add(mesh(T, memo(T, "tower", () => lathe(T, foot(0.32).concat([
+        [[0.245, 0.118], [0.22, 0.15], [0.2, 0.22], [0.19, 0.4], [0.188, 0.56]],
+        [[0.188, 0.56], [0.225, 0.575], [0.235, 0.59], [0.222, 0.605], [0.2, 0.615]],
+        [[0.2, 0.615], [0.215, 0.66], [0.225, 0.7], [0.228, 0.73]],
+        [[0.228, 0.73], [0.228, 0.76]],
+        [[0.228, 0.76], [0.17, 0.76]],
+        [[0.17, 0.76], [0.17, 0.72], [0, 0.72]],
+      ]))), m.body));
+      addMerlons(T, g, m, 0.752, 0.228, 0.17, 6, 0.06);
+      const ring = mesh(T, memo(T, "towerband", () => new T.TorusGeometry(0.236, 0.01, 8, 64)), m.brass, 0, 0.59, 0);
+      ring.rotation.x = Math.PI / 2;
+      g.add(ring);
       const h = horseHead(T, m);
-      h.position.y = 0.6;
-      h.scale.setScalar(0.92);
+      h.position.y = 0.79;
+      h.scale.setScalar(0.86);
       g.add(h);
     },
     archbishop(T, g, m) {
@@ -514,10 +599,12 @@
       g.add(h);
       const mi = new T.Group();
       mi.add(mesh(T, geoMitre(T), m.body));
-      mi.add(mitreSlit(T, m, 0.11, 0.1));
-      mi.add(mesh(T, geoBall(T, 0.03), m.brass, 0, 0.23, 0));
-      mi.position.set(0, 0.92, 0.01);
-      mi.rotation.x = -0.12;
+      mi.add(mesh(T, geoBall(T, 0.032), m.brass, 0, 0.31, 0));
+      const band = mesh(T, memo(T, "mitreband", () => new T.TorusGeometry(0.088, 0.012, 8, 40)), m.brass, 0, 0.012, 0);
+      band.rotation.x = Math.PI / 2;
+      mi.add(band);
+      mi.position.set(0, 0.875, 0.0);
+      mi.rotation.x = -0.1;
       g.add(mi);
     },
 
@@ -551,44 +638,44 @@
         [[0.108, 0.8], [0.112, 0.84], [0.1, 0.9], [0.07, 0.93], [0, 0.94]],
       ], 40)), m.body));
       g.add(mesh(T, memo(T, "hatband", () => new T.CylinderGeometry(0.112, 0.112, 0.03, 40)), m.brass, 0, 0.815, 0));
-      const wingGeo = memo(T, "hatwing", () => roundBox(T, 0.2, 0.045, 0.016, 0.006));
+      const wingGeo = memo(T, "hatwing", () => roundBox(T, 0.17, 0.04, 0.014, 0.006));
       [-1, 1].forEach((sd) => {
-        const w = mesh(T, wingGeo, m.body, sd * 0.19, 0.875, -0.06);
+        const w = mesh(T, wingGeo, m.body, sd * 0.17, 0.87, -0.075);
         w.rotation.z = sd * 0.08;
         g.add(w);
       });
     },
     "xq-elephant"(T, g, m, side) {
       g.add(xqDisc(T, m, "相", side));
-      const body = mesh(T, geoBall(T, 0.2), m.body, 0, 0.47, -0.03);
-      body.scale.set(0.82, 0.78, 1.08);
+      const body = mesh(T, geoBall(T, 0.2), m.body, 0, 0.44, -0.03);
+      body.scale.set(0.95, 0.86, 1.15);
       g.add(body);
-      const legGeo = memo(T, "eleg", () => new T.CylinderGeometry(0.058, 0.066, 0.26, 16));
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(mesh(T, legGeo, m.body, sx * 0.09, 0.3, sz * 0.12 - 0.03)));
-      const head = mesh(T, geoBall(T, 0.12), m.body, 0, 0.6, 0.17);
+      const legGeo = memo(T, "eleg", () => new T.CylinderGeometry(0.068, 0.078, 0.2, 18));
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(mesh(T, legGeo, m.body, sx * 0.1, 0.265, sz * 0.13 - 0.03)));
+      const head = mesh(T, geoBall(T, 0.135), m.body, 0, 0.57, 0.18);
       head.scale.set(0.95, 1, 0.9);
       g.add(head);
-      const earGeo = memo(T, "eear", () => { const e = new T.SphereGeometry(0.12, 20, 14); e.scale(0.18, 1, 0.85); return e; });
+      const earGeo = memo(T, "eear", () => { const e = new T.SphereGeometry(0.14, 20, 14); e.scale(0.18, 1, 0.85); return e; });
       [-1, 1].forEach((sd) => {
-        const e = mesh(T, earGeo, m.body, sd * 0.12, 0.6, 0.12);
+        const e = mesh(T, earGeo, m.body, sd * 0.13, 0.57, 0.13);
         e.rotation.y = sd * -0.5;
         g.add(e);
       });
-      g.add(mesh(T, tube(T, "trunk", [[0, 0.58, 0.26], [0, 0.48, 0.3], [0, 0.36, 0.3], [0, 0.28, 0.33], [0, 0.26, 0.37]], 0.048, 0.022), m.body));
-      [-1, 1].forEach((sd) => g.add(mesh(T, tube(T, "tusk" + sd, [[sd * 0.05, 0.52, 0.25], [sd * 0.06, 0.45, 0.3], [sd * 0.055, 0.43, 0.36]], 0.018, 0.006), m.brass)));
-      [-1, 1].forEach((sd) => g.add(mesh(T, geoBall(T, 0.016), m.eye, sd * 0.075, 0.64, 0.25)));
+      g.add(mesh(T, tube(T, "trunk", [[0, 0.55, 0.27], [0, 0.46, 0.31], [0, 0.34, 0.31], [0, 0.25, 0.34], [0, 0.24, 0.38]], 0.052, 0.024), m.body));
+      [-1, 1].forEach((sd) => g.add(mesh(T, tube(T, "tusk" + sd, [[sd * 0.05, 0.49, 0.26], [sd * 0.065, 0.42, 0.31], [sd * 0.06, 0.41, 0.37]], 0.019, 0.006), m.brass)));
+      [-1, 1].forEach((sd) => g.add(mesh(T, geoBall(T, 0.016), m.eye, sd * 0.08, 0.61, 0.27)));
       // saddle cloth
-      const cloth = mesh(T, memo(T, "saddle", () => { const c = new T.CylinderGeometry(0.205, 0.205, 0.2, 32, 1, true, -1.1, 2.2); return c; }), m.brass, 0, 0.5, -0.05);
+      const cloth = mesh(T, memo(T, "saddle", () => { const c = new T.CylinderGeometry(0.205, 0.205, 0.18, 32, 1, true, -1.0, 2.0); return c; }), m.brass, 0, 0.44, -0.05);
       cloth.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-      cloth.scale.set(0.86, 1, 0.84);
+      cloth.scale.set(0.99, 1, 0.9);
       g.add(cloth);
-      g.add(mesh(T, tube(T, "etail", [[0, 0.5, -0.24], [0, 0.42, -0.27], [0, 0.34, -0.26]], 0.014, 0.008), m.body));
+      g.add(mesh(T, tube(T, "etail", [[0, 0.47, -0.25], [0, 0.4, -0.28], [0, 0.32, -0.27]], 0.014, 0.008), m.body));
     },
     "xq-horse"(T, g, m, side) {
       g.add(xqDisc(T, m, "傌", side));
-      g.add(mesh(T, memo(T, "xqneck", () => lathe(T, [[[0, 0.17], [0.17, 0.17]], [[0.17, 0.17], [0.16, 0.22], [0.15, 0.26], [0.155, 0.29]], [[0.155, 0.29], [0, 0.29]]])), m.body));
+      g.add(mesh(T, memo(T, "xqneck", () => lathe(T, [[[0, 0.17], [0.2, 0.17]], [[0.2, 0.17], [0.185, 0.2], [0.175, 0.22]], collar(0.175, 0.22, 0.05), [[0.175, 0.315], [0.15, 0.325], [0, 0.325]]])), m.body));
       const h = horseHead(T, m, { bridle: true });
-      h.position.y = 0.27;
+      h.position.y = 0.31;
       h.scale.setScalar(1.08);
       g.add(h);
     },
@@ -726,6 +813,20 @@
     decal.position.set(0, cy, thAt - t0 / 2 + 0.0205);
     decal.rotation.x = -slope;
     g.add(decal);
+    // the other face carries the promoted (or unpromoted) name, as on real pieces
+    const backGlyph = SHOGI_BACK[kind];
+    if (backGlyph) {
+      const bcol = k && k.promoted ? (side === "b" ? "#d2a752" : "#1d1713") : "#a8261d";
+      const btex = glyphTexture(THREE, backGlyph, bcol, "sh");
+      const bmat = memo(THREE, `shmat:${backGlyph}:${bcol}`, () => new THREE.MeshStandardMaterial({ map: btex, transparent: true, roughness: 0.45, metalness: bcol === "#d2a752" ? 0.6 : 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+      const btwo = backGlyph.length > 1;
+      const bdh = btwo ? dw * 2 : dw;
+      const bfit = Math.min(1, (h * 0.78) / bdh);
+      const bd = new THREE.Mesh(memo(THREE, `shdecal:${w}:${h}:${btwo}`, () => new THREE.PlaneGeometry(dw * bfit, bdh * bfit)), bmat);
+      bd.position.set(0, cy, -t0 / 2 - 0.0205);
+      bd.rotation.y = Math.PI;
+      g.add(bd);
+    }
     // stand it up, leaning back a little, as the renders show them
     g.rotation.x = -0.2;
     g.position.z = -0.02;
