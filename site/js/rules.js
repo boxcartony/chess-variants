@@ -282,7 +282,7 @@
   /* ---------------------------------------------------------------- custom rules on top of ffish
      For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
      test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
-  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove"];
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi"];
   const PSEUDO = "cvsitepseudo";
   const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
 
@@ -319,21 +319,106 @@
     return p.join(" ");
   }
 
+  function kingSq(g, k) {
+    for (let i = 0; i < g.rows.length; i++) for (let f = 0; f < g.rows[i].length; f++) if (g.rows[i][f] === k) return frToSq(f, g.rows.length - 1 - i);
+    return null;
+  }
+
+  // squares the piece on sq attacks, by orthodox chess movement (pawns: their two forward diagonals)
+  const DIRS = { r: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]] };
+  const NJ = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+  function attacksFrom(g, sq) {
+    const pc = at(g, sq);
+    if (!pc) return [];
+    const t = pc.toLowerCase(), white = pc === pc.toUpperCase();
+    const { f, r } = sqToFR(sq), out = [];
+    const on = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8;
+    const slide = (dirs) => { for (const [dx, dy] of dirs) { let x = f + dx, y = r + dy; while (on(x, y)) { out.push(frToSq(x, y)); if (g.rows[7 - y][x]) break; x += dx; y += dy; } } };
+    if (t === "p") { const dy = white ? 1 : -1; for (const dx of [-1, 1]) if (on(f + dx, r + dy)) out.push(frToSq(f + dx, r + dy)); }
+    else if (t === "n") { for (const [dx, dy] of NJ) if (on(f + dx, r + dy)) out.push(frToSq(f + dx, r + dy)); }
+    else if (t === "k") { for (const [dx, dy] of DIRS.r.concat(DIRS.b)) if (on(f + dx, r + dy)) out.push(frToSq(f + dx, r + dy)); }
+    else { if (t === "r" || t === "q") slide(DIRS.r); if (t === "b" || t === "q") slide(DIRS.b); }
+    return out;
+  }
+  function colourOf(pc) { return pc ? (pc === pc.toUpperCase() ? "w" : "b") : null; }
+  function attackersOf(g, sq, by) {
+    // squares of side by's pieces that attack sq
+    const out = [];
+    for (let i = 0; i < 8; i++) for (let f = 0; f < 8; f++) {
+      const pc = g.rows[i][f];
+      if (!pc || colourOf(pc) !== by) continue;
+      const from = frToSq(f, 7 - i);
+      if (from !== sq && attacksFrom(g, from).includes(sq)) out.push(from);
+    }
+    return out;
+  }
+  const typeOf = (pc) => pc.replace("+", "").toLowerCase();
+  // Madrasi: a piece (not a king) attacked by an enemy piece of its own type cannot move, capture or check
+  function paralysed(g, sq) {
+    const pc = at(g, sq);
+    if (!pc || typeOf(pc) === "k") return false;
+    const enemy = colourOf(pc) === "w" ? "b" : "w";
+    return attackersOf(g, sq, enemy).some((a) => typeOf(at(g, a)) === typeOf(pc));
+  }
+  // Knight relay: a queen, rook, bishop or pawn defended by a friendly knight may also move like a knight
+  function relayJumps(g, sq) {
+    const pc = at(g, sq);
+    if (!pc || !"qrbp".includes(typeOf(pc))) return [];
+    const side = colourOf(pc);
+    if (!attackersOf(g, sq, side).some((a) => typeOf(at(g, a)) === "n")) return [];
+    const { f, r } = sqToFR(sq), out = [];
+    for (const [dx, dy] of NJ) {
+      const x = f + dx, y = r + dy;
+      if (x < 0 || x > 7 || y < 0 || y > 7) continue;
+      if (typeOf(pc) === "p" && (y === 0 || y === 7)) continue;      // a pawn never relays onto the first or last rank
+      out.push(frToSq(x, y));
+    }
+    return out;
+  }
+  const cellOf = (sq) => { const p = sqToFR(sq); return (p.f >> 1) + "," + (p.r >> 1); };
+  function circeHome(pc, sq) {
+    // where a captured piece is reborn in Circe chess
+    const t = pc.toLowerCase(), w = pc === pc.toUpperCase(), { f, r } = sqToFR(sq);
+    const dark = (f + r) % 2 === 0, rank = w ? "1" : "8";
+    if (t === "p") return sq[0] + (w ? "2" : "7");
+    if (t === "q") return "d" + rank;
+    if (t === "k") return null;
+    const pair = { r: ["a", "h"], n: ["g", "b"], b: ["c", "f"] }[t];
+    if (!pair) return null;
+    // the file pair's squares on the home rank: pick the one with the capture square's colour
+    for (const file of pair) { const s2 = file + rank, q = sqToFR(s2); if (((q.f + q.r) % 2 === 0) === dark) return s2; }
+    return null;
+  }
+
   class CustomGame {
     constructor(ff, v, prof) {
       this.ff = ff; this.v = v; this.prof = prof; this.kind = prof.custom;
       try { ff.loadVariantConfig(PSEUDO_INI); } catch (e) { /* loaded already */ }
-      const b = new ff.Board("chess");
-      this.startFen = b.fen(); b.delete();
+      const nf = v.setup && v.setup.notation;
+      const b = this.kind === "monster" && nf && nf.type === "fen" ? new ff.Board("chess", nf.value) : new ff.Board("chess");
+      this.startFen = withSide(b.fen(), "w"); b.delete();
       this.fenNow = this.startFen;
+      // turn state for the multi-move kinds (Marseillais, Monster)
+      this.kingHome = { w: true, b: true };
+      this.side = "w"; this.half = 0; this.doubles = []; this.epAvail = []; this.firstWasEp = false;
       this.moves = []; this.sans = []; this.stack = [];
       this.ply = 0;           // sub-moves made (double-move chess counts every half of a turn)
       this.over = null;       // result fixed by a capture of the king
       this._legal = null;
+      this.pools = {};
       this.namer = (t) => t.replace("+", "").toUpperCase();
     }
-    std(fen) { return new this.ff.Board("chess", fen); }
-    attacked(fen, side) { const b = this.std(withSide(fen, side)); try { return b.isCheck(); } finally { b.delete(); } }
+    std(fen) { return this.acquire("chess", fen); }
+    acquire(name, fen) {
+      // creating an ffish board costs milliseconds, re-using one with setFen costs microseconds
+      const pool = this.pools[name] || (this.pools[name] = []);
+      const b = pool.pop() || new this.ff.Board(name);
+      b.setFen(fen);
+      b._pool = name;
+      return b;
+    }
+    release(b) { if (b) this.pools[b._pool].push(b); }
+    attacked(fen, side) { const b = this.std(withSide(fen, side)); try { return b.isCheck(); } finally { this.release(b); } }
     sideOf(ply) { if (this.kind !== "doublemove") return ply % 2 ? "b" : "w"; return ply === 0 ? "w" : (Math.floor((ply - 1) / 2) % 2 ? "w" : "b"); }
     gen() {
       // -> Map(uci -> fen after the move)
@@ -361,7 +446,7 @@
             if (ok) out.set(m, b.fen());
             b.pop();
           }
-        } finally { b.delete(); }
+        } finally { this.release(b); }
         return out;
       }
       if (this.kind === "kamikaze") {
@@ -383,12 +468,12 @@
             const after = gridFen(g);
             if (!this.attacked(after, me)) out.set(uci, after);
           }
-        } finally { b.delete(); }
+        } finally { this.release(b); }
         return out;
       }
       if (this.kind === "rifle") {
         const b = this.std(fen);
-        const ps = new this.ff.Board(PSEUDO, withSide(fen, me));
+        const ps = this.acquire(PSEUDO, withSide(fen, me));
         try {
           for (const m of b.legalMoves().split(" ").filter(Boolean)) {
             if (b.isCapture(m)) continue;                                   // captures are shots, below
@@ -409,11 +494,171 @@
             const after = gridFen(g);
             if (!this.attacked(after, me)) out.set(uci, after);
           }
-        } finally { b.delete(); ps.delete(); }
+        } finally { this.release(b); this.release(ps); }
+        return out;
+      }
+      if (this.kind === "relay") {
+        const fen0 = withSide(fen, me), g0 = fenGrid(fen0);          // no en passant in knight relay chess
+        for (const [u, f0] of this.pseudoAfter(fen0, me)) {
+          const mv = parseMove(u);
+          const mover = at(g0, mv.from), target = at(g0, mv.to);
+          if (target && (typeOf(mover) === "n" || typeOf(target) === "n")) continue;   // knights neither capture nor are captured
+          if (this.isCastle(g0, u) && this.castleSquares(u).some((q) => this.kingAttacked(g0, me, q))) continue;
+          const g = fenGrid(f0); g.parts[3] = "-";
+          if (!this.kingAttacked(g, me)) out.set(u, gridFen(g));
+        }
+        for (let i = 0; i < 8; i++) for (let f = 0; f < 8; f++) {
+          const pc = g0.rows[i][f];
+          if (!pc || colourOf(pc) !== me) continue;
+          const from = frToSq(f, 7 - i);
+          for (const to of relayJumps(g0, from)) {
+            const target = at(g0, to);
+            if (target && (colourOf(target) === me || typeOf(target) === "n" || typeOf(target) === "k")) continue;
+            const u = from + to;
+            if (out.has(u)) continue;
+            const g = fenGrid(fen0);
+            put(g, from, ""); put(g, to, pc);
+            g.parts[1] = them; g.parts[3] = "-";
+            g.parts[4] = target || typeOf(pc) === "p" ? "0" : String(+g.parts[4] + 1);
+            if (me === "b") g.parts[5] = String(+g.parts[5] + 1);
+            fixCastling(g);
+            if (!this.kingAttacked(g, me)) out.set(u, gridFen(g));
+          }
+        }
+        return out;
+      }
+      if (this.kind === "madrasi") {
+        const g0 = fenGrid(fen);
+        for (const [u, f0] of this.pseudoAfter(fen, me)) {
+          const mv = parseMove(u);
+          if (paralysed(g0, mv.from)) continue;                                           // a frozen piece cannot move
+          if (this.isCastle(g0, u)) {
+            const rookSq = (mv.to[0] === "g" ? "h" : "a") + mv.from[1];
+            if (paralysed(g0, rookSq) || this.castleSquares(u).some((q) => this.kingAttacked(g0, me, q))) continue;
+          }
+          if (!this.kingAttacked(fenGrid(f0), me)) out.set(u, f0);
+        }
+        return out;
+      }
+      if (this.kind === "grid" || this.kind === "patrol" || this.kind === "circe") {
+        const g0 = fenGrid(fen);
+        for (const [u, f0] of this.pseudoAfter(fen, me)) {
+          const mv = parseMove(u);
+          if (this.kind === "grid" && cellOf(mv.from) === cellOf(mv.to)) continue;            // every move crosses a grid line
+          const target = at(g0, mv.to), mover = at(g0, mv.from);
+          const ep = !target && mover.toLowerCase() === "p" && mv.from[0] !== mv.to[0];
+          const capture = !!target || ep;
+          if (this.kind === "patrol" && capture && !attackersOf(g0, mv.from, me).length) continue;   // only a guarded piece may capture
+          if (this.isCastle(g0, u)) {
+            const sqs = this.castleSquares(u);
+            if (sqs.some((q) => this.kingAttacked(g0, me, q))) continue;                     // not out of, through or into check
+          }
+          let f = f0;
+          if (this.kind === "circe" && capture) {
+            const g = fenGrid(f0);
+            const lost = ep ? (me === "w" ? "p" : "P") : target;
+            const at2 = ep ? mv.to[0] + mv.from[1] : mv.to;
+            const home = circeHome(lost, at2);
+            if (home && !at(g, home)) {
+              put(g, home, lost);
+              const kSide = colourOf(lost), kHome = kSide === "w" ? "e1" : "e8";
+              if (lost.toLowerCase() === "r" && this.kingHome[kSide] && at(g, kHome) === (kSide === "w" ? "K" : "k")) {
+                const flag = home[0] === "a" ? "Q" : "K";
+                const fl = kSide === "w" ? flag : flag.toLowerCase();
+                const c = g.parts[2] === "-" ? "" : g.parts[2];
+                if (!c.includes(fl)) g.parts[2] = "KQkq".split("").filter((x) => (c + fl).includes(x)).join("");
+              }
+            }
+            f = gridFen(g);
+          }
+          if (!this.kingAttacked(fenGrid(f), me)) out.set(u, f);
+        }
+        return out;
+      }
+      if (this.kind === "benedict") {
+        const g0 = fenGrid(fen);
+        for (const [u, f0] of this.pseudoAfter(fen, me)) {
+          const mv = parseMove(u);
+          const mover = at(g0, mv.from);
+          if (at(g0, mv.to) || (mover.toLowerCase() === "p" && mv.from[0] !== mv.to[0])) continue;   // no captures at all
+          const g = fenGrid(f0);
+          // castling: only the king counts as having moved
+          for (const q of attacksFrom(g, mv.to)) {
+            const pc = at(g, q);
+            if (pc && colourOf(pc) === them) put(g, q, me === "w" ? pc.toUpperCase() : pc.toLowerCase());
+          }
+          g.parts[3] = "-";
+          fixCastling(g);
+          out.set(u, gridFen(g));
+        }
+        return out;
+      }
+      if (this.kind === "andernach") {
+        const b = this.std(fen);
+        try {
+          const g0 = fenGrid(fen);
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) {
+            const mv = parseMove(m);
+            const mover = at(g0, mv.from);
+            const capture = b.isCapture(m);
+            b.push(m);
+            let f = b.fen();
+            b.pop();
+            if (capture && mover.toLowerCase() !== "k") {
+              const g = fenGrid(f);
+              const pc = at(g, mv.to);                              // after promotion, if any
+              put(g, mv.to, me === "w" ? pc.toLowerCase() : pc.toUpperCase());
+              g.parts[3] = "-";
+              fixCastling(g);
+              f = gridFen(g);
+              if (this.attacked(f, me)) continue;                   // the turned piece may not check its old king
+            }
+            out.set(m, f);
+          }
+        } finally { this.release(b); }
+        return out;
+      }
+      if (this.kind === "marseillais") {
+        const b = this.std(withSide(fen, me));
+        try {
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) { b.push(m); out.set(m, b.fen()); b.pop(); }
+        } finally { this.release(b); }
+        // en passant: only with the first move of a turn, or with the second when the first was also en passant
+        if (this.half === 0 || this.firstWasEp) for (const [u, f] of this.epMoves(fen, me)) if (!this.attacked(f, me)) out.set(u, f);
+        return out;
+      }
+      if (this.kind === "monster") {
+        const cand = this.pseudoMoves(fen, me);
+        if (me === "w" && this.half === 0) {
+          for (const [u, f] of this.epMoves(fen, me)) cand.set(u, f);
+          // White may stand in check after its first move if some second move leaves the king safe (or takes Black's king)
+          for (const [u, f] of cand) {
+            const bk = kingSq(fenGrid(f), "k");
+            if (!bk) { out.set(u, f); continue; }
+            for (const f2 of this.pseudoMoves(f, "w").values()) {
+              if (!kingSq(fenGrid(f2), "k") || !this.attacked(f2, "w")) { out.set(u, f); break; }
+            }
+          }
+        } else if (me === "w") {
+          for (const [u, f] of cand) if (!kingSq(fenGrid(f), "k") || !this.attacked(f, "w")) out.set(u, f);
+        } else {
+          for (const [u, f] of this.epMoves(fen, me)) cand.set(u, f);
+          const g0 = fenGrid(fen), k0 = kingSq(g0, "k");
+          for (const [u, f] of cand) {
+            const mv = parseMove(u);
+            if (mv.from === k0 && Math.abs(mv.from.charCodeAt(0) - mv.to.charCodeAt(0)) === 2) {
+              // castling: not out of, or through, a square White could reach with its two moves
+              const via = String.fromCharCode((mv.from.charCodeAt(0) + mv.to.charCodeAt(0)) / 2) + mv.from[1];
+              if (this.whiteCanCapture(fen, k0) || this.whiteCanCapture(this.kingTo(fen, k0, via), via)) continue;
+            }
+            const k = kingSq(fenGrid(f), "k");
+            if (k && !this.whiteCanCapture(f, k)) out.set(u, f);
+          }
+        }
         return out;
       }
       if (this.kind === "doublemove") {
-        const b = new this.ff.Board(PSEUDO, withSide(fen, me));
+        const b = this.acquire(PSEUDO, withSide(fen, me));
         try {
           const nextSame = this.sideOf(this.ply + 1) === me;
           for (const m of b.legalMoves().split(" ").filter(Boolean)) {
@@ -427,10 +672,111 @@
             out.set(m, withSide(b.fen(), nextSame ? me : them));
             b.pop();
           }
-        } finally { b.delete(); }
+        } finally { this.release(b); }
         return out;
       }
       return out;
+    }
+    pseudoMoves(fen, side) {
+      // every move by side's pieces with no regard to check: Map(uci -> fen after)
+      const out = new Map();
+      const b = this.acquire(PSEUDO, withSide(fen, side));
+      try {
+        for (const m of b.legalMoves().split(" ").filter(Boolean)) { b.push(m); out.set(m, withSide(b.fen(), side)); b.pop(); }
+      } finally { this.release(b); }
+      return out;
+    }
+    pseudoAfter(fen, me) {
+      // pseudo-legal moves for an alternating game: Map(uci -> fen after, other side to move)
+      const out = new Map();
+      const b = this.acquire(PSEUDO, withSide(fen, me, true));
+      try { for (const m of b.legalMoves().split(" ").filter(Boolean)) { b.push(m); out.set(m, b.fen()); b.pop(); } } finally { this.release(b); }
+      return out;
+    }
+    isCastle(g, uci) { const mv = parseMove(uci); const pc = mv.from && at(g, mv.from); return !!pc && pc.toLowerCase() === "k" && Math.abs(mv.from.charCodeAt(0) - mv.to.charCodeAt(0)) === 2; }
+    castleSquares(uci) { const mv = parseMove(uci); const via = String.fromCharCode((mv.from.charCodeAt(0) + mv.to.charCodeAt(0)) / 2) + mv.from[1]; return [mv.from, via, mv.to]; }
+    // is side's king attacked, by this variant's idea of an attack?
+    kingAttacked(g, side, ksq) {
+      const them = side === "w" ? "b" : "w";
+      ksq = ksq || kingSq(g, side === "w" ? "K" : "k");
+      if (!ksq) return false;
+      let att = attackersOf(g, ksq, them);
+      if (this.kind === "grid") att = att.filter((a) => cellOf(a) !== cellOf(ksq));
+      if (this.kind === "patrol") att = att.filter((a) => attackersOf(g, a, them).length > 0);
+      if (this.kind === "madrasi") att = att.filter((a) => !paralysed(g, a));
+      if (this.kind === "relay") {
+        att = att.filter((a) => typeOf(at(g, a)) !== "n");                 // knights never give check
+        for (let i = 0; i < 8 && !att.length; i++) for (let f = 0; f < 8; f++) {
+          const pc = g.rows[i][f];
+          if (pc && colourOf(pc) === them && relayJumps(g, frToSq(f, 7 - i)).includes(ksq)) { att.push(frToSq(f, 7 - i)); break; }
+        }
+      }
+      return att.length > 0;
+    }
+    whiteCanCapture(fen, sq) {
+      // Monster chess check: could White take the piece on sq with one or two moves?
+      const first = this.pseudoMoves(fen, "w");
+      for (const u of first.keys()) if (parseMove(u).to === sq) return true;
+      for (const f of first.values()) {
+        if (at(fenGrid(f), sq) !== at(fenGrid(fen), sq)) continue;
+        const b = this.acquire(PSEUDO, withSide(f, "w"));
+        try { for (const u of b.legalMoves().split(" ")) if (u && parseMove(u).to === sq) return true; } finally { this.release(b); }
+      }
+      return false;
+    }
+    kingTo(fen, from, to) { const g = fenGrid(fen); const k = at(g, from); put(g, from, ""); put(g, to, k); return gridFen(g); }
+    epMoves(fen, me) {
+      // en passant against pawns the opponent pushed two squares during its last turn and has not moved since
+      const out = new Map();
+      const g = fenGrid(fen), mine = me === "w" ? "P" : "p", dir = me === "w" ? 1 : -1;
+      for (const e of this.epAvail) {
+        if (at(g, e.sq) !== e.pc || at(g, e.t)) continue;
+        const p = sqToFR(e.sq);
+        for (const df of [-1, 1]) {
+          const f = p.f + df;
+          if (f < 0 || f > 7) continue;
+          const from = frToSq(f, p.r);
+          if (at(g, from) !== mine) continue;
+          const g2 = fenGrid(fen);
+          put(g2, from, ""); put(g2, e.sq, ""); put(g2, e.t, mine);
+          g2.parts[3] = "-"; g2.parts[4] = "0";
+          const tr = sqToFR(e.t);
+          if (tr.r - p.r !== dir) continue;
+          out.set(from + e.t, gridFen(g2));
+        }
+      }
+      return out;
+    }
+    afterMulti(m, before, me) {
+      const them = me === "w" ? "b" : "w";
+      const mv = parseMove(m), g0 = fenGrid(before);
+      const piece = mv.from ? at(g0, mv.from) : "";
+      const isEp = !!piece && piece.toLowerCase() === "p" && mv.from[0] !== mv.to[0] && !at(g0, mv.to);
+      if (piece && piece.toLowerCase() === "p" && Math.abs(sqToFR(mv.to).r - sqToFR(mv.from).r) === 2) {
+        this.doubles = this.doubles.concat([{ sq: mv.to, pc: piece, t: mv.from[0] + ((sqToFR(mv.from).r + sqToFR(mv.to).r) / 2 + 1) }]);
+      }
+      const bare = (f) => { const p = f.split(" "); p[3] = "-"; return p.join(" "); };
+      this.fenNow = bare(this.fenNow);
+      const switchSide = () => {
+        this.epAvail = this.doubles; this.doubles = []; this.firstWasEp = false;
+        this.side = them; this.half = 0; this.fenNow = withSide(this.fenNow, them);
+      };
+      this._legal = null;
+      if (this.kind === "monster") {
+        if (!kingSq(fenGrid(this.fenNow), "k")) { this.over = { winner: "w", reason: "King captured" }; this.fenNow = withSide(this.fenNow, them); return; }
+        if (me === "w" && this.half === 0) { this.half = 1; this.fenNow = withSide(this.fenNow, "w"); this.epAvail = []; return; }
+        switchSide();
+        return;
+      }
+      // Marseillais: White's first turn is one move; a check with the first move ends the turn
+      const twoMoves = !(me === "w" && this.ply === 1);
+      if (this.half === 0 && twoMoves && !this.attacked(this.fenNow, them)) {
+        this.half = 1; this.firstWasEp = isEp; this.fenNow = withSide(this.fenNow, me);
+        if (!this.gen().size) switchSide();             // no second move to make: the turn simply ends
+        this._legal = null;
+        return;
+      }
+      switchSide();
     }
     legalMap() { if (!this._legal) this._legal = this.gen(); return this._legal; }
     legal() { return Array.from(this.legalMap().keys()); }
@@ -438,26 +784,41 @@
     push(m) {
       const map = this.legalMap();
       if (!map.has(m)) throw new Error("illegal move " + m + " after " + (this.moves.join(" ") || "the start"));
-      this.stack.push({ fen: this.fenNow, ply: this.ply, over: this.over });
+      this.stack.push({ fen: this.fenNow, ply: this.ply, over: this.over, side: this.side, half: this.half, doubles: this.doubles, epAvail: this.epAvail, firstWasEp: this.firstWasEp, kingHome: this.kingHome });
       const before = this.fenNow, me = this.turn();
       this.fenNow = map.get(m);
       this.ply++;
+      if (this.multi()) this.afterMulti(m, before, me);
+      { const pc = parseMove(m).from && at(fenGrid(before), parseMove(m).from); if (pc && pc.toLowerCase() === "k") this.kingHome = Object.assign({}, this.kingHome, { [me]: false }); }
       this.moves.push(m);
       const mv = parseMove(m);
       this.sans.push(mv.from && mv.to ? mv.from + (fenGrid(before) && at(fenGrid(before), mv.to) ? "x" : "-") + mv.to : m);
-      if (this.kind === "doublemove" && !/k/i.test(this.fenNow.split(" ")[0].replace(me === "w" ? /[A-Z]/g : /[a-z]/g, ""))) {
-        this.over = { winner: me, reason: "King captured" };
+      if ((this.kind === "doublemove" || this.kind === "benedict") && !/k/i.test(this.fenNow.split(" ")[0].replace(me === "w" ? /[A-Z]/g : /[a-z]/g, ""))) {
+        this.over = { winner: me, reason: this.kind === "benedict" ? "King turned" : "King captured" };
       }
       this._legal = null;
     }
     pop() {
       const s = this.stack.pop(); if (!s) return;
       this.fenNow = s.fen; this.ply = s.ply; this.over = s.over;
+      this.side = s.side; this.half = s.half; this.doubles = s.doubles; this.epAvail = s.epAvail; this.firstWasEp = s.firstWasEp; this.kingHome = s.kingHome;
       this.moves.pop(); this.sans.pop(); this._legal = null;
     }
     fen() { return this.fenNow; }
-    turn() { return this.kind === "doublemove" ? this.sideOf(this.ply) : (this.fenNow.split(" ")[1] === "b" ? "b" : "w"); }
-    inCheck() { return this.kind === "doublemove" ? false : this.attacked(this.fenNow, this.turn()); }
+    multi() { return this.kind === "marseillais" || this.kind === "monster"; }
+    turn() {
+      if (this.multi()) return this.side;
+      return this.kind === "doublemove" ? this.sideOf(this.ply) : (this.fenNow.split(" ")[1] === "b" ? "b" : "w");
+    }
+    inCheck() {
+      if (this.kind === "doublemove" || this.kind === "benedict") return false;
+      if (["grid", "patrol", "circe", "relay", "madrasi"].includes(this.kind)) return this.kingAttacked(fenGrid(this.fenNow), this.turn());
+      if (this.kind === "monster" && this.side === "b") {
+        const k = kingSq(fenGrid(this.fenNow), "k");
+        return !!k && this.whiteCanCapture(this.fenNow, k);
+      }
+      return this.attacked(this.fenNow, this.turn());
+    }
     checkSquares() {
       if (!this.inCheck()) return [];
       const g = fenGrid(this.fenNow), k = this.turn() === "w" ? "K" : "k";
@@ -467,11 +828,16 @@
     result() {
       if (this.over) return this.over;
       if (this.legal().length) {
+        if (this.multi()) {
+          // two moves a turn changes which endings can still be won: only bare kings are a dead draw (Marseillais)
+          if (this.kind === "marseillais" && this.fenNow.split(" ")[0].replace(/[^a-zA-Z]/g, "").length === 2) return { winner: "draw", reason: "Not enough material" };
+          return null;
+        }
         const b = this.std(this.kind === "doublemove" ? withSide(this.fenNow, this.turn()) : this.fenNow);
         try {
-          if (b.isInsufficientMaterial()) return { winner: "draw", reason: "Not enough material" };
+          if (this.kind !== "benedict" && b.isInsufficientMaterial()) return { winner: "draw", reason: "Not enough material" };
           if (b.halfmoveClock() >= 100) return { winner: "draw", reason: "Fifty-move rule" };
-        } catch (e) { /* positions after kamikaze captures can be unusual; keep playing */ } finally { b.delete(); }
+        } catch (e) { /* positions after kamikaze captures can be unusual; keep playing */ } finally { this.release(b); }
         return null;
       }
       if (this.inCheck()) return { winner: this.turn() === "w" ? "b" : "w", reason: "Checkmate" };
@@ -483,7 +849,7 @@
       for (const [k, cell] of p.cells) { const [f, r] = k.split(",").map(Number); grid[r][f] = { p: cell.t.toUpperCase(), c: cell.c }; }
       return { grid, hand: { w: [], b: [] }, handRaw: { w: [], b: [] } };
     }
-    delete() {}
+    delete() { for (const k of Object.keys(this.pools)) for (const b of this.pools[k]) { try { b.delete(); } catch (e) { /* ignore */ } } this.pools = {}; }
   }
 
   async function newGame(v, opts) {
@@ -663,32 +1029,47 @@
     if (!root.length) return null;
     const deadline = Date.now() + Math.max(60, L.ms);
     const me = game.turn();
+    // material, plus a small pull toward the centre so quiet positions still get a sensible plan
+    const centre = (fen) => {
+      const p = parseFen(fen, 8);
+      let s = 0;
+      for (const [k, cell] of p.cells) {
+        const t = cell.t.replace("+", "").toLowerCase();
+        if (t === "k") continue;
+        const [f, r] = k.split(",").map(Number);
+        const c = 3.5 - Math.max(Math.abs(f - 3.5), Math.abs(r - 3.5));
+        const adv = t === "p" ? (cell.c === "w" ? r - 1 : 6 - r) * 0.03 : 0;
+        s += (cell.c === me ? 1 : -1) * (c * 0.04 + adv);
+      }
+      return s;
+    };
     const score = () => {
       const r = game.result();
       if (r) return r.winner === "draw" ? 0 : (r.winner === me ? 1000 : -1000);
-      return material(game.fen(), 8, me);
+      const f = game.fen();
+      return material(f, 8, me) + centre(f);
     };
     const first = root.map((m) => { game.push(m); const s = score(); game.pop(); return { m, s, d: s }; });
     first.sort((x, y) => y.s - x.s);
-    const deep = L.depth >= 4 ? 12 : (L.depth >= 2 ? 6 : 0);
+    const deep = L.depth >= 4 ? first.length : (L.depth >= 2 ? 8 : 0);
     for (const it of first.slice(0, deep)) {
       if (Date.now() > deadline) break;
       game.push(it.m);
-      if (!game.result()) {
+      if (!game.result() && game.turn() !== me) {
+        // the opponent answers with its best reply (one ply, by the same score)
         let worst = Infinity;
         for (const r of game.legal()) {
           game.push(r);
-          // double-move chess: the same side may move again; one more ply keeps its threats in view
           const v = score();
           game.pop();
           if (v < worst) worst = v;
           if (Date.now() > deadline) break;
         }
-        if (worst !== Infinity && game.turn() !== me) it.d = worst;
+        if (worst !== Infinity) it.d = worst;
       }
       game.pop();
     }
-    const pool = first.map((x) => ({ m: x.m, v: x.d + (Math.random() - 0.5) * 2 * L.noise }));
+    const pool = first.map((x) => ({ m: x.m, v: x.d + (Math.random() - 0.5) * 2 * Math.max(L.noise, 0.02) }));
     pool.sort((x, y) => y.v - x.v);
     return pool[0].m;
   }
