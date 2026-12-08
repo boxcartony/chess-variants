@@ -37,6 +37,9 @@
         letters: p.letters || {},
       });
     }
+    if (p.mode === "enforced" && p.engine === "custom" && CUSTOM_KINDS.includes(p.custom) && isGrid2(v)) {
+      return Object.assign(base, { mode: "enforced", custom: p.custom, ev: null, config: null, chess960: false, letters: {} });
+    }
     return Object.assign(base, { mode: "free", note: p.note || "" });
   }
 
@@ -276,11 +279,219 @@
     delete() {}
   }
 
+  /* ---------------------------------------------------------------- custom rules on top of ffish
+     For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
+     test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove"];
+  const PSEUDO = "cvsitepseudo";
+  const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
+
+  function fenGrid(fen) {
+    const parts = fen.split(" ");
+    const rows = parts[0].split("/").map((row) => {
+      const out = [];
+      for (const ch of row) { if (/\d/.test(ch)) for (let i = 0; i < +ch; i++) out.push(""); else out.push(ch); }
+      return out;
+    });
+    return { rows, parts };
+  }
+  function gridFen(g) {
+    const board = g.rows.map((row) => {
+      let s = "", n = 0;
+      for (const c of row) { if (!c) { n++; continue; } if (n) { s += n; n = 0; } s += c; }
+      return s + (n ? n : "");
+    }).join("/");
+    return [board].concat(g.parts.slice(1)).join(" ");
+  }
+  function at(g, sq) { const p = sqToFR(sq); return g.rows[7 - p.r][p.f]; }
+  function put(g, sq, c) { const p = sqToFR(sq); g.rows[7 - p.r][p.f] = c; }
+  function fixCastling(g) {
+    // drop castling rights whose king or rook has left its home square
+    let c = g.parts[2] || "-";
+    const need = { K: ["e1", "K", "h1", "R"], Q: ["e1", "K", "a1", "R"], k: ["e8", "k", "h8", "r"], q: ["e8", "k", "a8", "r"] };
+    c = c.split("").filter((f) => !need[f] || (at(g, need[f][0]) === need[f][1] && at(g, need[f][2]) === need[f][3])).join("");
+    g.parts[2] = c || "-";
+  }
+  function withSide(fen, side, keepEp) {
+    const p = fen.split(" ");
+    p[1] = side;
+    if (!keepEp) p[3] = "-";
+    return p.join(" ");
+  }
+
+  class CustomGame {
+    constructor(ff, v, prof) {
+      this.ff = ff; this.v = v; this.prof = prof; this.kind = prof.custom;
+      try { ff.loadVariantConfig(PSEUDO_INI); } catch (e) { /* loaded already */ }
+      const b = new ff.Board("chess");
+      this.startFen = b.fen(); b.delete();
+      this.fenNow = this.startFen;
+      this.moves = []; this.sans = []; this.stack = [];
+      this.ply = 0;           // sub-moves made (double-move chess counts every half of a turn)
+      this.over = null;       // result fixed by a capture of the king
+      this._legal = null;
+      this.namer = (t) => t.replace("+", "").toUpperCase();
+    }
+    std(fen) { return new this.ff.Board("chess", fen); }
+    attacked(fen, side) { const b = this.std(withSide(fen, side)); try { return b.isCheck(); } finally { b.delete(); } }
+    sideOf(ply) { if (this.kind !== "doublemove") return ply % 2 ? "b" : "w"; return ply === 0 ? "w" : (Math.floor((ply - 1) / 2) % 2 ? "w" : "b"); }
+    gen() {
+      // -> Map(uci -> fen after the move)
+      const out = new Map();
+      const fen = this.fenNow, me = this.turn(), them = me === "w" ? "b" : "w";
+      if (this.over) return out;
+      if (this.kind === "checkless") {
+        const b = this.std(fen);
+        try {
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) {
+            b.push(m);
+            let ok = true;
+            if (b.isCheck()) {
+              // a check is only allowed when it mates: the defender has no reply that escapes without a non-mating check
+              const replies = b.legalMoves().split(" ").filter(Boolean);
+              ok = true;
+              for (const r of replies) {
+                b.push(r);
+                const checks = b.isCheck();
+                const mates = checks && !b.legalMoves().trim();
+                b.pop();
+                if (!checks || mates) { ok = false; break; }
+              }
+            }
+            if (ok) out.set(m, b.fen());
+            b.pop();
+          }
+        } finally { b.delete(); }
+        return out;
+      }
+      if (this.kind === "kamikaze") {
+        const b = this.std(fen);
+        try {
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) {
+            const mv = parseMove(m);
+            const g0 = fenGrid(fen);
+            const piece = at(g0, mv.from);
+            if (!b.isCapture(m)) { b.push(m); out.set(m, b.fen()); b.pop(); continue; }
+            if (piece.toLowerCase() === "k") continue;                       // kings never capture
+            const uci = mv.from + mv.to;                                    // a capturing pawn vanishes before it could promote
+            if (out.has(uci)) continue;
+            b.push(m);
+            const g = fenGrid(b.fen());
+            b.pop();
+            put(g, mv.to, "");
+            fixCastling(g);
+            const after = gridFen(g);
+            if (!this.attacked(after, me)) out.set(uci, after);
+          }
+        } finally { b.delete(); }
+        return out;
+      }
+      if (this.kind === "rifle") {
+        const b = this.std(fen);
+        const ps = new this.ff.Board(PSEUDO, withSide(fen, me));
+        try {
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) {
+            if (b.isCapture(m)) continue;                                   // captures are shots, below
+            b.push(m); out.set(m, b.fen()); b.pop();
+          }
+          for (const m of ps.legalMoves().split(" ").filter(Boolean)) {
+            const mv = parseMove(m);
+            if (!mv.from || !ps.isCapture(m)) continue;
+            const g = fenGrid(fen);
+            const target = at(g, mv.to);
+            if (!target) continue;                                          // en passant: not part of rifle chess here
+            const uci = mv.from + mv.to;
+            if (out.has(uci)) continue;
+            put(g, mv.to, "");
+            g.parts[1] = them; g.parts[3] = "-"; g.parts[4] = "0";
+            if (me === "b") g.parts[5] = String(+g.parts[5] + 1);
+            fixCastling(g);
+            const after = gridFen(g);
+            if (!this.attacked(after, me)) out.set(uci, after);
+          }
+        } finally { b.delete(); ps.delete(); }
+        return out;
+      }
+      if (this.kind === "doublemove") {
+        const b = new this.ff.Board(PSEUDO, withSide(fen, me));
+        try {
+          const nextSame = this.sideOf(this.ply + 1) === me;
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) {
+            if (/^[a-z]\d+[a-z]\d+$/.test(m)) {
+              const mv = parseMove(m);
+              const g0 = fenGrid(fen);
+              const piece = at(g0, mv.from), target = at(g0, mv.to);
+              if (piece && piece.toLowerCase() === "p" && !target && mv.from[0] !== mv.to[0]) continue;   // no en passant
+            }
+            b.push(m);
+            out.set(m, withSide(b.fen(), nextSame ? me : them));
+            b.pop();
+          }
+        } finally { b.delete(); }
+        return out;
+      }
+      return out;
+    }
+    legalMap() { if (!this._legal) this._legal = this.gen(); return this._legal; }
+    legal() { return Array.from(this.legalMap().keys()); }
+    isLegal(m) { return this.legalMap().has(m); }
+    push(m) {
+      const map = this.legalMap();
+      if (!map.has(m)) throw new Error("illegal move " + m + " after " + (this.moves.join(" ") || "the start"));
+      this.stack.push({ fen: this.fenNow, ply: this.ply, over: this.over });
+      const before = this.fenNow, me = this.turn();
+      this.fenNow = map.get(m);
+      this.ply++;
+      this.moves.push(m);
+      const mv = parseMove(m);
+      this.sans.push(mv.from && mv.to ? mv.from + (fenGrid(before) && at(fenGrid(before), mv.to) ? "x" : "-") + mv.to : m);
+      if (this.kind === "doublemove" && !/k/i.test(this.fenNow.split(" ")[0].replace(me === "w" ? /[A-Z]/g : /[a-z]/g, ""))) {
+        this.over = { winner: me, reason: "King captured" };
+      }
+      this._legal = null;
+    }
+    pop() {
+      const s = this.stack.pop(); if (!s) return;
+      this.fenNow = s.fen; this.ply = s.ply; this.over = s.over;
+      this.moves.pop(); this.sans.pop(); this._legal = null;
+    }
+    fen() { return this.fenNow; }
+    turn() { return this.kind === "doublemove" ? this.sideOf(this.ply) : (this.fenNow.split(" ")[1] === "b" ? "b" : "w"); }
+    inCheck() { return this.kind === "doublemove" ? false : this.attacked(this.fenNow, this.turn()); }
+    checkSquares() {
+      if (!this.inCheck()) return [];
+      const g = fenGrid(this.fenNow), k = this.turn() === "w" ? "K" : "k";
+      for (let i = 0; i < 8; i++) for (let f = 0; f < 8; f++) if (g.rows[i][f] === k) return [frToSq(f, 7 - i)];
+      return [];
+    }
+    result() {
+      if (this.over) return this.over;
+      if (this.legal().length) {
+        const b = this.std(this.kind === "doublemove" ? withSide(this.fenNow, this.turn()) : this.fenNow);
+        try {
+          if (b.isInsufficientMaterial()) return { winner: "draw", reason: "Not enough material" };
+          if (b.halfmoveClock() >= 100) return { winner: "draw", reason: "Fifty-move rule" };
+        } catch (e) { /* positions after kamikaze captures can be unusual; keep playing */ } finally { b.delete(); }
+        return null;
+      }
+      if (this.inCheck()) return { winner: this.turn() === "w" ? "b" : "w", reason: "Checkmate" };
+      return { winner: "draw", reason: "Stalemate" };
+    }
+    position() {
+      const p = parseFen(this.fenNow, 8);
+      const grid = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (const [k, cell] of p.cells) { const [f, r] = k.split(",").map(Number); grid[r][f] = { p: cell.t.toUpperCase(), c: cell.c }; }
+      return { grid, hand: { w: [], b: [] }, handRaw: { w: [], b: [] } };
+    }
+    delete() {}
+  }
+
   async function newGame(v, opts) {
     opts = opts || {};
     const prof = profile(v);
     if (prof.mode !== "enforced") return new FreeGame(v, prof, opts.placement);
     const ff = await load();
+    if (prof.custom) return new CustomGame(ff, v, prof);
     let fen = opts.fen || null;
     if (!fen && (prof.chess960 || opts.placement)) {
       // a shuffle start (or a fresh deal): the board comes from the placement, castling as the variant allows
@@ -444,7 +655,46 @@
     return scored[0].m;
   }
 
+  // A shallow search for the custom kinds: same push/pop/legal/result the board uses.
+  // Every move is scored one ply deep, then the most promising are checked against every reply.
+  function customSearch(game, level) {
+    const L = LEVELS[level] || LEVELS.club;
+    const root = game.legal();
+    if (!root.length) return null;
+    const deadline = Date.now() + Math.max(60, L.ms);
+    const me = game.turn();
+    const score = () => {
+      const r = game.result();
+      if (r) return r.winner === "draw" ? 0 : (r.winner === me ? 1000 : -1000);
+      return material(game.fen(), 8, me);
+    };
+    const first = root.map((m) => { game.push(m); const s = score(); game.pop(); return { m, s, d: s }; });
+    first.sort((x, y) => y.s - x.s);
+    const deep = L.depth >= 4 ? 12 : (L.depth >= 2 ? 6 : 0);
+    for (const it of first.slice(0, deep)) {
+      if (Date.now() > deadline) break;
+      game.push(it.m);
+      if (!game.result()) {
+        let worst = Infinity;
+        for (const r of game.legal()) {
+          game.push(r);
+          // double-move chess: the same side may move again; one more ply keeps its threats in view
+          const v = score();
+          game.pop();
+          if (v < worst) worst = v;
+          if (Date.now() > deadline) break;
+        }
+        if (worst !== Infinity && game.turn() !== me) it.d = worst;
+      }
+      game.pop();
+    }
+    const pool = first.map((x) => ({ m: x.m, v: x.d + (Math.random() - 0.5) * 2 * L.noise }));
+    pool.sort((x, y) => y.v - x.v);
+    return pool[0].m;
+  }
+
   async function botMove(game, level) {
+    if (game instanceof CustomGame) { await new Promise((r) => setTimeout(r, 0)); return customSearch(game, level); }
     if (!(game instanceof Game)) {
       const ms = game.legal(); return ms.length ? ms[Math.floor(Math.random() * ms.length)] : null;
     }
