@@ -10,8 +10,9 @@ Project direction, history and open decisions live in `docs/coordinator/` (start
 | `site/` | The website. Plain HTML/CSS/JS, no build step. `site/data/variants.json` is the single source of variant content (132 variants). `js/app.js` (router, views), `js/play.js` (play mode), `js/board.js` (2D boards), `js/board3d.js` (three.js), `js/tree.js`, `js/swipe.js`, `js/decider.js` (`window.CV.decide`), `sw.js` (offline + COOP/COEP) |
 | `tools/check.py`, `tools/check_play.py` | The judge: hard gates H1-H16 and soft scores S1-S22. A build that fails a hard gate must not reach `main` |
 | `kit/` | Vendored, pinned engines and libraries for offline tests: ffish-es6@0.7.10 (Fairy-Stockfish rules), fairy-stockfish-nnue.wasm@1.1.12 (engine), three@0.160.0. `kit/README.md` has usage and gotchas; `kit/oracle_check.mjs` pre-checks play data |
-| `loop/` | The Gemini Neon marathon loop: `PROMPT.md`, `MOONSHOTS.md` (season 3), Neon's `BACKLOG.md`, `CHANGELOG.md`, `REPORT.md`, last `SCORECARD.md` |
-| `tools/*.ps1`, `tools/loop.py` | The owner's Windows scripts for the Neon loop (pack, install = commit and push to main, rollback, status) |
+| `loop/` | The Gemini Neon loop, scoped to art and content: `PROMPT.md`, `ART.md` (render work list), `INTAKE.md`; plus `MOONSHOTS.md` (season 3 code plan), `BACKLOG.md`, `CHANGELOG.md`, `REPORT.md`, last `SCORECARD.md` |
+| `tools/*.ps1`, `tools/loop.py` | The owner's Windows scripts for the Neon loop (pack, gather, status). install/rollback are retired: nothing pushes to main except merged PRs |
+| `tools/neon_check.py`, `tools/build_index.py`, `loop/INTAKE.md` | Neon scope check and round zipper (packed as Neon's kit), intake merge of a Neon zip into a PR, and the `site/data/index.json` generator |
 | `docs/coordinator/` | Brief, QC report with screenshots, history, project instructions, kickoff |
 | `starter/` | First-run files for the Neon loop |
 
@@ -36,5 +37,5 @@ node kit/oracle_check.mjs                                        # play data vs 
 
 ## Conventions
 - Branch from `main`, one pull request per thread. Merging to `main` publishes to the public site.
-- Keep `site/data/variants.json` the single source of truth; `site/data/index.json` is generated from it for lists.
+- Keep `site/data/variants.json` the single source of truth; `site/data/index.json` is generated from it for lists: run `python3 tools/build_index.py` after every change to variants.json.
 - Do not hand-edit `loop/BACKLOG.md`, `CHANGELOG.md` or `REPORT.md` unless the coordinator says the Neon loop is retired or you are writing for it.
