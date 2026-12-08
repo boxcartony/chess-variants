@@ -783,7 +783,7 @@
           <div class="detail-calm-title"><h1>${esc(variant.name)}</h1></div>
           <div class="cv-seg" role="group" aria-label="Board dimension">
             <button type="button" class="cv-seg-btn is-active" id="play-2d-btn" aria-pressed="true">2D</button>
-            <button type="button" class="cv-seg-btn" id="play-3d-btn" aria-pressed="false">3D</button>
+            <button type="button" class="cv-seg-btn" id="play-3d-btn" data-cv="view-3d" aria-pressed="false">3D</button>
           </div>
           <button type="button" class="icon-btn" id="play-moves-btn" aria-label="Move list" title="Moves">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -849,7 +849,7 @@
         lastMove: state.lastMove,
         checkSq: chkKing,
         flipped,
-        moveCount: state.moves.length
+        moveCount: state.history.length
       };
     }
     function paint3D() {
@@ -1001,7 +1001,7 @@
       }
       const royalCheck = inChk ? findRoyal(state, state.turn) : null;
       const targetMap = new Map(legalFromSel.map((m) => [`${m.to.f},${m.to.r}`, m]));
-      let html = `<div class="play-grid" style="grid-template-columns:repeat(${state.files},1fr);aspect-ratio:${state.files}/${state.ranks};">`;
+      let html = `<div class="play-grid" style="grid-template-columns:repeat(${state.files},minmax(0,1fr));grid-template-rows:repeat(${state.ranks},minmax(0,1fr));aspect-ratio:${state.files}/${state.ranks};">`;
       for (let ri = 0; ri < state.ranks; ri++) {
         const r = flipped ? ri : (state.ranks - 1 - ri);
         for (let fi = 0; fi < state.files; fi++) {
