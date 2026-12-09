@@ -1632,27 +1632,9 @@ root.innerHTML = `
 <div id="cv-piece-inspector"></div>
 
 ${eq.boards.length > 0 ? `
-<div class="detail-tool-strip" role="group" aria-label="Board tools">
-  <button type="button" class="detail-tool-btn" id="cv-diff-board" aria-pressed="false">Diff</button>
-  <button type="button" class="detail-tool-btn" id="cv-watch-setup">Watch</button>
-  <button type="button" class="detail-tool-btn" id="cv-step-mode" aria-pressed="false">Steps</button>
-  <button type="button" class="detail-tool-btn" id="cv-3d-board" aria-pressed="false">3D</button>
-  <button type="button" class="detail-tool-btn" id="cv-flip-board" aria-pressed="false">Flip</button>
+<div class="detail-board-tools">
+  <button type="button" class="chip" id="cv-3d-board" aria-pressed="false">3D view</button>
 </div>` : ""}
-
-<div class="diff-legend" id="cv-diff-legend" hidden>
-  <span><i class="dl-swatch dl-ring"></i> Changed</span>
-  <span><i class="dl-swatch dl-dash"></i> Removed</span>
-  <span><i class="dl-swatch dl-arrow"></i> Moved</span>
-  <span><i class="dl-swatch dl-extra"></i> Extra</span>
-</div>
-<div class="step-mode-bar" id="cv-step-bar" hidden>
-  <div class="step-mode-readout" id="cv-step-readout"></div>
-  <div class="step-mode-btns">
-    <button type="button" class="btn btn-secondary" id="cv-step-prev">&larr; Back</button>
-    <button type="button" class="btn btn-primary" id="cv-step-next">Next &rarr;</button>
-  </div>
-</div>
 
 <div class="cv-stat-row" aria-label="Quick facts">
   <div class="cv-stats-group">
@@ -1785,7 +1767,6 @@ ${renderDiceKeyHTML(v)}
 ${renderRelatedVariantsHTML(v)}
 `;
 bindStarButtons(root);
-let boardFlipped = false;
 let customPlacement = null;
 const frameEl = root.querySelector("#cv-board-frame");
 const inspectorEl = root.querySelector("#cv-piece-inspector");
@@ -1809,140 +1790,38 @@ ${info.sub ? `<p style="margin:4px 0 0;font-size:0.84rem;color:var(--brass-hi);"
 });
 }
 bindPieceTaps();
-let diffMode = false;
-let stepActive = false;
-let stepIdx = 0;
-let watchTimer = null;
 function getActivePlacement() {
   return customPlacement || (v.setup && v.setup.placement) || [];
 }
-function getRankGroups() {
-  const pl = getActivePlacement();
-  const byRank = new Map();
-  pl.forEach((it) => {
-    const m = /(\d+)$/.exec(it.sq || "");
-    const r = m ? parseInt(m[1], 10) : 0;
-    if (!byRank.has(r)) byRank.set(r, []);
-    byRank.get(r).push(it);
-  });
-  return Array.from(byRank.entries()).sort((a, b) => a[0] - b[0]);
-}
-function redrawBoard(overridePlacement, dropRank) {
+let companion3d = null;
+function redrawBoard() {
 if (!frameEl) return;
+if (companion3d) { companion3d.sync({ placement: getActivePlacement() }); return; }
 frameEl.innerHTML = window.CVBoard.renderBoardSVG(v, {
-flipped: boardFlipped,
-diffMode,
-dropRank,
-placement: overridePlacement || customPlacement || undefined
+placement: customPlacement || undefined
 });
 bindPieceTaps();
 }
+// 3D: the setup turning slowly in place of the diagram, to show the pieces off
 const b3dBtn = root.querySelector("#cv-3d-board");
-let mode3d = false;
+function show2D() {
+  if (companion3d) companion3d.destroy();
+  companion3d = null;
+  b3dBtn.setAttribute("aria-pressed", "false");
+  b3dBtn.textContent = "3D view";
+  redrawBoard();
+}
 if (b3dBtn && frameEl) {
   b3dBtn.addEventListener("click", () => {
-    mode3d = !mode3d;
-    b3dBtn.setAttribute("aria-pressed", mode3d ? "true" : "false");
-    b3dBtn.textContent = mode3d ? "2D" : "3D";
-    if (mode3d) {
-      ensureBoard3DLoaded().then(() => {
-        if (window.CVBoard3D && document.body.contains(frameEl)) {
-          window.CVBoard3D.mount3DBoard(frameEl, v, getActivePlacement(), () => {
-            mode3d = false;
-            b3dBtn.setAttribute("aria-pressed", "false");
-            b3dBtn.textContent = "3D";
-            redrawBoard();
-          });
-        }
-      }).catch(() => {
-        mode3d = false;
-        b3dBtn.setAttribute("aria-pressed", "false");
-        b3dBtn.textContent = "3D";
-        redrawBoard();
-      });
-    } else {
-      redrawBoard();
-    }
-  });
-}
-const diffBtn = root.querySelector("#cv-diff-board");
-const diffLegend = root.querySelector("#cv-diff-legend");
-if (diffBtn) {
-  diffBtn.addEventListener("click", () => {
-    diffMode = !diffMode;
-    diffBtn.setAttribute("aria-pressed", diffMode ? "true" : "false");
-    if (diffLegend) diffLegend.hidden = !diffMode;
-    redrawBoard();
-  });
-}
-let watchSlow = false;
-const watchSpeedBtn = root.querySelector("#cv-watch-speed");
-if (watchSpeedBtn) {
-  watchSpeedBtn.addEventListener("click", () => {
-    watchSlow = !watchSlow;
-    watchSpeedBtn.setAttribute("aria-pressed", watchSlow ? "true" : "false");
-    watchSpeedBtn.classList.toggle("is-active", watchSlow);
-    watchSpeedBtn.textContent = watchSlow ? "Slow" : "1×";
-  });
-}
-const watchBtn = root.querySelector("#cv-watch-setup");
-if (watchBtn) {
-  watchBtn.addEventListener("click", () => {
-    if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
-    const groups = getRankGroups();
-    if (!groups.length) return;
-    let gIdx = 0;
-    const acc = [];
-    watchBtn.textContent = "Placing…";
-    const stepDrop = () => {
-      if (!document.body.contains(frameEl) || gIdx >= groups.length) {
-        clearInterval(watchTimer); watchTimer = null;
-        watchBtn.textContent = "Watch setup";
-        redrawBoard();
-        return;
-      }
-      const [rk, items] = groups[gIdx];
-      items.forEach((it) => acc.push(it));
-      redrawBoard(acc.slice(), rk);
-      gIdx++;
-    };
-    stepDrop();
-    watchTimer = setInterval(stepDrop, watchSlow ? 1050 : 520);
-  });
-}
-const stepBtn = root.querySelector("#cv-step-mode");
-const stepBar = root.querySelector("#cv-step-bar");
-const stepReadout = root.querySelector("#cv-step-readout");
-const stepPrev = root.querySelector("#cv-step-prev");
-const stepNext = root.querySelector("#cv-step-next");
-function renderStepState() {
-  const groups = getRankGroups();
-  if (!groups.length || !stepBar) return;
-  stepIdx = Math.max(0, Math.min(groups.length - 1, stepIdx));
-  const acc = [];
-  for (let i = 0; i <= stepIdx; i++) groups[i][1].forEach((it) => acc.push(it));
-  const [rk, curItems] = groups[stepIdx];
-  const sorted = curItems.slice().sort((a, b) => a.sq.localeCompare(b.sq));
-  const desc = sorted.map((it) => `${it.sq}:${it.p}`).join(" · ");
-  stepReadout.innerHTML = `<strong>Step ${stepIdx + 1} of ${groups.length} — Rank ${rk}</strong><span>${esc(desc)}</span>`;
-  stepPrev.disabled = stepIdx === 0;
-  stepNext.textContent = stepIdx === groups.length - 1 ? "Done (show all)" : "Next rank →";
-  redrawBoard(acc, rk);
-}
-if (stepBtn && stepBar) {
-  stepBtn.addEventListener("click", () => {
-    if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
-    stepActive = !stepActive;
-    stepBtn.setAttribute("aria-pressed", stepActive ? "true" : "false");
-    stepBar.hidden = !stepActive;
-    if (stepActive) { stepIdx = 0; renderStepState(); }
-    else redrawBoard();
-  });
-  stepPrev.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderStepState(); } });
-  stepNext.addEventListener("click", () => {
-    const groups = getRankGroups();
-    if (stepIdx < groups.length - 1) { stepIdx++; renderStepState(); }
-    else { stepActive = false; stepBtn.setAttribute("aria-pressed", "false"); stepBar.hidden = true; redrawBoard(); }
+    if (companion3d) { show2D(); return; }
+    b3dBtn.setAttribute("aria-pressed", "true");
+    b3dBtn.textContent = "2D view";
+    if (inspectorEl) inspectorEl.innerHTML = "";
+    ensureBoard3DLoaded().then(() => {
+      if (!document.body.contains(frameEl) || b3dBtn.getAttribute("aria-pressed") !== "true") return;
+      if (!window.CVBoard3D || !window.CVBoard3D.mountCompanion) { show2D(); return; }
+      companion3d = window.CVBoard3D.mountCompanion(frameEl, v, { placement: getActivePlacement(), auto: true });
+    }).catch(() => show2D());
   });
 }
 root.querySelectorAll("[data-jump]").forEach((btn) => {
@@ -2089,15 +1968,6 @@ setTimeout(() => { copyRulesBtn.textContent = orig; }, 1800);
 if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(text).then(ok).catch(() => {});
 }
-});
-}
-const flipBtn = root.querySelector("#cv-flip-board");
-if (flipBtn) {
-flipBtn.addEventListener("click", () => {
-boardFlipped = !boardFlipped;
-flipBtn.setAttribute("aria-pressed", boardFlipped ? "true" : "false");
-flipBtn.textContent = boardFlipped ? "Black at bottom" : "Flip board";
-redrawBoard();
 });
 }
 if (v.id === "chess960") {
