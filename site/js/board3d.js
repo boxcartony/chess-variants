@@ -86,6 +86,60 @@
     scene.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
   }
 
+  // Xiangqi and janggi: one wooden surface with the lines drawn on it, instead of squares. Each point keeps an
+  // invisible unit tile (hidden meshes still take raycasts) so taps land on the nearest point.
+  function isPointsBoard(variant) {
+    const b0 = variant && variant.equipment && variant.equipment.boards && variant.equipment.boards[0];
+    return !!(b0 && b0.shape === "points" && global.CVBoard && global.CVBoard.pointsLayout && typeof document !== "undefined");
+  }
+  function addPointsSurface(THREE, renderer, scene, variant, files, ranks) {
+    const L = global.CVBoard.pointsLayout(files, ranks, variant.id);
+    const ppu = 128;
+    const cv = document.createElement("canvas");
+    cv.width = files * ppu; cv.height = ranks * ppu;
+    const ctx = cv.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, cv.width, cv.height);
+    grad.addColorStop(0, "#e9cf98"); grad.addColorStop(0.55, "#dcbd84"); grad.addColorStop(1, "#cfac70");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    // a faint grain so the wood doesn't read as plastic
+    ctx.globalAlpha = 0.07;
+    ctx.strokeStyle = "#7a5228";
+    for (let i = 0; i < 70; i++) {
+      const y0 = (i / 70) * cv.height;
+      ctx.lineWidth = 1 + (i % 3);
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.bezierCurveTo(cv.width * 0.3, y0 + 14 * Math.sin(i), cv.width * 0.7, y0 - 12 * Math.cos(i * 1.7), cv.width, y0 + 6 * Math.sin(i * 0.6));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    global.CVBoard.drawPointsCanvas(ctx, L, ppu, { ink: "#3e2812" });
+    const tex = new THREE.CanvasTexture(cv);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+    const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78, envMapIntensity: 0.35 });
+    const side = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.8 });
+    // BoxGeometry faces: +x, -x, +y (top), -y, +z, -z
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(files, 0.04, ranks), [side, side, top, side, side, side]);
+    slab.position.y = 0.01;
+    scene.add(slab);
+    const hitGeo = new THREE.BoxGeometry(1, 0.04, 1);
+    const hitMat = new THREE.MeshBasicMaterial();
+    const hits = [];
+    for (let r = 0; r < ranks; r++) {
+      for (let f = 0; f < files; f++) {
+        const m = new THREE.Mesh(hitGeo, hitMat);
+        m.visible = false;
+        m.position.set(f - files / 2 + 0.5, 0.01, ranks / 2 - r - 0.5);
+        m.userData = { sqF: f, sqR: r };
+        scene.add(m);
+        hits.push(m);
+      }
+    }
+    return hits;
+  }
+
   function makeLathe(THREE, pts, segs) {
     const vecs = pts.map(([x, y]) => new THREE.Vector2(x, y));
     return new THREE.LatheGeometry(vecs, segs || 20);
@@ -493,7 +547,8 @@
       const darkSqMat = new THREE.MeshStandardMaterial({ color: SQ_DARK, roughness: 0.94, envMapIntensity: 0.4 });
       const sqGeo = new THREE.BoxGeometry(1, 0.04, 1);
 
-      for (let r = 0; r < ranks; r++) {
+      if (isPointsBoard(variant)) addPointsSurface(THREE, renderer, scene, variant, files, ranks);
+      else for (let r = 0; r < ranks; r++) {
         for (let f = 0; f < files; f++) {
           const isLight = (f + r) % 2 === 1;
           const sq = new THREE.Mesh(sqGeo, isLight ? lightSqMat : darkSqMat);
@@ -677,7 +732,9 @@
         return { x: f - files / 2 + 0.5, z: ranks / 2 - r - 0.5 };
       }
 
-      for (let r = 0; r < ranks; r++) {
+      const pointsBoard = isPointsBoard(variant);
+      if (pointsBoard) sqMeshes.push(...addPointsSurface(THREE, renderer, scene, variant, files, ranks));
+      else for (let r = 0; r < ranks; r++) {
         for (let f = 0; f < files; f++) {
           const isLight = (f + r) % 2 === 1;
           const sq = new THREE.Mesh(sqGeo, isLight ? lightSqMat : darkSqMat);
@@ -699,9 +756,10 @@
       const ovMatSel = new THREE.MeshBasicMaterial({ color: 0xf2d58a, transparent: true, opacity: 0.45, depthWrite: false });
       const ovMatLast = new THREE.MeshBasicMaterial({ color: 0xd8b35e, transparent: true, opacity: 0.34, depthWrite: false });
       const ovMatCheck = new THREE.MeshBasicMaterial({ color: 0xe0584c, transparent: true, opacity: 0.55, depthWrite: false });
-      const ovMatDot = new THREE.MeshBasicMaterial({ color: 0xf2d58a, transparent: true, opacity: 0.85, depthWrite: false });
-      const ovMatCap = new THREE.MeshBasicMaterial({ color: 0xf2d58a, transparent: true, opacity: 0.92, depthWrite: false });
-      const ovPlaneGeo = new THREE.PlaneGeometry(0.96, 0.96);
+      // on the light wood of a points board the gold markers vanish, so those use dark ink and a lacquer red
+      const ovMatDot = new THREE.MeshBasicMaterial({ color: pointsBoard ? 0x4a2e14 : 0xf2d58a, transparent: true, opacity: pointsBoard ? 0.7 : 0.85, depthWrite: false });
+      const ovMatCap = new THREE.MeshBasicMaterial({ color: pointsBoard ? 0x9a3420 : 0xf2d58a, transparent: true, opacity: 0.92, depthWrite: false });
+      const ovPlaneGeo = pointsBoard ? new THREE.CircleGeometry(0.47, 32) : new THREE.PlaneGeometry(0.96, 0.96);
       const ovDotGeo = new THREE.CircleGeometry(0.18, 18);
       const ovRingGeo = new THREE.RingGeometry(0.35, 0.44, 24);
 

@@ -511,32 +511,115 @@ ${rects}
 ${labels}
 </svg>`;
 }
+// Lines-and-points boards (xiangqi, janggi). Pieces stand on the intersections, so point (col,row) sits at the
+// centre of grid cell (col,row): one layout serves the diagram, the 2D play board and the 3D texture.
+// Units: 1 = the distance between two neighbouring points; (0,0) is the top-left point as seen on screen.
+function pointsLayout(files, ranks, variantId) {
+const lines = [];
+const xq = files === 9 && ranks === 10;
+const river = xq && !/janggi/i.test(String(variantId || ""));
+const riverTop = Math.floor(ranks / 2) - 1; // row index just above the river
+for (let r = 0; r < ranks; r++) lines.push([0, r, files - 1, r]);
+for (let f = 0; f < files; f++) {
+if (river && f > 0 && f < files - 1) {
+lines.push([f, 0, f, riverTop]);
+lines.push([f, riverTop + 1, f, ranks - 1]);
+} else {
+lines.push([f, 0, f, ranks - 1]);
+}
+}
+const palaces = [];
+if (xq) {
+palaces.push([3, 0], [3, ranks - 3]);
+for (const [c, r] of palaces) {
+lines.push([c, r, c + 2, r + 2]);
+lines.push([c + 2, r, c, r + 2]);
+}
+}
+// Xiangqi boards mark the cannon and soldier points with small corner brackets.
+const marks = [];
+if (river) {
+for (const r of [2, ranks - 3]) { marks.push([1, r], [files - 2, r]); }
+for (const r of [3, ranks - 4]) { for (let f = 0; f < files; f += 2) marks.push([f, r]); }
+}
+return { files, ranks, lines, marks, river: river ? { top: riverTop, label: ["楚 河", "漢 界"] } : null };
+}
+const CJK_SERIF = "'Songti SC','STSong','Noto Serif SC','Noto Serif CJK SC','Source Han Serif SC','SimSun',serif";
+// SVG markup for the board lines. x(col) and y(row) give the pixel centre of a point; step is the pixel spacing.
+function pointsLinesSVG(L, x, y, step, style) {
+const s = style || {};
+const ink = s.ink || "#5b3f22";
+const w = s.width || Math.max(1, step * 0.03);
+let out = `<g stroke="${ink}" stroke-width="${w}" stroke-linecap="square" fill="none"${s.attrs || ""}>`;
+for (const [c1, r1, c2, r2] of L.lines) out += `<line x1="${x(c1)}" y1="${y(r1)}" x2="${x(c2)}" y2="${y(r2)}"/>`;
+// outer frame, set a little outside the edge lines as on printed boards
+const fx = Math.min(x(0), x(L.files - 1)), fy = Math.min(y(0), y(L.ranks - 1));
+const fw = Math.abs(x(L.files - 1) - x(0)), fh = Math.abs(y(L.ranks - 1) - y(0));
+const o = step * 0.09;
+out += `<rect x="${fx - o}" y="${fy - o}" width="${fw + 2 * o}" height="${fh + 2 * o}" stroke-width="${w * 1.8}"/>`;
+const g = step * 0.07, a = step * 0.17;
+for (const [c, r] of L.marks) {
+for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+if ((c === 0 && dx < 0) || (c === L.files - 1 && dx > 0)) continue;
+const px = x(c) + dx * g, py = y(r) + dy * g;
+out += `<path d="M${px + dx * a} ${py}H${px}V${py + dy * a}"/>`;
+}
+}
+out += `</g>`;
+if (L.river) {
+const cy = (y(L.river.top) + y(L.river.top + 1)) / 2;
+const fs = step * 0.46;
+const lx = (x(1) + x(3)) / 2, rx = (x(L.files - 4) + x(L.files - 2)) / 2;
+out += `<g fill="${s.label || ink}" fill-opacity="0.78" font-family="${CJK_SERIF}" font-size="${fs.toFixed(1)}" font-weight="700" text-anchor="middle" dominant-baseline="central" aria-hidden="true">`;
+out += `<text x="${lx}" y="${cy}">${L.river.label[0]}</text><text x="${rx}" y="${cy}">${L.river.label[1]}</text></g>`;
+}
+return out;
+}
+// The same drawing on a 2D canvas (for the 3D board's texture). ppu = pixels per unit, m = margin in units.
+function drawPointsCanvas(ctx, L, ppu, style) {
+const s = style || {};
+const ink = s.ink || "#4a3019";
+const X = (c) => (c + 0.5) * ppu, Y = (r) => (r + 0.5) * ppu;
+ctx.save();
+ctx.strokeStyle = ink;
+ctx.lineCap = "square";
+ctx.lineWidth = Math.max(2, ppu * 0.035);
+ctx.beginPath();
+for (const [c1, r1, c2, r2] of L.lines) { ctx.moveTo(X(c1), Y(r1)); ctx.lineTo(X(c2), Y(r2)); }
+ctx.stroke();
+const o = ppu * 0.09;
+ctx.lineWidth = Math.max(3, ppu * 0.06);
+ctx.strokeRect(X(0) - o, Y(0) - o, X(L.files - 1) - X(0) + 2 * o, Y(L.ranks - 1) - Y(0) + 2 * o);
+ctx.lineWidth = Math.max(2, ppu * 0.035);
+const g = ppu * 0.07, a = ppu * 0.17;
+ctx.beginPath();
+for (const [c, r] of L.marks) {
+for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+if ((c === 0 && dx < 0) || (c === L.files - 1 && dx > 0)) continue;
+const px = X(c) + dx * g, py = Y(r) + dy * g;
+ctx.moveTo(px + dx * a, py); ctx.lineTo(px, py); ctx.lineTo(px, py + dy * a);
+}
+}
+ctx.stroke();
+if (L.river) {
+const cy = (Y(L.river.top) + Y(L.river.top + 1)) / 2;
+ctx.fillStyle = s.label || ink;
+ctx.globalAlpha = 0.8;
+ctx.font = `700 ${Math.round(ppu * 0.46)}px ${CJK_SERIF}`;
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText(L.river.label[0], (X(1) + X(3)) / 2, cy);
+ctx.fillText(L.river.label[1], (X(L.files - 4) + X(L.files - 2)) / 2, cy);
+}
+ctx.restore();
+}
 function renderPointsBoard(files, ranks, placement, flipped, variantId) {
 const step = 42;
-const pad = 28;
+const pad = 31;
 const w = (files - 1) * step + pad * 2;
 const h = (ranks - 1) * step + pad * 2;
-let lines = "";
-for (let r = 0; r < ranks; r++) {
-const y = pad + r * step;
-lines += `<line x1="${pad}" y1="${y}" x2="${w - pad}" y2="${y}" stroke="#7e6642" stroke-width="1.2"/>`;
-}
-for (let f = 0; f < files; f++) {
-const x = pad + f * step;
-if (files === 9 && ranks === 10 && f > 0 && f < files - 1) {
-lines += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${pad + 4 * step}" stroke="#7e6642" stroke-width="1.2"/>`;
-lines += `<line x1="${x}" y1="${pad + 5 * step}" x2="${x}" y2="${h - pad}" stroke="#7e6642" stroke-width="1.2"/>`;
-} else {
-lines += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${h - pad}" stroke="#7e6642" stroke-width="1.2"/>`;
-}
-}
-if (files === 9 && ranks === 10) {
-const x1 = pad + 3 * step, x2 = pad + 5 * step;
-lines += `<line x1="${x1}" y1="${pad}" x2="${x2}" y2="${pad + 2 * step}" stroke="#7e6642" stroke-width="1.2"/>`;
-lines += `<line x1="${x2}" y1="${pad}" x2="${x1}" y2="${pad + 2 * step}" stroke="#7e6642" stroke-width="1.2"/>`;
-lines += `<line x1="${x1}" y1="${pad + 7 * step}" x2="${x2}" y2="${pad + 9 * step}" stroke="#7e6642" stroke-width="1.2"/>`;
-lines += `<line x1="${x2}" y1="${pad + 7 * step}" x2="${x1}" y2="${pad + 9 * step}" stroke="#7e6642" stroke-width="1.2"/>`;
-}
+const L = pointsLayout(files, ranks, variantId);
+const lines = pointsLinesSVG(L, (c) => pad + c * step, (r) => pad + r * step, step, { ink: "#6b4f2c", width: 1.3 });
 let pieces = "";
 for (const item of placement) {
 const pos = parseSquare(item.sq);
@@ -555,7 +638,7 @@ if (tok) {
 }
 return `
 <svg class="cv-board-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${files} by ${ranks} points board">
-<rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="#dfd2b4" stroke="#c9a24a" stroke-width="1.5"/>
+<rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="#e3cf9f" stroke="#c9a24a" stroke-width="1.5"/>
 ${lines}
 ${pieces}
 </svg>`;
@@ -650,6 +733,9 @@ renderPieceSVG,
 tokenArt,
 chess960FromNumber,
 randomTranscendental,
-renderMoveMiniSVG
+renderMoveMiniSVG,
+pointsLayout,
+pointsLinesSVG,
+drawPointsCanvas
 };
 })(typeof window !== "undefined" ? window : globalThis);
