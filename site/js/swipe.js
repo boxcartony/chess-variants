@@ -194,7 +194,7 @@
             <div class="deck-info-main">
               <div class="deck-title-col">
                 <span class="ready-dot ready-dot--ready" id="deck-status-dot" aria-hidden="true"></span>
-                <h1 id="deck-title">Chess Variants</h1>
+                <h2 id="deck-title">Chess Variants</h2>
               </div>
               <div class="deck-meta-row" id="deck-meta"></div>
               <p class="deck-tagline" id="deck-tagline"></p>
