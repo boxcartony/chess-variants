@@ -549,7 +549,7 @@
   /* ------------------------------------------------------------------ the companion view
      mountCompanion(container, variant, opts) draws the board in 3D. It turns slowly on its own, or holds still
      behind the side at the bottom of the 2D board when locked. It never takes moves: it mirrors what sync() gives it.
-       opts.placement   [{sq, p, c, promoted}] to show first
+       opts.placement   [{sq, p, c, promoted}] to show first; sync() also takes vanished: ["e2", ...] (holes)
        opts.flipped     true when the 2D board has Black at the bottom
        opts.auto        false: wait for a tap before starting (used after a crash)
      returns { sync({placement, lastMove, checkSq, flipped, moveCount}), destroy() } */
@@ -676,6 +676,9 @@
 
       function sqToWorld(f, r) { return { x: f - files / 2 + 0.5, z: ranks / 2 - r - 0.5 }; }
       const pointsBoard = isPointsBoard(variant);
+      const sqMesh = new Map();   // "f,r" -> square mesh, so a vanished square can become a hole
+      const voidMat = new THREE.MeshBasicMaterial({ color: 0x050605 });
+      own.push(voidMat);
       if (pointsBoard) addPointsSurface(THREE, renderer, scene, variant, files, ranks, own);
       else {
         const lightSqMat = new THREE.MeshStandardMaterial({ color: SQ_LIGHT, roughness: 0.92, envMapIntensity: 0.4 });
@@ -686,6 +689,8 @@
           const sq = new THREE.Mesh(sqGeo, (f + r) % 2 === 1 ? lightSqMat : darkSqMat);
           const p = sqToWorld(f, r);
           sq.position.set(p.x, 0.01, p.z);
+          sq.userData.mat = sq.material;
+          sqMesh.set(f + "," + r, sq);
           scene.add(sq);
         }
       }
@@ -803,7 +808,7 @@
         overlaysGroup.add(m);
       }
       function applyState(s) {
-        const key = JSON.stringify([s.placement, s.lastMove, s.checkSq]);
+        const key = JSON.stringify([s.placement, s.vanished, s.lastMove, s.checkSq]);
         const flipChanged = !!s.flipped !== !!applyState.flipped;
         applyState.flipped = !!s.flipped;
         if (flipChanged) {
@@ -814,9 +819,17 @@
         lastKey = key;
         while (overlaysGroup.children.length) overlaysGroup.remove(overlaysGroup.children[0]);
         while (piecesGroup.children.length) piecesGroup.remove(piecesGroup.children[0]);
+        // vanished squares sink into a dark hole
+        const gone = new Set(s.vanished || []);
+        sqMesh.forEach((sq, k) => {
+          const [f, r] = k.split(",").map(Number);
+          const hole = gone.has(String.fromCharCode(97 + f) + (r + 1));
+          sq.material = hole ? voidMat : sq.userData.mat;
+        });
         const lm = s.lastMove;
-        if (lm && lm.from) addOverlay(ovMatLast, lm.from.f, lm.from.r, 0.032);
-        if (lm && lm.to) addOverlay(ovMatLast, lm.to.f, lm.to.r, 0.032);
+        const isGone = (p) => gone.has(String.fromCharCode(97 + p.f) + (p.r + 1));
+        if (lm && lm.from && !isGone(lm.from)) addOverlay(ovMatLast, lm.from.f, lm.from.r, 0.032);
+        if (lm && lm.to && !isGone(lm.to)) addOverlay(ovMatLast, lm.to.f, lm.to.r, 0.032);
         if (s.checkSq) addOverlay(ovMatCheck, s.checkSq.f, s.checkSq.r, 0.035);
         const moveKey = lm && lm.from && lm.to ? `${lm.from.f},${lm.from.r}>${lm.to.f},${lm.to.r}#${s.moveCount || 0}` : "";
         hop = null;
