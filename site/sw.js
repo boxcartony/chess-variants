@@ -1,5 +1,5 @@
 /* Relative-path offline + cross-origin isolation service worker (COOP + COEP credentialless) */
-const CACHE_NAME = "cv-2026-12-09-pieces2d-play2d";
+const CACHE_NAME = "cv-2026-12-09-quiz-pieces2d-play2d";
 const ASSETS = [
   "./",
   "index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "js/board.js",
   "js/swipe.js",
   "js/app.js",
+  "js/match.js",
   "data/index.json"
 ];
 
