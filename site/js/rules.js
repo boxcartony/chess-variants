@@ -419,7 +419,7 @@
   /* ---------------------------------------------------------------- custom rules on top of ffish
      For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
      test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
-  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle"];
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle", "monochrome"];
   const FFISH_BASED_KINDS = ["swapcastle", "flexcastle"];
   const PSEUDO = "cvsitepseudo";
   const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
@@ -526,6 +526,30 @@
     // the file pair's squares on the home rank: pick the one with the capture square's colour
     for (const file of pair) { const s2 = file + rank, q = sqToFR(s2); if (((q.f + q.r) % 2 === 0) === dark) return s2; }
     return null;
+  }
+
+  // Monochromatic chess: every piece stays on the colour it started on. A Knight, which always changes colour,
+  // makes two knight leaps instead (the first landing on an empty square), and so always lands on its own colour.
+  const dark = (sq) => { const p = sqToFR(sq); return (p.f + p.r) % 2 === 0; };
+  const sameColour = (a, b) => dark(a) === dark(b);
+  function doubleLeaps(g, sq) {
+    const { f, r } = sqToFR(sq), out = new Set();
+    const on = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8;
+    for (const [ax, ay] of NJ) {
+      const mx = f + ax, my = r + ay;
+      if (!on(mx, my) || g.rows[7 - my][mx]) continue;
+      for (const [bx, by] of NJ) {
+        const x = mx + bx, y = my + by;
+        if (on(x, y) && !(x === f && y === r)) out.add(frToSq(x, y));
+      }
+    }
+    return Array.from(out);
+  }
+  function monoAttacks(g, from, sq) {
+    const pc = at(g, from);
+    if (!pc || !sameColour(from, sq)) return false;
+    if (typeOf(pc) === "n") return doubleLeaps(g, from).includes(sq);
+    return attacksFrom(g, from).includes(sq);
   }
 
   class CustomGame {
@@ -713,6 +737,35 @@
         }
         return out;
       }
+      if (this.kind === "monochrome") {
+        const g0 = fenGrid(fen);
+        for (const [u, f0] of this.pseudoAfter(fen, me)) {
+          const mv = parseMove(u);
+          if (!mv.from || !sameColour(mv.from, mv.to)) continue;                 // a piece never changes colour
+          if (this.isCastle(g0, u)) {
+            if (mv.to[0] === "c") continue;                                       // queenside, the Rook would change colour
+            if (this.castleSquares(u).some((q) => this.kingAttacked(g0, me, q))) continue;
+          }
+          if (!this.kingAttacked(fenGrid(f0), me)) out.set(u, f0);
+        }
+        const N = me === "w" ? "N" : "n";
+        for (let i = 0; i < 8; i++) for (let fl = 0; fl < 8; fl++) {
+          if (g0.rows[i][fl] !== N) continue;
+          const from = frToSq(fl, 7 - i);
+          for (const to of doubleLeaps(g0, from)) {
+            const target = at(g0, to);
+            if (target && colourOf(target) === me) continue;
+            const g = fenGrid(fen);
+            put(g, from, ""); put(g, to, N);
+            g.parts[1] = me === "w" ? "b" : "w"; g.parts[3] = "-";
+            g.parts[4] = target ? "0" : String((+g.parts[4] || 0) + 1);
+            if (me === "b") g.parts[5] = String((+g.parts[5] || 1) + 1);
+            fixCastling(g);
+            if (!this.kingAttacked(g, me)) out.set(from + to, gridFen(g));
+          }
+        }
+        return out;
+      }
       if (this.kind === "benedict") {
         const g0 = fenGrid(fen);
         for (const [u, f0] of this.pseudoAfter(fen, me)) {
@@ -838,6 +891,13 @@
       const them = side === "w" ? "b" : "w";
       ksq = ksq || kingSq(g, side === "w" ? "K" : "k");
       if (!ksq) return false;
+      if (this.kind === "monochrome") {
+        for (let i = 0; i < 8; i++) for (let f = 0; f < 8; f++) {
+          const pc = g.rows[i][f];
+          if (pc && colourOf(pc) === them && monoAttacks(g, frToSq(f, 7 - i), ksq)) return true;
+        }
+        return false;
+      }
       let att = attackersOf(g, ksq, them);
       if (this.kind === "grid") att = att.filter((a) => cellOf(a) !== cellOf(ksq));
       if (this.kind === "patrol") att = att.filter((a) => attackersOf(g, a, them).length > 0);
@@ -950,7 +1010,7 @@
     }
     inCheck() {
       if (this.kind === "doublemove" || this.kind === "benedict") return false;
-      if (["grid", "patrol", "circe", "relay", "madrasi"].includes(this.kind)) return this.kingAttacked(fenGrid(this.fenNow), this.turn());
+      if (["grid", "patrol", "circe", "relay", "madrasi", "monochrome"].includes(this.kind)) return this.kingAttacked(fenGrid(this.fenNow), this.turn());
       if (this.kind === "monster" && this.side === "b") {
         const k = kingSq(fenGrid(this.fenNow), "k");
         return !!k && this.whiteCanCapture(this.fenNow, k);
