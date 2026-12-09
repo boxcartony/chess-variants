@@ -506,33 +506,26 @@ ${(v.rules && v.rules.pieces && v.rules.pieces.length) ? `
 function renderLineageStripHTML(v) {
   const lin = v.lineage || {};
   const parents = lin.parents || [];
-  const parentLinks = parents.map((p) => {
+  const pill = (x) => `<a href="#/v/${esc(x.id)}" class="lineage-pill">${x.art && x.art.thumb ? `<img src="${esc(x.art.thumb)}" alt="" width="34" height="34" loading="lazy">` : ""}${esc(x.name)}</a>`;
+  const from = parents.map((p) => {
     if (typeof p === "string") {
       const pv = variants.find((x) => x.id === p);
-      if (pv) return `<a href="#/v/${esc(pv.id)}" class="glossary-pill">↑ ${esc(pv.name)}</a>`;
-    } else if (p && p.name) {
-      return `<span class="meta-pill">↑ ${esc(p.name)}${p.year ? " (" + p.year + ")" : ""}</span>`;
+      return pv ? pill(pv) : "";
     }
+    if (p && p.name) return `<span class="meta-pill">${esc(p.name)}${p.year ? " (" + p.year + ")" : ""}</span>`;
     return "";
   }).filter(Boolean);
-  const myParentKeys = new Set(parents.map((p) => (typeof p === "string" ? p : p && p.name)).filter(Boolean));
-  const siblings = myParentKeys.size
-    ? variants.filter((other) => other.id !== v.id && other.lineage && (other.lineage.parents || []).some((op) => myParentKeys.has(typeof op === "string" ? op : op && op.name))).slice(0, 4)
-    : [];
-  const children = variants.filter((other) => other.id !== v.id && other.lineage && (other.lineage.parents || []).includes(v.id)).slice(0, 4);
+  const children = variants
+    .filter((other) => other.id !== v.id && other.lineage && (other.lineage.parents || []).includes(v.id))
+    .sort((a, b) => (a.year || 1990) - (b.year || 1990));
+  const inLine = children.length || parents.some((p) => typeof p === "string" && variants.some((x) => x.id === p));
   return `
     <section class="club-card" aria-label="Variant lineage">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <div>
-          <span class="eyebrow">Family Tree</span>
-          <h2 style="margin-bottom:0;">Roots &amp; Relatives</h2>
-        </div>
-        <a href="#/tree?focus=${esc(v.id)}" class="chip" style="border-color:var(--brass);color:var(--brass-hi);">Open in Evolution Tree →</a>
-      </div>
+      <span class="eyebrow">Roots &amp; relatives</span>
       ${lin.note ? `<p style="font-size:0.9rem;margin-bottom:10px;">${esc(lin.note)}</p>` : ""}
-      ${parentLinks.length ? `<div class="glossary-links" style="margin-bottom:8px;"><span style="font-size:0.8rem;color:var(--ink-muted);align-self:center;margin-right:4px;">Descended from:</span>${parentLinks.join("")}</div>` : ""}
-      ${children.length ? `<div class="glossary-links" style="margin-bottom:8px;"><span style="font-size:0.8rem;color:var(--ink-muted);align-self:center;margin-right:4px;">Inspired:</span>${children.map((c) => `<a href="#/v/${esc(c.id)}" class="glossary-pill">↓ ${esc(c.name)}</a>`).join("")}</div>` : ""}
-      ${siblings.length ? `<div class="glossary-links"><span style="font-size:0.8rem;color:var(--ink-muted);align-self:center;margin-right:4px;">Siblings:</span>${siblings.map((s) => `<a href="#/v/${esc(s.id)}" class="glossary-pill">${esc(s.name)}</a>`).join("")}</div>` : ""}
+      ${from.length ? `<span class="filter-label">Came from</span><div class="glossary-links" style="margin-bottom:8px;">${from.join("")}</div>` : ""}
+      ${children.length ? `<span class="filter-label">Led to</span><div class="glossary-links" style="margin-bottom:8px;">${children.map(pill).join("")}</div>` : ""}
+      ${inLine ? `<a href="#/tree?focus=${esc(v.id)}" class="tap-link">See its whole family line →</a>` : ""}
     </section>
   `;
 }
@@ -2913,10 +2906,10 @@ function renderLab(root) {
       <div class="lab-grid">
         <a href="#/lab/tree" class="lab-card">
           <div class="lab-card-top">
-            <span class="vcard-title">Evolution Tree</span>
+            <span class="vcard-title">Family Lines</span>
             <span class="tier-badge tier-badge--ready">Live in nav</span>
           </div>
-          <p class="vcard-tagline">Zoomable, pannable family tree from 6th-century Chaturanga to today—with playable glow and ancestry search.</p>
+          <p class="vcard-tagline">Family lines: each game with everything that grew out of it, readable on a phone.</p>
         </a>
         <a href="#/variants" class="lab-card">
           <div class="lab-card-top">
@@ -2944,15 +2937,18 @@ function renderLab(root) {
   `;
 }
 function renderTreeRoute(root) {
-  document.title = "Evolution Tree — Chess Variants";
   const results = window.CV.decide(inventory);
-  let focusId = null;
+  const opts = {};
   try {
     const hRaw = (window.location.hash || "").replace(/^#/, "");
     const qPos = hRaw.indexOf("?");
-    if (qPos >= 0) focusId = new URLSearchParams(hRaw.slice(qPos + 1)).get("focus");
+    if (qPos >= 0) {
+      const q = new URLSearchParams(hRaw.slice(qPos + 1));
+      if (q.get("line")) opts.lineId = q.get("line");
+      if (q.get("focus")) opts.focusId = q.get("focus");
+    }
   } catch (_) {}
-  window.CVTree.renderTreeView(root, variants, results, focusId ? { focusId } : {});
+  window.CVTree.renderTreeView(root, variants, results, opts);
 }
 let boardLoadPromise = null;
 function ensureBoardLoaded() {
@@ -3014,9 +3010,9 @@ return;
 }
 const needsTree = route.view === "tree" || (route.view === "lab-exp" && route.name === "tree");
 if (needsTree && !window.CVTree) {
-root.innerHTML = `<section class="club-card"><p>Charting the evolution tree…</p></section>`;
+root.innerHTML = `<section class="club-card"><p>Tracing the family lines…</p></section>`;
 ensureTreeLoaded().then(() => renderCurrentRoute()).catch(() => {
-root.innerHTML = `<section class="club-card"><h1>Evolution tree unavailable</h1><p>Please reload the page.</p></section>`;
+root.innerHTML = `<section class="club-card"><h1>Family lines unavailable</h1><p>Please reload the page.</p></section>`;
 });
 return;
 }
