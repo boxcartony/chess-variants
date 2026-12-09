@@ -38,7 +38,9 @@
       });
     }
     if (p.mode === "enforced" && p.engine === "custom" && CUSTOM_KINDS.includes(p.custom) && isGrid2(v)) {
-      return Object.assign(base, { mode: "enforced", custom: p.custom, ev: null, config: null, chess960: false, letters: {} });
+      // a few kinds add one rule to a Fairy-Stockfish definition (engine_variant + config) instead of orthodox chess
+      const ev = FFISH_BASED_KINDS.includes(p.custom) ? (p.engine_variant || null) : null;
+      return Object.assign(base, { mode: "enforced", custom: p.custom, ev, config: ev ? (p.config || null) : null, chess960: false, letters: p.letters || {} });
     }
     return Object.assign(base, { mode: "free", note: p.note || "" });
   }
@@ -166,7 +168,13 @@
     shatranj: "Bare king", courier: "Bare king", chaturanga: "Bare king", makruk: "Counting rule",
     horde: "Every white piece captured", antichess: "No pieces left", giveaway: "No pieces left",
     xiangqi: "Perpetual check or chase", janggi: "Game over", duck: "King captured",
+    cvshatranj: "Bare king", cvchaturanga: "Bare king",
   };
+  // Shatranj-family bare-king rule: when each side is left with a lone king (a counter-bare), the game is drawn
+  const BARE_KING = new Set(["shatranj", "cvshatranj", "chaturanga", "cvchaturanga"]);
+  // where a player with no legal move (not in check) wins, call it what the rules call it
+  const NO_MOVES_REASON = { cvchaturanga: "Stalemate" };
+  function onlyKings(fen) { return fen.split(" ")[0].replace(/\[.*?\]/g, "").replace(/[^a-zA-Z]/g, "").toLowerCase() === "kk"; }
 
   /* ---------------------------------------------------------------- the game */
   class Game {
@@ -206,11 +214,12 @@
     }
     result() {
       const b = this.board;
+      if (BARE_KING.has(this.prof.ev) && onlyKings(b.fen())) return { winner: "draw", reason: "Both kings bare" };
       if (!b.isGameOver(true)) return null;
       const r = b.result(true);
       const winner = r === "1-0" ? "w" : r === "0-1" ? "b" : "draw";
       let reason;
-      if (!this.legal().length) reason = this.inCheck() ? "Checkmate" : (winner === "draw" ? "Stalemate" : "No moves left");
+      if (!this.legal().length) reason = this.inCheck() ? "Checkmate" : (winner === "draw" ? "Stalemate" : (NO_MOVES_REASON[this.prof.ev] || "No moves left"));
       else if (winner === "draw") {
         reason = b.isInsufficientMaterial() ? "Not enough material" : (b.halfmoveClock() >= 100 ? "Fifty-move rule" : "Draw by repetition");
       } else reason = WIN_REASON[this.prof.ev] || "Game over";
@@ -229,6 +238,124 @@
       return { grid, hand: { w: p.hand.w.map((t) => this.namer(t.toLowerCase())), b: p.hand.b.map((t) => this.namer(t.toLowerCase())) }, handRaw: p.hand };
     }
     delete() { try { this.board.delete(); } catch (e) { /* ignore */ } }
+  }
+
+  /* Swap castling (Diana chess and other small boards): Fairy-Stockfish plays every other move from the
+     variant's definition (castling = false there); this adds castling by which the unmoved King and an unmoved
+     Rook on its rank change places, under the usual conditions: the squares between them empty, the King not
+     in check, and no square the King crosses or lands on attacked. Written as the King's move onto the Rook. */
+  function rowsOf(fen) {
+    return fen.split(" ")[0].replace(/\[.*?\]/g, "").split("/").map((row) => {
+      const out = [];
+      for (let j = 0; j < row.length; j++) {
+        const ch = row[j];
+        if (/\d/.test(ch)) { let k = j; while (k < row.length && /\d/.test(row[k])) k++; for (let i = 0; i < +row.slice(j, k); i++) out.push(""); j = k - 1; }
+        else out.push(ch);
+      }
+      return out;
+    });
+  }
+  function rowsFen(rows, rest) {
+    const board = rows.map((row) => {
+      let s = "", n = 0;
+      for (const c of row) { if (!c) { n++; continue; } if (n) { s += n; n = 0; } s += c; }
+      return s + (n ? n : "");
+    }).join("/");
+    return [board].concat(rest).join(" ");
+  }
+  class SwapCastleGame extends Game {
+    constructor(ff, v, prof) {
+      super(ff, v, prof);
+      this.after = [];          // fen after each swap, by move index (null for ordinary moves)
+      const rows = rowsOf(this.startFen), R = rows.length;
+      this.homes = { w: null, b: null };
+      rows.forEach((row, i) => row.forEach((pc, f) => {
+        if (pc !== "K" && pc !== "k") return;
+        const side = pc === "K" ? "w" : "b", rook = side === "w" ? "R" : "r";
+        const rooks = row.map((x, j) => (x === rook ? frToSq(j, R - 1 - i) : null)).filter(Boolean);
+        this.homes[side] = { king: frToSq(f, R - 1 - i), rooks };
+      }));
+    }
+    rights(side) {
+      const h = this.homes[side];
+      if (!h) return [];
+      const touched = new Set();
+      for (const m of this.moves) { const mv = parseMove(m); if (mv.from) touched.add(mv.from); if (mv.to) touched.add(mv.to); }
+      if (touched.has(h.king)) return [];
+      return h.rooks.filter((r) => !touched.has(r));
+    }
+    checkAt(fen) { const b = new this.ff.Board(this.prof.ev, fen); try { return b.isCheck(); } finally { b.delete(); } }
+    swaps() {
+      if (this._swaps) return this._swaps;
+      const out = new Map();
+      const me = this.turn(), h = this.homes[me];
+      const fen = this.board.fen(), parts = fen.split(" ");
+      if (h && !this.board.isCheck()) {
+        const rows = rowsOf(fen), R = rows.length;
+        const cell = (sq, g) => { const p = sqToFR(sq); return (g || rows)[R - 1 - p.r][p.f]; };
+        const set = (g, sq, c) => { const p = sqToFR(sq); g[R - 1 - p.r][p.f] = c; };
+        const K = me === "w" ? "K" : "k";
+        for (const rsq of this.rights(me)) {
+          const k = sqToFR(h.king), r = sqToFR(rsq), dir = r.f > k.f ? 1 : -1;
+          let ok = cell(h.king) === K && cell(rsq) === (me === "w" ? "R" : "r");
+          for (let f = k.f + dir; ok && f !== r.f; f += dir) if (cell(frToSq(f, k.r))) ok = false;
+          // the King may not cross an attacked square
+          for (let f = k.f + dir; ok && f !== r.f; f += dir) {
+            const g = rows.map((row) => row.slice());
+            set(g, h.king, ""); set(g, frToSq(f, k.r), K);
+            if (this.checkAt(rowsFen(g, parts.slice(1)))) ok = false;
+          }
+          if (!ok) continue;
+          const g = rows.map((row) => row.slice());
+          set(g, h.king, cell(rsq)); set(g, rsq, K);
+          const them = me === "w" ? "b" : "w";
+          const full = +parts[5] || 1;
+          const after = rowsFen(g, [them, parts[2] || "-", "-", String((+parts[4] || 0) + 1), String(me === "b" ? full + 1 : full)]);
+          if (this.checkAt(rowsFen(g, [me].concat(parts.slice(2))))) continue;      // nor land in check
+          out.set(h.king + rsq, after);
+        }
+      }
+      this._swaps = out;
+      return out;
+    }
+    legal() {
+      if (!this._legal) this._legal = Array.from(new Set(this.board.legalMoves().split(" ").filter(Boolean).concat(Array.from(this.swaps().keys()))));
+      return this._legal;
+    }
+    push(m) {
+      const sw = this.swaps();
+      if (sw.has(m)) {
+        const mv = parseMove(m);
+        this.board.setFen(sw.get(m));
+        this.moves.push(m); this.sans.push(mv.to.charCodeAt(0) > mv.from.charCodeAt(0) ? "O-O" : "O-O-O");
+        this.after[this.moves.length - 1] = sw.get(m);
+      } else {
+        super.push(m);
+        this.after[this.moves.length - 1] = null;
+      }
+      this._legal = null; this._swaps = null;
+    }
+    pop() {
+      if (!this.moves.length) return;
+      if (!this.after.some(Boolean)) { super.pop(); this.after.length = this.moves.length; this._swaps = null; return; }
+      // after a swap the engine's own move history starts there: replay from the start
+      const moves = this.moves.slice(0, -1), after = this.after.slice(0, moves.length);
+      this.board.setFen(this.startFen);
+      moves.forEach((m, i) => { if (after[i]) this.board.setFen(after[i]); else this.board.push(m); });
+      this.moves = moves; this.sans.pop(); this.after = after;
+      this._legal = null; this._swaps = null;
+    }
+    enginePosition() {
+      // the engine does not know swap castling: give it the position after the last swap and the moves since
+      let i = -1;
+      this.after.forEach((f, j) => { if (f) i = j; });
+      const rest = this.moves.slice(i + 1);
+      return "fen " + (i < 0 ? this.startFen : this.after[i]) + (rest.length ? " moves " + rest.join(" ") : "");
+    }
+    result() {
+      if (!this.board.legalMoves().trim() && this.swaps().size) return null;      // castling is still a move
+      return super.result();
+    }
   }
 
   /* Free play: any piece of the side to move may go anywhere not held by its own side. No result. */
@@ -282,7 +409,8 @@
   /* ---------------------------------------------------------------- custom rules on top of ffish
      For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
      test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
-  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi"];
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle"];
+  const FFISH_BASED_KINDS = ["swapcastle"];
   const PSEUDO = "cvsitepseudo";
   const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
 
@@ -857,6 +985,7 @@
     const prof = profile(v);
     if (prof.mode !== "enforced") return new FreeGame(v, prof, opts.placement);
     const ff = await load();
+    if (prof.custom === "swapcastle") return new SwapCastleGame(ff, v, prof);
     if (prof.custom) return new CustomGame(ff, v, prof);
     let fen = opts.fen || null;
     if (!fen && (prof.chess960 || opts.placement)) {
@@ -925,7 +1054,7 @@
       eng.send("setoption name Skill Level value " + L.skill);
       eng.send("isready");
       await eng.until((l) => l === "readyok", 5000);
-      eng.send("position fen " + game.startFen + (game.moves.length ? " moves " + game.moves.join(" ") : ""));
+      eng.send("position " + (game.enginePosition ? game.enginePosition() : "fen " + game.startFen + (game.moves.length ? " moves " + game.moves.join(" ") : "")));
       eng.send("go movetime " + L.ms);
       const line = await eng.until((l) => l.startsWith("bestmove"), L.ms + 6000);
       return line.split(/\s+/)[1] || null;

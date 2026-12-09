@@ -40,7 +40,7 @@
     { id: "xq-chariot", name: "Chariot", family: "Xiangqi", glyph: "俥", art: "art/pieces/chariot.webp" },
     { id: "xq-cannon", name: "Cannon", family: "Xiangqi", glyph: "炮", art: "art/pieces/cannon.webp" },
     { id: "xq-soldier", name: "Soldier", family: "Xiangqi", glyph: "兵", art: "art/pieces/xiangqi-soldier.webp" },
-    { id: "sh-king", name: "King", family: "Shogi", glyph: "玉将", art: "art/pieces/shogi-king.webp" },
+    { id: "sh-king", name: "King", family: "Shogi", glyph: "玉将", art: "art/pieces/shogi-king-2.webp" },
     { id: "sh-rook", name: "Rook", family: "Shogi", glyph: "飛車", art: "art/pieces/shogi-rook.webp" },
     { id: "sh-bishop", name: "Bishop", family: "Shogi", glyph: "角行", art: "art/pieces/shogi-bishop.webp" },
     { id: "sh-gold", name: "Gold General", family: "Shogi", glyph: "金将", art: "art/pieces/gold-general.webp" },

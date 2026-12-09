@@ -3271,3 +3271,144 @@ PASS: 0 problem(s), 0 warning(s)
 
 ### Not checked
 - Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r01
+### Shogi board tokens (Section G)
+- Created all 14 Shogi board tokens (`site/art/tokens/shogi/*.webp`, 256x256 RGBA, 4.9-7.7 KB) with rank-based sizing and Japanese `Noto Serif CJK JP` kanji/kana (`玉将`, `飛車`, `角行`, `金将`, `銀将`, `桂馬`, `香車`, `歩兵`, red `龍王`, `龍馬`, `成銀`, `成桂`, `成香`, `と`), verified against Wikipedia (`https://en.wikipedia.org/wiki/Shogi`) and Shogi Fandom Glossary (`https://shogi.fandom.com/wiki/Pieces`).
+
+### Variants edited
+- `senterej` (free): tightened visitor text and rules wording; clarified pawn diagonal capture. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Senterej`), Board and Pieces (`https://sites.google.com/site/boardandpieces/list-of-games/senterej`).
+- `glinski-hexagonal-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Hexagonal_chess`), Ludii Portal (`https://ludii.games/details.php?keyword=Glinski%20Chess`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r02
+### Shogi piece redos (Section H)
+- Created `site/art/pieces/shogi-gold.webp` (`金将`, 17.7 KB), `shogi-silver.webp` (`銀将`, 18.3 KB), `shogi-lance.webp` (`香車`, 16.1 KB), and `shogi-king-2.webp` (`玉将` with Japanese `将`, 18.5 KB), all 512x512 in the M13 shogi tile style.
+- Repointed `equipment.fairy[].art` for gold generals, silver generals, and lances in `shogi`, `mini-shogi`, `judkins-shogi`, `kyoto-shogi`, and `micro-shogi`.
+
+### Variants edited
+- `knightmate` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Knightmate`).
+- `wildebeest-chess` (free): tightened visitor text and rules wording; updated sources to https. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Wildebeest_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Wildebeest_Chess`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r03
+### Section H thumbnail redos (batch 1 of 2: 10 thumbnails)
+- Created `active-chess-v2.webp`, `baby-chess-v2.webp`, `casablanca-chess-v2.webp`, `demi-chess-v2.webp`, `diana-chess-v2.webp`, `doublewide-chess-v2.webp`, `gardner-minichess-v2.webp`, `hexapawn-v2.webp`, `janggi-v2.webp`, and `judkins-shogi-v2.webp` (all 192x192, 1.9-3.6 KB) and repointed `art.thumb` for all 10 variants.
+
+### Variants edited
+- `falcon-hunter-chess` (free): tightened visitor text and rules wording; updated second source to Chess.com. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Falcon%E2%80%93hunter_chess`), Chess.com (`https://www.chess.com/blog/Pokshtya/falcon-hunter-chess`).
+- `judkins-shogi` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Judkins_shogi`), PyChess (`https://www.pychess.org/variants/judkins`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r04
+### Section H thumbnail redos (batch 2 of 2: 10 thumbnails)
+- Created `legan-chess-v2.webp`, `los-alamos-v2.webp`, `mallett-5x5-v2.webp`, `micro-shogi-v2.webp`, `microchess-v2.webp`, `mini-shogi-v2.webp`, `shogi-v2.webp`, `silverman-4x4-v2.webp`, `silverman-4x5-v2.webp`, and `tic-tac-chec-v2.webp` (all 192x192, 1.9-3.6 KB) and repointed `art.thumb` for all 10 variants (completing Section H).
+
+### Variants edited
+- `mad-hatter-chess` (free): tightened visitor text and rules wording; updated sources. Sources: Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`), Gambiter (`https://gambiter.com/chess/players/Parton.html`).
+- `chess-with-odds` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Handicap_(chess)`), Chess.com (`https://www.chess.com/article/view/what-you-can-learn-from-odds-chess`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r05
+### New variant (Section I #1)
+- Added `gess` (**Gess**, 1994, `play.mode="free"`) for Go board + 86 Go stones, with box cover (`site/art/covers/gess.webp`, 480x640, 47.9 KB) and thumbnail (`site/art/thumbs/gess.webp`, 192x192, 2.8 KB). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Gess`), World of Abstract Games (`https://jpneto.github.io/world_abstract_games/gess.htm`).
+
+### Variants edited
+- `micro-shogi` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Micro_shogi`, `https://en.wikipedia.org/wiki/Shogi_variant`).
+- `mini-shogi` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minishogi`), PyChess (`https://www.pychess.org/variants/minishogi`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r06
+### New variant (Section I #2)
+- Added `knightmare-chess` (**Knightmare Chess**, 1996, `play.mode="free"`) for 8x8 set + card deck, with box cover (`site/art/covers/knightmare-chess.webp`, 480x640) and thumbnail (`site/art/thumbs/knightmare-chess.webp`, 192x192). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Knightmare_Chess`), Steve Jackson Games (`https://www.sjgames.com/knightmare/kc_intro.html`).
+
+### Variants edited
+- `circular-chess` (free): tightened visitor text and rules wording; updated second source to Green Chess (`https://greenchess.net/rules.php?v=circular`).
+- `fog-of-war-paper` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Dark_chess`), Chess.com (`https://www.chess.com/terms/fog-of-war-chess`).
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r07
+### New variant (Section I #3)
+- Added `duell` (**Duell**, 1975, `play.mode="free"`) for 18 six-sided dice on a 9x8 board, with box cover (`site/art/covers/duell.webp`, 480x640) and thumbnail (`site/art/thumbs/duell.webp`, 192x192). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Duell_(game)`), Gambiter (`https://gambiter.com/chess/Duell_chess.html`).
+
+### Variants edited
+- `shatar` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Shatar`), AncientChess.com (`https://ancientchess.com/page/play-shatar.htm`).
+- `legan-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Legan_chess`), BrainKing (`https://brainking.com/en/GameRules?tp=70`).
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r08
+### New variant (Section I #4)
+- Added `enochian-chess` (**Enochian Chess**, c. 1890, `play.mode="free"`) for 4-player 2v2 elemental teams on 8x8, with box cover (`site/art/covers/enochian-chess.webp`, 480x640) and thumbnail (`site/art/thumbs/enochian-chess.webp`, 192x192). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Enochian_chess`), Medium (`https://medium.com/@RummahK/enochian-chess-b8c4ca0622ec`).
+
+### Variants edited
+- `maharajah-and-the-sepoys` (enforced; rule meaning preserved): tightened visitor text and rules wording; updated second source to PyChess (`https://www.pychess.org/variants/maharajah`).
+- `co-regal-chess` (free): tightened visitor text and rules wording; updated second source to Green Chess (`https://greenchess.net/rules.php?v=coregal`).
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M14-r09
+- **Section I #5**: Added `forchess` (4-player 2v2 on 8x8 using 2 standard sets) with club oil cover (`site/art/covers/forchess.webp`) and felt-green studio thumbnail (`site/art/thumbs/forchess.webp`).
+- **Section F**: Tightened visitor text for `antichess` (enforced; meaning preserved) and `hiashatar` (updated second source to HTTPS).
+
+## M14-r10
+- **Section I #6 (final)**: Added `raumschach` (5x5x5 3D chess with Unicorn `U`) with club oil cover (`site/art/covers/raumschach.webp`) and felt-green studio thumbnail (`site/art/thumbs/raumschach.webp`).
+- **Section F**: Tightened visitor text for `patrol-chess` and `benedict-chess` (both enforced; meanings preserved).
+
+## M14-r11
+- **Quality Pass #1**: Audited all 50 M14 renders at display sizes (40 px tokens, 42/180 px figurines, 48 px thumbs, 6 covers); 0 redos needed.
+- **Section F**: Tightened visitor text for `xiangqi` (enforced; meaning preserved) and `tamerlane-chess`.
+
+## M14-r12
+- **Quality Pass #2**: Second consecutive audit of all 50 M14 images; 0 redos needed.
+- **Section F**: Tightened visitor text for `janggi` and `shogi` (both enforced; meanings preserved).
+
+## M14-r13
+- **Section F**: Tightened visitor text for `spartan-chess` (enforced; meaning preserved) and `baroque-chess`.
+
+## M14-r14
+- **Section F**: Tightened visitor text for `doublewide-chess` and `tori-shogi` (enforced; meaning preserved).
+
+## M14-r15
+- **Section F**: Tightened visitor text for `capablanca-chess` and `horde` (both enforced; meanings preserved).
+
+## M14-r16
+- **Section F**: Tightened visitor text for `courier-chess` (enforced; meaning preserved) and `whale-shogi`.
