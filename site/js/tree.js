@@ -865,15 +865,27 @@
       applyCamera();
     }, { passive: false });
 
+    // Zoomed out, the pictures are small: a tap anywhere near one picks it.
+    function nearestNode(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      const wx = (clientX - rect.left - cam.tx) / cam.scale, wy = (clientY - rect.top - cam.ty) / cam.scale;
+      let best = null, bestD = Infinity;
+      graph.nodeList.forEach((n) => {
+        if (n.filteredOut) return;
+        const d = Math.hypot(n.x - wx, n.y - wy);
+        if (d < bestD) { bestD = d; best = n; }
+      });
+      return best && bestD * cam.scale <= 28 ? best : null;
+    }
+
     // Listen on the stage: with pointer capture a mouse click is delivered to the stage, not the node.
     stage.addEventListener("click", (ev) => {
       if (moved) return;
       const under = document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
       const nodeEl = (ev.target.closest && ev.target.closest("[data-node]")) || (under && under.closest ? under.closest("[data-node]") : null);
-      if (!nodeEl) return;
-      const id = nodeEl.getAttribute("data-node");
-      const n = graph.nodes.get(id);
-      if (n && !n.filteredOut) { centerOnNode(n, Math.max(cam.scale, 0.9)); openSheet(id); }
+      let n = nodeEl ? graph.nodes.get(nodeEl.getAttribute("data-node")) : null;
+      if (!n || n.filteredOut) n = nearestNode(ev.clientX, ev.clientY);
+      if (n) { centerOnNode(n, Math.max(cam.scale, 0.9)); openSheet(n.id); }
     });
 
     function zoomBy(factor) {
