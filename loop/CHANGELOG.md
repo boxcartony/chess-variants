@@ -2910,3 +2910,364 @@ PASS: 0 problem(s), 0 warning(s)
 
 ### Not checked
 - Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+Round M13-r01: Batch T02 tree thumbnails (12 files) + rules text tightening for tamerlane-chess and tori-shogi
+
+### Art files created (12 files, all 192x192 WebP, <= 24 KB, inspected)
+- `site/art/thumbs/racing-kings.webp` (3.9 KB): carved ivory king leaning forward breaking through a curved antique brass finish-line ribbon
+- `site/art/thumbs/monster-chess.webp` (4.9 KB): large carved ivory king towering behind four small ivory pawns inside two brass action rings
+- `site/art/thumbs/knightmate.webp` (2.8 KB): carved ivory knight wearing a royal antique brass crown with cross finial
+- `site/art/thumbs/marseillais-chess.webp` (3.5 KB): carved ivory rook and knight side by side with two curved antique brass hop-arc arrows
+- `site/art/thumbs/progressive-chess.webp` (2.6 KB): ascending four-step brushed antique brass staircase with a small carved ivory pawn on top
+- `site/art/thumbs/cylinder-chess.webp` (4.3 KB): hollow cylindrical tube chessboard of alternating carved ivory and dark antique brass squares
+- `site/art/thumbs/dice-chess.webp` (3.4 KB): two carved ivory six-sided dice with inlaid brass pips beside a small carved ivory knight
+- `site/art/thumbs/gardner-minichess.webp` (3.6 KB): compact 5x5 ivory-and-brass checkerboard plaque in a riveted brass frame with a tiny ivory pawn
+- `site/art/thumbs/seirawan-chess.webp` (4.5 KB): carved ivory winged hawk figurine emerging through an open antique brass archway gate
+- `site/art/thumbs/xiangqi.webp` (3.6 KB): miniature carved ivory and antique brass Chinese siege cannon on a wheeled carriage atop a turned base
+- `site/art/thumbs/shogi.webp` (3.0 KB): two blank five-sided carved ivory shogi tiles with inlaid brass border trim beside a curved brass drop arrow
+- `site/art/thumbs/shatranj.webp` (3.7 KB): carved ivory Persian war elephant carrying an ornate antique brass howdah turret
+
+### Variants edited
+- `tamerlane-chess` (free): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, rules.mistakes, verified. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Great_chess`), History of Chess (`http://history.chess.free.fr/tamerlane.htm`).
+- `tori-shogi` (enforced; rule meaning preserved): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, rules.mistakes, verified; updated second source to PyChess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Tori_shogi`), PyChess (`https://www.pychess.org/variants/torishogi`).
+- Set `art.thumb` for all 12 T02 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T02 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+Round M13-r02: Batch T03 tree thumbnails (12 files) + rules text tightening for whale-shogi and four-player-chess
+
+### Art files created (12 files, all 192x192 WebP, <= 24 KB, inspected)
+- `site/art/thumbs/makruk.webp` (2.6 KB): carved ivory Thai chedi-spire king figurine with antique brass lotus collar
+- `site/art/thumbs/alice-chess.webp` (2.6 KB): carved ivory queen standing before an upright antique brass-framed mirror reflecting a second queen
+- `site/art/thumbs/extinction-chess.webp` (3.6 KB): lone carved ivory knight standing beside a toppled broken ivory pawn on a dark brass base
+- `site/art/thumbs/maharajah-and-the-sepoys.webp` (3.3 KB): ornate carved ivory Indian Maharajah beneath an antique brass parasol facing three small pawns
+- `site/art/thumbs/berolina-chess.webp` (2.7 KB): carved ivory pawn with two antique brass arrows branching diagonally forward-left and forward-right
+- `site/art/thumbs/upside-down-chess.webp` (3.0 KB): carved ivory pawn and rook on opposite ends of an antique brass 180-degree U-turn flip arrow
+- `site/art/thumbs/peasants-revolt.webp` (3.9 KB): four carved ivory pawns holding tiny antique brass pitchforks surrounding a central ivory knight
+- `site/art/thumbs/andernach-chess.webp` (2.9 KB): split pawn—left half pale ivory, right half dark patinated brass—inside a small brass ring
+- `site/art/thumbs/circe-chess.webp` (3.8 KB): carved ivory rook rising from a coiled antique brass spiral rebirth ring
+- `site/art/thumbs/pawns-game.webp` (3.1 KB): three carved ivory pawns marching in a V-wedge toward an antique brass finish-line bar
+- `site/art/thumbs/grand-chess.webp` (2.8 KB): tall carved ivory Cardinal figurine with brass collar standing on a wide brushed brass strip
+- `site/art/thumbs/mini-shogi.webp` (2.9 KB): blank five-sided carved ivory shogi wedge tile with brass trim on a tiny 5x5 brass-grid coaster
+
+### Variants edited
+- `whale-shogi` (free): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, verified; updated Wikipedia URL to `Whale_Shogi`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Whale_Shogi`), PyChess (`https://www.pychess.org/variants/whaleshogi`).
+- `four-player-chess` (free): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, verified; updated second source to Chess.com Help Center. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Four-player_chess`), Chess.com Help Center (`https://support.chess.com/en/articles/8614233-4-player-chess-4pc`).
+- Set `art.thumb` for all 12 T03 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T03 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+Round M13-r03: Batch T04 tree thumbnails (12 files) + rules text tightening for dobutsu-shogi and courier-chess
+
+### Art files created (12 files, all 192x192 WebP, <= 24 KB, inspected)
+- `site/art/thumbs/janggi.webp` (2.8 KB): blank octagonal carved ivory janggi disc with inlaid brass border beside a small brass palace X emblem
+- `site/art/thumbs/microchess.webp` (4.4 KB): tiny 4x5 ivory-and-brass checkerboard plaque with one small carved ivory king
+- `site/art/thumbs/legan-chess.webp` (5.2 KB): square ivory-and-brass checkerboard rotated 45 degrees into a diamond with pawns along opposite diagonal edges
+- `site/art/thumbs/omega-chess.webp` (3.4 KB): carved ivory wizard figurine standing on a brass board corner with a protruding corner square tab
+- `site/art/thumbs/kriegspiel.webp` (2.0 KB): carved ivory chess king peeking out from behind a tall brushed antique brass privacy screen
+- `site/art/thumbs/four-player-chess.webp` (5.4 KB): plus-sign cross-shaped ivory-and-brass chessboard plaque with four small ivory pawns on the arms
+- `site/art/thumbs/glinski-hexagonal-chess.webp` (4.6 KB): hexagonal mosaic board tile in ivory, brass, and bronze cells with a central ivory rook
+- `site/art/thumbs/gothic-chess.webp` (4.1 KB): carved ivory knight figurine framed inside a pointed Gothic antique brass cathedral arch
+- `site/art/thumbs/courier-chess.webp` (3.3 KB): carved ivory hooded medieval courier figurine with brass satchel and walking staff
+- `site/art/thumbs/sittuyin.webp` (5.9 KB): square carved ivory board tile crossed by raised brass diagonal X-lines with a Burmese pawn at the center
+- `site/art/thumbs/dunsanys-chess.webp` (3.3 KB): dense wall of six carved ivory pawns facing a single tall carved ivory queen
+- `site/art/thumbs/chess-with-odds.webp` (3.3 KB): antique brass balance scale with a carved ivory queen on the lower pan and a single pawn on the raised pan
+
+### Variants edited
+- `dobutsu-shogi` (enforced; rule meaning preserved): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, rules.mistakes, verified; updated second source to PyChess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/D%C5%8Dbutsu_sh%C5%8Dgi`), PyChess (`https://www.pychess.org/variants/dobutsu`).
+- `courier-chess` (enforced; rule meaning preserved): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, rules.mistakes, verified; updated second source to PyChess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Courier_chess`), PyChess (`https://www.pychess.org/variants/courier`).
+- Set `art.thumb` for all 12 T04 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T04 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+Round M13-r04: Batch T05 tree thumbnails (12 files) + rules text tightening for sittuyin and omega-chess
+
+### Art files created (12 files, all 192x192 WebP, <= 24 KB, inspected)
+- `site/art/thumbs/displacement-chess.webp` (3.3 KB): carved ivory king and knight on adjacent brass tiles with curved brass swap arrows
+- `site/art/thumbs/spartan-chess.webp` (2.8 KB): carved ivory Spartan Corinthian helmet with tall sweeping brass horsehair crest
+- `site/art/thumbs/wildebeest-chess.webp` (3.1 KB): carved ivory horned wildebeest head figurine with brass collar on turned base
+- `site/art/thumbs/chaturanga.webp` (3.6 KB): ancient Indian carved ivory two-horse war chariot with brass-spoked wheels
+- `site/art/thumbs/senterej.webp` (2.9 KB): carved ivory Ethiopian warrior king with round brass-bossed shield and spear
+- `site/art/thumbs/shatar.webp` (3.5 KB): carved ivory Mongolian snow leopard figurine with brass collar on turned base
+- `site/art/thumbs/tori-shogi.webp` (3.2 KB): carved ivory long-tailed Japanese pheasant figurine with brass collar
+- `site/art/thumbs/mccooey-hexagonal-chess.webp` (5.3 KB): hexagonal mosaic board in ivory, brass, and bronze with a 3-pawn center cluster
+- `site/art/thumbs/tamerlane-chess.webp` (2.9 KB): carved ivory giraffe figurine beside a protruding square brass citadel tower
+- `site/art/thumbs/chess-with-different-armies.webp` (4.0 KB): classic carved ivory bishop facing a patinated antique brass horned gargoyle knight
+- `site/art/thumbs/three-player-chess.webp` (4.6 KB): three-sided Y-shaped ivory-and-brass chessboard with three small pawns on the outer arms
+- `site/art/thumbs/fog-of-war-paper.webp` (4.6 KB): carved ivory knight half-veiled in a swirling frosted-ivory and brass mist ring
+
+### Variants edited
+- `sittuyin` (enforced; rule meaning preserved): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, verified; updated second source to PyChess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Sittuyin`), PyChess (`https://www.pychess.org/variants/sittuyin`).
+- `omega-chess` (free): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, rules.mistakes, verified. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Omega_Chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Omega_Chess`).
+- Set `art.thumb` for all 12 T05 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T05 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+Round M13-r05: Batch T06 tree thumbnails (12 files) + rules text tightening for monster-chess and apocalypse-chess
+
+### Art files created (12 files, all 192x192 WebP, <= 24 KB, inspected)
+- `site/art/thumbs/transcendental-chess.webp` (3.0 KB): asymmetric ivory rook+bishop and knight+queen on separate brass bars with two brass dice
+- `site/art/thumbs/checkless-chess.webp` (4.9 KB): carved ivory king standing protected behind a curved antique brass heraldic shield wall
+- `site/art/thumbs/kamikaze-chess.webp` (4.9 KB): two carved ivory knights colliding head-to-head above a cracked brass pedestal
+- `site/art/thumbs/baroque-chess.webp` (3.4 KB): carved ivory hooded chameleon figurine holding an ornate antique brass theatrical mask
+- `site/art/thumbs/circular-chess.webp` (6.0 KB): round concentric ring-shaped circular chessboard of alternating curved ivory and brass wedges
+- `site/art/thumbs/hexapawn.webp` (2.4 KB): miniature 3x3 ivory-and-brass checkerboard plaque with three small ivory pawns along the front row
+- `site/art/thumbs/benedict-chess.webp` (3.6 KB): carved ivory bishop touching a split ivory-brass pawn with an antique brass crosier staff
+- `site/art/thumbs/avalanche-chess.webp` (3.1 KB): carved ivory knight pushing a smaller pawn down an inclined antique brass chute
+- `site/art/thumbs/torpedo-chess.webp` (2.9 KB): carved ivory pawn fitted with twin antique brass fins and a forward-pointing arrowhead
+- `site/art/thumbs/madrasi-chess.webp` (4.1 KB): two identical carved ivory rooks bound together by a heavy antique brass chain and padlock
+- `site/art/thumbs/monochromatic-chess.webp` (2.4 KB): carved ivory bishop standing on a single glowing pale ivory square framed by brass
+- `site/art/thumbs/almost-chess.webp` (2.4 KB): carved ivory queen wearing a crenellated antique brass rook-turret crown
+
+### Variants edited
+- `monster-chess` (enforced; rule meaning preserved): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, verified. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Monster_chess`), ChessVariants.com (`https://www.chessvariants.com/multimove.dir/monster.html`).
+- `apocalypse-chess` (free): tightened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, verified; aligned illegal-move penalty rule and updated Wikipedia URL. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Apocalypse_(chess_variant)`), Beasley Encyclopedia (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`).
+- Set `art.thumb` for all 12 T06 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T06 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+## M13-r06
+### Art added
+- `site/art/thumbs/pre-chess.webp`: carved ivory king hovering above an empty brass-inlaid back rank
+- `site/art/thumbs/hostage-chess.webp`: carved ivory knight behind antique brass prison bars
+- `site/art/thumbs/janus-chess.webp`: carved ivory two-faced Janus bishop-knight figurine with brass mitre
+- `site/art/thumbs/embassy-chess.webp`: carved ivory archbishop and chancellor figurines flanking a brass crest
+- `site/art/thumbs/bird-chess.webp`: carved ivory guard figurine with spread antique brass wings
+- `site/art/thumbs/silverman-4x5.webp`: miniature 4x5 ivory-and-brass checkerboard plaque with four pawns
+- `site/art/thumbs/chaturaji.webp`: carved ivory four-color oblong die beside a miniature brass boat
+- `site/art/thumbs/plunderchess.webp`: carved ivory knight wearing a removable antique brass rook-turret crown
+- `site/art/thumbs/charge-of-the-light-brigade.webp`: three carved ivory knights charging in formation over brass
+- `site/art/thumbs/dobutsu-shogi.webp`: pentagonal ivory shogi tile with a carved antique brass lion crown
+- `site/art/thumbs/kyoto-shogi.webp`: tilted pentagonal ivory shogi tile showing a brass-inlaid reverse face
+- `site/art/thumbs/refusal-chess.webp`: carved ivory hand gesture waving away an advancing brass-rimmed rook
+
+### Variants edited
+- `capablanca-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording; updated Wikipedia URL. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Capablanca_chess`), Mats Winther (`https://mats-winther.github.io/bg/capablanca.htm`).
+- `kriegspiel` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Kriegspiel_(chess)`), Wikipedia Glossary (`https://en.wikipedia.org/wiki/Glossary_of_chess`).
+- Set `art.thumb` for all 12 T07 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T07 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+## M13-r07
+### Art added
+- `site/art/thumbs/pocket-knight-chess.webp`: carved ivory knight on a small antique brass reserve tray beside an empty pedestal
+- `site/art/thumbs/rifle-chess.webp`: carved ivory rook fitted with an antique brass spyglass barrel
+- `site/art/thumbs/patrol-chess.webp`: two carved ivory knights linked by an antique brass chain
+- `site/art/thumbs/no-castling-chess.webp`: carved ivory king and rook separated by a locked antique brass gate
+- `site/art/thumbs/knight-relay-chess.webp`: carved ivory knight and queen connected by an antique brass arc
+- `site/art/thumbs/replacement-chess.webp`: carved ivory bishop lifting an ivory pawn onto a brass reserve tray
+- `site/art/thumbs/grid-chess.webp`: carved ivory knight inside a raised antique brass 2x2 grid frame
+- `site/art/thumbs/anti-king-chess.webp`: inverted carved ivory king balanced crown-down in a brass ring cradle
+- `site/art/thumbs/dark-chess.webp`: carved ivory pawn beside a glowing miniature antique brass lantern
+- `site/art/thumbs/demi-chess.webp`: half-width 4x8 carved ivory and brass chessboard plaque
+- `site/art/thumbs/magnetic-chess.webp`: carved ivory king and rook with an antique brass horseshoe magnet between them
+- `site/art/thumbs/apocalypse-chess.webp`: carved ivory knight leaping beside a cracked brass hourglass and two pawns
+
+### Variants edited
+- `refusal-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Dan Heisman (`https://www.danheisman.com/definitions.html`).
+- `progressive-chess` (free): tightened visitor text and rules wording; aligned verified notes. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Progressive_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Progressive_Chess`).
+- Set `art.thumb` for all 12 T08 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T08 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+## M13-r08
+### Art added
+- `site/art/thumbs/diana-chess.webp`: miniature 6x6 ivory-and-brass board with queenless back rank
+- `site/art/thumbs/kinglet-chess.webp`: small carved ivory pawn wearing an oversized antique brass crown
+- `site/art/thumbs/co-regal-chess.webp`: carved ivory king and queen wearing matching twin brass crowns
+- `site/art/thumbs/doublewide-chess.webp`: two ivory-and-brass boards joined side-by-side by brass hinges
+- `site/art/thumbs/weak-chess.webp`: lone carved ivory king facing a row of three knights on a brass strip
+- `site/art/thumbs/active-chess.webp`: 9x8 ivory-and-brass chessboard with a queen on the ninth file
+- `site/art/thumbs/cheshire-cat-chess.webp`: carved ivory queen beside a hollow antique brass portal frame
+- `site/art/thumbs/baby-chess.webp`: tiny 5x5 ivory-and-brass board with five pawns
+- `site/art/thumbs/jacobs-meirovitz-chess.webp`: carved ivory king standing on a 6x6 ivory-and-brass board
+- `site/art/thumbs/mallett-5x5.webp`: 5x5 ivory-and-brass board with knight, bishop, rook, queen, and king
+- `site/art/thumbs/sort-of-almost-chess.webp`: carved ivory chancellor standing beside a queen on brass bases
+- `site/art/thumbs/casablanca-chess.webp`: carved ivory knight and two central pawns advanced on a small board
+
+### Variants edited
+- `shako-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording; updated sources. Sources: PyChess (`https://www.pychess.org/variants/shako`), Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `anti-king-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Anti-King_Chess`).
+- Set `art.thumb` for all 12 T09 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T09 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+## M13-r09
+### Art added
+- `site/art/thumbs/shako-chess.webp`: carved ivory elephant beside a miniature antique brass-banded cannon
+- `site/art/thumbs/silverman-4x4.webp`: tiny 4x4 ivory-and-brass chessboard plaque with four pawns
+- `site/art/thumbs/tic-tac-chec.webp`: 4x4 ivory-and-brass grid plaque with three pieces in a diagonal line
+- `site/art/thumbs/micro-shogi.webp`: compact 4x5 ivory-and-brass shogi board with four blank tiles
+- `site/art/thumbs/falcon-hunter-chess.webp`: carved ivory falcon and hooded hunter facing each other
+- `site/art/thumbs/lhermittes-game.webp`: carved ivory queen and knight with a curved brass arrow between them
+- `site/art/thumbs/capablanca-random-chess.webp`: carved ivory archbishop and chancellor flanking a brass dice cup
+- `site/art/thumbs/judkins-shogi.webp`: compact 6x6 ivory-and-brass shogi board with six blank tiles
+- `site/art/thumbs/pocket-mutation-chess.webp`: carved ivory knight rising from a brass pocket reserve tray
+- `site/art/thumbs/absorption-chess.webp`: carved ivory bishop with an antique brass horse-head crest
+- `site/art/thumbs/double-move-chess.webp`: carved ivory rook and knight with twin brass motion rings
+- `site/art/thumbs/swarm-chess.webp`: four small carved ivory pawns advancing in a diamond formation
+
+### Variants edited
+- `alice-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Alice_chess`), Wikipedia V. R. Parton (`https://en.wikipedia.org/wiki/V._R._Parton`).
+- `dynamo-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Dynamo_chess`), Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- Set `art.thumb` for all 12 T10 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T10 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+## M13-r10
+### Art added
+- `site/art/thumbs/beirut-chess.webp`: carved ivory knight with a small antique brass bomb and fuse on its crest
+- `site/art/thumbs/chancellor-chess.webp`: carved ivory chancellor figurine on a 9x9 ivory-and-brass board
+- `site/art/thumbs/modern-chess.webp`: carved ivory prime-minister and bishop on a 9x9 ivory-and-brass plaque
+- `site/art/thumbs/dynamo-chess.webp`: carved ivory rook pushing a pawn with an antique brass gear between them
+- `site/art/thumbs/screen-chess.webp`: carved ivory king standing behind a folding antique brass privacy screen
+- `site/art/thumbs/reincarnation-chess.webp`: carved ivory knight rising from a cracked antique brass ring pedestal
+- `site/art/thumbs/hiashatar.webp`: carved ivory Mongolian horseman beside a camel on a brass base
+- `site/art/thumbs/march-hare-chess.webp`: carved ivory leaping hare wearing an antique brass collar
+- `site/art/thumbs/tweedledum-tweedledee.webp`: twin carved ivory pawns wearing matching antique brass collars
+- `site/art/thumbs/mad-hatter-chess.webp`: carved ivory bishop wearing a tilted antique brass top hat
+- `site/art/thumbs/four-seasons-chess.webp`: four-quadrant antique brass plaque with four ivory kings
+- `site/art/thumbs/whale-shogi.webp`: carved ivory breaching whale on a pentagonal brass-rimmed shogi base
+
+### Variants edited
+- `hostage-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Hostage_chess`), Closer To Truth (`https://closertotruth.com/news/hostage-chess-and-hostagemaster/`).
+- `dice-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Dice_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Dice_Chess`).
+- Set `art.thumb` for all 12 T11 variants in `site/data/variants.json`.
+
+### Discarded renders
+- None (all 12 T11 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering of the evolution tree (`kit/check.py` requires a browser).
+
+## M13-r11
+### Art added
+- `site/art/pieces/king.webp`, `queen.webp`, `rook.webp`, `bishop.webp`, `knight.webp`, `pawn.webp`: carved ivory Staunton-style Western lineup figurines on felt-green
+- `site/art/pieces/shogi-king.webp` (玉将), `shogi-rook.webp` (飛車), `shogi-bishop.webp` (角行), `shogi-knight.webp` (桂馬), `shogi-pawn.webp` (歩兵), `shogi-dragon.webp` (龍王): carved ivory pentagonal shogi wedge tiles with stroke-verified engraved kanji
+
+### Variants edited
+- `pocket-mutation-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Pocket_mutation_chess`), Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `cylinder-chess` (free): tightened visitor text and rules wording; cleaned up en passant example. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Cylinder_chess`), Green Chess (`https://greenchess.net/rules.php?v=cylinder`).
+
+### Discarded renders
+- None (all 12 Section E renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M13-r12
+### Art added
+- `site/art/pieces/shogi-horse.webp` (龍馬), `site/art/pieces/shogi-tokin.webp` (と): final two Section E shogi wedge tiles with stroke-verified red characters
+- `site/art/pieces/picket-scout.webp`: carved ivory mounted scout with spyglass replacing `picket.webp` for `tamerlane-chess` fairy `T`
+
+### Variants edited
+- `tamerlane-chess`: pointed `equipment.fairy[T].art` to `art/pieces/picket-scout.webp` (`picket.webp` marked unused).
+- `three-player-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Three-player_chess`), Green Chess (`https://greenchess.net/rules.php?v=three-player`).
+- `marseillais-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Marseillais_chess`), Mats Winther (`https://mats-winther.github.io/bg/marseillaischess.htm`).
+
+### Discarded renders
+- None (all 3 renders passed inspection on the first pass).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M13-r13
+### Quality Pass #2
+- Audited all 135 M13 renders (120 tree thumbnails + 15 piece figurines/shogi tiles) via contact sheets; all passed with zero redos needed.
+- Updated `loop/ART.md` Section C to mark `picket` unused (`replaced by picket-scout in r12`) and add `picket-scout`.
+
+### Variants edited
+- `shatranj` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Shatranj`, `https://en.wikipedia.org/wiki/Bare_king`).
+- `makruk` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Makruk`), AncientChess.com (`https://ancientchess.com/page/play-makruk.htm`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M13-r14
+### Quality Pass #3
+- Second consecutive clean quality pass across all 135 M13 renders (120 tree thumbnails + 15 piece figurines/shogi tiles); zero redos needed.
+
+### Variants edited
+- `crazyhouse` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Lichess (`https://lichess.org/variant/crazyhouse`), Wikipedia (`https://en.wikipedia.org/wiki/Crazyhouse`).
+- `grand-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Grand_Chess`, `https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).

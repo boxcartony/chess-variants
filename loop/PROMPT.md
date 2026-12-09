@@ -17,12 +17,7 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 ====================================================================
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
-Work down loop/ART.md:
-  A. Xiangqi disc tokens: 14 top-down discs (red and black), the pieces people see on the xiangqi setup board.
-  B. Janggi tokens: 14 top-down octagonal pieces (Han red, Cho blue or green), sized by rank.
-  C. Figurines for the 23 pieces that today borrow another piece's render (xiangqi general shows a Mongolian bodyguard, the xiangqi soldier is a Greek hoplite, four Spartan officers share one figure, five whales share one whale...). For each, make its own figurine and point that piece's art field at it.
-  D. Tree thumbnails: one small, bold picture per variant (132, in batches of 12), so the evolution tree stops being 132 identical little boards.
-  E. Renders of the orthodox and shogi pieces, for the 3D lineup comparison.
+Work down loop/ART.md from its "Next marathon" section: the open rows of G (shogi board tokens), then H (redos of the weakest older art: new file names, then repoint the data field), then I (new variants with covers). Sections A to E are done; do not redo them unless H names the file.
 Then keep going with section 5 (text) and, when every row is done, a quality pass: redo your own weakest renders (new file name, update the pointer) and mark the old file unused in ART.md.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
@@ -30,9 +25,9 @@ Quality beats count. A round with 4 excellent renders beats a round with 12 that
 2. WHAT YOU MAY CHANGE (anything else makes the round worthless: the checker refuses it)
 ====================================================================
 ALLOWED
-- NEW image files at the exact paths in loop/ART.md: site/art/tokens/xiangqi/, site/art/tokens/janggi/, site/art/pieces/, site/art/thumbs/. Lowercase letters, digits and hyphens, .webp only. A new variant may also get a NEW cover, site/art/covers/<its id>.webp.
+- NEW image files at the exact paths in loop/ART.md: site/art/tokens/xiangqi/, site/art/tokens/janggi/, site/art/tokens/shogi/, site/art/pieces/, site/art/thumbs/. Lowercase letters, digits and hyphens, .webp only. A new variant may also get a NEW cover, site/art/covers/<its id>.webp.
 - In site/data/variants.json:
-    * equipment.fairy[].art (section C rows) and art.thumb (section D rows): relative paths like "art/pieces/narwhal.webp".
+    * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (section H repoints): relative paths like "art/pieces/shogi-gold.webp".
     * Visitor text: tagline, why_created, sets_apart, reasons_to_play, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, rules.pieces[].moves (wording only), equipment.notes, equipment.fairy[].substitutes, sources, verified, status. Section 5 says how.
     * At most 6 NEW variants in the whole marathon, with "play": {"mode": "free"} and no "demo" (section 5).
 - loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md.
@@ -49,7 +44,7 @@ NEVER
 ====================================================================
 | Kind | Folder | Pixels | Max size | Background |
 |---|---|---|---|---|
-| Xiangqi / janggi token | site/art/tokens/xiangqi/, site/art/tokens/janggi/ | exactly 256x256 | 40 KB | transparent around the piece |
+| Xiangqi / janggi / shogi token | site/art/tokens/xiangqi/, site/art/tokens/janggi/, site/art/tokens/shogi/ | exactly 256x256 | 40 KB | transparent around the piece |
 | Figurine | site/art/pieces/ | square, 512x512 (384-768 allowed) | 90 KB | felt green, as the existing renders |
 | Tree thumbnail | site/art/thumbs/ | exactly 192x192 | 24 KB | felt green |
 | Cover (new variants only) | site/art/covers/ | 3:4 portrait, 448-480 px wide (480x640) | 140 KB | as the existing covers |

@@ -44,6 +44,8 @@ ART_RULES = [
      40, ("square", 256, 256), "xiangqi disc token"),
     (re.compile(r"^site/art/tokens/janggi/(?:han|cho)-(?:general|guard|elephant|horse|chariot|cannon|soldier)\.webp$"),
      40, ("square", 256, 256), "janggi token"),
+    (re.compile(r"^site/art/tokens/shogi/(?:king|rook|bishop|gold|silver|knight|lance|pawn|dragon|horse|prom-silver|prom-knight|prom-lance|tokin)\.webp$"),
+     40, ("square", 256, 256), "shogi token"),
     (re.compile(r"^site/art/thumbs/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$"), 24, ("square", 192, 192), "tree thumbnail"),
 ]
 DATA_FILES = {"site/data/variants.json", "site/data/index.json"}
