@@ -419,7 +419,7 @@
   /* ---------------------------------------------------------------- custom rules on top of ffish
      For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
      test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
-  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle", "monochrome"];
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle", "monochrome", "progressive"];
   const FFISH_BASED_KINDS = ["swapcastle", "flexcastle"];
   const PSEUDO = "cvsitepseudo";
   const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
@@ -563,6 +563,7 @@
       // turn state for the multi-move kinds (Marseillais, Monster)
       this.kingHome = { w: true, b: true };
       this.side = "w"; this.half = 0; this.doubles = []; this.epAvail = []; this.firstWasEp = false;
+      this.series = 1; this.quiet = 0; this.dirty = false;     // Progressive chess: length of this turn, turns without a capture or pawn move
       this.moves = []; this.sans = []; this.stack = [];
       this.ply = 0;           // sub-moves made (double-move chess counts every half of a turn)
       this.over = null;       // result fixed by a capture of the king
@@ -809,6 +810,17 @@
         } finally { this.release(b); }
         return out;
       }
+      if (this.kind === "progressive") {
+        // Italian rules: turn n is n moves; a check may be given only by the last move of the turn
+        const last = this.half === this.series - 1;
+        const b = this.std(withSide(fen, me));
+        try {
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) { b.push(m); out.set(m, b.fen()); b.pop(); }
+        } finally { this.release(b); }
+        if (this.half === 0) for (const [u, f] of this.epMoves(fen, me)) if (!this.attacked(f, me)) out.set(u, f);   // en passant: first move only
+        if (!last) for (const [u, f] of Array.from(out)) if (this.attacked(f, them)) out.delete(u);
+        return out;
+      }
       if (this.kind === "marseillais") {
         const b = this.std(withSide(fen, me));
         try {
@@ -960,6 +972,16 @@
         this.side = them; this.half = 0; this.fenNow = withSide(this.fenNow, them);
       };
       this._legal = null;
+      if (this.kind === "progressive") {
+        if (piece.toLowerCase() === "p" || at(g0, mv.to) || isEp) this.dirty = true;
+        this.half++;
+        if (this.half >= this.series) {
+          this.quiet = this.dirty ? 0 : this.quiet + 1; this.dirty = false;
+          this.series++;
+          switchSide();
+        } else this.fenNow = withSide(this.fenNow, me);
+        return;
+      }
       if (this.kind === "monster") {
         if (!kingSq(fenGrid(this.fenNow), "k")) { this.over = { winner: "w", reason: "King captured" }; this.fenNow = withSide(this.fenNow, them); return; }
         if (me === "w" && this.half === 0) { this.half = 1; this.fenNow = withSide(this.fenNow, "w"); this.epAvail = []; return; }
@@ -982,7 +1004,7 @@
     push(m) {
       const map = this.legalMap();
       if (!map.has(m)) throw new Error("illegal move " + m + " after " + (this.moves.join(" ") || "the start"));
-      this.stack.push({ fen: this.fenNow, ply: this.ply, over: this.over, side: this.side, half: this.half, doubles: this.doubles, epAvail: this.epAvail, firstWasEp: this.firstWasEp, kingHome: this.kingHome });
+      this.stack.push({ fen: this.fenNow, ply: this.ply, over: this.over, side: this.side, half: this.half, doubles: this.doubles, epAvail: this.epAvail, firstWasEp: this.firstWasEp, kingHome: this.kingHome, series: this.series, quiet: this.quiet, dirty: this.dirty });
       const before = this.fenNow, me = this.turn();
       this.fenNow = map.get(m);
       this.ply++;
@@ -1000,10 +1022,11 @@
       const s = this.stack.pop(); if (!s) return;
       this.fenNow = s.fen; this.ply = s.ply; this.over = s.over;
       this.side = s.side; this.half = s.half; this.doubles = s.doubles; this.epAvail = s.epAvail; this.firstWasEp = s.firstWasEp; this.kingHome = s.kingHome;
+      this.series = s.series; this.quiet = s.quiet; this.dirty = s.dirty;
       this.moves.pop(); this.sans.pop(); this._legal = null;
     }
     fen() { return this.fenNow; }
-    multi() { return this.kind === "marseillais" || this.kind === "monster"; }
+    multi() { return this.kind === "marseillais" || this.kind === "monster" || this.kind === "progressive"; }
     turn() {
       if (this.multi()) return this.side;
       return this.kind === "doublemove" ? this.sideOf(this.ply) : (this.fenNow.split(" ")[1] === "b" ? "b" : "w");
@@ -1029,6 +1052,10 @@
         if (this.multi()) {
           // two moves a turn changes which endings can still be won: only bare kings are a dead draw (Marseillais)
           if (this.kind === "marseillais" && this.fenNow.split(" ")[0].replace(/[^a-zA-Z]/g, "").length === 2) return { winner: "draw", reason: "Not enough material" };
+          if (this.kind === "progressive") {
+            if (this.fenNow.split(" ")[0].replace(/[^a-zA-Z]/g, "").length === 2) return { winner: "draw", reason: "Not enough material" };
+            if (this.quiet >= 10) return { winner: "draw", reason: "Ten turns without a capture or pawn move" };
+          }
           return null;
         }
         const b = this.std(this.kind === "doublemove" ? withSide(this.fenNow, this.turn()) : this.fenNow);
