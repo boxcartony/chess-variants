@@ -390,7 +390,9 @@
       const inChk = !!(game && enforced && game.inCheck());
       const turnLabel = t === "w" ? "White" : "Black";
       const n = game ? game.moves.length : 0;
-      const mvTag = n ? ` · ${Math.floor(n / 2) + 1}` : "";
+      // a turn of several moves (Progressive chess) counts its moves; otherwise the move number
+      const step = game && typeof game.turnStep === "function" ? game.turnStep() : null;
+      const mvTag = step ? ` · move ${step.step} of ${step.of}` : (n ? ` · ${Math.floor(n / 2) + 1}` : "");
       let status;
       if (failed) status = "The rules didn't load. Reload to try again.";
       else if (loading) status = "Setting up…";
