@@ -4,11 +4,12 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M15): section J first, then K, then F
-A to E, G and H are done (M11-M14). The owner's newest note: a card's description must open with exactly what makes the game different. This marathon is mostly text.
-- J. Card lines (taglines) for every variant, 10 per round, in the order of the J table.
-- K. New variants: at most 4, only kinds the site can already show (below).
-- F. Rule-text tightening, 2 per round, as before.
+## Next marathon (M16): L, then M, then K
+A to E, G, H and J are done (M11-M15). This marathon is shorter and finite: when L, M and K are done, run one quality pass, post the zip and stop. Do not do rule-text tightening for its own sake anymore. Most text was tightened in M13-M15, and each pass costs a careful review.
+- L. Three figurines for Grant Acedrex's pieces, which borrow other renders today.
+- M. Replace generic sources with specific ones, 3 variants per round.
+- K. New variants: at most 4, only kinds the site can show (unchanged).
+- The home card now shows only about the first 5 words of a tagline (one line, about 35 characters). The M15 taglines mostly work. Only fix a tagline whose first 5 words say nothing on their own, and log it in F.
 - Owner decisions: keep the janggi Cho characters in serif. The T01-T11 thumbnails, the M13 shogi tiles and the M14 shogi tokens are the quality bar.
 
 ## Style bible (every render)
@@ -165,6 +166,18 @@ Tagline and sets_apart are visitor text: on an enforced variant they must not cl
 ## K. New variants (at most 4 in the marathon, at most 1 per round)
 Only kinds the site can show today: 2 players, one flat square board of at most 12x12, every piece on a square at the start (a full setup.placement), standard pieces or fairy pieces with a clear move. Not: 3D boards, dice used as pieces, 3 or 4 players, Go-stone games, card games. Records as in prompt section 5, each with a cover and a thumbnail in the existing styles. Check every rule and the exact starting squares in 2 sources you could actually open, and name the two in verified.notes. Five M14 drafts (Gess, Enochian, Forchess, Duell, Raumschach) are on hold for exactly these reasons: do not redo them.
 
+## L. Grant Acedrex figurines -> site/art/pieces/<file>.webp, 512x512, at most 90 KB, then repoint equipment.fairy[].art in grant-acedrex
+| File | Piece | What it must show | Status |
+|---|---|---|---|
+| anqa.webp | Anqa (code AQ) | The anqa: a griffin-like bird of Arabic legend with great raised wings, eagle head and lion haunches. Not the existing falcon. | open |
+| unicorn.webp | Unicorn (code UN) | A rearing or standing unicorn with a long spiral horn, clearly not a knight's horse at 42 px. | open |
+| lion.webp | Lion (code LN) | A seated lion with a full mane, not the wildebeest. | open |
+Use the same studio look as the M15 grasshopper.webp and the Grant Acedrex cover. Repoint only grant-acedrex's three entries.
+
+## M. Specific sources instead of generic ones (3 variants per round, until none are left)
+Each of these cites a general page (Wikipedia "List of chess variants", "Outline of chess", or a card-game wiki's chess-variant list) that does not state the variant's rules: upside-down-chess, peasants-revolt, pawns-game, grand-chess, displacement-chess, transcendental-chess, checkless-chess, kamikaze-chess, benedict-chess, torpedo-chess, madrasi-chess, monochromatic-chess, pre-chess, plunderchess, charge-of-the-light-brigade, refusal-chess, pocket-knight-chess, rifle-chess, patrol-chess, replacement-chess, anti-king-chess, magnetic-chess, kinglet-chess, weak-chess, active-chess, casablanca-chess, shako-chess, pocket-mutation-chess, absorption-chess, swarm-chess, modern-chess, dynamo-chess, hiashatar.
+For each one, find a page you can actually open that states this variant's rules: the inventor's page, a chessvariants.com rules page, a pychess, greenchess or lichess rules page, a federation, or a book page. Replace the general source with it. If the new page disagrees with the record's rules text, do not change the rules: write the difference at the top of REPORT.md. If you cannot find one, leave the source and write "no specific source found" in verified.notes. Never cite a page you could not open. Log each variant in F as "source".
+
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
 | Round | Variant | What changed | Sources checked |
@@ -252,3 +265,123 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M14-r15 | horde | Tightened visitor text (enforced meaning preserved) | Lichess (Horde), Wikipedia (Dunsany's chess) |
 | M14-r16 | courier-chess | Tightened visitor text (enforced meaning preserved) | Wikipedia (Courier chess), PyChess |
 | M14-r16 | whale-shogi | Tightened visitor text and rules wording | Wikipedia (Whale Shogi), PyChess |
+| M15-r01 | chess960, king-of-the-hill, los-alamos, xiangqi, shatranj, makruk, courier-chess, dunsanys-chess, chess-with-odds, spartan-chess | tagline (Section J batch 1/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r01 | march-hare-chess | Tightened visitor text and rules wording; updated second source to Gambiter | Wikipedia (V. R. Parton), Gambiter |
+| M15-r01 | rifle-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (List of chess variants), LookIntoChess |
+| M15-r02 | chaturanga, shatar, tori-shogi, tamerlane-chess, baroque-chess, bird-chess, chaturaji, dobutsu-shogi, no-castling-chess, diana-chess | tagline (Section J batch 2/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r02 | cheshire-cat-chess | Tightened visitor text and rules wording | Wikipedia (V. R. Parton), LookIntoChess |
+| M15-r02 | chess-with-different-armies | Tightened visitor text and rules wording; fixed invention year (1979) in verified notes | Wikipedia, Wikibooks |
+| M15-r03 | weak-chess, baby-chess, sort-of-almost-chess, casablanca-chess, judkins-shogi, chancellor-chess, modern-chess, hiashatar, four-seasons-chess, duck-chess | tagline (Section J batch 3/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r03 | chaturanga | Tightened visitor text and rules wording | Wikipedia (Chaturanga), Chess.com |
+| M15-r03 | dark-chess | Tightened visitor text and rules wording | Wikipedia (Dark chess), Chess.com |
+| M15-r04 | three-check, atomic, antichess, horde, crazyhouse, bughouse, capablanca-chess, blindfold-chess, racing-kings, monster-chess | tagline (Section J batch 4/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r04 | knight-relay-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to LookIntoChess | Wikipedia, LookIntoChess |
+| M15-r04 | racing-kings | Tightened visitor text and rules wording (enforced meaning preserved) | Lichess, Wikibooks |
+| M15-r05 | knightmate, marseillais-chess, progressive-chess, cylinder-chess, dice-chess, gardner-minichess, seirawan-chess, shogi, alice-chess, extinction-chess | tagline (Section J batch 5/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r05 | extinction-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia, Green Chess |
+| M15-r05 | magnetic-chess | Tightened visitor text and rules wording | João Pedro Neto, Wikipedia |
+| M15-r06 | maharajah-and-the-sepoys, berolina-chess, upside-down-chess, peasants-revolt, andernach-chess, circe-chess, pawns-game, grand-chess, mini-shogi, janggi | tagline (Section J batch 6/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r06 | grid-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Grid chess), Wikibooks |
+| M15-r06 | monochromatic-chess | Tightened visitor text and rules wording; updated primary Wikipedia URL | Wikipedia (Monochromatic chess, List of chess variants) |
+| M15-r07 | microchess, legan-chess, omega-chess, kriegspiel, four-player-chess, glinski-hexagonal-chess, gothic-chess, sittuyin, displacement-chess, wildebeest-chess | tagline (Section J batch 7/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r07 | replacement-chess | Tightened visitor text and rules wording; updated second source to HTTPS | Wikipedia, Card Game Database Wiki |
+| M15-r07 | circe-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia, Wikibooks |
+| M15-r08 | senterej, mccooey-hexagonal-chess, chess-with-different-armies, three-player-chess, fog-of-war-paper, transcendental-chess, checkless-chess, kamikaze-chess, circular-chess, hexapawn | tagline (Section J batch 8/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r08 | blindfold-chess | Tightened visitor text and rules wording; updated Chess.com source | Wikipedia, Chess.com |
+| M15-r08 | tic-tac-chec | Tightened visitor text; clarified movement stays unlocked after first 3 drops; updated sources | Dream Green, Brian H. Liou |
+| M15-r09 | benedict-chess, avalanche-chess, torpedo-chess, madrasi-chess, monochromatic-chess, almost-chess, pre-chess, hostage-chess, janus-chess, embassy-chess | tagline (Section J batch 9/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r09 | four-seasons-chess | Tightened visitor text and rules wording | Trevor Davis, Math-GAMES Compendium |
+| M15-r09 | beirut-chess | Tightened visitor text and rules wording | Wikipedia, Wikibooks |
+| M15-r10 | silverman-4x5, plunderchess, charge-of-the-light-brigade, kyoto-shogi, refusal-chess, pocket-knight-chess, rifle-chess, patrol-chess, knight-relay-chess, replacement-chess | tagline (Section J batch 10/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r10 | double-move-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated Green Chess source | Green Chess, Wikipedia |
+| M15-r10 | andernach-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia, Retrograde Analysis Corner |
+| M15-r11 | grid-chess, anti-king-chess, dark-chess, demi-chess, magnetic-chess, apocalypse-chess, kinglet-chess, co-regal-chess, doublewide-chess, active-chess | tagline (Section J batch 11/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r11 | tweedledum-tweedledee | Tightened visitor text and rules wording; updated second source to Gambiter | Wikipedia (V. R. Parton), Gambiter |
+| M15-r11 | swarm-chess | Tightened visitor text and rules wording | Wikipedia, Beasley Encyclopedia |
+| M15-r12 | cheshire-cat-chess, jacobs-meirovitz-chess, mallett-5x5, shako-chess, silverman-4x4, tic-tac-chec, micro-shogi, falcon-hunter-chess, lhermittes-game, capablanca-random-chess | tagline (Section J batch 12/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r12 | absorption-chess | Tightened visitor text and rules wording; updated second source to Card Game Database Wiki | Wikipedia, Card Game Database Wiki |
+| M15-r12 | sort-of-almost-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated sources | Wikipedia (Almost chess), PyChess |
+| M15-r13 | pocket-mutation-chess, absorption-chess, double-move-chess, swarm-chess, beirut-chess, dynamo-chess, screen-chess, reincarnation-chess, march-hare-chess, tweedledum-tweedledee | tagline (Section J batch 13/14: 10 variants + sets_apart lead sentences) | Existing verified rules |
+| M15-r13 | pocket-knight-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia, Card Game Database Wiki |
+| M15-r13 | avalanche-chess | Tightened visitor text and rules wording; updated second source to Wikibooks | Wikipedia, Wikibooks |
+| M15-r14 | mad-hatter-chess, whale-shogi, knightmare-chess | tagline (Section J batch 14/14: final 3 variants + sets_apart lead sentences; Section J 133/133 complete) | Existing verified rules |
+| M15-r14 | screen-chess | Tightened visitor text and rules wording; updated primary source to PyChess | PyChess, Fairy-Stockfish variants.ini |
+| M15-r14 | berolina-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to Wikibooks | Wikipedia, Wikibooks |
+| M15-r15 | grant-acedrex | NEW variant (Section K 1/4: 12×12 medieval Spanish great chess) + cover (`site/art/covers/grant-acedrex.webp`, 480×640, 89.5 KB) + thumb (`site/art/thumbs/grant-acedrex.webp`, 192×192, 3.7 KB) | Wikipedia (Grant Acedrex), World Chess Hall of Fame, Cazaux History of Chess |
+| M15-r15 | casablanca-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to ChessBase | Wikipedia, ChessBase |
+| M15-r15 | charge-of-the-light-brigade | Tightened visitor text and rules wording (enforced meaning preserved) | Green Chess, Wikipedia |
+| M15-r16 | jetan | NEW variant (Section K 2/4: 10×10 Martian chess) + cover (`site/art/covers/jetan.webp`, 480×640, 88.3 KB) + thumb (`site/art/thumbs/jetan.webp`, 192×192, 3.2 KB) | Wikipedia (Jetan), The New Abstract Games, ERBzine 3303 |
+| M15-r16 | upside-down-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia, Green Chess |
+| M15-r16 | lhermittes-game | Tightened visitor text and rules wording; fixed verified.notes castling accuracy; updated sources | Wikipedia (Minichess), Beasley Encyclopedia |
+| M15-r17 | tutti-frutti-chess | NEW variant (Section K 3/4: 8×8 Amazon/Chancellor/Archbishop compound chess) + cover (`site/art/covers/tutti-frutti-chess.webp`, 480×640, 81.1 KB) + thumb (`site/art/thumbs/tutti-frutti-chess.webp`, 192×192, 3.6 KB) | Wikipedia (Tutti-frutti chess), Wikibooks |
+| M15-r17 | modern-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source | Wikipedia (Modern chess), Chess Stack Exchange |
+| M15-r17 | demi-chess | Tightened visitor text and rules wording (enforced meaning preserved); fixed verified.notes promotion detail | CCIF (Demi-Chess-86), Beasley Encyclopedia |
+| M15-r18 | grasshopper-chess | NEW variant (Section K 4/4 — COMPLETE: 8×8 Grasshopper Chess) + cover (`site/art/covers/grasshopper-chess.webp`, 480×640, 68.1 KB) + thumb (`site/art/thumbs/grasshopper-chess.webp`, 192×192, 3.6 KB) + figurine (`site/art/pieces/grasshopper.webp`, 512×512, 20.2 KB) | Wikipedia (Grasshopper chess), Wikibooks |
+| M15-r18 | gardner-minichess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Minichess), ChessBase |
+| M15-r18 | kinglet-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Card Game Database Wiki, Wikipedia (V. R. Parton) |
+| M15-r19 | quality-pass-1 | Audited all 9 new M15 renders (4 covers, 4 thumbs at 48 px, 1 figurine at 42/180 px) side-by-side against existing references — 0 redos needed | Visual inspection |
+| M15-r19 | weak-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia, Card Game Database Wiki |
+| M15-r19 | mccooey-hexagonal-chess | Tightened visitor text and rules wording; updated second source to Green Chess | Wikipedia (Hexagonal chess), Green Chess |
+| M15-r20 | quality-pass-2 | Second consecutive quality pass across all 9 new M15 WebP images (formats, dimensions, byte limits, silhouettes) and all 137 variants — 0 redos needed; marathon M15 complete | Visual & programmatic audit |
+| M15-r20 | capablanca-random-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Capablanca chess), BrainKing |
+| M15-r20 | diana-chess | Tightened visitor text and rules wording; updated second source to Green Chess | Wikipedia (Minichess), Green Chess |
+| M15-r21 | madrasi-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated primary source | Wikipedia (Madrasi chess), Wikipedia (List of chess variants) |
+| M15-r21 | microchess | Tightened visitor text and rules wording (enforced meaning preserved); added Wikibooks source | Wikipedia (Minichess), Green Chess, Wikibooks |
+| M15-r22 | kamikaze-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (List of chess variants), Card Game Database Wiki |
+| M15-r22 | baby-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Minichess), Wikibooks |
+| M15-r23 | falcon-hunter-chess | Tightened visitor text and rules wording; added drop-check detail; updated sources | Wikipedia (Falcon–hunter chess), Wikipedia (List of chess variants) |
+| M15-r23 | glinski-hexagonal-chess | Tightened visitor text and rules wording; updated second source to Green Chess | Wikipedia (Hexagonal chess), Green Chess |
+| M15-r24 | no-castling-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to Chess.com | Wikipedia (No Castling Chess), Chess.com |
+| M15-r24 | dunsanys-chess | Tightened visitor text and rules wording (enforced meaning preserved); fixed verified.notes color swap | Wikipedia (Dunsany's chess), Wikipedia (List of chess variants) |
+| M15-r25 | embassy-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Capablanca chess), Wikipedia (List of chess variants) |
+| M15-r25 | gothic-chess | Tightened visitor text and rules wording (enforced meaning preserved); fixed verified.notes array typo | Wikipedia (Capablanca chess), Green Chess |
+| M15-r26 | chancellor-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Chancellor chess), Wikibooks |
+| M15-r26 | janus-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Green Chess, Wikipedia (Capablanca chess) |
+| M15-r27 | bird-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Capablanca chess), Mats Winther |
+| M15-r27 | los-alamos | Tightened visitor text and rules wording (enforced meaning preserved); named Stein & Wells (1956) | Wikipedia (Los Alamos chess), Green Chess |
+| M15-r28 | torpedo-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to AlphaZero paper | Wikipedia (List of chess variants), arXiv 2009.04374 |
+| M15-r28 | active-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (List of chess variants), CCIF |
+| M15-r29 | pre-chess | Tightened visitor text and rules wording (enforced meaning preserved); fixed verified.notes castling contradiction | Wikipedia (List of chess variants), Card Game Database Wiki |
+| M15-r29 | almost-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Almost chess), Green Chess |
+| M15-r30 | peasants-revolt | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (List of chess variants), Card Game Database Wiki |
+| M15-r30 | checkless-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (List of chess variants), Wikipedia (Outline of chess) |
+| M15-r31 | displacement-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Displacement chess), Wikipedia (List of chess variants) |
+| M15-r31 | hexapawn | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Hexapawn), HERMMES AI Unplugged Guide |
+| M15-r32 | silverman-4x4 | Tightened visitor text and rules wording (enforced meaning preserved) | Wikibooks (Minichess), Wikipedia (Minichess) |
+| M15-r32 | transcendental-chess | Tightened visitor text and rules wording (enforced meaning preserved); fixed inventor in verified.notes and postal turn-1 detail | Wikipedia (Transcendental chess), Wikipedia (List of chess variants) |
+| M15-r33 | mallett-5x5 | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Minichess), Wikibooks (Minichess) |
+| M15-r33 | jacobs-meirovitz-chess | Tightened visitor text and rules wording (enforced meaning preserved); corrected year to 1995 per Wikibooks | Wikipedia (Minichess), Wikibooks (Minichess) |
+| M15-r34 | pawns-game | Tightened visitor text and rules wording (enforced meaning preserved); fixed verified.notes no-Kings contradiction | Wikipedia (List of chess variants), Card Game Database Wiki |
+| M15-r34 | silverman-4x5 | Tightened visitor text and rules wording (enforced meaning preserved) | Wikibooks (Minichess), Wikipedia (Minichess) |
+| M15-r35 | king-of-the-hill | Tightened visitor text and rules wording (enforced meaning preserved) | Lichess, Chess.com |
+| M15-r35 | three-check | Tightened visitor text and rules wording (enforced meaning preserved) | Lichess, Wikipedia (Three-check chess) |
+| M15-r36 | knightmate | Tightened visitor text and rules wording (enforced meaning preserved); updated primary source to Wikipedia | Wikipedia (List of chess variants), Green Chess |
+| M15-r36 | chess-with-odds | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Handicap (chess)), Chess.com |
+| M15-r37 | wildebeest-chess | Tightened visitor text and rules wording | Wikipedia (Wildebeest chess), Wikibooks (Wildebeest Chess) |
+| M15-r37 | senterej | Tightened visitor text and rules wording | Wikipedia (Senterej), Wikipedia (List of chess variants) |
+| M15-r38 | judkins-shogi | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Judkins shogi), PyChess |
+| M15-r38 | mad-hatter-chess | Tightened visitor text; logged source doubt in verified.notes (3-player dual-King vs Parton's Rettah) | Wikipedia (V. R. Parton), Gambiter, Beasley Encyclopedia |
+| M15-r39 | reincarnation-chess | Added missing second source (Beasley Encyclopedia p. 57); verified rules | Wikipedia (Philip M. Cohen), Beasley Encyclopedia |
+| M15-r39 | bughouse | Tightened rules wording (removed exclamation marks) | Wikipedia (Bughouse chess), Chess.com Help Center |
+| M15-r40 | horde | Cleaned remaining ALL-CAPS/exclamation marks (enforced meaning preserved) | Lichess, Wikipedia (Dunsany's chess) |
+| M15-r40 | patrol-chess | Cleaned remaining ALL-CAPS emphasis (enforced meaning preserved) | Wikipedia (Patrol chess), Wikipedia (List of chess variants) |
+| M15-r41 | doublewide-chess | Cleaned remaining ALL-CAPS/exclamation marks | Chess.com, Wikipedia Archive |
+| M15-r41 | maharajah-and-the-sepoys | Cleaned exclamation mark (enforced meaning preserved) | Wikipedia (Maharajah and the Sepoys), PyChess |
+| M15-r42 | fog-of-war-paper | Cleaned exclamation mark in mistakes | Wikipedia (Dark chess), Chess.com |
+| M15-r42 | blindfold-chess | Cleaned exclamation mark in equipment.notes | Wikipedia (Blindfold chess), Chess.com |
+| M15-r43 | tamerlane-chess | Upgraded second source to HTTPS (Wikibooks Tamerlane Chess) and verified rules | Wikipedia (Great chess), Wikibooks (Tamerlane Chess) |
+| M15-r43 | doublewide-chess | Upgraded second source to HTTPS (Card Game Database Wiki) | Chess.com, Card Game Database Wiki |
+| M15-r44 | mad-hatter-chess | Resolved source confirmation via Card Game Database Wiki (Mad Threeparty Chess) | Wikipedia (V. R. Parton), Card Game Database Wiki |
+| M15-r44 | duck-chess | Tightened rules wording (enforced meaning preserved) | Chess.com Help Center, House of Staunton |
+| M15-r45 | kyoto-shogi | Tightened rules.summary wording (enforced meaning preserved) | Lishogi, PyChess |
+| M15-r45 | chaturaji | Tightened rules.summary wording | Wikipedia (Chaturaji), Ludii Portal |
+| M15-r46 | chess960 | Tightened rules.summary wording (enforced meaning preserved) | Wikipedia (Chess960), FIDE |
+| M15-r46 | atomic | Tightened rules.summary wording (enforced meaning preserved) | Lichess, Wikipedia (Atomic chess) |
+| M15-r47 | seirawan-chess | Tightened rules.summary wording (enforced meaning preserved) | PyChess, Chess.com, Little Golem |
+| M15-r47 | plunderchess | Tightened rules.summary wording | PlunderChess Official Site, Wikipedia (List of chess variants) |
+| M15-r48 | xiangqi | Tightened rules details wording (enforced meaning preserved) | Wikipedia (Xiangqi), Xiangqi.com |
+| M15-r48 | janggi | Tightened rules details wording (enforced meaning preserved) | Wikipedia (Janggi), PyChess |
+| M15-r49 | shogi | Tightened rules details wording (enforced meaning preserved) | Wikipedia (Shogi), Shogi Türkiye |
+| M15-r49 | baroque-chess | Tightened rules details wording | Wikipedia (Baroque chess), Wikibooks (Ultima) |
+| M15-r50 | spartan-chess | Tightened rules.summary wording (enforced meaning preserved) | PyChess, Ludii Portal |
+| M15-r50 | whale-shogi | Tightened visitor text and rules wording | Wikipedia (Whale Shogi), PyChess |
