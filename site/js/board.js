@@ -416,11 +416,14 @@ const NAME_KIND = [
   [/long-?leaper/i, "long-leaper"], [/chameleon/i, "chameleon"], [/withdrawer/i, "withdrawer"]
 ];
 const KIND_ALIAS = { alfil: "elephant" };
+const SPARTAN_KINDS = /^(hoplite|lieutenant|captain|general|warlord)$/;
 const KIND_CACHE = new WeakMap();
 function pieceKindsFor(variant) {
   if (!variant || typeof variant !== "object") return {};
   if (KIND_CACHE.has(variant)) return KIND_CACHE.get(variant);
   const out = {};
+  // tiles and token sets draw their own pieces
+  if (SHOGI_SET_OF[variant.id] || TOKEN_SETS[variant.id]) { KIND_CACHE.set(variant, out); return out; }
   const moves = {};
   for (const p of ((variant.rules && variant.rules.pieces) || [])) if (p && p.code) moves[p.code] = p;
   const spartan = /spartan/.test(variant.id || "");
@@ -430,9 +433,12 @@ function pieceKindsFor(variant) {
     let kind = null;
     // a Spartan's rank decides its helmet even when its move matches a western compound
     if (spartan) for (const [re, k] of NAME_KIND) if (/hoplite|lieutenant|captain|warlord|general/.test(k) && re.test(name)) { kind = k; break; }
+    // pieces whose identity is not their move (an anti-king steps like a king)
+    if (!kind && /anti-?king/i.test(name)) kind = "anti-king";
+    if (!kind && /\bduck\b/i.test(name)) kind = "duck";
     const betza = moves[fp.code] && String(moves[fp.code].betza || "").trim();
     if (!kind && betza && BETZA_KIND[betza]) kind = BETZA_KIND[betza];
-    if (!kind) for (const [re, k] of NAME_KIND) if (re.test(name)) { kind = k; break; }
+    if (!kind) for (const [re, k] of NAME_KIND) if ((spartan || !SPARTAN_KINDS.test(k)) && re.test(name)) { kind = k; break; }
     if (kind) out[fp.code] = KIND_ALIAS[kind] || kind;
   }
   KIND_CACHE.set(variant, out);
