@@ -2708,3 +2708,174 @@ Could not do / Could not check:
 
 Checked in Step 7:
 - `verify_build.py` on `cv_M10_r18.zip`: 132 variants valid, 132/132 covers, 90/90 fairy art, 126/126 square-board demos, **113 enforced play configs**, all JS syntax clean, `window.CV.decide` passed all 3 facts, H1 zip clean, site 6.27 MB (< 60 MB), Home core 574.6 KB (< 600 KB).
+
+---
+
+Round M11-r01: 14 Xiangqi disc tokens (Section A complete) and rules text edits for xiangqi and baroque-chess
+
+## Art made (14 files, 256x256 RGBA WebP, transparent background)
+Character pairs confirmed in 2 sources — Wikipedia ("Xiangqi", https://en.wikipedia.org/wiki/Xiangqi) and Xiangqi.com ("Learn the Chinese Chess Pieces", https://www.xiangqi.com/help/pieces-and-moves): Red/Black = 帥/將, 仕/士, 相/象, 傌/馬, 俥/車, 炮/砲, 兵/卒. Rendered on a generated pale boxwood turned disc (94% canvas fill, upper-left studio light, thin incised ring) with Noto Serif CJK TC Bold engraved and inked in cinnabar red or sumi black; visually verified at 256 px and 40 px.
+- site/art/tokens/xiangqi/red-general.webp (9.4 KB): Red Xiangqi General disc, engraved 帥 in red ink.
+- site/art/tokens/xiangqi/red-advisor.webp (9.0 KB): Red Xiangqi Advisor disc, engraved 仕 in red ink.
+- site/art/tokens/xiangqi/red-elephant.webp (9.5 KB): Red Xiangqi Elephant disc, engraved 相 in red ink.
+- site/art/tokens/xiangqi/red-horse.webp (10.4 KB): Red Xiangqi Horse disc, engraved 傌 in red ink.
+- site/art/tokens/xiangqi/red-chariot.webp (9.7 KB): Red Xiangqi Chariot disc, engraved 俥 in red ink.
+- site/art/tokens/xiangqi/red-cannon.webp (10.3 KB): Red Xiangqi Cannon disc, engraved 炮 in red ink.
+- site/art/tokens/xiangqi/red-soldier.webp (9.6 KB): Red Xiangqi Soldier disc, engraved 兵 in red ink.
+- site/art/tokens/xiangqi/black-general.webp (10.7 KB): Black Xiangqi General disc, engraved 將 in black ink.
+- site/art/tokens/xiangqi/black-advisor.webp (8.8 KB): Black Xiangqi Advisor disc, engraved 士 in black ink.
+- site/art/tokens/xiangqi/black-elephant.webp (11.0 KB): Black Xiangqi Elephant disc, engraved 象 in black ink.
+- site/art/tokens/xiangqi/black-horse.webp (10.2 KB): Black Xiangqi Horse disc, engraved 馬 in black ink.
+- site/art/tokens/xiangqi/black-chariot.webp (9.6 KB): Black Xiangqi Chariot disc, engraved 車 in black ink.
+- site/art/tokens/xiangqi/black-cannon.webp (10.4 KB): Black Xiangqi Cannon disc, engraved 砲 in black ink.
+- site/art/tokens/xiangqi/black-soldier.webp (9.9 KB): Black Xiangqi Soldier disc, engraved 卒 in black ink.
+
+## Text edited (2 variants, longest rules text)
+- xiangqi (enforced — wording tightened only, no rule meaning changed): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, and rules.mistakes; updated sources and verified metadata. Sources: Wikipedia (https://en.wikipedia.org/wiki/Xiangqi) and Xiangqi.com (https://www.xiangqi.com/help/pieces-and-moves).
+- baroque-chess (free): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, and rules.mistakes; aligned rules.changes with rules.mistakes so both note that a Chameleon capturing a King also lands on the King's square. Sources: Wikipedia (https://en.wikipedia.org/wiki/Baroque_chess) and Wikibooks Chess Variants/Ultima (https://en.wikibooks.org/wiki/Chess_Variants/Ultima; also cross-checked against David MacKay's Pure Rules of Ultima).
+
+## Discarded
+- None; the generated blank boxwood disc and all 14 engraved tokens passed stroke-by-stroke inspection at 256 px and 40 px on the first pass.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Did not render the live site in a mobile browser (tokens are not yet wired into screens by code threads).
+
+---
+
+Round M11-r02: 14 Janggi octagonal tokens (Section B complete) and rules text edits for duck-chess and shogi
+
+## Art made (14 files, 256x256 RGBA WebP, transparent background)
+Sizes and soldier characters confirmed in 2 sources — Wikipedia ("Janggi", https://en.wikipedia.org/wiki/Janggi) and History of Chess ("Janggi, the Korean Chess", http://history.chess.free.fr/changgi.htm; also Tabletopia Janggi rules): octagonal wooden pieces in 3 rank sizes (General largest at 94% canvas, Chariot/Elephant/Horse/Cannon medium at 80%, Guard/Soldier smallest at 66%), Han (red) in upright regular script with soldier 兵, Cho in royal blue (#124280) with semi-cursive slanted calligraphic script and soldier 卒. Rendered on a generated pale boxwood beveled octagon with exact geometric octagon alpha mask, upper-left studio light, and Noto Serif CJK KR Bold engraved and inked; visually verified at 256 px and 40 px.
+- site/art/tokens/janggi/han-general.webp (7.6 KB): Han General octagon (94%), engraved 漢 in red regular script.
+- site/art/tokens/janggi/han-guard.webp (3.7 KB): Han Guard octagon (66%), engraved 士 in red regular script.
+- site/art/tokens/janggi/han-elephant.webp (5.4 KB): Han Elephant octagon (80%), engraved 象 in red regular script.
+- site/art/tokens/janggi/han-horse.webp (4.9 KB): Han Horse octagon (80%), engraved 馬 in red regular script.
+- site/art/tokens/janggi/han-chariot.webp (4.4 KB): Han Chariot octagon (80%), engraved 車 in red regular script.
+- site/art/tokens/janggi/han-cannon.webp (4.6 KB): Han Cannon octagon (80%), engraved 包 in red regular script.
+- site/art/tokens/janggi/han-soldier.webp (4.2 KB): Han Soldier octagon (66%), engraved 兵 in red regular script.
+- site/art/tokens/janggi/cho-general.webp (8.2 KB): Cho General octagon (94%), engraved 楚 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-guard.webp (4.1 KB): Cho Guard octagon (66%), engraved 士 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-elephant.webp (5.9 KB): Cho Elephant octagon (80%), engraved 象 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-horse.webp (5.8 KB): Cho Horse octagon (80%), engraved 馬 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-chariot.webp (5.3 KB): Cho Chariot octagon (80%), engraved 車 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-cannon.webp (5.3 KB): Cho Cannon octagon (80%), engraved 包 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-soldier.webp (4.9 KB): Cho Soldier octagon (66%), engraved 卒 in royal blue semi-cursive script.
+
+## Text edited (2 variants, next longest rules text)
+- duck-chess (enforced — wording tightened only, no rule meaning changed): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, and rules.mistakes; updated sources and verified metadata. Sources: Chess.com Help Center (https://support.chess.com/en/articles/8615411-what-is-duck-chess) and House of Staunton (https://www.houseofstaunton.com/blogs/chess-variants/what-is-duck-chess).
+- shogi (enforced — wording tightened only, no rule meaning changed): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.pieces[].moves, and rules.mistakes; updated verified metadata. Sources: Wikipedia (https://en.wikipedia.org/wiki/Shogi) and Shogi Türkiye (https://sogiturkiye.com/en/rules).
+
+## Discarded
+- First luminance-threshold cutout pass for the 14 Janggi octagons: the shadowed lower-right wooden bevel fell near the threshold and left small green speckles; replaced with an exact geometric regular-octagon alpha mask fitted to the verified octagon bounds.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Did not render the live site in a mobile browser (Janggi tokens are not yet wired into screens by code threads).
+
+---
+
+Round M11-r03: 6 East Asian figurines (Section C: Xiangqi & Janggi) and rules text edits for chess960 and janggi
+
+## Art made (6 files, 512x512 RGB WebP, felt-green studio backdrop)
+Carved antique ivory figurines on turned ivory pedestal bases, matched side-by-side against horse.webp and crane.webp at 180 px and 42 px; all 6 equipment.fairy[].art pointers updated in site/data/variants.json.
+- site/art/pieces/xiangqi-general.webp (17.8 KB): Chinese Song-dynasty commander in lamellar armour holding a command pennant flag (xiangqi, G).
+- site/art/pieces/xiangqi-advisor.webp (14.4 KB): Chinese court official in long robe and winged futou scholar hat, hands in sleeves (xiangqi, V).
+- site/art/pieces/xiangqi-soldier.webp (18.1 KB): Chinese foot soldier in round helmet and quilted tunic holding a tasseled spear (xiangqi, S).
+- site/art/pieces/janggi-general.webp (17.9 KB): Joseon Korean general in studded dujeonggap armour and plumed tugu helmet (janggi, G).
+- site/art/pieces/janggi-guard.webp (13.2 KB): Joseon Korean scholar-official palace guard in long robe and wide-brimmed gat hat (janggi, V).
+- site/art/pieces/janggi-soldier.webp (14.7 KB): Joseon Korean foot soldier in jeollip hat and belted tunic holding a vertical spear (janggi, S).
+
+## Text edited (2 variants, next longest rules text)
+- chess960 (enforced — wording tightened only, no rule meaning changed): shortened why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.details, and rules.mistakes; updated FIDE source and verified metadata. Sources: Wikipedia (https://en.wikipedia.org/wiki/Chess960) and FIDE (https://www.fide.com/history-of-chess960/).
+- janggi (enforced — wording tightened only, no rule meaning changed): shortened why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.details, rules.pieces[].moves, and rules.mistakes; updated fairy art pointers and verified metadata. Sources: Wikipedia (https://en.wikipedia.org/wiki/Janggi) and PyChess (https://www.pychess.org/variants/janggi).
+
+## Discarded
+- None; all 6 figurines matched the studio ivory style and passed 180 px and 42 px silhouette checks on the first pass.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Did not render the live site in a mobile browser to verify the updated Xiangqi/Janggi piece atlas cards live.
+
+---
+
+Round M11-r04: 7 figurines (Section C: 4 Spartan officers, Courier Mann, Tamerlane Picket & Wazir) and rules text edits for bughouse and kyoto-shogi
+
+## Art made (7 files, 512x512 RGB WebP, felt-green studio backdrop)
+Carved antique ivory figurines on turned ivory pedestal bases, matched side-by-side against horse.webp at 180 px and 42 px; all 7 equipment.fairy[].art pointers updated in site/data/variants.json.
+- site/art/pieces/lieutenant.webp (14.4 KB): Light Greek Spartan lieutenant in uncrested helmet with short sword and small round buckler shield (spartan-chess, L).
+- site/art/pieces/captain.webp (13.9 KB): Greek Spartan captain in Corinthian helmet holding a tall upright spear and large round hoplite shield (spartan-chess, C).
+- site/art/pieces/spartan-general.webp (17.6 KB): Greek Spartan general in a wide transverse-crested helmet and heavy military cloak (spartan-chess, G).
+- site/art/pieces/warlord.webp (18.1 KB): Grand Spartan warlord in tall horsehair-crested Corinthian helmet, sweeping cloak, Medusa shield, and raised sword (spartan-chess, W).
+- site/art/pieces/mann.webp (16.3 KB): Bearded medieval German Courier Chess counsellor (Mann) in wool robe and cap holding a dark wooden staff (courier-chess, M).
+- site/art/pieces/picket.webp (16.4 KB): Tamerlane Chess picket (tali'a) carved as a Persian stone watchtower with a turbaned lookout waving a pennant from the parapet (tamerlane-chess, T).
+- site/art/pieces/wazir.webp (16.2 KB): Full-length standing Timurid Persian court minister (wazir) holding an unfurled scroll, distinct from the turbaned ferz bust (tamerlane-chess, W).
+
+## Text edited (2 variants, next longest rules text)
+- bughouse (free): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.details, and rules.mistakes; updated sources and verified metadata. Sources: Wikipedia (https://en.wikipedia.org/wiki/Bughouse_chess) and Chess.com Help Center (https://support.chess.com/en/articles/8615092-what-is-bughouse).
+- kyoto-shogi (enforced — wording tightened only, no rule meaning changed): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.details, and rules.mistakes; updated verified metadata. Sources: Lishogi (https://lishogi.org/variant/kyotoshogi) and PyChess (https://www.pychess.org/variants/kyotoshogi).
+
+## Discarded
+- None; all 7 figurines matched the studio ivory style and passed 180 px and 42 px silhouette checks on the first pass.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Did not render the live site in a mobile browser to inspect the updated Spartan, Courier, and Tamerlane piece cards live.
+
+---
+
+Round M11-r05: 5 figurines (Section C: Tori Shogi pheasant & mirrored quails, Baroque withdrawer & long-leaper) and rules text edits for atomic and plunderchess
+
+## Art made (5 files, 512x512 RGB WebP, felt-green studio backdrop)
+Carved antique ivory figurines on turned ivory pedestal bases, matched side-by-side against crane.webp at 180 px and 42 px; all 5 equipment.fairy[].art pointers updated in site/data/variants.json.
+- site/art/pieces/pheasant.webp (16.4 KB): Long-tailed carved ivory Japanese pheasant perched on a turned ivory pedestal with darkened brass collar ring (tori-shogi, H).
+- site/art/pieces/quail-left.webp (15.4 KB): Plump carved ivory quail with curved head plume, head turned to its own left (tori-shogi, L).
+- site/art/pieces/quail-right.webp (15.6 KB): Mirror-twin carved ivory quail generated from quail-left with head turned to its own right and upper-left lighting preserved (tori-shogi, Q).
+- site/art/pieces/withdrawer.webp (16.5 KB): Hooded cloaked figure stepping backward with one arm raised in a warding gesture and trailing cloak (baroque-chess, W).
+- site/art/pieces/long-leaper.webp (14.4 KB): Sculpted ivory hare springing diagonally off the turned base in mid-leap (baroque-chess, L).
+
+## Text edited (2 variants, next longest rules text)
+- atomic (enforced — wording tightened only, no rule meaning changed): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, and rules.mistakes; corrected verified.notes (previously said kings cannot stand adjacent, whereas rules and both sources confirm connected kings are legal). Sources: Lichess (https://lichess.org/variant/atomic) and Wikipedia (https://en.wikipedia.org/wiki/Atomic_chess).
+- plunderchess (free): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.details, and rules.mistakes; updated sources and verified metadata. Sources: PlunderChess official site (https://www.plunderchess.com/) and Wikipedia List of chess variants (https://en.wikipedia.org/wiki/List_of_chess_variants).
+
+## Discarded
+- None; all 5 figurines matched the studio ivory style and passed 180 px and 42 px silhouette checks on the first pass.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Did not render the live site in a mobile browser to inspect the updated Tori Shogi and Baroque Chess piece cards live.
+
+---
+
+Round M11-r06: 5 Whale Shogi figurines (Section C complete — all 23/23 done) and rules text edits for chaturaji and seirawan-chess
+
+## Art made (5 files, 512x512 RGB WebP, felt-green studio backdrop)
+Carved antique ivory figurines on turned ivory pedestal bases, matched side-by-side against whale.webp at 180 px and 42 px; all 5 equipment.fairy[].art pointers updated in site/data/variants.json.
+- site/art/pieces/humpback.webp (16.2 KB): Breaching carved ivory humpback whale emerging from sculpted waves with long scalloped pectoral fins outstretched (whale-shogi, H).
+- site/art/pieces/grey-whale.webp (17.1 KB): Low horizontal barnacle-mottled carved ivory grey whale with bumpy dorsal knuckles and no dorsal fin (whale-shogi, G).
+- site/art/pieces/killer-whale.webp (12.9 KB): Pure warm carved ivory orca poised above a wave crest with a tall straight triangular dorsal fin and fine incised eye/saddle lines (whale-shogi, W).
+- site/art/pieces/narwhal.webp (11.8 KB): Plump carved ivory narwhal with a long straight spiraled ivory tusk projecting diagonally upward (whale-shogi, N).
+- site/art/pieces/blue-whale.webp (16.5 KB): Ultra-long sleek streamlined carved ivory blue whale with ventral throat pleats and a small rear dorsal fin (whale-shogi, B).
+
+## Text edited (2 variants, next longest rules text)
+- chaturaji (free): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.win, rules.details, and rules.mistakes; fixed rules.changes so it no longer conflates the 54-point 3-Raja capture bonus with Sinhasana (throne occupation). Sources: Wikipedia (https://en.wikipedia.org/wiki/Chaturaji) and Ludii Portal (https://ludii.games/details.php?keyword=Chaturaji).
+- seirawan-chess (enforced — wording tightened only, no rule meaning changed): shortened tagline, why_created, sets_apart, reasons_to_play, equipment.notes, setup.steps, rules.summary, rules.changes, rules.details, rules.pieces[].moves, and rules.mistakes; updated sources and verified metadata. Sources: PyChess (https://www.pychess.org/variants/seirawan) and Chess.com (https://www.chess.com/terms/seirawan-chess).
+
+## Discarded
+- First killer-whale render (dark brown/black stained ivory): blended too much into the dark felt-green backdrop at 42 px and broke the monochrome ivory unity of the piece set; replaced with a pure pale carved antique ivory orca with incised markings and a bold towering dorsal fin.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Did not render the live site in a mobile browser to inspect the updated Whale Shogi piece atlas cards live.

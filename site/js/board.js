@@ -121,8 +121,21 @@ return `
 }
 }
 }
-function renderPieceSVG(code, colorKey, size) {
+// Top-down token art for the regional sets (site/art/tokens/<set>/<side>-<piece>.webp). The first side ("w") is
+// Red in xiangqi and Cho (blue, moves first) in janggi.
+const TOKEN_SETS = {
+xiangqi: { w: "red", b: "black", names: { G: "general", V: "advisor", E: "elephant", H: "horse", X: "chariot", O: "cannon", S: "soldier" } },
+janggi: { w: "cho", b: "han", names: { G: "general", V: "guard", E: "elephant", H: "horse", X: "chariot", O: "cannon", S: "soldier" } }
+};
+function tokenArt(variantId, code, colorKey) {
+const set = TOKEN_SETS[variantId];
+if (!set || !set.names[code] || !set[colorKey]) return null;
+return `art/tokens/${variantId}/${set[colorKey]}-${set.names[code]}.webp`;
+}
+function renderPieceSVG(code, colorKey, size, variantId) {
 const px = size || 32;
+const tok = variantId ? tokenArt(variantId, code, colorKey) : null;
+if (tok) return `<img class="cv-piece-svg cv-token-img" src="${tok}" width="${px}" height="${px}" alt="" draggable="false">`;
 return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px}" aria-hidden="true">${piecePaths(code, colorKey)}</svg>`;
 }
 const COORD_GLYPHS = {
@@ -257,7 +270,7 @@ const ranks = b0.ranks || 8;
 const placement = opts.placement || (variant.setup && variant.setup.placement) || [];
 const highlights = new Set(opts.highlights || (variant.id === "king-of-the-hill" ? ["d4", "d5", "e4", "e5"] : []));
 if (b0.shape === "points") {
-return renderPointsBoard(files, ranks, placement, flipped);
+return renderPointsBoard(files, ranks, placement, flipped, variant.id);
 }
 if (b0.shape === "cross") {
 return renderCrossBoard();
@@ -498,7 +511,7 @@ ${rects}
 ${labels}
 </svg>`;
 }
-function renderPointsBoard(files, ranks, placement, flipped) {
+function renderPointsBoard(files, ranks, placement, flipped, variantId) {
 const step = 42;
 const pad = 28;
 const w = (files - 1) * step + pad * 2;
@@ -533,7 +546,12 @@ const row = flipped ? pos.rank - 1 : ranks - pos.rank;
 const cx = pad + col * step;
 const cy = pad + row * step;
 const colorKey = item.c === "b" ? "b" : "w";
-pieces += `<g class="cv-piece-tap" transform="translate(${cx - 17}, ${cy - 17}) scale(0.75)" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
+const tok = tokenArt(variantId, item.p, colorKey);
+if (tok) {
+  pieces += `<g class="cv-piece-tap" data-piece="${item.p}" data-color="${colorKey}"><image href="${tok}" x="${cx - 19}" y="${cy - 19}" width="38" height="38"/></g>`;
+} else {
+  pieces += `<g class="cv-piece-tap" transform="translate(${cx - 17}, ${cy - 17}) scale(0.75)" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
+}
 }
 return `
 <svg class="cv-board-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${files} by ${ranks} points board">
@@ -629,6 +647,7 @@ return { wRank, bRank, placement };
 global.CVBoard = {
 renderBoardSVG,
 renderPieceSVG,
+tokenArt,
 chess960FromNumber,
 randomTranscendental,
 renderMoveMiniSVG

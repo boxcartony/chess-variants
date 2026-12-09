@@ -447,7 +447,7 @@
           let piece = "";
           if (cell) {
             const colour = cell.neutral ? "n" : cell.c;
-            piece = `<span class="play-piece-wrap${cell.promoted ? " is-promoted" : ""}">${global.CVBoard ? global.CVBoard.renderPieceSVG(cell.p, colour, 36) : esc(cell.p)}</span>`;
+            piece = `<span class="play-piece-wrap${cell.promoted ? " is-promoted" : ""}">${global.CVBoard ? global.CVBoard.renderPieceSVG(cell.p, colour, 36, variant.id) : esc(cell.p)}</span>`;
           }
           const rkAttr = fi === 0 ? ` data-rk="${r + 1}"` : "";
           const flAttr = ri === ranks - 1 ? ` data-fl="${String.fromCharCode(97 + f)}"` : "";
