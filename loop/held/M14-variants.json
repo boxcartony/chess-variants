@@ -1,0 +1,1838 @@
+[
+ {
+  "id": "gess",
+  "name": "Gess",
+  "aka": [
+   "Chess on a Go Board"
+  ],
+  "tagline": "Form dynamic 3x3 stone clusters on an 18x18 Go grid that act as sliding or stepping chess pieces",
+  "family": "board",
+  "year": 1994,
+  "creator": "Puzzles and Games Ring (with Paul D. H. and others)",
+  "origin": "United States / UK (1994)",
+  "why_created": "Created in 1994 by members of the Puzzles and Games Ring to fuse the strategic spatial freedom of Go with the directional captures of Chess. Instead of fixed pieces, every 3x3 patch of your own stones forms a temporary piece whose movement comes directly from which stones sit inside that footprint.",
+  "sets_apart": "There are no chess pieces at all—only 43 black and 43 white Go stones on an 18x18 inner grid. Any 3x3 square containing at least one of your stones and no enemy stones can move, with outer stones setting the eight directions and the center stone granting unlimited range.",
+  "reasons_to_play": [
+   "Uses a standard 19x19 Go board and 86 Go stones with zero chess pieces required",
+   "Every move reshapes your pieces and your opponent's pieces simultaneously",
+   "Tactical ring-breaking endgames feel completely fresh even to seasoned Chess and Go players"
+  ],
+  "best_for": [
+   "abstract",
+   "equipment-swap",
+   "spatial",
+   "tactical"
+  ],
+  "difficulty": {
+   "learn": 3,
+   "depth": 5
+  },
+  "minutes": {
+   "min": 30,
+   "max": 60
+  },
+  "equipment": {
+   "players": {
+    "min": 2,
+    "max": 2
+   },
+   "boards": [
+    {
+     "shape": "square",
+     "files": 18,
+     "ranks": 18,
+     "count": 1
+    }
+   ],
+   "alt_boards": [
+    {
+     "shape": "square",
+     "files": 19,
+     "ranks": 19,
+     "count": 1,
+     "how": "play on the 18x18 squares inside a standard 19x19 Go board (ignore the outer border intersections)"
+    }
+   ],
+   "standard_sets": 0,
+   "pieces": {
+    "w": {
+     "K": 0,
+     "Q": 0,
+     "R": 0,
+     "B": 0,
+     "N": 0,
+     "P": 0
+    },
+    "b": {
+     "K": 0,
+     "Q": 0,
+     "R": 0,
+     "B": 0,
+     "N": 0,
+     "P": 0
+    }
+   },
+   "fairy": [
+    {
+     "code": "S",
+     "name": "Stone",
+     "per_side": 43,
+     "substitutes": [
+      "Go stone",
+      "reversi disc",
+      "checkers piece"
+     ]
+    }
+   ],
+   "tokens": {
+    "count": 0,
+    "what": ""
+   },
+   "dice": 0,
+   "clock": false,
+   "other": [],
+   "notes": "Play inside the 18x18 grid of squares formed by the lines of a standard 19x19 Go board (columns b–s, rows 2–19). Leave the outermost ring of 1-square margins clear so stones captured off the edge simply leave play."
+  },
+  "setup": {
+   "randomized": false,
+   "placement": [
+    {
+     "sq": "b1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "a2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "b2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "c2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "b3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "b6",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "d1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "f1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "e2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "d3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "f3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "e6",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "g1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "g2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "g3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "h1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "h2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "h3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "i1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "i2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "i3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "h6",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "j1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "j2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "j3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "k1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "k3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "l1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "l2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "l3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "k6",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "m1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "o1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "n2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "m3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "o3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "n6",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "q1",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "p2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "q2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "r2",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "q3",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "q6",
+     "p": "S",
+     "c": "w"
+    },
+    {
+     "sq": "b16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "a17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "b17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "c17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "b18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "b13",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "d16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "f16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "e17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "d18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "f18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "e13",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "g16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "g17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "g18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "h16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "h18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "i16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "i17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "i18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "h13",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "j16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "j17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "j18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "k16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "k17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "k18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "l16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "l17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "l18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "k13",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "m16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "o16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "n17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "m18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "o18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "n13",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "q16",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "p17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "q17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "r17",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "q18",
+     "p": "S",
+     "c": "b"
+    },
+    {
+     "sq": "q13",
+     "p": "S",
+     "c": "b"
+    }
+   ],
+   "steps": [
+    "Use the 18x18 inner squares (b2–s19) of a 19x19 Go board, leaving the outer 1-square border empty.",
+    "Each player starts with 43 stones arranged into six 3x3 chess-shaped clusters (R-B-Q-K-B-R from each player's own left) on their back three ranks plus 6 single stones on row 6 (White) and row 13 (Black). Black moves first."
+   ]
+  },
+  "rules": {
+   "summary": "Black moves first. On your turn, pick any 3x3 footprint on the 18x18 grid that contains at least one of your stones and zero enemy stones, then slide that entire 3x3 cluster together. The 8 outer cells determine legal directions, and an occupied center cell grants unlimited range; an empty center limits the move to 1–3 squares.",
+   "changes": [
+    "Pick any 3x3 square containing at least one friendly stone and no opponent stones; that 3x3 block is your moving piece.",
+    "Each occupied outer cell of the 3x3 footprint allows sliding in that direction; if the center cell holds a stone, distance is unlimited, otherwise maximum distance is 3 squares.",
+    "A cluster stops as soon as its 3x3 footprint overlaps any stone on the board (friendly or enemy); all stones inside the landing 3x3 area are removed and replaced by the moving cluster."
+   ],
+   "win": [
+    "Destroy all of your opponent's 3x3 hollow rings (a 3x3 square with all 8 outer cells occupied by your stones and an empty center). If you have no ring at the end of your turn, you lose."
+   ],
+   "details": [
+    {
+     "title": "Border Removal & Self-Overlap",
+     "text": "If part of a moving 3x3 footprint slides off the 18x18 grid onto the 1-square margin, any stones landing outside the 18x18 play area are permanently removed. Moving onto your own stones is legal and replaces the overlapped friendly stones."
+    },
+    {
+     "title": "No Illegal Ringless Turn",
+     "text": "You may temporarily break your own ring only if another ring of yours remains on the board—ending your turn with zero rings loses immediately."
+    }
+   ],
+   "pieces": [
+    {
+     "code": "S",
+     "name": "Stone",
+     "moves": "Stones do not move alone; any 3x3 square containing at least one friendly stone and no enemy stones moves as a single unit.",
+     "betza": ""
+    }
+   ],
+   "mistakes": [
+    "Counting stones on intersections instead of inside squares—Gess places Go stones inside the 18x18 squares between the Go lines.",
+    "Forgetting that a cluster stops immediately on first overlap rather than jumping over stones."
+   ]
+  },
+  "sources": [
+   {
+    "title": "Gess — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gess"
+   },
+   {
+    "title": "Gess — World of Abstract Games",
+    "url": "https://jpneto.github.io/world_abstract_games/gess.htm"
+   }
+  ],
+  "verified": {
+   "round": "M14-r05",
+   "notes": "Verified against Wikipedia (Gess) and World of Abstract Games: 18x18 grid on 19x19 Go board, 43 stones per side, 3x3 cluster movement (center = unlimited, empty center = max 3), stop on overlap, lose when no 3x3 hollow ring remains."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    "go-chess"
+   ],
+   "note": "1994 chess-Go hybrid using dynamic 3x3 clusters of Go stones on an 18x18 grid."
+  },
+  "traits": {
+   "chaos": 4,
+   "luck": 1,
+   "interaction": 5
+  },
+  "art": {
+   "cover": "art/covers/gess.webp",
+   "thumb": "art/thumbs/gess.webp"
+  },
+  "play": {
+   "mode": "free"
+  }
+ },
+ {
+  "id": "enochian-chess",
+  "name": "Enochian Chess",
+  "aka": [
+   "Rosicrucian Chess",
+   "Golden Dawn Chess"
+  ],
+  "tagline": "Victorian four-player team chess played with elemental armies and leaping Shatranj Queens",
+  "family": "multi-player",
+  "year": 1890,
+  "creator": "W. Wynn Westcott & S. L. MacGregor Mathers",
+  "origin": "London, England (Hermetic Order of the Golden Dawn, c. 1890)",
+  "why_created": "Created by Hermetic Order of the Golden Dawn founders William Wynn Westcott and S. L. MacGregor Mathers in Victorian London, Enochian Chess adapts four-handed Chaturaji into an elemental 2-on-2 team chess game—famously played by members such as W. B. Yeats's circle for both competition and Tarot-linked divination.",
+  "sets_apart": "Four 9-piece elemental armies (Fire, Water, Air, Earth) partner diagonally in two-versus-two teams on an 8x8 board, while Queens move as medieval Alfils—leaping exactly two squares diagonally.",
+  "reasons_to_play": [
+   "Plays four players in 2v2 teams on a standard 8x8 chessboard using two chess sets (or color markers)",
+   "Diagonal team partnerships create tense rescue-and-pinch tactics around the four corners",
+   "Rich Victorian occult history blending Chaturaji rules with Golden Dawn symbolism"
+  ],
+  "best_for": [
+   "four-players",
+   "historical",
+   "party",
+   "club-night"
+  ],
+  "difficulty": {
+   "learn": 3,
+   "depth": 4
+  },
+  "minutes": {
+   "min": 25,
+   "max": 50
+  },
+  "equipment": {
+   "players": {
+    "min": 4,
+    "max": 4
+   },
+   "boards": [
+    {
+     "shape": "square",
+     "files": 8,
+     "ranks": 8,
+     "count": 1
+    }
+   ],
+   "alt_boards": [],
+   "standard_sets": 2,
+   "pieces": {
+    "w": {
+     "K": 1,
+     "Q": 1,
+     "R": 1,
+     "B": 1,
+     "N": 1,
+     "P": 4
+    },
+    "b": {
+     "K": 1,
+     "Q": 1,
+     "R": 1,
+     "B": 1,
+     "N": 1,
+     "P": 4
+    },
+    "c": {
+     "K": 1,
+     "Q": 1,
+     "R": 1,
+     "B": 1,
+     "N": 1,
+     "P": 4
+    },
+    "d": {
+     "K": 1,
+     "Q": 1,
+     "R": 1,
+     "B": 1,
+     "N": 1,
+     "P": 4
+    }
+   },
+   "fairy": [],
+   "tokens": {
+    "count": 18,
+    "what": "colored rings, stickers, or coins to mark two extra elemental armies if using fewer than 4 colors"
+   },
+   "dice": 0,
+   "clock": false,
+   "other": [],
+   "notes": "Requires an 8x8 board and four 9-piece armies (K, Q, R, B, N, and 4 Pawns each). Use two standard sets with colored tape or rings to distinguish the four elemental sides."
+  },
+  "setup": {
+   "randomized": false,
+   "placement": [
+    {
+     "sq": "a1",
+     "p": "K",
+     "c": "w"
+    },
+    {
+     "sq": "b1",
+     "p": "N",
+     "c": "w"
+    },
+    {
+     "sq": "c1",
+     "p": "B",
+     "c": "w"
+    },
+    {
+     "sq": "d1",
+     "p": "Q",
+     "c": "w"
+    },
+    {
+     "sq": "a2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "b2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "c2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "d2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "a3",
+     "p": "R",
+     "c": "w"
+    },
+    {
+     "sq": "a8",
+     "p": "K",
+     "c": "c"
+    },
+    {
+     "sq": "a7",
+     "p": "N",
+     "c": "c"
+    },
+    {
+     "sq": "a6",
+     "p": "B",
+     "c": "c"
+    },
+    {
+     "sq": "a5",
+     "p": "Q",
+     "c": "c"
+    },
+    {
+     "sq": "b8",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "b7",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "b6",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "b5",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "c8",
+     "p": "R",
+     "c": "c"
+    },
+    {
+     "sq": "h8",
+     "p": "K",
+     "c": "b"
+    },
+    {
+     "sq": "g8",
+     "p": "N",
+     "c": "b"
+    },
+    {
+     "sq": "f8",
+     "p": "B",
+     "c": "b"
+    },
+    {
+     "sq": "e8",
+     "p": "Q",
+     "c": "b"
+    },
+    {
+     "sq": "h7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "g7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "f7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "e7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "h6",
+     "p": "R",
+     "c": "b"
+    },
+    {
+     "sq": "h1",
+     "p": "K",
+     "c": "d"
+    },
+    {
+     "sq": "h2",
+     "p": "N",
+     "c": "d"
+    },
+    {
+     "sq": "h3",
+     "p": "B",
+     "c": "d"
+    },
+    {
+     "sq": "h4",
+     "p": "Q",
+     "c": "d"
+    },
+    {
+     "sq": "g1",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "g2",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "g3",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "g4",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "f1",
+     "p": "R",
+     "c": "d"
+    }
+   ],
+   "steps": [
+    "Seat four players around an 8x8 board in two diagonal partnerships (Air opposite Fire; Water opposite Earth).",
+    "Each player places their 9-piece army in one corner (King in the corner, Rook, Bishop, Knight, and Queen on the corner edge, and 4 Pawns marching clockwise toward the next player)."
+   ]
+  },
+  "rules": {
+   "summary": "Four players in two diagonal 2v2 partnerships take turns clockwise on an 8x8 board. Kings, Rooks, Bishops, and Knights move as in standard chess, while Queens leap exactly 2 squares diagonally (like a Shatranj Alfil, jumping intervening pieces) and Pawns step 1 square forward without double-step.",
+   "changes": [
+    "Diagonal partnerships (2v2): players sitting opposite each other are allies and cannot capture each other's pieces.",
+    "The Queen moves as a medieval Alfil—jumping exactly 2 squares diagonally over any intervening piece.",
+    "No castling and no initial 2-square pawn push; Pawns promote on reaching the far edge of their clockwise march."
+   ],
+   "win": [
+    "Checkmate (or capture) both opposing Kings to win for your partnership."
+   ],
+   "details": [
+    {
+     "title": "Eliminated Partners",
+     "text": "If one player's King is checkmated, their remaining pieces freeze on the board (blocking lines) unless freed or recaptured by their surviving partner."
+    },
+    {
+     "title": "Traditional Elemental Quadrants",
+     "text": "Golden Dawn boards color each 4x4 quadrant in four elemental hues corresponding to the Watchtower Tablets, though any standard 8x8 checkered board plays identically."
+    }
+   ],
+   "pieces": [],
+   "mistakes": [
+    "Sliding the Queen like a modern Queen—in Enochian Chess, the Queen leaps 2 squares diagonally like an Alfil.",
+    "Playing as a 4-way free-for-all instead of 2v2 diagonal teams."
+   ]
+  },
+  "sources": [
+   {
+    "title": "Enochian chess — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Enochian_chess"
+   },
+   {
+    "title": "Enochian Chess — Medium",
+    "url": "https://medium.com/@RummahK/enochian-chess-b8c4ca0622ec"
+   }
+  ],
+  "verified": {
+   "round": "M14-r08",
+   "notes": "Verified against Wikipedia (Enochian chess) and Medium overview: 4-player 2v2 diagonal teams on 8x8, elemental corner armies (K, Q, R, B, N, 4P), Alfil-leaping Queen."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    "chaturaji"
+   ],
+   "note": "Victorian 4-player 2v2 elemental chess developed by W. Wynn Westcott and S. L. MacGregor Mathers in the Golden Dawn."
+  },
+  "traits": {
+   "chaos": 4,
+   "luck": 1,
+   "interaction": 5
+  },
+  "art": {
+   "cover": "art/covers/enochian-chess.webp",
+   "thumb": "art/thumbs/enochian-chess.webp"
+  },
+  "play": {
+   "mode": "free"
+  }
+ },
+ {
+  "id": "forchess",
+  "name": "Forchess",
+  "aka": [
+   "Four-Handed Corner Chess"
+  ],
+  "tagline": "Four-player 2v2 chess packed into one standard 8x8 board using two ordinary sets",
+  "family": "multi-player",
+  "year": 1975,
+  "creator": "T. K. Rogers",
+  "origin": "United States (created around 1975 and published in 1992)",
+  "why_created": "American engineer T. K. Rogers designed Forchess in 1975 to give standard chess the social partnership feel of Bridge without needing a special cross-shaped board. By tucking four 15-piece armies into the corners of a regular 8x8 board, any club with two standard sets can play immediately.",
+  "sets_apart": "All four players share a single 8x8 board in diagonal 2v2 teams, pawns march diagonally toward the opposite corner and capture laterally, and capturing an enemy King transfers that player's remaining pieces to you.",
+  "reasons_to_play": [
+   "Turns one standard 8x8 board and two chess sets into a lively 4-player game",
+   "Open table talk between diagonal partners creates Bridge-like teamwork",
+   "King-capture and piece inheritance swing endgames dramatically"
+  ],
+  "best_for": [
+   "four-players",
+   "party",
+   "club-night",
+   "zero-extra-gear"
+  ],
+  "difficulty": {
+   "learn": 2,
+   "depth": 4
+  },
+  "minutes": {
+   "min": 30,
+   "max": 90
+  },
+  "equipment": {
+   "players": {
+    "min": 4,
+    "max": 4
+   },
+   "boards": [
+    {
+     "shape": "square",
+     "files": 8,
+     "ranks": 8,
+     "count": 1
+    }
+   ],
+   "alt_boards": [],
+   "standard_sets": 2,
+   "pieces": {
+    "w": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 7
+    },
+    "b": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 7
+    },
+    "c": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 7
+    },
+    "d": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 7
+    }
+   },
+   "fairy": [],
+   "tokens": {
+    "count": 30,
+    "what": "colored rings, rubber bands, or stickers to distinguish the second pair of armies"
+   },
+   "dice": 0,
+   "clock": false,
+   "other": [],
+   "notes": "Uses one standard 8x8 board and two chess sets (each player drops 1 pawn, leaving 15 pieces per corner). Mark one white set and one black set so all four sides stay distinct."
+  },
+  "setup": {
+   "randomized": false,
+   "placement": [
+    {
+     "sq": "a1",
+     "p": "K",
+     "c": "w"
+    },
+    {
+     "sq": "b1",
+     "p": "R",
+     "c": "w"
+    },
+    {
+     "sq": "c1",
+     "p": "B",
+     "c": "w"
+    },
+    {
+     "sq": "d1",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "a2",
+     "p": "R",
+     "c": "w"
+    },
+    {
+     "sq": "b2",
+     "p": "Q",
+     "c": "w"
+    },
+    {
+     "sq": "c2",
+     "p": "N",
+     "c": "w"
+    },
+    {
+     "sq": "d2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "a3",
+     "p": "N",
+     "c": "w"
+    },
+    {
+     "sq": "b3",
+     "p": "B",
+     "c": "w"
+    },
+    {
+     "sq": "d3",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "a4",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "b4",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "c4",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "d4",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "a8",
+     "p": "K",
+     "c": "b"
+    },
+    {
+     "sq": "b8",
+     "p": "R",
+     "c": "b"
+    },
+    {
+     "sq": "c8",
+     "p": "N",
+     "c": "b"
+    },
+    {
+     "sq": "d8",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "a7",
+     "p": "R",
+     "c": "b"
+    },
+    {
+     "sq": "b7",
+     "p": "Q",
+     "c": "b"
+    },
+    {
+     "sq": "c7",
+     "p": "B",
+     "c": "b"
+    },
+    {
+     "sq": "d7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "a6",
+     "p": "B",
+     "c": "b"
+    },
+    {
+     "sq": "b6",
+     "p": "N",
+     "c": "b"
+    },
+    {
+     "sq": "d6",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "a5",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "b5",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "c5",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "d5",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "h8",
+     "p": "K",
+     "c": "c"
+    },
+    {
+     "sq": "g8",
+     "p": "R",
+     "c": "c"
+    },
+    {
+     "sq": "f8",
+     "p": "B",
+     "c": "c"
+    },
+    {
+     "sq": "e8",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "h7",
+     "p": "R",
+     "c": "c"
+    },
+    {
+     "sq": "g7",
+     "p": "Q",
+     "c": "c"
+    },
+    {
+     "sq": "f7",
+     "p": "N",
+     "c": "c"
+    },
+    {
+     "sq": "e7",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "h6",
+     "p": "N",
+     "c": "c"
+    },
+    {
+     "sq": "g6",
+     "p": "B",
+     "c": "c"
+    },
+    {
+     "sq": "e6",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "h5",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "g5",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "f5",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "e5",
+     "p": "P",
+     "c": "c"
+    },
+    {
+     "sq": "h1",
+     "p": "K",
+     "c": "d"
+    },
+    {
+     "sq": "g1",
+     "p": "R",
+     "c": "d"
+    },
+    {
+     "sq": "f1",
+     "p": "N",
+     "c": "d"
+    },
+    {
+     "sq": "e1",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "h2",
+     "p": "R",
+     "c": "d"
+    },
+    {
+     "sq": "g2",
+     "p": "Q",
+     "c": "d"
+    },
+    {
+     "sq": "f2",
+     "p": "B",
+     "c": "d"
+    },
+    {
+     "sq": "e2",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "h3",
+     "p": "B",
+     "c": "d"
+    },
+    {
+     "sq": "g3",
+     "p": "N",
+     "c": "d"
+    },
+    {
+     "sq": "e3",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "h4",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "g4",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "f4",
+     "p": "P",
+     "c": "d"
+    },
+    {
+     "sq": "e4",
+     "p": "P",
+     "c": "d"
+    }
+   ],
+   "steps": [
+    "Seat four players at the four corners of a standard 8x8 board; diagonal corners are partners.",
+    "Each player takes 15 pieces (K, Q, 2 Rooks, 2 Bishops, 2 Knights, 7 Pawns), marking two armies so all four sides are distinct.",
+    "Fill each 4x4 corner quadrant with the King on the corner square, Queen at the diagonal inner corner (b2/b7/g7/g2), Rooks and minor pieces behind a 7-pawn L-shaped front, leaving only c3, c6, f3, and f6 empty."
+   ]
+  },
+  "rules": {
+   "summary": "Four players compete in diagonal 2v2 teams on one 8x8 board, taking turns clockwise. Pieces move as in standard chess except pawns advance 1 square diagonally toward the opposite corner and capture 1 square orthogonally forward-sideways. There is no castling, en passant, checkmate, or stalemate; Kings are captured directly, transferring their remaining army to the captor.",
+   "changes": [
+    "Pawns move 1 square diagonally toward the opposite corner (no 2-square opening move, no en passant) and capture 1 square laterally toward the opponent's corner; they promote on the far edges.",
+    "No castling, checkmate, or stalemate: Kings are captured like ordinary pieces.",
+    "If in check with no escape, a player makes a token move until their King is taken; the captor inherits all of that player's remaining pieces.",
+    "Partners may strategize only openly at the table—no secret signals or codes."
+   ],
+   "win": [
+    "Capture both Kings of the opposing partnership (or force their concession).",
+    "In Cutthroat mode (free-for-all), be the last player with a King on the board."
+   ],
+   "details": [
+    {
+     "title": "Opening Pawn Lock",
+     "text": "Because every corner starts tightly packed, pawns cannot step diagonally at the very start until captures or minor-piece moves clear the inner squares."
+    },
+    {
+     "title": "Cutthroat Forchess",
+     "text": "Play free-for-all with the exact same setup and rules, allowing temporary table alliances until one player captures all three rival Kings."
+    }
+   ],
+   "pieces": [],
+   "mistakes": [
+    "Trying to move pawns straight orthogonally or capture backward—every pawn move or capture must step one square closer to the opposite corner.",
+    "Stopping play for checkmate instead of capturing the King and inheriting its pieces."
+   ]
+  },
+  "sources": [
+   {
+    "title": "Forchess — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Forchess"
+   },
+   {
+    "title": "The Concise Guide to Chess Variants (Forchess) — Internet Archive",
+    "url": "https://archive.org/stream/cv-guide/cv-guide_djvu.txt"
+   }
+  ],
+  "verified": {
+   "round": "M14-r09",
+   "notes": "Verified 60-piece 4-quadrant setup, diagonal pawn advance / lateral capture, no castling/en passant, King capture & piece inheritance, and 2v2/Cutthroat modes against Wikipedia and The Concise Guide to Chess Variants."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    "modern-chess"
+   ],
+   "note": "1975 four-player partnership variant engineered to fit four 15-piece armies onto a single standard 8x8 chessboard."
+  },
+  "traits": {
+   "chaos": 4,
+   "luck": 1,
+   "interaction": 5
+  },
+  "play": {
+   "mode": "free"
+  },
+  "art": {
+   "cover": "art/covers/forchess.webp",
+   "thumb": "art/thumbs/forchess.webp"
+  }
+ },
+ {
+  "id": "duell",
+  "name": "Duell",
+  "aka": [
+   "Conquest",
+   "Tactix",
+   "The O Game"
+  ],
+  "tagline": "Roll six-sided dice across a 9x8 board—the top pip count sets your exact move distance",
+  "family": "fairy-piece",
+  "year": 1975,
+  "creator": "Geoffrey Hayes",
+  "origin": "United Kingdom / United States (1975)",
+  "why_created": "Designed by Geoffrey Hayes in 1975 and published internationally as Duell, Conquest, and Tactix, this deterministic dice-chess game uses dice not for random luck, but as tumbling pieces whose top face changes with every orthogonal step across a 9x8 board.",
+  "sets_apart": "There is zero dice-rolling luck: each piece is a six-sided die that tips 90 degrees onto the next square as it travels, counting out the exact number of steps shown on its top face—with one optional 90-degree turn mid-move.",
+  "reasons_to_play": [
+   "Uses 16 matching six-sided dice plus 2 marked King dice on a 9x8 (or masked 10x8) board",
+   "Zero randomness—every pip change is 100% deterministic and calculable",
+   "Two crisp ways to win: capture the enemy Key die or march yours onto its home square"
+  ],
+  "best_for": [
+   "tactical",
+   "deep-strategy",
+   "club-night",
+   "equipment-swap"
+  ],
+  "difficulty": {
+   "learn": 2,
+   "depth": 4
+  },
+  "minutes": {
+   "min": 15,
+   "max": 40
+  },
+  "equipment": {
+   "players": {
+    "min": 2,
+    "max": 2
+   },
+   "boards": [
+    {
+     "shape": "square",
+     "files": 9,
+     "ranks": 8,
+     "count": 1
+    }
+   ],
+   "alt_boards": [
+    {
+     "shape": "square",
+     "files": 10,
+     "ranks": 8,
+     "count": 1,
+     "how": "mask off 1 file on a 10x8 board (or 1 file and 2 ranks on a 10x10 board)"
+    }
+   ],
+   "standard_sets": 0,
+   "pieces": {
+    "w": {
+     "K": 1,
+     "Q": 0,
+     "R": 0,
+     "B": 0,
+     "N": 0,
+     "P": 0
+    },
+    "b": {
+     "K": 1,
+     "Q": 0,
+     "R": 0,
+     "B": 0,
+     "N": 0,
+     "P": 0
+    }
+   },
+   "fairy": [
+    {
+     "code": "D",
+     "name": "Rolling Die",
+     "per_side": 8,
+     "substitutes": [
+      "standard 6-sided die (same chirality for all dice)"
+     ]
+    }
+   ],
+   "tokens": {
+    "count": 0,
+    "what": ""
+   },
+   "dice": 18,
+   "clock": false,
+   "other": [
+    "18 matching six-sided dice (8 rolling dice + 1 marked Key die per player)"
+   ],
+   "notes": "Use 8 matching d6 dice per color (all with the same face layout/chirality) plus 1 King die (or a chess King / marked die) in the center."
+  },
+  "setup": {
+   "randomized": false,
+   "placement": [
+    {
+     "sq": "a1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "a8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "b1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "b8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "c1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "c8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "d1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "d8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "e1",
+     "p": "K",
+     "c": "w"
+    },
+    {
+     "sq": "e8",
+     "p": "K",
+     "c": "b"
+    },
+    {
+     "sq": "f1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "f8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "g1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "g8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "h1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "h8",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "i1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "i8",
+     "p": "D",
+     "c": "b"
+    }
+   ],
+   "steps": [
+    "Place a 9x8 board (9 files wide, 8 ranks deep) between the two players.",
+    "Set each player's 9 dice on their home rank with top faces reading 5, 1, 2, 6, Key (center), 6, 2, 1, 5 from left to right."
+   ]
+  },
+  "rules": {
+   "summary": "On your turn, tip one of your dice orthogonally step by step across empty squares for the exact distance shown on its top face at the start of the turn. You may make at most one 90-degree turn mid-move, and you capture by landing on an enemy die on your final step.",
+   "changes": [
+    "Each rolling die moves orthogonally the exact number of squares shown on its top face, tipping face-over-face onto each square it crosses.",
+    "You may include at most one 90-degree turn during a move (only on squares without passing through other dice).",
+    "The Key piece (King) moves exactly 1 square orthogonally (never diagonally) and never changes its step distance."
+   ],
+   "win": [
+    "Capture the opponent's Key piece.",
+    "Move your own Key piece onto the opponent's starting Key space (center of their home rank)."
+   ],
+   "details": [
+    {
+     "title": "No Jumping & Exact Distance",
+     "text": "You must travel the full pip count shown on the die's top face—stopping early is illegal, and you cannot pass through any occupied square (capture happens only on the final square)."
+    },
+    {
+     "title": "Matching Die Chirality",
+     "text": "Use dice that all share the same handedness (the same layout of faces), so both armies change their numbers the same way as they roll."
+    }
+   ],
+   "pieces": [
+    {
+     "code": "D",
+     "name": "Rolling Die",
+     "moves": "Tips orthogonally step-by-step for the exact pip count on its top face, with up to one 90-degree turn.",
+     "betza": ""
+    }
+   ],
+   "mistakes": [
+    "Rolling a die in your hand—dice tip physically from square to square so their top face changes predictably.",
+    "Moving the Key piece diagonally—the Key piece steps 1 square orthogonally only."
+   ]
+  },
+  "sources": [
+   {
+    "title": "Duell (game) — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Duell_(game)"
+   },
+   {
+    "title": "Duell — Gambiter",
+    "url": "https://gambiter.com/chess/Duell_chess.html"
+   }
+  ],
+  "verified": {
+   "round": "M14-r07",
+   "notes": "Verified against Wikipedia (Duell (game)) and Gambiter: 9x8 board, 5-1-2-6-Key-6-2-1-5 setup with 3s facing owner, exact-pip orthogonal tipping with at most one 90-degree turn, win by capturing Key or reaching opponent's Key space."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    {
+     "name": "Modern Chess (Mad Queen)",
+     "year": 1475
+    }
+   ],
+   "note": "Invented by Geoffrey Hayes in 1975: deterministic 9x8 chess variant where dice tip across squares by their top pip value."
+  },
+  "traits": {
+   "chaos": 2,
+   "luck": 1,
+   "interaction": 5
+  },
+  "art": {
+   "cover": "art/covers/duell.webp",
+   "thumb": "art/thumbs/duell.webp"
+  },
+  "play": {
+   "mode": "free"
+  }
+ },
+ {
+  "id": "raumschach",
+  "name": "Raumschach",
+  "aka": [
+   "Space Chess",
+   "Maack 3D Chess"
+  ],
+  "tagline": "Classic 1907 five-level 5x5x5 3D chess introducing the triagonal Unicorn",
+  "family": "board-topology",
+  "year": 1907,
+  "creator": "Ferdinand Maack",
+  "origin": "Germany (patented in 1907; standardized by the Hamburg Raumschach club in 1919)",
+  "why_created": "German mathematician Ferdinand Maack created Raumschach ('Space Chess') in 1907 to bring modern aerial and submarine depth to chess. Stacking five 5x5 boards into a 125-cell cube makes attacks possible from above and below, with the Unicorn patrolling pure 3D corner diagonals.",
+  "sets_apart": "Played across five stacked 5x5 levels (A–E), every Rook, Bishop, and Knight moves through all three axes, and each side fields two Unicorns that slice exclusively through cube vertices.",
+  "reasons_to_play": [
+   "The foundational 3D chess system that inspired a century of space-chess variants",
+   "Playable with five 5x5 grids side by side or a stacked acrylic 5x5x5 tower",
+   "The Unicorn's pure 3D triagonal movement creates unforgettable ambush lines"
+  ],
+  "best_for": [
+   "spatial-puzzles",
+   "deep-strategy",
+   "historical",
+   "3d-board"
+  ],
+  "difficulty": {
+   "learn": 3,
+   "depth": 5
+  },
+  "minutes": {
+   "min": 30,
+   "max": 90
+  },
+  "equipment": {
+   "players": {
+    "min": 2,
+    "max": 2
+   },
+   "boards": [
+    {
+     "shape": "other",
+     "files": 5,
+     "ranks": 5,
+     "count": 5
+    }
+   ],
+   "alt_boards": [
+    {
+     "shape": "square",
+     "files": 8,
+     "ranks": 8,
+     "count": 1,
+     "how": "mask five 5x5 grids on paper or five 5x5 boards laid side by side"
+    }
+   ],
+   "standard_sets": 1,
+   "pieces": {
+    "w": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 10
+    },
+    "b": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 10
+    }
+   },
+   "fairy": [
+    {
+     "code": "U",
+     "name": "Unicorn",
+     "per_side": 2,
+     "substitutes": [
+      "inverted Knight",
+      "marked pawn or coin"
+     ]
+    }
+   ],
+   "tokens": {
+    "count": 8,
+    "what": "4 extra Pawns (2 per side) and 4 Unicorn markers"
+   },
+   "dice": 0,
+   "clock": false,
+   "other": [],
+   "notes": "Uses five 5x5 boards (Levels A–E) with 20 pieces per side: 1 standard set plus 2 extra Pawns and 2 Unicorns per side."
+  },
+  "setup": {
+   "randomized": false,
+   "placement": [],
+   "steps": [
+    "Arrange five 5x5 boards as Levels A (bottom) through E (top), leaving Level C empty at the start.",
+    "Level A (White): R-N-K-N-R on rank 1 with 5 Pawns on rank 2; Level B (White): B-U-Q-B-U on rank 1 with 5 Pawns on rank 2.",
+    "Level E (Black): R-N-K-N-R on rank 5 with 5 Pawns on rank 4; Level D (Black): B-U-Q-B-U on rank 5 with 5 Pawns on rank 4."
+   ]
+  },
+  "rules": {
+   "summary": "Played in a 5x5x5 cube of five stacked levels (A–E), White moves first and the goal is checkmate. Rooks move through cube faces (including straight up/down), Bishops through cube edges (2D or level-diagonal), Knights make a (0,1,2) 3D leap, Unicorns slide through cube corners, and Queens slide and Kings step in all 26 directions.",
+   "changes": [
+    "3D axes: Rooks slide through the 6 faces, Bishops through the 12 edges, Unicorns through the 8 cube corners, and Queens/Kings combine all 26 directions.",
+    "Pawns step 1 square forward or 1 level toward the enemy (White up, Black down), with no 2-square first move and no en passant. They capture one step diagonally forward, either on their level or between levels.",
+    "No castling. Pawns promote on the far rank; sources differ on whether that means the far rank of any level or only of the enemy's last level, so agree before you start."
+   ],
+   "win": [
+    "Checkmate the opponent's King."
+   ],
+   "details": [
+    {
+     "title": "Side-by-Side Play",
+     "text": "Without a physical 5-tier rack, lay five 5x5 boards in a row labeled A–E from left to right and count level steps across adjacent boards."
+    }
+   ],
+   "pieces": [
+    {
+     "code": "U",
+     "name": "Unicorn",
+     "moves": "Slides any distance strictly along 3D cube corners (triagonal: 1 step in file, rank, and level simultaneously).",
+     "betza": ""
+    }
+   ],
+   "mistakes": [
+    "Moving a Unicorn across a 2D diagonal—Unicorns must always change file, rank, and level on every step.",
+    "Moving pawns backward or down toward your own starting levels."
+   ]
+  },
+  "sources": [
+   {
+    "title": "Three-dimensional chess (Raumschach) — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Three-dimensional_chess"
+   },
+   {
+    "title": "List of chess variants (Raumschach) — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/List_of_chess_variants"
+   }
+  ],
+  "verified": {
+   "round": "M14-r10",
+   "notes": "Verified 5x5x5 setup (Levels A-E, White on A/B, Black on D/E), 3D face/edge/vertex piece moves, Unicorn triagonal rider, and no castling/en passant against Wikipedia Three-dimensional chess and List of chess variants."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    "modern-chess"
+   ],
+   "note": "1907 five-level 3D chess system introducing the triagonal Unicorn on a 5x5x5 play space."
+  },
+  "traits": {
+   "chaos": 3,
+   "luck": 1,
+   "interaction": 4
+  },
+  "play": {
+   "mode": "free"
+  },
+  "art": {
+   "cover": "art/covers/raumschach.webp",
+   "thumb": "art/thumbs/raumschach.webp"
+  }
+ }
+]
