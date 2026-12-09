@@ -1,6 +1,6 @@
 /**
 * Chess Variants Tonight — Main Application Router & Views (Round M01-r02)
-* Pure static JS, relative paths only, hash routing (#/, #/decide, #/variants, #/v/<id>, #/shortlist).
+* Pure static JS, relative paths only, hash routing (#/, #/decide (questionnaire), #/matches, #/variants, #/v/<id>, #/shortlist).
 */
 (function () {
 "use strict";
@@ -18,176 +18,6 @@ clock: false,
 players: 2,
 prefs: { mood: "any", maxMinutes: 0, experience: "any" }
 };
-const PRESETS = [
-{
-id: "std-1",
-label: "1 standard set",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 0,
-dice: 0,
-clock: false,
-players: 2
-}
-},
-{
-id: "std-coins",
-label: "1 set + coins",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 30,
-dice: 0,
-clock: false,
-players: 2
-}
-},
-{
-id: "kids-easy",
-label: "Kids & 7-year-old",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 5,
-dice: 0,
-clock: false,
-players: 2
-}
-},
-{
-id: "dice-chaos",
-label: "Dice & chaos",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 5,
-dice: 2,
-clock: false,
-players: 2
-}
-},
-{
-id: "three-players",
-label: "3 players + 1 board",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 15,
-dice: 0,
-clock: false,
-players: 3
-}
-},
-{
-id: "two-boards",
-label: "2 sets + 2 boards",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 2 }],
-sets: 2,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 0,
-dice: 0,
-clock: false,
-players: 4
-}
-},
-{
-id: "shogi-9x9",
-label: "9×9 Shogi set",
-inv: {
-boards: [{ shape: "square", files: 9, ranks: 9, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 20,
-dice: 0,
-clock: false,
-players: 2
-}
-},
-{
-id: "std-dice",
-label: "1 set + 2 dice",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 0,
-dice: 2,
-clock: false,
-players: 2
-}
-},
-{
-id: "checkers-10",
-label: "10×10 board + set",
-inv: {
-boards: [{ shape: "square", files: 10, ranks: 10, count: 1 }],
-sets: 1,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 12,
-dice: 0,
-clock: false,
-players: 2
-}
-},
-{
-id: "four-player",
-label: "2 sets, 4 players",
-inv: {
-boards: [{ shape: "square", files: 8, ranks: 8, count: 2 }],
-sets: 2,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 0,
-dice: 0,
-clock: false,
-players: 4
-}
-},
-{
-id: "no-board",
-label: "No board",
-inv: {
-boards: [],
-sets: 0,
-spare: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0 },
-tokens: 0,
-dice: 0,
-clock: false,
-players: 2
-}
-}
-];
-const BOARD_OPTIONS = [
-{ key: "sq-8x8-1", label: "1× 8×8 board", shape: "square", files: 8, ranks: 8, count: 1 },
-{ key: "sq-8x8-2", label: "2× 8×8 boards", shape: "square", files: 8, ranks: 8, count: 2 },
-{ key: "sq-10x10-1", label: "10×10 board", shape: "square", files: 10, ranks: 10, count: 1 },
-{ key: "sq-10x8-1", label: "10×8 board", shape: "square", files: 10, ranks: 8, count: 1 },
-{ key: "sq-9x9-1", label: "9×9 board", shape: "square", files: 9, ranks: 9, count: 1 },
-{ key: "sq-7x7-1", label: "7×7 board", shape: "square", files: 7, ranks: 7, count: 1 },
-{ key: "sq-6x6-1", label: "6×6 board", shape: "square", files: 6, ranks: 6, count: 1 },
-{ key: "sq-5x5-1", label: "5×5 board", shape: "square", files: 5, ranks: 5, count: 1 },
-{ key: "sq-4x5-1", label: "4×5 board", shape: "square", files: 4, ranks: 5, count: 1 },
-{ key: "pt-9x10-1", label: "9×10 points", shape: "points", files: 9, ranks: 10, count: 1 },
-{ key: "sq-11x10-1", label: "11×10 board", shape: "square", files: 11, ranks: 10, count: 1 },
-{ key: "sq-12x8-1", label: "12×8 board", shape: "square", files: 12, ranks: 8, count: 1 },
-{ key: "cr-14x14-1", label: "14×14 cross", shape: "cross", files: 14, ranks: 14, count: 1 },
-{ key: "hx-11x11-1", label: "91-hex board", shape: "hex", files: 11, ranks: 11, count: 1 },
-{ key: "ci-16x4-1", label: "Circular (4×16)", shape: "circular", files: 16, ranks: 4, count: 1 }
-];
-const MOOD_OPTIONS = [
-{ key: "any", label: "Any mood" },
-{ key: "chaos", label: "Chaotic & fun" },
-{ key: "strategy", label: "Deep strategy" },
-{ key: "quick", label: "Quick (≤20 min)" },
-{ key: "casual", label: "Beginner / Kids" },
-{ key: "asymmetric", label: "Asymmetric" }
-];
 let variants = [];
 let variantsById = new Map();
 let inventory = loadInventory();
@@ -236,6 +66,22 @@ const next = [id].concat(loadRecent().filter((x) => x !== id)).slice(0, 3);
 window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
 } catch (_) {}
 }
+const HIDE_SHOGI_KEY = "cv_hide_shogi_v1";
+let hideShogi = (() => { try { return window.localStorage.getItem(HIDE_SHOGI_KEY) === "1"; } catch (_) { return false; } })();
+function setHideShogi(on) {
+  hideShogi = !!on;
+  try { window.localStorage.setItem(HIDE_SHOGI_KEY, hideShogi ? "1" : "0"); } catch (_) {}
+}
+// Shogi and its small-board offspring (mini, tori, whale...). Western drop games such as crazyhouse descend
+// from shogi too, but they play on a normal chess set, so they stay.
+function isShogiGame(v) {
+  if (!v) return false;
+  if (/shogi/i.test(v.id || "")) return true;
+  const parents = ((v.lineage && v.lineage.parents) || []).map((p) => (typeof p === "string" ? p : (p && p.name) || "").toLowerCase());
+  const b0 = v.equipment && v.equipment.boards && v.equipment.boards[0];
+  const is88 = !!(b0 && b0.shape === "square" && b0.files === 8 && b0.ranks === 8);
+  return parents.some((p) => p.includes("shogi")) && !is88;
+}
 function loadShortlist() {
 try {
 const raw = window.localStorage.getItem(SHORTLIST_KEY);
@@ -268,24 +114,6 @@ saveShortlist();
 }
 function starSVG(filled) {
 return `<svg viewBox="0 0 24 24" width="20" height="20" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`;
-}
-function hasBoardOption(opt) {
-return inventory.boards.some(
-(b) => b.shape === opt.shape && b.files === opt.files && b.ranks === opt.ranks && b.count === opt.count
-);
-}
-function toggleBoardOption(opt) {
-const idx = inventory.boards.findIndex(
-(b) => b.shape === opt.shape && b.files === opt.files && b.ranks === opt.ranks
-);
-if (idx >= 0 && inventory.boards[idx].count === opt.count) {
-inventory.boards.splice(idx, 1);
-} else if (idx >= 0) {
-inventory.boards[idx].count = opt.count;
-} else {
-inventory.boards.push({ shape: opt.shape, files: opt.files, ranks: opt.ranks, count: opt.count });
-}
-saveInventory();
 }
 function editDistance(a, b) {
 if (a === b) return 0;
@@ -573,6 +401,7 @@ function getRoute() {
 const raw = (window.location.hash || "").replace(/^#/, "");
 if (!raw || raw === "/") return { view: "home" };
 if (raw === "/decide" || raw.startsWith("/decide?")) return { view: "decide" };
+if (raw === "/matches" || raw.startsWith("/matches?")) return { view: "matches" };
 if (raw === "/variants" || raw.startsWith("/variants?")) return { view: "variants" };
 if (raw === "/shortlist" || raw.startsWith("/shortlist?")) return { view: "shortlist" };
 if (raw === "/pieces" || raw.startsWith("/pieces?")) return { view: "pieces" };
@@ -591,7 +420,7 @@ return { view: "notfound", raw };
 function updateNavActive(view) {
 document.querySelectorAll(".nav-item").forEach((el) => {
 const target = el.getAttribute("data-nav");
-const active = target === view || ((view === "variant" || view === "pieces" || view === "lab" || view === "lab-exp" || view === "print") && target === "variants") || (view === "lab-exp" && target === "tree");
+const active = target === view || ((view === "decide" || view === "matches" || view === "pieces") && target === "home") || ((view === "variant" || view === "lab" || view === "lab-exp" || view === "print") && target === "variants") || (view === "lab-exp" && target === "tree");
 if (active) el.setAttribute("aria-current", "page");
 else el.removeAttribute("aria-current");
 });
@@ -828,7 +657,7 @@ const dotClass = res.status === "ready" ? "ready-dot--ready" : res.status === "s
 const pMin = v.equipment.players.min, pMax = v.equipment.players.max;
 const pTxt = pMin === pMax ? pMin + "P" : pMin + "–" + pMax + "P";
 return `
-<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${pMax >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-year="${v.year != null ? v.year : 2026}" data-has-art="${v.art && v.art.cover ? "1" : "0"}" data-name="${esc((v.name || "").toLowerCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
+<div class="vcard-wrap" data-wrap-id="${esc(v.id)}" data-shogi="${isShogiGame(v) ? "1" : "0"}" data-family="${esc(v.family)}" data-status="${esc(res.status)}" data-players="${pMax >= 3 ? "3p" : "2p"}" data-learn="${v.difficulty.learn}" data-maxmin="${v.minutes.max}" data-letter="${esc((v.name || "A").charAt(0).toUpperCase())}" data-year="${v.year != null ? v.year : 2026}" data-has-art="${v.art && v.art.cover ? "1" : "0"}" data-name="${esc((v.name || "").toLowerCase())}" data-gear="${esc(gearCategoriesFor(v))}" data-search="${esc(
 (v.name + " " + (v.aka || []).join(" ") + " " + v.tagline + " " + v.family + " " + (v.best_for || []).join(" ")).toLowerCase()
 )}">
 <a href="#/v/${esc(v.id)}" class="variant-card"${attr} aria-label="${esc(v.name)}">
@@ -1065,9 +894,8 @@ function matchesHomeDeckFilter(v) {
 }
 
 function openHomeTableSheet(onChanged) {
-  openBottomSheet("Your table", `<div class="chip-row" style="margin:0 0 8px;"><button type="button" class="chip" id="home-tt-std">1 set</button><button type="button" class="chip" id="home-tt-coins">1 set + coins</button><button type="button" class="chip" id="home-tt-party">3–4P party</button><button type="button" class="chip" id="home-tt-10x10">10×10 + 1 set</button><button type="button" class="chip" id="home-tt-nobd">No board</button><button type="button" class="chip" id="home-tt-kids">Kids &amp; easy</button></div><div id="home-tt-mount"></div><div style="margin-top:10px;"><a href="#/decide" class="btn btn-secondary btn-block" id="home-tt-full">All table options</a></div>`, (body, close) => {
+  openBottomSheet("Your table", `<div class="chip-row" style="margin:0 0 8px;"><button type="button" class="chip" id="home-tt-std">1 set</button><button type="button" class="chip" id="home-tt-coins">1 set + coins</button><button type="button" class="chip" id="home-tt-party">3–4P party</button><button type="button" class="chip" id="home-tt-10x10">10×10 + 1 set</button><button type="button" class="chip" id="home-tt-nobd">No board</button><button type="button" class="chip" id="home-tt-kids">Kids &amp; easy</button></div><div id="home-tt-mount"></div>`, (body, close) => {
     const mount = body.querySelector("#home-tt-mount");
-    const fullLink = body.querySelector("#home-tt-full");
     const coinsBtn = body.querySelector("#home-tt-coins");
     const stdBtn = body.querySelector("#home-tt-std");
     if (stdBtn) stdBtn.addEventListener("click", () => {
@@ -1104,7 +932,6 @@ function openHomeTableSheet(onChanged) {
       inventory.sets = 1; inventory.tokens = 10; inventory.dice = 0; inventory.players = 2;
       saveInventory(); paint(); if (onChanged) onChanged();
     });
-    if (fullLink) fullLink.addEventListener("click", close);
     function paint() {
       ensureTabletopLoaded().then(() => {
         if (window.CVTabletop && document.body.contains(mount)) {
@@ -1138,7 +965,7 @@ function openHomeFiltersSheet(onChanged) {
     <div class="chip-row" style="margin:4px 0 12px;">
       ${[["any","Any"],["chaos","Chaotic"],["strategy","Deep"],["casual","Easy"]].map(([k,l]) => `<button type="button" class="chip ${homeDeckFilters.mood===k?"is-active":""}" data-df-mood="${k}" aria-pressed="${homeDeckFilters.mood===k}">${l}</button>`).join("")}
     </div>
-    <div class="chip-row" style="margin:0 0 12px;"><button type="button" class="chip ${homeDeckFilters.zeroExtra ? "is-active" : ""}" id="df-zero-extra" aria-pressed="${homeDeckFilters.zeroExtra}">Zero extra gear</button><button type="button" class="chip ${homeDeckFilters.regional ? "is-active" : ""}" id="df-regional" aria-pressed="${Boolean(homeDeckFilters.regional)}">Regional</button></div>
+    <div class="chip-row" style="margin:0 0 12px;"><button type="button" class="chip ${homeDeckFilters.zeroExtra ? "is-active" : ""}" id="df-zero-extra" aria-pressed="${homeDeckFilters.zeroExtra}">Zero extra gear</button><button type="button" class="chip ${homeDeckFilters.regional ? "is-active" : ""}" id="df-regional" aria-pressed="${Boolean(homeDeckFilters.regional)}">Regional</button><button type="button" class="chip ${hideShogi ? "is-active" : ""}" id="df-noshogi" aria-pressed="${hideShogi}">No shogi</button></div>
     <button type="button" class="btn btn-secondary btn-block" id="df-reset">Reset filters</button>
   `;
   openBottomSheet("Deck filters", html, (body, close) => {
@@ -1170,22 +997,96 @@ function openHomeFiltersSheet(onChanged) {
       regBtn.setAttribute("aria-pressed", String(homeDeckFilters.regional));
       if (onChanged) onChanged();
     });
+    const nsBtn = body.querySelector("#df-noshogi");
+    if (nsBtn) nsBtn.addEventListener("click", () => {
+      setHideShogi(!hideShogi);
+      nsBtn.classList.toggle("is-active", hideShogi);
+      nsBtn.setAttribute("aria-pressed", String(hideShogi));
+      if (onChanged) onChanged();
+    });
     const resetBtn = body.querySelector("#df-reset");
     if (resetBtn) resetBtn.addEventListener("click", () => {
-      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any"; homeDeckFilters.zeroExtra = false; homeDeckFilters.regional = false;
+      homeDeckFilters.board = "any"; homeDeckFilters.players = "any"; homeDeckFilters.maxMinutes = 0; homeDeckFilters.mood = "any"; homeDeckFilters.zeroExtra = false; homeDeckFilters.regional = false; setHideShogi(false);
       if (onChanged) onChanged();
       close();
     });
   });
 }
 
+const HOME_PIECES = [
+  ["amazon", "Amazon"], ["archbishop", "Archbishop"], ["chancellor", "Chancellor"], ["cannon", "Cannon"],
+  ["duck", "Duck"], ["camel", "Camel"], ["giraffe", "Giraffe"], ["wizard", "Wizard"],
+  ["chameleon", "Chameleon"], ["immobilizer", "Immobilizer"], ["wildebeest", "Wildebeest"], ["narwhal", "Narwhal"],
+];
+const HOME_ICON_SCREEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+const HOME_ICON_BOARD = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>';
+function loadQuizTop() {
+  try {
+    const t = JSON.parse(window.localStorage.getItem("cv_quiz_top_v1") || "null");
+    return t && t.id && typeof t.pct === "number" && variantsById.has(t.id) ? t : null;
+  } catch (_) { return null; }
+}
+function renderHomeQuizHTML() {
+  const top = loadQuizTop();
+  if (top && !(hideShogi && isShogiGame(variantsById.get(top.id)))) {
+    const v = variantsById.get(top.id);
+    const thumb = (v.art && v.art.thumb) || top.thumb;
+    return `
+    <section class="home-quiz home-quiz--done" aria-labelledby="home-quiz-h">
+      <a href="#/matches" class="home-match">
+        ${thumb ? `<img src="${esc(thumb)}" alt="" width="64" height="64" class="home-match-img">` : `<span class="home-match-img">${renderMiniBoardThumb(v)}</span>`}
+        <span class="home-match-body"><span class="eyebrow">Your best match</span><h1 id="home-quiz-h">${esc(v.name)}</h1></span>
+        <span class="home-match-pct">${top.pct}%</span>
+      </a>
+      <div class="home-match-actions">
+        <a href="#/play/${esc(v.id)}" class="btn btn-primary">Play</a>
+        <a href="#/decide" class="btn btn-secondary">Ask again</a>
+      </div>
+    </section>`;
+  }
+  return `
+    <section class="home-quiz" aria-labelledby="home-quiz-h">
+      <h1 id="home-quiz-h">What should we play?</h1>
+      <div class="home-quiz-opts">
+        <a href="#/decide?how=screen" class="quiz-opt has-icon"><span class="quiz-opt-icon">${HOME_ICON_SCREEN}</span><span class="quiz-opt-text"><strong>Play here</strong></span></a>
+        <a href="#/decide?how=board" class="quiz-opt has-icon"><span class="quiz-opt-icon">${HOME_ICON_BOARD}</span><span class="quiz-opt-text"><strong>On a real board</strong></span></a>
+      </div>
+    </section>`;
+}
+function renderHomePiecesHTML() {
+  return `
+    <section class="home-pieces" aria-labelledby="home-pieces-h">
+      <div class="home-sec-head">
+        <h2 id="home-pieces-h">Fairy pieces</h2>
+        <a href="#/pieces" class="tap-link">See all &rarr;</a>
+      </div>
+      <div class="home-pieces-row">
+        ${HOME_PIECES.map(([slug, name]) => `
+          <a href="#/pieces?p=${slug}" class="home-piece">
+            <img data-src="art/pieces/${slug}.webp" alt="" width="96" height="96" class="home-piece-img">
+            <span>${esc(name)}</span>
+          </a>`).join("")}
+      </div>
+    </section>`;
+}
+function lazyHomePieces(root) {
+  const imgs = Array.from(root.querySelectorAll(".home-piece-img[data-src]"));
+  const show = (img) => { if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; } };
+  if (!("IntersectionObserver" in window)) { imgs.forEach(show); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 300px" });
+  imgs.forEach((img) => io.observe(img));
+}
 function renderHome(root) {
   document.title = "Chess Variants";
+  root.innerHTML = `<div class="home-page">${renderHomeQuizHTML()}<div id="home-deck-mount"></div>${renderHomePiecesHTML()}</div>`;
+  const deckMount = root.querySelector("#home-deck-mount");
   function getPlayableDeck() {
     const results = window.CV.decide(inventory);
     const playable = results.filter((r) => r.status === "ready" || r.status === "substitute");
     const base = playable.length ? playable : results;
-    return base.map((r) => ({ v: variantsById.get(r.id), res: r })).filter((x) => x.v && matchesHomeDeckFilter(x.v));
+    return base.map((r) => ({ v: variantsById.get(r.id), res: r })).filter((x) => x.v && matchesHomeDeckFilter(x.v) && !(hideShogi && isShogiGame(x.v)));
   }
   function getShortlistDeck() {
     const resMap = new Map(window.CV.decide(inventory).map((r) => [r.id, r]));
@@ -1194,9 +1095,9 @@ function renderHome(root) {
   const deckOpts = {
     getDeck: getPlayableDeck,
     getShortlistDeck,
-    getTableCount: () => window.CV.decide(inventory).filter((r) => r.status === "ready" || r.status === "substitute").length,
+    getTableCount: () => getPlayableDeck().length,
     getShortlistCount: () => shortlist.size,
-    hasActiveFilters: () => homeDeckFilters.board !== "any" || homeDeckFilters.players !== "any" || homeDeckFilters.maxMinutes > 0 || homeDeckFilters.mood !== "any",
+    hasActiveFilters: () => homeDeckFilters.board !== "any" || homeDeckFilters.players !== "any" || homeDeckFilters.maxMinutes > 0 || homeDeckFilters.mood !== "any" || hideShogi,
     isStarred: (id) => shortlist.has(id),
     onToggleStar: (id) => { toggleShortlist(id); return shortlist.has(id); },
     renderFingerprint: (v, sz) => renderFingerprintSVG(v, sz || 38, false),
@@ -1204,15 +1105,18 @@ function renderHome(root) {
     onOpenFilters: (cb) => openHomeFiltersSheet(cb),
   };
   if (window.CVSwipe && window.CVSwipe.mountHomeDeck) {
-    window.CVSwipe.mountHomeDeck(root, deckOpts);
+    window.CVSwipe.mountHomeDeck(deckMount, deckOpts);
+    lazyHomePieces(root);
   } else {
-    root.innerHTML = `<section class="club-card"><p>Dealing the deck…</p></section>`;
+    deckMount.innerHTML = `<section class="club-card"><p>Dealing the deck…</p></section>`;
     ensureSwipeLoaded().then(() => {
-      if (window.CVSwipe && window.CVSwipe.mountHomeDeck && getRoute().view === "home") {
-        window.CVSwipe.mountHomeDeck(root, deckOpts);
+      if (window.CVSwipe && window.CVSwipe.mountHomeDeck && getRoute().view === "home" && document.body.contains(deckMount)) {
+        window.CVSwipe.mountHomeDeck(deckMount, deckOpts);
       }
+      lazyHomePieces(root);
     }).catch(() => {
-      root.innerHTML = `<section class="club-card"><h1>Chess Variants</h1><a href="#/variants" class="btn btn-primary btn-block">Browse</a></section>`;
+      lazyHomePieces(root);
+      deckMount.innerHTML = `<section class="club-card"><a href="#/variants" class="btn btn-primary btn-block">Browse</a></section>`;
     });
   }
 }
@@ -1231,302 +1135,6 @@ return `
 <button type="button" class="btn btn-secondary" data-reroll-pick>Re-roll</button>
 </div>
 </div>`;
-}
-function computeUpgradeNudges(currentPlayableCount) {
-const candidates = [];
-if (inventory.tokens < 8) {
-candidates.push({ key: "tokens", label: "+ Add coins/tokens", apply: (inv) => { inv.tokens = Math.max(inv.tokens, 10); } });
-}
-if (inventory.dice < 2) {
-candidates.push({ key: "dice", label: "+ Add 2 dice", apply: (inv) => { inv.dice = Math.max(inv.dice, 2); } });
-}
-if (inventory.sets < 2) {
-candidates.push({ key: "sets", label: "+ Add 2nd chess set", apply: (inv) => { inv.sets = Math.max(inv.sets, 2); } });
-}
-if (inventory.players < 4) {
-candidates.push({ key: "players4", label: "+ 4 players", apply: (inv) => { inv.players = 4; } });
-}
-const hits = [];
-for (const c of candidates) {
-const testInv = clone(inventory);
-c.apply(testInv);
-const count = window.CV.decide(testInv).filter((r) => r.status !== "missing").length;
-const gain = count - currentPlayableCount;
-if (gain > 0) hits.push({ key: c.key, label: c.label, gain });
-}
-hits.sort((a, b) => b.gain - a.gain);
-return hits.slice(0, 2);
-}
-let deciderSort = "fit";
-let hideMissingTier = false;
-function sortDeciderTier(list) {
-if (deciderSort === "fit") return list;
-return list.slice().sort((a, b) => {
-const va = variantsById.get(a.id), vb = variantsById.get(b.id);
-if (!va || !vb) return 0;
-if (deciderSort === "short") return (va.minutes.min - vb.minutes.min) || (va.minutes.max - vb.minutes.max) || (b.score - a.score);
-if (deciderSort === "easy") return (va.difficulty.learn - vb.difficulty.learn) || (va.minutes.min - vb.minutes.min) || (b.score - a.score);
-return b.score - a.score;
-});
-}
-function renderDecider(root, pickedRes) {
-document.title = "Your Table — Chess Variants";
-const results = window.CV.decide(inventory);
-const ready = results.filter((r) => r.status === "ready");
-const substitute = results.filter((r) => r.status === "substitute");
-const missing = results.filter((r) => r.status === "missing");
-const playable = ready.concat(substitute);
-const activeMood = (inventory.prefs && inventory.prefs.mood) || "any";
-const hasExtraFilters = activeMood !== "any" || Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) > 0;
-root.innerHTML = `
-<div data-cv="decider">
-<h1 class="sr-only">Your Table</h1>
-<div class="calm-subbar">
-  <div class="cv-seg" role="tablist" aria-label="Input style">
-    <button type="button" class="cv-seg-btn ${deciderViewMode === "tabletop" ? "is-active" : ""}" id="dec-mode-tabletop" aria-pressed="${deciderViewMode === "tabletop" ? "true" : "false"}">Table</button>
-    <button type="button" class="cv-seg-btn ${deciderViewMode === "list" ? "is-active" : ""}" id="dec-mode-list" aria-pressed="${deciderViewMode === "list" ? "true" : "false"}">List</button>
-  </div>
-  <button type="button" class="filter-btn ${hasExtraFilters ? "has-filters" : ""}" id="dec-filters-toggle" aria-expanded="false">Filters</button>
-</div>
-<div id="dec-filters-panel" class="club-card" style="padding:14px;" hidden>
-  <span class="filter-label" style="margin-top:0;">Presets</span>
-  <div class="chip-row" style="margin:4px 0 10px;">
-    ${PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.id}">${esc(p.label)}</button>`).join("")}
-  </div>
-  <span class="filter-label">Mood</span>
-  <div class="chip-row" style="margin:4px 0 10px;">
-    ${MOOD_OPTIONS.map((m) => `<button type="button" class="chip" data-mood-opt="${m.key}" aria-pressed="${activeMood === m.key ? "true" : "false"}">${esc(m.label)}</button>`).join("")}
-  </div>
-  <span class="filter-label">Max time</span>
-  <div class="chip-row" style="margin:4px 0 10px;">
-    ${[{ val: 0, label: "Any" }, { val: 15, label: "≤15m" }, { val: 30, label: "≤30m" }, { val: 60, label: "≤60m" }].map((t) => `<button type="button" class="chip" data-maxtime-opt="${t.val}" aria-pressed="${Number((inventory.prefs && inventory.prefs.maxMinutes) || 0) === t.val ? "true" : "false"}">${t.label}</button>`).join("")}
-  </div>
-  <span class="filter-label">Sort</span>
-  <div class="chip-row" style="margin:4px 0 10px;">
-    ${[{ k: "fit", l: "Best" }, { k: "short", l: "Shortest" }, { k: "easy", l: "Easiest" }].map((s) => `<button type="button" class="chip" data-decider-sort="${s.k}" aria-pressed="${deciderSort === s.k ? "true" : "false"}">${s.l}</button>`).join("")}
-  </div>
-  <div class="share-row">
-    <button type="button" class="btn btn-secondary" data-share-table>Share</button>
-    <button type="button" class="btn btn-secondary" id="dec-hide-missing" aria-pressed="${hideMissingTier ? "true" : "false"}">${hideMissingTier ? "Show missing" : "Hide missing"}</button>
-    <button type="button" class="btn btn-secondary" data-reset-table>Reset</button>
-  </div>
-</div>
-<div id="dec-tabletop-mount" ${deciderViewMode === "tabletop" ? "" : "hidden"}></div>
-<div id="dec-list-wrap" ${deciderViewMode === "list" ? "" : "hidden"}>
-<section class="club-card" aria-label="Table equipment builder">
-<div class="chip-row" style="margin-top:0;">
-${BOARD_OPTIONS.map((opt) => `<button type="button" class="chip" data-board-opt="${opt.key}" aria-pressed="${hasBoardOption(opt) ? "true" : "false"}">${esc(opt.label)}</button>`).join("")}
-</div>
-<div class="stepper-grid">
-<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Players</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="players" data-delta="-1" aria-label="Decrease players">−</button><span class="step-val">${inventory.players}</span><button type="button" class="step-btn" data-step="players" data-delta="1" aria-label="Increase players">+</button></div></div>
-<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Sets</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="sets" data-delta="-1" aria-label="Decrease chess sets">−</button><span class="step-val">${inventory.sets}</span><button type="button" class="step-btn" data-step="sets" data-delta="1" aria-label="Increase chess sets">+</button></div></div>
-<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Tokens</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="tokens" data-delta="-5" aria-label="Decrease tokens">−</button><span class="step-val">${inventory.tokens}</span><button type="button" class="step-btn" data-step="tokens" data-delta="5" aria-label="Increase tokens">+</button></div></div>
-<div class="stepper-row"><div class="stepper-meta"><span class="stepper-label">Dice</span></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-step="dice" data-delta="-1" aria-label="Decrease dice">−</button><span class="step-val">${inventory.dice}</span><button type="button" class="step-btn" data-step="dice" data-delta="1" aria-label="Increase dice">+</button></div></div>
-</div>
-<div class="chip-row" style="margin-top:12px;margin-bottom:0;">
-<button type="button" class="chip" data-toggle-clock aria-pressed="${inventory.clock ? "true" : "false"}">Clock: ${inventory.clock ? "Yes" : "No"}</button>
-<button type="button" class="chip" data-add-one-token>+1 Duck</button>
-</div>
-<details class="spare-drawer">
-<summary><span>Spares (${inventory.spare.K + inventory.spare.Q + inventory.spare.R + inventory.spare.B + inventory.spare.N + inventory.spare.P})</span></summary>
-<div class="spare-grid">
-${[["Q", "Queens"], ["R", "Rooks"], ["B", "Bishops"], ["N", "Knights"], ["P", "Pawns"], ["K", "Kings"]].map(([code, lbl]) => `
-<div class="spare-cell"><span class="spare-name">${lbl}</span><div class="stepper-ctrl"><button type="button" class="step-btn" style="width:42px;height:42px;font-size:1rem;" data-spare="${code}" data-delta="-1" aria-label="Decrease spare ${lbl}">−</button><span class="step-val" style="min-width:22px;font-size:1rem;">${inventory.spare[code] || 0}</span><button type="button" class="step-btn" style="width:42px;height:42px;font-size:1rem;" data-spare="${code}" data-delta="1" aria-label="Increase spare ${lbl}">+</button></div></div>`).join("")}
-</div>
-</details>
-</section>
-</div>
-<div class="home-cta-row" style="margin:12px 0 14px;">
-  ${playable.length > 0 ? `<button type="button" class="btn btn-primary" data-pick-for-us aria-label="Pick a random playable variant">Pick</button><button type="button" class="btn btn-secondary" id="decider-swipe-btn">Swipe</button>` : `<button type="button" class="btn btn-secondary" id="dec-hide-missing" aria-pressed="${hideMissingTier ? "true" : "false"}">${hideMissingTier ? "Show missing" : "Hide missing"}</button>
-    <button type="button" class="btn btn-secondary" data-reset-table>Reset</button>`}
-</div>
-<div id="pick-spotlight-slot">${pickedRes ? renderSpotlightHTML(pickedRes) : ""}</div>
-${renderTierSection("Ready", "tier-badge--ready", sortDeciderTier(ready))}
-${(() => {
-const nudges = computeUpgradeNudges(playable.length);
-if (!nudges.length) return "";
-return `<div class="nudge-row" style="margin:14px 0;">${nudges.map((n) => `<button type="button" class="nudge-btn" data-nudge="${n.key}">${esc(n.label)} <strong>+${n.gain}</strong></button>`).join("")}</div>`;
-})()}
-${renderTierSection("Stand-ins", "tier-badge--substitute", sortDeciderTier(substitute))}
-${hideMissingTier ? "" : renderTierSection("Missing", "tier-badge--missing", sortDeciderTier(missing))}
-</div>
-`;
-bindDeciderEvents(root, playable);
-const fltBtn = root.querySelector("#dec-filters-toggle");
-const fltPanel = root.querySelector("#dec-filters-panel");
-if (fltBtn && fltPanel) {
-  fltBtn.addEventListener("click", () => {
-    const open = fltPanel.hidden;
-    fltPanel.hidden = !open;
-    fltBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-}
-const hmBtn = root.querySelector("#dec-hide-missing");
-if (hmBtn) hmBtn.addEventListener("click", () => { hideMissingTier = !hideMissingTier; renderDecider(root); });
-const ttBtn = root.querySelector("#dec-mode-tabletop");
-const lsBtn = root.querySelector("#dec-mode-list");
-const ttMount = root.querySelector("#dec-tabletop-mount");
-if (ttBtn) ttBtn.addEventListener("click", () => { deciderViewMode = "tabletop"; renderDecider(root); });
-if (lsBtn) lsBtn.addEventListener("click", () => { deciderViewMode = "list"; renderDecider(root); });
-if (deciderViewMode === "tabletop" && ttMount) {
-  ensureTabletopLoaded().then(() => {
-    if (window.CVTabletop && document.body.contains(ttMount)) {
-      window.CVTabletop.renderTabletop(ttMount, inventory, () => {
-        saveInventory();
-        renderDecider(root);
-      });
-    }
-  }).catch(() => {
-    deciderViewMode = "list";
-    renderDecider(root);
-  });
-}
-bindStarButtons(root);
-}
-
-function renderTierSection(title, badgeClass, items) {
-if (!items.length) return "";
-return `
-<section>
-<div class="tier-header">
-<h2>${esc(title)}</h2>
-<span class="tier-badge ${badgeClass}">${items.length}</span>
-</div>
-<div class="variant-list">
-${items
-.map((res) => {
-const v = variantsById.get(res.id);
-return v ? renderResultCard(v, res, false) : "";
-})
-.join("")}
-</div>
-</section>`;
-}
-function bindDeciderEvents(root, playable) {
-root.querySelectorAll("[data-preset]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const preset = PRESETS.find((p) => p.id === btn.getAttribute("data-preset"));
-if (preset) {
-inventory = Object.assign(clone(preset.inv), { prefs: inventory.prefs || { mood: "any", maxMinutes: 0, experience: "any" } });
-saveInventory();
-renderDecider(root);
-}
-});
-});
-root.querySelectorAll("[data-board-opt]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const opt = BOARD_OPTIONS.find((o) => o.key === btn.getAttribute("data-board-opt"));
-if (opt) {
-toggleBoardOption(opt);
-renderDecider(root);
-}
-});
-});
-root.querySelectorAll("[data-maxtime-opt]").forEach((btn) => {
-btn.addEventListener("click", () => {
-inventory.prefs = inventory.prefs || {};
-inventory.prefs.maxMinutes = Number(btn.getAttribute("data-maxtime-opt")) || 0;
-saveInventory();
-renderDecider(root);
-});
-});
-root.querySelectorAll("[data-mood-opt]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const mood = btn.getAttribute("data-mood-opt");
-inventory.prefs = inventory.prefs || {};
-inventory.prefs.mood = mood;
-inventory.prefs.maxMinutes = mood === "quick" ? 20 : 0;
-inventory.prefs.experience = mood === "casual" ? "beginner" : "any";
-saveInventory();
-renderDecider(root);
-});
-});
-root.querySelectorAll("[data-step]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const field = btn.getAttribute("data-step");
-const delta = Number(btn.getAttribute("data-delta")) || 0;
-if (field === "players") inventory.players = Math.max(1, Math.min(8, inventory.players + delta));
-else if (field === "sets") inventory.sets = Math.max(0, Math.min(6, inventory.sets + delta));
-else if (field === "tokens") inventory.tokens = Math.max(0, Math.min(100, inventory.tokens + delta));
-else if (field === "dice") inventory.dice = Math.max(0, Math.min(6, inventory.dice + delta));
-saveInventory();
-renderDecider(root);
-});
-});
-const clockBtn = root.querySelector("[data-toggle-clock]");
-if (clockBtn) {
-clockBtn.addEventListener("click", () => {
-inventory.clock = !inventory.clock;
-saveInventory();
-renderDecider(root);
-});
-}
-const resetTableBtn = root.querySelector("[data-reset-table]");
-if (resetTableBtn) {
-resetTableBtn.addEventListener("click", () => {
-inventory = clone(DEFAULT_INVENTORY);
-saveInventory();
-renderDecider(root);
-});
-}
-root.querySelectorAll("[data-decider-sort]").forEach((btn) => {
-btn.addEventListener("click", () => {
-deciderSort = btn.getAttribute("data-decider-sort") || "fit";
-renderDecider(root);
-});
-});
-root.querySelectorAll("[data-nudge]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const key = btn.getAttribute("data-nudge");
-if (key === "tokens") inventory.tokens = Math.max(inventory.tokens, 10);
-else if (key === "dice") inventory.dice = Math.max(inventory.dice, 2);
-else if (key === "sets") inventory.sets = Math.max(inventory.sets, 2);
-else if (key === "players4") inventory.players = 4;
-saveInventory();
-renderDecider(root);
-});
-});
-const oneTokBtn = root.querySelector("[data-add-one-token]");
-if (oneTokBtn) {
-oneTokBtn.addEventListener("click", () => {
-inventory.tokens = Math.min(100, inventory.tokens + 1);
-saveInventory();
-renderDecider(root);
-});
-}
-function triggerPick() {
-const chosen = pickRandomFrom(playable);
-const slot = root.querySelector("#pick-spotlight-slot");
-if (chosen && slot) {
-slot.innerHTML = renderSpotlightHTML(chosen);
-const reroll = slot.querySelector("[data-reroll-pick]");
-if (reroll) reroll.addEventListener("click", triggerPick);
-}
-}
-const decSwipeBtn = root.querySelector("#decider-swipe-btn");
-if (decSwipeBtn) {
-  decSwipeBtn.addEventListener("click", () => {
-    const entries = playable.map((r) => ({ v: variantsById.get(r.id), res: r })).filter((x) => x.v);
-    if (entries.length) launchSwipe(entries, 0);
-  });
-}
-const pickBtn = root.querySelector("[data-pick-for-us]");
-if (pickBtn) pickBtn.addEventListener("click", triggerPick);
-const rerollBtn = root.querySelector("[data-reroll-pick]");
-if (rerollBtn) rerollBtn.addEventListener("click", triggerPick);
-root.querySelectorAll("[data-spare]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const code = btn.getAttribute("data-spare");
-const delta = Number(btn.getAttribute("data-delta")) || 0;
-inventory.spare[code] = Math.max(0, Math.min(36, (inventory.spare[code] || 0) + delta));
-saveInventory();
-renderDecider(root);
-});
-});
-const shareBtn = root.querySelector("[data-share-table]");
-if (shareBtn) {
-shareBtn.addEventListener("click", () => copyShareLink("/decide", shareBtn));
-}
 }
 function renderVariantsBrowse(root) {
 document.title = "Browse — Chess Variants";
@@ -1553,6 +1161,7 @@ root.innerHTML = `
 <div id="cv-browse-filter-panel" class="club-card" style="padding:14px;" hidden>
   <span class="filter-label" style="margin-top:0;">Quick</span>
   <div class="chip-row" style="margin:4px 0 8px;">
+    <button type="button" class="chip${hideShogi ? " is-active" : ""}" id="cv-noshogi" aria-pressed="${hideShogi}">No shogi</button>
     <button type="button" class="chip" id="cv-playable-only" aria-pressed="false">Playable</button>
     <button type="button" class="chip" id="cv-multi-only" aria-pressed="false">3–4P</button>
     <button type="button" class="chip" id="cv-quick-only" aria-pressed="false">≤15m</button>
@@ -1590,8 +1199,7 @@ root.innerHTML = `
     ${families.map((f) => `<button type="button" class="chip" data-fam-filter="${esc(f)}" aria-pressed="false">${esc(formatFamily(f))}</button>`).join("")}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
-    <a href="#/pieces" class="tap-link" style="font-size:0.9rem;">Fairy Pieces &rarr;</a>
-    <button type="button" class="btn btn-secondary" id="cv-reset-filters" style="min-height:44px;padding:6px 14px;">Reset</button>
+    <button type="button" class="btn btn-secondary" id="cv-reset-filters" style="min-height:44px;padding:6px 14px;margin-left:auto;">Reset</button>
   </div>
 </div>
 <div class="variant-list" id="cv-browse-list">
@@ -1712,18 +1320,21 @@ const okFairy = !fairyOnly || !!(vObj && vObj.equipment && vObj.equipment.fairy 
 const okFourp = !fourpOnly || !!(vObj && vObj.equipment && vObj.equipment.players && vObj.equipment.players.max >= 4);
 const okShuffle = !shuffleOnly || fam === "shuffle";
 const okKids = !kidsOnly || !!(vObj && ((vObj.best_for && (vObj.best_for.includes("kids") || vObj.best_for.includes("beginners"))) || (vObj.difficulty && vObj.difficulty.learn === 1 && vObj.minutes && vObj.minutes.max <= 20)));
+const okShogi = !hideShogi || wrap.getAttribute("data-shogi") !== "1";
 const okQ = !q || fuzzyMatches(hay, q);
-const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okNoFairy && okDemo && okBot && okSmall && okReg && okLarge && okAsym && okDrop && okHidden && okMM && okCap && okFairy && okFourp && okShuffle && okKids && okQ;
+const vis = okFam && okGear && okPlay && okMulti && okQuick && okEasy && okArt && okNoFairy && okDemo && okBot && okSmall && okReg && okLarge && okAsym && okDrop && okHidden && okMM && okCap && okFairy && okFourp && okShuffle && okKids && okShogi && okQ;
 wrap.classList.toggle("is-hidden", !vis);
 if (vis) shown++;
 });
 countEl.textContent = shown === variants.length ? `${variants.length}` : `${shown} / ${variants.length}`;
 emptyEl.hidden = shown > 0;
-const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly || noFairyOnly || demoOnly || botOnly || smallOnly || regionalOnly || largeOnly || asymOnly || dropOnly || hiddenOnly || multiMoveOnly || capOnly || fairyOnly || fourpOnly || shuffleOnly || kidsOnly;
+const anyActive = activeFam !== "all" || activeGear !== "all" || playableOnly || multiOnly || quickOnly || easyOnly || artOnly || noFairyOnly || demoOnly || botOnly || smallOnly || regionalOnly || largeOnly || asymOnly || dropOnly || hiddenOnly || multiMoveOnly || capOnly || fairyOnly || fourpOnly || shuffleOnly || kidsOnly || hideShogi;
 if (filtersBtn) { filtersBtn.classList.toggle("has-filters", anyActive); filtersBtn.textContent = anyActive ? `Filters (${shown})` : "Filters"; }
 }
 
 searchEl.addEventListener("input", applyFilter);
+const noShogiBtn = root.querySelector("#cv-noshogi");
+if (noShogiBtn) noShogiBtn.addEventListener("click", () => { setHideShogi(!hideShogi); noShogiBtn.classList.toggle("is-active", hideShogi); noShogiBtn.setAttribute("aria-pressed", String(hideShogi)); applyFilter(); });
 playableBtn.addEventListener("click", () => { playableOnly = !playableOnly; playableBtn.classList.toggle("is-active", playableOnly); playableBtn.setAttribute("aria-pressed", String(playableOnly)); applyFilter(); });
 multiBtn.addEventListener("click", () => { multiOnly = !multiOnly; multiBtn.classList.toggle("is-active", multiOnly); multiBtn.setAttribute("aria-pressed", String(multiOnly)); applyFilter(); });
 quickBtn.addEventListener("click", () => { quickOnly = !quickOnly; quickBtn.classList.toggle("is-active", quickOnly); quickBtn.setAttribute("aria-pressed", String(quickOnly)); applyFilter(); });
@@ -1763,6 +1374,7 @@ applyFilter();
 function resetAllFilters() {
 searchEl.value = "";
 activeFam = "all"; activeGear = "all";
+if (hideShogi) { setHideShogi(false); if (noShogiBtn) { noShogiBtn.classList.remove("is-active"); noShogiBtn.setAttribute("aria-pressed", "false"); } }
 playableOnly = false; multiOnly = false; quickOnly = false; easyOnly = false; artOnly = false;
 noFairyOnly = false; demoOnly = false; botOnly = false; smallOnly = false; regionalOnly = false; largeOnly = false; asymOnly = false; dropOnly = false; hiddenOnly = false; multiMoveOnly = false; capOnly = false; fairyOnly = false; fourpOnly = false; shuffleOnly = false; kidsOnly = false;
 [playableBtn, multiBtn, quickBtn, easyBtn, artBtn, noFairyBtn, demoOnlyBtn, botOnlyBtn, smallOnlyBtn, regionalOnlyBtn, largeOnlyBtn, asymOnlyBtn, dropOnlyBtn, hiddenOnlyBtn, multiMoveOnlyBtn, capOnlyBtn, fairyOnlyBtn, fourpOnlyBtn, shuffleOnlyBtn, kidsOnlyBtn].forEach((b) => { if (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); } });
@@ -2476,71 +2088,6 @@ ${p.variants.map((v) => `<a href="#/v/${esc(v.id)}" class="glossary-pill">${esc(
 </div>
 `;
 }
-function renderTimeline(root) {
-document.title = "History & Family Tree — Chess Variants";
-const eras = [
-{ title: "Ancient & Medieval Roots (550–1599)", items: [] },
-{ title: "17th–19th Century Classics (1600–1899)", items: [] },
-{ title: "20th Century Innovations (1900–1999)", items: [] },
-{ title: "21st Century Modern Variants (2000+)", items: [] },
-{ title: "Traditional & Collective Club Variants", items: [] }
-];
-for (const v of variants) {
-if (v.year == null) eras[4].items.push(v);
-else if (v.year < 1600) eras[0].items.push(v);
-else if (v.year < 1900) eras[1].items.push(v);
-else if (v.year < 2000) eras[2].items.push(v);
-else eras[3].items.push(v);
-}
-eras.forEach((e) => e.items.sort((a, b) => (a.year || 9999) - (b.year || 9999) || a.name.localeCompare(b.name)));
-root.innerHTML = `
-<a href="#/variants" class="back-link">← Back to Catalog</a>
-<span class="eyebrow">1,500 Years of Chess</span>
-<h1>Variant Timeline (${variants.length})</h1>
-<p>Trace how 6th-century Indian Chaturanga branched into regional traditions, medieval grand boards, and modern club twists.</p>
-<div class="chip-row" role="group" aria-label="Filter by era">
-<button type="button" class="chip is-active" data-era-filter="all" aria-pressed="true">All eras</button>
-${eras.map((e, idx) => `<button type="button" class="chip" data-era-filter="${idx}" aria-pressed="false">${esc(e.title.split(" (")[0])}</button>`).join("")}
-</div>
-${eras
-.filter((e) => e.items.length > 0)
-.map(
-(era, idx) => `
-<section data-era-sec="${idx}">
-<h2>${esc(era.title)}</h2>
-<div class="timeline-list">
-${era.items
-.map(
-(v) => `
-<a href="#/v/${esc(v.id)}" class="timeline-item">
-<div>
-<span class="timeline-year">${v.year ? v.year : "Trad."}</span>
-<strong>${esc(v.name)}</strong>
-<span style="font-size:0.82rem;color:var(--ink-muted);margin-left:6px;">(${esc(formatFamily(v.family))})</span>
-</div>
-<p style="margin:4px 0 0;font-size:0.88rem;color:var(--ink-soft);">${esc(v.origin || v.tagline)}</p>
-</a>`
-)
-.join("")}
-</div>
-</section>`
-)
-.join("")}
-`;
-root.querySelectorAll("[data-era-filter]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const pick = btn.getAttribute("data-era-filter");
-root.querySelectorAll("[data-era-filter]").forEach((b) => {
-const on = b === btn;
-b.classList.toggle("is-active", on);
-b.setAttribute("aria-pressed", on ? "true" : "false");
-});
-root.querySelectorAll("[data-era-sec]").forEach((sec) => {
-sec.classList.toggle("is-hidden", pick !== "all" && sec.getAttribute("data-era-sec") !== pick);
-});
-});
-});
-}
 function renderPrintBoards(root) {
 document.title = "Printable Odd Boards & Stand-In Labels — Chess Variants";
 const templates = [
@@ -2560,7 +2107,7 @@ const cutTokens = [
 ];
 function paint() {
 root.innerHTML = `
-<a href="#/decide" class="back-link">← Back to Decider</a>
+<a href="#/" class="back-link">← Back</a>
 <span class="eyebrow">Table Rescue Kit</span>
 <h1>Printable Boards &amp; Stand-In Tokens</h1>
 <p class="no-print">Missing a 10×8, 9×10, or 91-hex board? Pick a grid below and print a clean sheet right from your browser.</p>
@@ -2741,6 +2288,46 @@ function ensureTabletopLoaded() {
   });
   return tabletopLoadPromise;
 }
+let matchLoadPromise = null;
+function ensureMatchLoaded() {
+  if (window.CVMatch) return Promise.resolve();
+  if (matchLoadPromise) return matchLoadPromise;
+  matchLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "js/match.js";
+    s.onload = () => resolve();
+    s.onerror = () => { matchLoadPromise = null; reject(new Error("Failed to load js/match.js")); };
+    document.head.appendChild(s);
+  });
+  return matchLoadPromise;
+}
+function matchContext() {
+  const raw = (window.location.hash || "").replace(/^#/, "");
+  const q = raw.indexOf("?");
+  return {
+    getVariants: () => variants,
+    decide: (inv) => window.CV.decide(inv),
+    setInventory: (inv) => { inventory = Object.assign(clone(inventory), inv); saveInventory(); },
+    isShogi: isShogiGame,
+    getHideShogi: () => hideShogi,
+    setHideShogi: setHideShogi,
+    ensureFull: ensureFullVariantsLoaded,
+    renderThumb: (v) => renderMiniBoardThumb(v),
+    params: new URLSearchParams(q >= 0 ? raw.slice(q + 1) : ""),
+  };
+}
+function renderMatchRoute(root, view) {
+  const go = () => {
+    if (getRoute().view !== view) return;
+    if (view === "decide") window.CVMatch.renderQuiz(root, matchContext());
+    else window.CVMatch.renderMatches(root, matchContext());
+  };
+  if (window.CVMatch) { go(); return; }
+  root.innerHTML = `<section class="club-card"><p>Shuffling the questions…</p></section>`;
+  ensureMatchLoaded().then(go).catch(() => {
+    root.innerHTML = `<section class="club-card"><h1>Could not load the questions</h1><a href="#/variants" class="btn btn-primary btn-block">Browse</a></section>`;
+  });
+}
 let atlasLoadPromise = null;
 function ensureAtlasLoaded() {
   if (window.CVAtlas) return Promise.resolve();
@@ -2863,7 +2450,7 @@ return;
 applyHashQueryParams();
 const route = getRoute();
 updateNavActive(route.view);
-const needsFull = route.view === "variant" || route.view === "pieces" || route.view === "print" || route.view === "play";
+const needsFull = route.view === "variant" || route.view === "pieces" || route.view === "print" || route.view === "play" || route.view === "matches";
 if (needsFull && !fullVariantsLoaded) {
 root.innerHTML = `<section class="club-card"><p>Loading full rules…</p></section>`;
 ensureFullVariantsLoaded().then(() => renderCurrentRoute()).catch(() => {
@@ -2888,7 +2475,8 @@ root.innerHTML = `<section class="club-card"><h1>Family lines unavailable</h1><p
 return;
 }
 if (route.view === "home") renderHome(root);
-else if (route.view === "decide") renderDecider(root);
+else if (route.view === "decide") renderMatchRoute(root, "decide");
+else if (route.view === "matches") renderMatchRoute(root, "matches");
 else if (route.view === "variants") renderVariantsBrowse(root);
 else if (route.view === "shortlist") renderShortlist(root);
 else if (route.view === "pieces") {
