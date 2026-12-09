@@ -17,8 +17,11 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 ====================================================================
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
-Work down loop/ART.md from its "Next marathon" section. This marathon is mostly text: J (rewrite every tagline so its first 7 words sell what makes the variant different, 10 variants per round), then K (at most 4 new variants the site can show, each with a cover and a thumbnail), with F (2 rule-text edits) in every round. Sections A to E, G and H are done; do not redo them.
-When J and K are done, do a quality pass on your own weakest renders (new file name, update the pointer) and mark the old file unused in ART.md.
+Work down loop/ART.md from its "Next marathon" section, which comes in three parts:
+- L: three Grant Acedrex figurines, then repoint that variant's three pieces.
+- M: replace generic sources with specific ones, 3 variants per round.
+- K: at most 4 new variants that the site can show, each with a cover and a thumbnail.
+This marathon is finite. When L, M and K are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================
@@ -62,7 +65,7 @@ After converting, OPEN each image again in your sandbox, check its size in pixel
 5. TEXT AND NEW VARIANTS (after the art in every round, about 20% of the round)
 ====================================================================
 RULES ACCURACY IS EVERYTHING: people settle arguments with this site.
-- Each round, take 2 variants (start with the ones whose rules text is longest) and edit their visitor text: shorter, plainer, fewer words, the same facts. Check every rule you keep against 2 independent sources (chessvariants.com, Wikipedia and its cited sources, the inventor's page, a federation, the lichess or chess.com rules page). If the current text is wrong, fix it and name both sources in REPORT.md. If you cannot confirm a rule, leave it and write the doubt in verified.notes; never invent.
+- Do not tighten visitor text for its own sake. It was done in M13 to M15. Change rule text only to fix an error that 2 independent sources prove, and name both in REPORT.md. If you cannot confirm a rule, leave it and write the doubt in verified.notes; never invent.
 - Do not change what a rule MEANS for a variant whose play.mode is "enforced" unless 2 sources show the text is wrong; then fix the text and flag it at the top of REPORT.md ("rule text changed on an enforced variant"), because the engine must be checked against it.
 - Taglines (loop/ART.md section J): the first 7 words are all a visitor sees on a card. They must say what you do differently at the table, never history, a date, a place or an inventor.
 - New variants (loop/ART.md section K, at most 1 per round and 4 per marathon): complete records in the format the existing entries use (every field they have, except demo), "play": {"mode": "free"}, at least 2 https sources, status "draft" unless you checked every rule in 2 sources. Prefer variants that use equipment the site covers poorly. Give each a box cover only if you can match the existing covers' style; otherwise leave art.cover out (the site handles a missing cover).

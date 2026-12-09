@@ -11,3 +11,9 @@ New variants Neon made in M14 that did not go live. The records (`M14-variants.j
 | raumschach | The rules check out, apart from pawn promotion and captures, where sources differ and the text says so. But the site can only show one flat 5x5 board, which looks empty here. | A way to show five levels. |
 
 Images: `covers-<id>.webp`, `thumbs-<id>.webp`. They go back to `site/art/covers/<id>.webp` and `site/art/thumbs/<id>.webp`.
+
+## Held from M15
+
+| Variant | Why it is held | What would let it in |
+|---|---|---|
+| jetan | One win rule could not be confirmed from any source we could open: Neon wrote that a Chief can only be captured by the enemy Chief. Burroughs' appendix may instead make a Chief taken by a lesser piece a draw. Readers also interpret Jetan in several ways. | Burroughs' appendix (ERBzine, or Ekman's 2022 book) checked for the Chief rule, the draw rule and the setup. |

@@ -1,8 +1,16 @@
-# Round M14-r16 Report
+# Round M15-r50
 
-## Text Edits (Section F)
-- **`courier-chess`** (`play.mode: "enforced"` — meaning preserved): Tightened visitor text against Wikipedia Courier chess and PyChess.
-- **`whale-shogi`** (`play.mode: "free"`): Tightened visitor text against Wikipedia Whale Shogi and PyChess.
+## Art
+- None this round (Sections A–E, G, H, J, K, and 2 consecutive quality passes complete; continuing Section F tightening on longest-rules entries).
 
-## Checker Output
+## Text & rules edited (Section F)
+- `spartan-chess` (enforced): tightened `rules.summary` wording (enforced Persian vs two-King Spartan meaning preserved).
+  - Sources: PyChess (`https://www.pychess.org/variants/spartan`), Ludii Portal (`https://ludii.games/details.php?keyword=Spartan%20Chess`).
+- `whale-shogi` (free): tightened `why_created`, `setup.steps`, and `rules.summary` wording.
+  - Sources: Wikipedia (`https://en.wikipedia.org/wiki/Whale_Shogi`), PyChess (`https://www.pychess.org/variants/whaleshogi`).
+
+## Thrown away
+- None.
+
+## Checker
 PASS: 0 problem(s), 1 warning(s)
