@@ -4,6 +4,11 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
+## Next marathon (M12): start at section D
+Sections A, B and C are done and live (M11). Work D (tree thumbnails), then E (orthodox and shogi renders), then the quality pass.
+- Owner decisions after M11: keep the janggi Cho characters in the clear serif you used (no semi-cursive redo). Quality pass item: the Tamerlane picket reads as a rook at 42 px; redo it as a mounted scout on horseback under a NEW file name (site/art/pieces/picket-scout.webp) and point tamerlane-chess fairy T at it.
+- Thumbnails are the visitor-facing priority: a full batch of 12 per round, every one distinct from its neighbours.
+
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
 - Tokens: straight top-down view (no perspective, no shadow outside the piece), the piece alone on a TRANSPARENT background, centred, the character upright and engraved, lit from the upper left.
