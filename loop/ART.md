@@ -73,7 +73,8 @@ Each of these pieces shows another piece's figurine today. Make its own, then se
 | pheasant | tori-shogi, H | Tori shogi pheasant: a long-tailed pheasant standing on the base | crane | done (r05) |
 | quail-left | tori-shogi, L | Tori shogi left quail: a round quail, head turned to ITS left | crane | done (r05) |
 | quail-right | tori-shogi, Q | Tori shogi right quail: a round quail, head turned to ITS right (the mirror of quail-left) | crane | done (r05) |
-| picket | tamerlane-chess, T | Tamerlane picket (tali'a): a mounted scout or a lookout on a small watchtower | dabbaba | done (r04) |
+| picket | tamerlane-chess, T | Tamerlane picket (tali'a): a mounted scout or a lookout on a small watchtower | dabbaba | unused (replaced by picket-scout in r12) |
+| picket-scout | tamerlane-chess, T | Tamerlane picket (tali'a): a mounted scout on horseback | picket | done (r12) |
 | wazir | tamerlane-chess, W | Tamerlane vizier (wazir): a Persian minister with a scroll, distinct from the turbaned ferz bust | ferz | done (r04) |
 | humpback | whale-shogi, H | Humpback whale breaching, long pectoral fins | whale | done (r06) |
 | grey-whale | whale-shogi, G | Grey whale, mottled, low and long | whale | done (r06) |
@@ -88,34 +89,34 @@ Set art.thumb for that variant to "art/thumbs/<id>.webp" in variants.json (only 
 | Batch | Variant ids | Status |
 |---|---|---|
 | T01 | chess960 (rook-knight swap), duck-chess (ivory duck), king-of-the-hill (king on pyramid), three-check (triple lightning crown), atomic (orbital pawn), antichess (inverted king), horde (pawn wedge), crazyhouse (dropping knight), bughouse (twin boards bridge), los-alamos (6x6 board), capablanca-chess (archbishop), blindfold-chess (blindfolded knight) | done (r01) |
-| T02 | racing-kings, monster-chess, knightmate, marseillais-chess, progressive-chess, cylinder-chess, dice-chess, gardner-minichess, seirawan-chess, xiangqi, shogi, shatranj | open |
-| T03 | makruk, alice-chess, extinction-chess, maharajah-and-the-sepoys, berolina-chess, upside-down-chess, peasants-revolt, andernach-chess, circe-chess, pawns-game, grand-chess, mini-shogi | open |
-| T04 | janggi, microchess, legan-chess, omega-chess, kriegspiel, four-player-chess, glinski-hexagonal-chess, gothic-chess, courier-chess, sittuyin, dunsanys-chess, chess-with-odds | open |
-| T05 | displacement-chess, spartan-chess, wildebeest-chess, chaturanga, senterej, shatar, tori-shogi, mccooey-hexagonal-chess, tamerlane-chess, chess-with-different-armies, three-player-chess, fog-of-war-paper | open |
-| T06 | transcendental-chess, checkless-chess, kamikaze-chess, baroque-chess, circular-chess, hexapawn, benedict-chess, avalanche-chess, torpedo-chess, madrasi-chess, monochromatic-chess, almost-chess | open |
-| T07 | pre-chess, hostage-chess, janus-chess, embassy-chess, bird-chess, silverman-4x5, chaturaji, plunderchess, charge-of-the-light-brigade, dobutsu-shogi, kyoto-shogi, refusal-chess | open |
-| T08 | pocket-knight-chess, rifle-chess, patrol-chess, no-castling-chess, knight-relay-chess, replacement-chess, grid-chess, anti-king-chess, dark-chess, demi-chess, magnetic-chess, apocalypse-chess | open |
-| T09 | diana-chess, kinglet-chess, co-regal-chess, doublewide-chess, weak-chess, active-chess, cheshire-cat-chess, baby-chess, jacobs-meirovitz-chess, mallett-5x5, sort-of-almost-chess, casablanca-chess | open |
-| T10 | shako-chess, silverman-4x4, tic-tac-chec, micro-shogi, falcon-hunter-chess, lhermittes-game, capablanca-random-chess, judkins-shogi, pocket-mutation-chess, absorption-chess, double-move-chess, swarm-chess | open |
-| T11 | beirut-chess, chancellor-chess, modern-chess, dynamo-chess, screen-chess, reincarnation-chess, hiashatar, march-hare-chess, tweedledum-tweedledee, mad-hatter-chess, four-seasons-chess, whale-shogi | open |
+| T02 | racing-kings (sprinting king), monster-chess (king + 4 pawns in rings), knightmate (crowned knight), marseillais-chess (rook & knight double arcs), progressive-chess (4-step brass stair), cylinder-chess (tube board), dice-chess (two ivory dice & knight), gardner-minichess (5x5 framed board), seirawan-chess (hawk in brass gate), xiangqi (ivory-brass cannon), shogi (blank wedge tiles & drop arrow), shatranj (war elephant with howdah) | done (r01) |
+| T03 | makruk (Thai chedi king), alice-chess (queen & brass mirror), extinction-chess (lone knight & broken pawn), maharajah-and-the-sepoys (parasol maharajah & pawns), berolina-chess (pawn with diagonal arrows), upside-down-chess (pawn & rook on U-turn arrow), peasants-revolt (4 pitchfork pawns & knight), andernach-chess (split ivory-brass pawn), circe-chess (rook in spiral ring), pawns-game (3-pawn wedge & finish bar), grand-chess (cardinal on brass strip), mini-shogi (tile on 5x5 grid) | done (r02) |
+| T04 | janggi (octagonal tile & palace X), microchess (4x5 board & king), legan-chess (diamond board), omega-chess (wizard on corner tab), kriegspiel (king behind brass screen), four-player-chess (cross board & 4 pawns), glinski-hexagonal-chess (hex mosaic & rook), gothic-chess (knight in Gothic arch), courier-chess (hooded courier with staff), sittuyin (diagonal X-board & pawn), dunsanys-chess (6-pawn wall & queen), chess-with-odds (queen vs pawn scale) | done (r03) |
+| T05 | displacement-chess (king & knight swap arrows), spartan-chess (crested Corinthian helmet), wildebeest-chess (horned gnu bust), chaturanga (two-horse war chariot), senterej (shield & spear king), shatar (seated snow leopard), tori-shogi (long-tailed pheasant), mccooey-hexagonal-chess (hex mosaic & 3 pawns), tamerlane-chess (giraffe & brass citadel), chess-with-different-armies (ivory bishop vs brass gargoyle), three-player-chess (Y-board & 3 pawns), fog-of-war-paper (knight in mist ring) | done (r04) |
+| T06 | transcendental-chess (asymmetric pairs & dice), checkless-chess (king behind shield wall), kamikaze-chess (colliding knights), baroque-chess (chameleon with mask), circular-chess (concentric ring board), hexapawn (3x3 board & 3 pawns), benedict-chess (bishop crosier & split pawn), avalanche-chess (knight pushing pawn on chute), torpedo-chess (finned torpedo pawn), madrasi-chess (chained rooks), monochromatic-chess (bishop on glowing ivory tile), almost-chess (queen with rook crown) | done (r05) |
+| T07 | pre-chess (king above empty rank), hostage-chess (knight in brass cage), janus-chess (two-faced archbishop), embassy-chess (archbishop and chancellor), bird-chess (winged brass bird), silverman-4x5 (4x5 mini board), chaturaji (four-color die and boat), plunderchess (knight wearing rook crown), charge-of-the-light-brigade (three charging knights), dobutsu-shogi (lion-crowned shogi tile), kyoto-shogi (reversible shogi tile), refusal-chess (hand waving away rook) | done (r06) |
+| T08 | pocket-knight-chess (knight on reserve tray), rifle-chess (rook with spyglass), patrol-chess (chained twin knights), no-castling-chess (locked gate between king and rook), knight-relay-chess (knight-queen brass arc), replacement-chess (bishop lifting pawn to tray), grid-chess (knight in 2x2 brass grid), anti-king-chess (inverted king in ring), dark-chess (pawn by hooded lantern), demi-chess (4x8 half board), magnetic-chess (horseshoe magnet between pieces), apocalypse-chess (knight by cracked hourglass) | done (r07) |
+| T09 | diana-chess (6x6 queenless plaque), kinglet-chess (crowned pawn), co-regal-chess (twin-crowned king and queen), doublewide-chess (hinged 16x8 boards), weak-chess (king vs knights), active-chess (9x8 board with queen), cheshire-cat-chess (queen by hollow portal), baby-chess (5x5 pawn plaque), jacobs-meirovitz-chess (king on 6x6 plaque), mallett-5x5 (5x5 full back rank), sort-of-almost-chess (chancellor and queen), casablanca-chess (pre-opened board) | done (r08) |
+| T10 | shako-chess (elephant and cannon), silverman-4x4 (4x4 pawn plaque), tic-tac-chec (4x4 diagonal line), micro-shogi (4x5 shogi plaque), falcon-hunter-chess (falcon and hunter), lhermittes-game (queen-knight arrow), capablanca-random-chess (archbishop, chancellor, dice cup), judkins-shogi (6x6 shogi plaque), pocket-mutation-chess (knight on pocket tray), absorption-chess (bishop with horse-head crest), double-move-chess (rook-knight twin rings), swarm-chess (four pawns in diamond) | done (r09) |
+| T11 | beirut-chess (knight with brass bomb), chancellor-chess (chancellor on 9x9 board), modern-chess (prime minister and bishop), dynamo-chess (rook pushing pawn with gear), screen-chess (king behind folding screen), reincarnation-chess (knight rising from cracked ring), hiashatar (Mongolian horseman and camel), march-hare-chess (leaping hare with collar), tweedledum-tweedledee (twin collared pawns), mad-hatter-chess (bishop in brass top hat), four-seasons-chess (four-quadrant kings plaque), whale-shogi (breaching whale on shogi base) | done (r10) |
 
 ## E. Renders for the 3D lineup comparison (14 files) -> site/art/pieces/<file>.webp, 512x512, at most 90 KB (no data change; a thread wires them)
 | File | Piece | Status |
 |---|---|---|
-| king | Western king, Staunton-like but carved in the same ivory style | open |
-| queen | Western queen | open |
-| rook | Western rook | open |
-| bishop | Western bishop | open |
-| knight | Western knight | open |
-| pawn | Western pawn | open |
-| shogi-king | Shogi king tile 玉将, a five-sided wedge with engraved black characters | open |
-| shogi-rook | Shogi rook tile 飛車 | open |
-| shogi-bishop | Shogi bishop tile 角行 | open |
-| shogi-knight | Shogi knight tile 桂馬 | open |
-| shogi-pawn | Shogi pawn tile 歩兵 | open |
-| shogi-dragon | Promoted rook 龍王, red characters | open |
-| shogi-horse | Promoted bishop 龍馬, red characters | open |
-| shogi-tokin | Promoted pawn と, red character | open |
+| king | Western king, Staunton-like but carved in the same ivory style | done (r11) |
+| queen | Western queen | done (r11) |
+| rook | Western rook | done (r11) |
+| bishop | Western bishop | done (r11) |
+| knight | Western knight | done (r11) |
+| pawn | Western pawn | done (r11) |
+| shogi-king | Shogi king tile 玉将, a five-sided wedge with engraved black characters | done (r11) |
+| shogi-rook | Shogi rook tile 飛車 | done (r11) |
+| shogi-bishop | Shogi bishop tile 角行 | done (r11) |
+| shogi-knight | Shogi knight tile 桂馬 | done (r11) |
+| shogi-pawn | Shogi pawn tile 歩兵 | done (r11) |
+| shogi-dragon | Promoted rook 龍王, red characters | done (r11) |
+| shogi-horse | Promoted bishop 龍馬, red characters | done (r12) |
+| shogi-tokin | Promoted pawn と, red character | done (r12) |
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
@@ -135,3 +136,32 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | r06 | seirawan-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated sources | PyChess, Chess.com |
 | M12-r01 | spartan-chess | Tightened visitor text and rules wording (enforced meaning preserved) | PyChess, Ludii Portal |
 | M12-r01 | reincarnation-chess | Tightened visitor text and rules wording; updated second source to Abstract Play Community Wiki | Wikipedia (Philip M. Cohen), Abstract Play Community Wiki |
+| M13-r01 | tamerlane-chess | Tightened visitor text and rules wording; added Citadel/swap clarity | Wikipedia (Great chess), History of Chess (tamerlane.htm) |
+| M13-r01 | tori-shogi | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to PyChess | Wikipedia (Tori shogi), PyChess |
+| M13-r02 | whale-shogi | Tightened visitor text and rules wording; updated Wikipedia URL to Whale_Shogi | Wikipedia (Whale Shogi), PyChess |
+| M13-r02 | four-player-chess | Tightened visitor text and rules wording; updated second source to Chess.com Help Center | Wikipedia (Four-player chess), Chess.com Help Center |
+| M13-r03 | dobutsu-shogi | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to PyChess | Wikipedia (Dōbutsu shōgi), PyChess |
+| M13-r03 | courier-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to PyChess | Wikipedia (Courier chess), PyChess |
+| M13-r04 | sittuyin | Tightened visitor text and rules wording (enforced meaning preserved); updated second source to PyChess | Wikipedia (Sittuyin), PyChess |
+| M13-r04 | omega-chess | Tightened visitor text and rules wording | Wikipedia (Omega Chess), Wikibooks |
+| M13-r05 | monster-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Monster chess), ChessVariants.com |
+| M13-r05 | apocalypse-chess | Tightened visitor text and rules wording; aligned illegal-move penalty rule and updated Wikipedia URL | Wikipedia (Apocalypse), Beasley Encyclopedia |
+| M13-r06 | capablanca-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated Wikipedia URL | Wikipedia (Capablanca chess), Mats Winther |
+| M13-r06 | kriegspiel | Tightened visitor text and rules wording | Wikipedia (Kriegspiel), Wikipedia (Glossary of chess) |
+| M13-r07 | refusal-chess | Tightened visitor text and rules wording | Wikipedia (List of chess variants), Dan Heisman |
+| M13-r07 | progressive-chess | Tightened visitor text and rules wording; aligned verified notes with Italian/Scottish rules | Wikipedia (Progressive chess), Wikibooks |
+| M13-r08 | shako-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated sources to https | PyChess (Shako), Wikipedia (List of chess variants) |
+| M13-r08 | anti-king-chess | Tightened visitor text and rules wording | Wikipedia (List of chess variants), Wikibooks |
+| M13-r09 | alice-chess | Tightened visitor text and rules wording | Wikipedia (Alice chess), Wikipedia (V. R. Parton) |
+| M13-r09 | dynamo-chess | Tightened visitor text and rules wording | Wikipedia (Dynamo chess), Wikipedia (List of chess variants) |
+| M13-r10 | hostage-chess | Tightened visitor text and rules wording | Wikipedia (Hostage chess), Closer To Truth |
+| M13-r10 | dice-chess | Tightened visitor text and rules wording | Wikipedia (Dice chess), Wikibooks (Dice Chess) |
+| M13-r11 | pocket-mutation-chess | Tightened visitor text and rules wording | Wikipedia (Pocket mutation chess), Wikipedia (List of chess variants) |
+| M13-r11 | cylinder-chess | Tightened visitor text and rules wording; fixed en passant example typo | Wikipedia (Cylinder chess), Green Chess |
+| M13-r12 | tamerlane-chess | Quality pass: pointed fairy `T` (Picket) to new `art/pieces/picket-scout.webp` (`picket.webp` marked unused) | Owner note in ART.md |
+| M13-r12 | three-player-chess | Tightened visitor text and rules wording | Wikipedia (Three-player chess, Three-man chess), Green Chess |
+| M13-r12 | marseillais-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Marseillais chess), Mats Winther |
+| M13-r13 | shatranj | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Shatranj, Bare king) |
+| M13-r13 | makruk | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Makruk), AncientChess.com |
+| M13-r14 | crazyhouse | Tightened visitor text and rules wording (enforced meaning preserved) | Lichess (Crazyhouse), Wikipedia (Crazyhouse) |
+| M13-r14 | grand-chess | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Grand Chess, List of chess variants) |
