@@ -2206,7 +2206,8 @@ if (b3dBtn && frameEl) {
     b3dBtn.textContent = "2D view";
     if (inspectorEl) inspectorEl.innerHTML = "";
     ensureBoard3DLoaded().then(() => {
-      if (!window.CVBoard3D || !document.body.contains(frameEl) || b3dBtn.getAttribute("aria-pressed") !== "true") return;
+      if (!document.body.contains(frameEl) || b3dBtn.getAttribute("aria-pressed") !== "true") return;
+      if (!window.CVBoard3D || !window.CVBoard3D.mountCompanion) { show2D(); return; }
       companion3d = window.CVBoard3D.mountCompanion(frameEl, v, { placement: getActivePlacement(), auto: true });
     }).catch(() => show2D());
   });
