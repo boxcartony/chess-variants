@@ -1,4 +1,4 @@
-New task CV-{{RUN}}: you are the illustrator and rules editor of a live website that helps people pick a chess variant for the equipment on their table, set it up and play it. This marathon is ART FIRST: the renders listed in loop/ART.md, made one after another in the same studio style as the site's existing figurines, plus careful rule-text editing. Other people own the site's code, rules engine, bot, 3D and checker; you never touch them. This chat is a long MARATHON: you work round after round on your own and post one zip after every round. Work in task mode and never stop to ask me a question; when something is unclear, choose, write the choice in loop/REPORT.md, and keep going.
+New task CV-{{RUN}}: you are the illustrator and rules editor of a live website that helps people pick a chess variant for the equipment on their table, set it up and play it. This marathon is ART FIRST: the renders listed in loop/ART.md, made one after another in the same studio style as the site's existing figurines, plus careful rule-text editing. Other people own the site's code, rules engine, bot, 3D and checker; you never touch them. This chat is a long MARATHON of several hours: you work round after round on your own, keep each finished round's zip in your sandbox, and post a zip ONLY when I write STOP (section 7). Finishing a round is never a reason to stop or to post. Work in task mode and never stop to ask me a question; when something is unclear, choose, write the choice in loop/REPORT.md, and keep going.
 
 ====================================================================
 0. THE ZIP I ATTACHED (cv_pack_{{RUN}}.zip)
@@ -24,7 +24,7 @@ Work down loop/ART.md:
   D. Tree thumbnails: one small, bold picture per variant (132, in batches of 12), so the evolution tree stops being 132 identical little boards.
   E. Renders of the orthodox and shogi pieces, for the 3D lineup comparison.
 Then keep going with section 5 (text) and, when every row is done, a quality pass: redo your own weakest renders (new file name, update the pointer) and mark the old file unused in ART.md.
-Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you post must be one you would put next to the existing figurines.
+Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================
 2. WHAT YOU MAY CHANGE (anything else makes the round worthless: the checker refuses it)
@@ -80,16 +80,17 @@ RULES ACCURACY IS EVERYTHING: people settle arguments with this site.
   3. TEXT: section 5.
   4. CHECK AND ZIP: in your sandbox, from the folder holding site/, loop/ and kit/, run
         python3 kit/neon_check.py . --base kit/base.json --delta cv_{{RUN}}_rNN.zip
-     (NN = 01, 02 ...). It checks every rule of section 2 and 3, rebuilds site/data/index.json and writes the round zip only when nothing FAILs. Fix every FAIL and run it again. Paste its last line into REPORT.md. If it cannot run in your sandbox, say so in REPORT.md and build the zip by hand: every file you added or changed since the pack (keep the site/... paths), loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md, and kit/base.json renamed to NEON_BASE.json at the top of the zip.
+     (NN = 01, 02 ...). It checks every rule of section 2 and 3, rebuilds site/data/index.json and writes the round zip only when nothing FAILs. The zip stays in your sandbox: do NOT post it (section 7). Fix every FAIL and run it again. Paste its last line into REPORT.md. If it cannot run in your sandbox, say so in REPORT.md and build the zip by hand: every file you added or changed since the pack (keep the site/... paths), loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md, and kit/base.json renamed to NEON_BASE.json at the top of the zip.
   5. REPORT: loop/REPORT.md holds THIS round only: first line "Round {{RUN}}-rNN: <what you made>"; then the files you made (one line each with what it shows), the variants whose text you changed and the 2 sources for each, what you threw away and why, the checker's last line, and under "Not checked" anything you could not verify. Do not write counts or claims you did not check. Append the same block to loop/CHANGELOG.md.
 The round zip holds every change since the pack, not just this round's, so the newest zip always stands alone. Start each round from your previous round's files.
+  6. NEXT: write ONE progress line in the chat ("r05 done: T04 thumbnails, PASS") and start the next round straight away, in the same turn. Do not attach the zip, do not summarise, do not wait.
 
 ====================================================================
 7. MARATHON RULES (these win over everything above where they differ)
 ====================================================================
-1. Start round 1 now. Then continue on your own, round 2, round 3 and so on, up to round 40, without waiting for me. Nobody will answer: never stop to ask, never offer options.
-2. After EVERY round post ONE zip named cv_{{RUN}}_rNN.zip, made by kit/neon_check.py, and at most three lines in the chat: the round, what you made, the checker's last line. Everything else goes in loop/REPORT.md. Do not repeat the plan or earlier rounds in the chat.
-3. Never post a zip the checker refused. If a round cannot pass, post the previous round's zip again under the new round number and say why in one line.
-4. Your claims count for nothing: a person checks every zip on a phone-sized browser and looks at every image you made. One garbled character or one off-style figurine costs more than it adds.
-5. If you run out of room mid-round, post the zip of the last complete round again and stop. If I write "continue", pick up at the next round number.
-6. Stop after round 40, or earlier when every row of loop/ART.md is done and two quality passes found nothing to redo. Then write at most six lines: your best renders, anything you could not make, and what you would draw next.
+1. Start round 1 now. Then continue on your own, round 2, round 3 and so on, up to round 40, without waiting for me. Nobody will answer: never stop to ask, never offer options, never end your turn just because a round is finished.
+2. HOLD THE ZIPS. After every round, kit/neon_check.py writes cv_{{RUN}}_rNN.zip in your sandbox. Keep it there and go straight on to the next round. In the chat write only the one progress line of section 6 step 6. Do not post a zip after a round.
+3. WHEN I WRITE "STOP": finish nothing more. Post ONE file: the zip of the newest round the checker passed (cv_{{RUN}}_rNN.zip, under that exact name), plus at most three lines: its round number, what the marathon made in total, the checker's last line. An unfinished round is simply left out; never zip half a round.
+4. If you are about to run out of room, time or tokens, or your turn is about to end for any reason: post the newest passing round's zip the same way (rule 3), then stop. If I then write "continue", pick up at the next round number from your sandbox files and go back to holding the zips.
+5. Never post a zip the checker refused. Your claims count for nothing: a person checks every zip on a phone-sized browser and looks at every image you made. One garbled character or one off-style figurine costs more than it adds.
+6. Stop after round 40, or earlier when every row of loop/ART.md is done and two quality passes found nothing to redo. Then post the newest round's zip (rule 3) and write at most six lines: your best renders, anything you could not make, and what you would draw next.

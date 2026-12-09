@@ -58,6 +58,13 @@
     return 2080 + Math.min(1, (yr - 1995) / 32) * 600;
   }
 
+  // The variant's own thumbnail render when it has one (art.thumb), else the mini board.
+  function nodeThumb(v, x, y, w, h, clipId) {
+    const t = v && v.art && v.art.thumb;
+    if (!t) return miniBoardDots(v, x, y, w, h);
+    return `<image href="${esc(t)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`;
+  }
+
   function miniBoardDots(v, x, y, w, h) {
     const b0 = v && v.equipment && v.equipment.boards && v.equipment.boards[0];
     if (!b0) {
@@ -303,6 +310,7 @@
         <div class="tree-stage tree-stage--calm" id="tree-stage" aria-label="Interactive chess evolution tree">
           <svg id="tree-svg" class="tree-svg" viewBox="0 0 390 540" preserveAspectRatio="xMidYMid meet">
             <defs>
+              <clipPath id="cv-thumb-clip"><rect x="-24" y="-22" width="48" height="48" rx="6"/></clipPath>
               <filter id="cv-glow" x="-30%" y="-30%" width="160%" height="160%">
                 <feGaussianBlur stdDeviation="3.5" result="blur"/>
                 <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -370,7 +378,7 @@
           <g class="tree-node ${playable ? "is-playable" : "is-unplayable"}" data-node="${esc(n.id)}" style="transform:translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px)" tabindex="0" role="button" aria-label="${esc(n.name)}">
             <rect x="-30" y="-30" width="60" height="60" rx="10" class="tree-tile-bg" ${playable ? 'filter="url(#cv-glow)"' : ""}/>
             <rect x="-30" y="-30" width="60" height="3.5" rx="2" fill="${fcol}"/>
-            <g class="tree-node-thumb">${miniBoardDots(n.variant, -24, -22, 48, 48)}</g>
+            <g class="tree-node-thumb">${nodeThumb(n.variant, -24, -22, 48, 48, "cv-thumb-clip")}</g>
             <g class="tree-node-caption" transform="translate(0,39)">
               <rect x="${(-capW / 2).toFixed(1)}" y="-10" width="${capW.toFixed(1)}" height="18" rx="6" class="tree-caption-bg"/>
               <text y="2.5" text-anchor="middle" class="tree-caption-txt" data-label="${esc(shortName)}"></text>
@@ -648,7 +656,7 @@
         const dotClass = n.status === "ready" ? "ready-dot--ready" : n.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing";
         sheet.innerHTML = `
           <div class="tree-sheet-head" style="align-items:center;">
-            <svg viewBox="0 0 92 92" width="84" height="84" class="tree-sheet-thumb" aria-hidden="true">${miniBoardDots(v, 2, 2, 88, 88)}</svg>
+            <svg viewBox="0 0 92 92" width="84" height="84" class="tree-sheet-thumb" aria-hidden="true"><defs><clipPath id="cv-sheet-thumb-clip"><rect x="2" y="2" width="88" height="88" rx="8"/></clipPath></defs>${nodeThumb(v, 2, 2, 88, 88, "cv-sheet-thumb-clip")}</svg>
             <div class="tree-sheet-title-col">
               <div class="vcard-calm-head"><span class="ready-dot ${dotClass}" aria-hidden="true"></span><h2 style="margin:0;">${esc(v.name)}</h2></div>
               <p class="tree-sheet-note" style="margin:4px 0 0;">${v.year ? v.year + " · " : ""}${esc(n.note || v.tagline)}</p>
