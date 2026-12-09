@@ -318,7 +318,14 @@
     variants.forEach((v) => {
       const rulePieces = new Map(((v.rules && v.rules.pieces) || []).map((p) => [p.code, p]));
       ((v.equipment && v.equipment.fairy) || []).forEach((f) => {
-        const g = canonicalFor(f.name);
+        let g = canonicalFor(f.name);
+        // A piece with its own render that differs from its group's gets its own card, so every figurine shows
+        // (and unrelated pieces that only share a word, like Guard, stop being merged).
+        const first = byCanon.get(g.id);
+        if (f.art && first && first.art && first.art !== f.art) {
+          const taken = Array.from(byCanon.values()).some((e) => e.name.toLowerCase() === String(f.name).toLowerCase() && e.art !== f.art);
+          g = Object.assign({}, g, { id: "art:" + f.art, name: taken ? `${f.name} (${v.name})` : f.name, art: f.art });
+        }
         if (!byCanon.has(g.id)) {
           byCanon.set(g.id, {
             id: g.id,

@@ -4,6 +4,11 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
+## Next marathon (M12): start at section D
+Sections A, B and C are done and live (M11). Work D (tree thumbnails), then E (orthodox and shogi renders), then the quality pass.
+- Owner decisions after M11: keep the janggi Cho characters in the clear serif you used (no semi-cursive redo). Quality pass item: the Tamerlane picket reads as a rook at 42 px; redo it as a mounted scout on horseback under a NEW file name (site/art/pieces/picket-scout.webp) and point tamerlane-chess fairy T at it.
+- Thumbnails are the visitor-facing priority: a full batch of 12 per round, every one distinct from its neighbours.
+
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
 - Tokens: straight top-down view (no perspective, no shadow outside the piece), the piece alone on a TRANSPARENT background, centred, the character upright and engraved, lit from the upper left.
@@ -14,69 +19,69 @@ Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi
 Round wooden discs (pale boxwood or ivory-toned), a thin incised ring near the rim, one engraved character in the middle. The disc fills about 94% of the canvas. Red side: characters inked red. Black side: characters inked black.
 | File | Character | Status |
 |---|---|---|
-| red-general | 帥 | open |
-| red-advisor | 仕 | open |
-| red-elephant | 相 | open |
-| red-horse | 傌 | open |
-| red-chariot | 俥 | open |
-| red-cannon | 炮 | open |
-| red-soldier | 兵 | open |
-| black-general | 將 | open |
-| black-advisor | 士 | open |
-| black-elephant | 象 | open |
-| black-horse | 馬 | open |
-| black-chariot | 車 | open |
-| black-cannon | 砲 | open |
-| black-soldier | 卒 | open |
+| red-general | 帥 | done (r01) |
+| red-advisor | 仕 | done (r01) |
+| red-elephant | 相 | done (r01) |
+| red-horse | 傌 | done (r01) |
+| red-chariot | 俥 | done (r01) |
+| red-cannon | 炮 | done (r01) |
+| red-soldier | 兵 | done (r01) |
+| black-general | 將 | done (r01) |
+| black-advisor | 士 | done (r01) |
+| black-elephant | 象 | done (r01) |
+| black-horse | 馬 | done (r01) |
+| black-chariot | 車 | done (r01) |
+| black-cannon | 砲 | done (r01) |
+| black-soldier | 卒 | done (r01) |
 Before drawing, confirm the character pairs in 2 sources (Wikipedia "Xiangqi" piece table and one other) and write them in REPORT.md. If a source shows a common alternative (馬/車 on both sides, 包 for the black cannon), keep the pairs above.
 
 ## B. Janggi tokens (14 files) -> site/art/tokens/janggi/<side>-<piece>.webp, 256x256, transparent, at most 40 KB
 Octagonal pieces, top-down. Size shows rank, as in real sets: general largest (about 94% of the canvas), chariot, elephant, horse and cannon medium (about 80%), guard and soldier smallest (about 66%), always centred. Han (red) characters in regular script, red ink; Cho (blue or green, pick one and keep it) characters in semi-cursive script.
 | File | Character | Status |
 |---|---|---|
-| han-general | 漢 | open |
-| han-guard | 士 | open |
-| han-elephant | 象 | open |
-| han-horse | 馬 | open |
-| han-chariot | 車 | open |
-| han-cannon | 包 | open |
-| han-soldier | 兵 | open |
-| cho-general | 楚 | open |
-| cho-guard | 士 | open |
-| cho-elephant | 象 | open |
-| cho-horse | 馬 | open |
-| cho-chariot | 車 | open |
-| cho-cannon | 包 | open |
-| cho-soldier | 卒 | open |
+| han-general | 漢 | done (r02) |
+| han-guard | 士 | done (r02) |
+| han-elephant | 象 | done (r02) |
+| han-horse | 馬 | done (r02) |
+| han-chariot | 車 | done (r02) |
+| han-cannon | 包 | done (r02) |
+| han-soldier | 兵 | done (r02) |
+| cho-general | 楚 | done (r02) |
+| cho-guard | 士 | done (r02) |
+| cho-elephant | 象 | done (r02) |
+| cho-horse | 馬 | done (r02) |
+| cho-chariot | 車 | done (r02) |
+| cho-cannon | 包 | done (r02) |
+| cho-soldier | 卒 | done (r02) |
 Confirm the sizes and the soldier characters (兵 for Han, 卒 for Cho) in 2 sources first and write them in REPORT.md; if the sources disagree, say so there and keep this table.
 
 ## C. Figurines for pieces that borrow another piece's render (23 files) -> site/art/pieces/<file>.webp, 512x512, at most 90 KB
 Each of these pieces shows another piece's figurine today. Make its own, then set equipment.fairy[].art for that variant and code to "art/pieces/<file>.webp" in site/data/variants.json (only that field).
 | File | Variant, code | Piece and what it should look like | Shows today | Status |
 |---|---|---|---|---|
-| xiangqi-general | xiangqi, G | Xiangqi general: a Chinese commander in lamellar armour, seated or standing, holding a command flag | bodyguard | open |
-| xiangqi-advisor | xiangqi, V | Xiangqi advisor: a Chinese court official in a long robe and winged hat, hands in sleeves | ferz | open |
-| xiangqi-soldier | xiangqi, S | Xiangqi soldier: a Chinese foot soldier with a spear and round helmet | soldier (a Greek hoplite) | open |
-| janggi-general | janggi, G | Janggi general: a Joseon Korean general in a padded armour coat and helmet with a plume | bodyguard | open |
-| janggi-guard | janggi, V | Janggi guard: a Joseon palace guard or scholar-official in a gat (wide-brimmed hat) | bodyguard | open |
-| janggi-soldier | janggi, S | Janggi soldier: a Joseon foot soldier with a spear | soldier (a Greek hoplite) | open |
-| lieutenant | spartan-chess, L | Spartan lieutenant: a light Greek officer with a short sword and small round shield | bodyguard | open |
-| captain | spartan-chess, C | Spartan captain: a Greek officer with a spear held upright and a large round shield | bodyguard | open |
-| spartan-general | spartan-chess, G | Spartan general: a Greek general in a transverse-crested helmet and cloak | bodyguard | open |
-| warlord | spartan-chess, W | Spartan warlord: the grandest Greek figure, tall horsehair crest, cloak, raised sword | bodyguard | open |
-| mann | courier-chess, M | Courier chess Mann (the sage): a bearded medieval German counsellor with a staff | jester | open |
-| pheasant | tori-shogi, H | Tori shogi pheasant: a long-tailed pheasant standing on the base | crane | open |
-| quail-left | tori-shogi, L | Tori shogi left quail: a round quail, head turned to ITS left | crane | open |
-| quail-right | tori-shogi, Q | Tori shogi right quail: a round quail, head turned to ITS right (the mirror of quail-left) | crane | open |
-| picket | tamerlane-chess, T | Tamerlane picket (tali'a): a mounted scout or a lookout on a small watchtower | dabbaba | open |
-| wazir | tamerlane-chess, W | Tamerlane vizier (wazir): a Persian minister with a scroll, distinct from the turbaned ferz bust | ferz | open |
-| humpback | whale-shogi, H | Humpback whale breaching, long pectoral fins | whale | open |
-| grey-whale | whale-shogi, G | Grey whale, mottled, low and long | whale | open |
-| killer-whale | whale-shogi, W | Killer whale (orca), tall dorsal fin | whale | open |
-| narwhal | whale-shogi, N | Narwhal with its long spiral tusk | whale | open |
-| blue-whale | whale-shogi, B | Blue whale, very long and slender, small dorsal fin | whale | open |
-| withdrawer | baroque-chess, W | Baroque withdrawer: a cloaked figure stepping backwards, one arm raised | coordinator | open |
-| long-leaper | baroque-chess, L | Baroque long-leaper: a frog or a leaping hare in mid-jump | hunter | open |
+| xiangqi-general | xiangqi, G | Xiangqi general: a Chinese commander in lamellar armour, seated or standing, holding a command flag | bodyguard | done (r03) |
+| xiangqi-advisor | xiangqi, V | Xiangqi advisor: a Chinese court official in a long robe and winged hat, hands in sleeves | ferz | done (r03) |
+| xiangqi-soldier | xiangqi, S | Xiangqi soldier: a Chinese foot soldier with a spear and round helmet | soldier (a Greek hoplite) | done (r03) |
+| janggi-general | janggi, G | Janggi general: a Joseon Korean general in a padded armour coat and helmet with a plume | bodyguard | done (r03) |
+| janggi-guard | janggi, V | Janggi guard: a Joseon palace guard or scholar-official in a gat (wide-brimmed hat) | bodyguard | done (r03) |
+| janggi-soldier | janggi, S | Janggi soldier: a Joseon foot soldier with a spear | soldier (a Greek hoplite) | done (r03) |
+| lieutenant | spartan-chess, L | Spartan lieutenant: a light Greek officer with a short sword and small round shield | bodyguard | done (r04) |
+| captain | spartan-chess, C | Spartan captain: a Greek officer with a spear held upright and a large round shield | bodyguard | done (r04) |
+| spartan-general | spartan-chess, G | Spartan general: a Greek general in a transverse-crested helmet and cloak | bodyguard | done (r04) |
+| warlord | spartan-chess, W | Spartan warlord: the grandest Greek figure, tall horsehair crest, cloak, raised sword | bodyguard | done (r04) |
+| mann | courier-chess, M | Courier chess Mann (the sage): a bearded medieval German counsellor with a staff | jester | done (r04) |
+| pheasant | tori-shogi, H | Tori shogi pheasant: a long-tailed pheasant standing on the base | crane | done (r05) |
+| quail-left | tori-shogi, L | Tori shogi left quail: a round quail, head turned to ITS left | crane | done (r05) |
+| quail-right | tori-shogi, Q | Tori shogi right quail: a round quail, head turned to ITS right (the mirror of quail-left) | crane | done (r05) |
+| picket | tamerlane-chess, T | Tamerlane picket (tali'a): a mounted scout or a lookout on a small watchtower | dabbaba | done (r04) |
+| wazir | tamerlane-chess, W | Tamerlane vizier (wazir): a Persian minister with a scroll, distinct from the turbaned ferz bust | ferz | done (r04) |
+| humpback | whale-shogi, H | Humpback whale breaching, long pectoral fins | whale | done (r06) |
+| grey-whale | whale-shogi, G | Grey whale, mottled, low and long | whale | done (r06) |
+| killer-whale | whale-shogi, W | Killer whale (orca), tall dorsal fin | whale | done (r06) |
+| narwhal | whale-shogi, N | Narwhal with its long spiral tusk | whale | done (r06) |
+| blue-whale | whale-shogi, B | Blue whale, very long and slender, small dorsal fin | whale | done (r06) |
+| withdrawer | baroque-chess, W | Baroque withdrawer: a cloaked figure stepping backwards, one arm raised | coordinator | done (r05) |
+| long-leaper | baroque-chess, L | Baroque long-leaper: a frog or a leaping hare in mid-jump | hunter | done (r05) |
 
 ## D. Tree thumbnails (132 files) -> site/art/thumbs/<variant id>.webp, 192x192, at most 24 KB
 Set art.thumb for that variant to "art/thumbs/<id>.webp" in variants.json (only that field). Write the subject you chose next to the batch, one or two words per variant.
@@ -116,3 +121,15 @@ Set art.thumb for that variant to "art/thumbs/<id>.webp" in variants.json (only 
 See the prompt, section 5. Keep a line per variant you touched here:
 | Round | Variant | What changed | Sources checked |
 |---|---|---|---|
+| r01 | xiangqi | Tightened visitor text and rules wording (enforced meaning preserved); updated sources | Wikipedia (Xiangqi), Xiangqi.com |
+| r01 | baroque-chess | Tightened visitor text and rules wording; aligned Chameleon-captures-King rule across changes & mistakes | Wikipedia (Baroque chess), Wikibooks (Ultima) |
+| r02 | duck-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated sources | Chess.com Help Center, House of Staunton |
+| r02 | shogi | Tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Shogi), Shogi Türkiye |
+| r03 | chess960 | Tightened visitor text and rules wording (enforced meaning preserved); updated FIDE source URL | Wikipedia (Chess960), FIDE |
+| r03 | janggi | Pointed G/V/S fairy art to new figurines; tightened visitor text and rules wording (enforced meaning preserved) | Wikipedia (Janggi), PyChess |
+| r04 | bughouse | Tightened visitor text and rules wording; updated Chess.com Help Center source | Wikipedia (Bughouse chess), Chess.com Help Center |
+| r04 | kyoto-shogi | Tightened visitor text and rules wording (enforced meaning preserved) | Lishogi, PyChess |
+| r05 | atomic | Tightened visitor text and rules wording (enforced meaning preserved); fixed verified.notes adjacent-king wording | Lichess, Wikipedia (Atomic chess) |
+| r05 | plunderchess | Tightened visitor text and rules wording; updated official site source URL | PlunderChess.com, Wikipedia (List of chess variants) |
+| r06 | chaturaji | Tightened visitor text and rules wording; separated 54-point 3-Raja bonus from Sinhasana; updated Ludii source | Wikipedia (Chaturaji), Ludii Portal |
+| r06 | seirawan-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated sources | PyChess, Chess.com |
