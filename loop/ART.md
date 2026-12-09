@@ -4,10 +4,9 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon: continue section D at batch T02
-Sections A, B and C are done and live (M11). T01 thumbnails are done (M12) and shown on the tree. Work the rest of D (T02 to T11), then E (orthodox and shogi renders), then the quality pass.
-- Owner decisions: keep the janggi Cho characters in the clear serif (no semi-cursive redo). Quality pass item: the Tamerlane picket reads as a rook at 42 px; redo it as a mounted scout on horseback under a NEW file name (site/art/pieces/picket-scout.webp) and point tamerlane-chess fairy T at it.
-- Thumbnails are the visitor-facing priority: a full batch of 12 per round, every one distinct from its neighbours. The T01 set (chess960, duck, atomic...) is the bar: one bold carved-ivory-and-brass subject per variant.
+## Next marathon (M14): sections G, H, I, then F
+A to E are done and live (M11-M13). This marathon: shogi board tokens (G), redos of the weakest older art (H), then new variants with covers (I), with text editing (F) every round as before.
+- Owner decisions: keep the janggi Cho characters in serif. The T01-T11 thumbnails and the M13 shogi tiles are the quality bar.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -117,6 +116,38 @@ Set art.thumb for that variant to "art/thumbs/<id>.webp" in variants.json (only 
 | shogi-dragon | Promoted rook 龍王, red characters | done (r11) |
 | shogi-horse | Promoted bishop 龍馬, red characters | done (r12) |
 | shogi-tokin | Promoted pawn と, red character | done (r12) |
+
+## G. Shogi board tokens (14 files) -> site/art/tokens/shogi/<piece>.webp, 256x256, transparent, at most 40 KB
+The pieces people see on shogi-family boards. Straight top-down view of a flat five-sided wooden tile (pale boxwood, like the M13 shogi renders), point UP, engraved black characters (red for the promoted sides), the tile alone on a transparent background. Size by rank as in real sets: king about 94% of the canvas height, rook/bishop/dragon/horse 88%, gold/silver 84%, knight/lance 80%, pawn/tokin 74%, always centred. One image per piece; the site turns it for the other player.
+| File | Characters | Status |
+|---|---|---|
+| king | 玉将 | open |
+| rook | 飛車 | open |
+| bishop | 角行 | open |
+| gold | 金将 | open |
+| silver | 銀将 | open |
+| knight | 桂馬 | open |
+| lance | 香車 | open |
+| pawn | 歩兵 | open |
+| dragon | 龍王 (red) | open |
+| horse | 龍馬 (red) | open |
+| prom-silver | 成銀 (red) | open |
+| prom-knight | 成桂 (red) | open |
+| prom-lance | 成香 (red) | open |
+| tokin | と (red) | open |
+Use the Japanese forms (将, not 將). Compare every character stroke by stroke with this table and with 2 sources (Wikipedia "Shogi" piece table and one other); write them in REPORT.md.
+
+## H. Redos of the weakest older art (new file names, then repoint the data field)
+| New file | Replaces | What it should show | Data field to repoint | Status |
+|---|---|---|---|---|
+| site/art/pieces/shogi-gold.webp | gold-general.webp (a tile with a pattern, no characters) | Shogi gold general tile 金将, same style as the M13 shogi tiles | equipment.fairy[].art of every gold general (shogi, mini-shogi, judkins-shogi...) | open |
+| site/art/pieces/shogi-silver.webp | silver-general.webp (a tile with dots) | Shogi silver general tile 銀将 | every silver general | open |
+| site/art/pieces/shogi-lance.webp | lance.webp | Shogi lance tile 香車 | every lance | open |
+| site/art/pieces/shogi-king-2.webp | shogi-king.webp (uses 將) | Shogi king tile 玉将 with the Japanese 将 | none (lineup) | open |
+| site/art/thumbs/<id>-v2.webp | 20 thumbnails that are just a plain board and look alike at 48 px: active-chess, baby-chess, casablanca-chess, demi-chess, diana-chess, doublewide-chess, gardner-minichess, hexapawn, janggi, judkins-shogi, legan-chess, los-alamos, mallett-5x5, micro-shogi, microchess, mini-shogi, shogi, silverman-4x4, silverman-4x5, tic-tac-chec | One bold subject that says what makes THIS variant different (its odd rule, its signature piece, its shape), not a board. Small-board variants: show the board's size through one memorable object (a 5x5 tile mosaic, a pocket-sized case), and make each different | art.thumb of that variant | open |
+
+## I. New variants with covers (at most 6 in the marathon, at most 1 per round)
+Complete, sourced records (prompt section 5) that use equipment the site covers poorly: 3-4 players, checkers boards (10x10), go boards, dice, cards, or a second set. Each with a box cover (site/art/covers/<id>.webp, 3:4, 480x640, at most 140 KB, in the style of the existing covers) and a thumbnail (site/art/thumbs/<id>.webp). play is always {"mode": "free"}.
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
