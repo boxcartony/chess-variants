@@ -240,10 +240,13 @@
     delete() { try { this.board.delete(); } catch (e) { /* ignore */ } }
   }
 
-  /* Swap castling (Diana chess and other small boards): Fairy-Stockfish plays every other move from the
-     variant's definition (castling = false there); this adds castling by which the unmoved King and an unmoved
-     Rook on its rank change places, under the usual conditions: the squares between them empty, the King not
-     in check, and no square the King crosses or lands on attacked. Written as the King's move onto the Rook. */
+  /* Castling Fairy-Stockfish cannot express. Fairy-Stockfish plays every other move from the variant's
+     definition (castling = false there); this adds the castling move, under the usual conditions: King and Rook
+     unmoved, every square between them empty, the King not in check and crossing or landing on no attacked square.
+     swapcastle (Diana): King and Rook change places, written as the King's move onto the Rook (d1f1).
+     flexcastle (Wildebeest): the King slides 1 to 4 squares toward the Rook, which lands next to it on the other
+     side; written as the King's move to its square (f1h1), or onto the Rook for the one-square slide, which an
+     ordinary King step would otherwise share. */
   function rowsOf(fen) {
     return fen.split(" ")[0].replace(/\[.*?\]/g, "").split("/").map((row) => {
       const out = [];
@@ -263,7 +266,7 @@
     }).join("/");
     return [board].concat(rest).join(" ");
   }
-  class SwapCastleGame extends Game {
+  class ExtraCastleGame extends Game {
     constructor(ff, v, prof) {
       super(ff, v, prof);
       this.after = [];          // fen after each swap, by move index (null for ordinary moves)
@@ -299,20 +302,27 @@
           const k = sqToFR(h.king), r = sqToFR(rsq), dir = r.f > k.f ? 1 : -1;
           let ok = cell(h.king) === K && cell(rsq) === (me === "w" ? "R" : "r");
           for (let f = k.f + dir; ok && f !== r.f; f += dir) if (cell(frToSq(f, k.r))) ok = false;
-          // the King may not cross an attacked square
-          for (let f = k.f + dir; ok && f !== r.f; f += dir) {
+          // the King may not cross an attacked square (a flexible slide stops short of the first one)
+          let reach = Math.abs(r.f - k.f) - 1;
+          for (let f = k.f + dir, n = 1; ok && f !== r.f; f += dir, n++) {
             const g = rows.map((row) => row.slice());
             set(g, h.king, ""); set(g, frToSq(f, k.r), K);
-            if (this.checkAt(rowsFen(g, parts.slice(1)))) ok = false;
+            if (this.checkAt(rowsFen(g, parts.slice(1)))) { reach = n - 1; if (this.prof.custom !== "flexcastle") ok = false; break; }
           }
           if (!ok) continue;
-          const g = rows.map((row) => row.slice());
-          set(g, h.king, cell(rsq)); set(g, rsq, K);
-          const them = me === "w" ? "b" : "w";
-          const full = +parts[5] || 1;
-          const after = rowsFen(g, [them, parts[2] || "-", "-", String((+parts[4] || 0) + 1), String(me === "b" ? full + 1 : full)]);
-          if (this.checkAt(rowsFen(g, [me].concat(parts.slice(2))))) continue;      // nor land in check
-          out.set(h.king + rsq, after);
+          const them = me === "w" ? "b" : "w", full = +parts[5] || 1, rook = cell(rsq);
+          const land = (kTo, rTo, uci) => {
+            const g = rows.map((row) => row.slice());
+            set(g, h.king, ""); set(g, rsq, ""); set(g, rTo, rook); set(g, kTo, K);
+            if (this.checkAt(rowsFen(g, [me].concat(parts.slice(2))))) return;      // nor land in check
+            out.set(uci, rowsFen(g, [them, parts[2] || "-", "-", String((+parts[4] || 0) + 1), String(me === "b" ? full + 1 : full)]));
+          };
+          if (this.prof.custom === "flexcastle") {
+            for (let st = 1; st <= Math.min(4, reach); st++) {
+              const kTo = frToSq(k.f + st * dir, k.r), rTo = frToSq(k.f + (st - 1) * dir, k.r);
+              land(kTo, rTo, h.king + (st === 1 ? rsq : kTo));
+            }
+          } else land(rsq, h.king, h.king + rsq);
         }
       }
       this._swaps = out;
@@ -346,7 +356,7 @@
       this._legal = null; this._swaps = null;
     }
     enginePosition() {
-      // the engine does not know swap castling: give it the position after the last swap and the moves since
+      // the engine does not know this castling: give it the position after the last swap and the moves since
       let i = -1;
       this.after.forEach((f, j) => { if (f) i = j; });
       const rest = this.moves.slice(i + 1);
@@ -409,8 +419,8 @@
   /* ---------------------------------------------------------------- custom rules on top of ffish
      For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
      test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
-  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle"];
-  const FFISH_BASED_KINDS = ["swapcastle"];
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle"];
+  const FFISH_BASED_KINDS = ["swapcastle", "flexcastle"];
   const PSEUDO = "cvsitepseudo";
   const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
 
@@ -985,7 +995,7 @@
     const prof = profile(v);
     if (prof.mode !== "enforced") return new FreeGame(v, prof, opts.placement);
     const ff = await load();
-    if (prof.custom === "swapcastle") return new SwapCastleGame(ff, v, prof);
+    if (FFISH_BASED_KINDS.includes(prof.custom)) return new ExtraCastleGame(ff, v, prof);
     if (prof.custom) return new CustomGame(ff, v, prof);
     let fen = opts.fen || null;
     if (!fen && (prof.chess960 || opts.placement)) {
