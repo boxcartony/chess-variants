@@ -365,7 +365,7 @@
     root.innerHTML = `
       <section class="atlas-shell">
         <div class="detail-calm-bar">
-          <a href="#/variants" class="icon-btn" aria-label="Back to Browse">&larr;</a>
+          <a href="#/" class="icon-btn" aria-label="Back to home">&larr;</a>
           <div class="detail-calm-title"><h1>Fairy Pieces</h1></div>
           <span class="calm-count">${list.length}</span>
         </div>
@@ -446,6 +446,17 @@
     root.querySelectorAll("[data-atlas-id]").forEach((btn) => {
       btn.addEventListener("click", () => openPiece(btn.getAttribute("data-atlas-id")));
     });
+
+    // #/pieces?p=<id or picture name> opens that piece (the home page links here)
+    try {
+      const raw = (global.location.hash || "").replace(/^#/, "");
+      const q = raw.indexOf("?");
+      const want = q >= 0 ? new URLSearchParams(raw.slice(q + 1)).get("p") : null;
+      if (want) {
+        const hit = list.find((e) => e.id === want) || list.find((e) => e.art && e.art.endsWith("/" + want + ".webp"));
+        if (hit) openPiece(hit.id);
+      }
+    } catch (_) {}
 
     searchEl.addEventListener("input", () => {
       const q = searchEl.value.trim().toLowerCase();
