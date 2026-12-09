@@ -121,6 +121,8 @@
     const hasBoard = !!(variant.equipment && variant.equipment.boards && variant.equipment.boards.length && prof.files && prof.ranks);
     const files = Math.min(16, Math.max(1, prof.files || 8));
     const ranks = Math.min(16, Math.max(1, prof.ranks || 8));
+    // Xiangqi and janggi are played on the points where lines cross, not in squares.
+    const pointsBoard = hasBoard && variant.equipment.boards[0].shape === "points" && !!(global.CVBoard && global.CVBoard.pointsLayout);
 
     let game = null;
     let gameToken = 0;
@@ -431,7 +433,12 @@
       // free play: any square will do, so the board stays calm and only the picked piece is marked
       const tmap = new Map((enforced ? targetSquares() : []).map((x) => [x.f + "," + x.r, x]));
       const sel = duckPending ? parseSq(duckPending[0].to) : selectedSq;
-      let html = `<div class="play-grid" style="grid-template-columns:repeat(${files},minmax(0,1fr));grid-template-rows:repeat(${ranks},minmax(0,1fr));aspect-ratio:${files}/${ranks};">`;
+      let html = `<div class="play-grid${pointsBoard ? " is-points" : ""}" style="grid-template-columns:repeat(${files},minmax(0,1fr));grid-template-rows:repeat(${ranks},minmax(0,1fr));aspect-ratio:${files}/${ranks};">`;
+      if (pointsBoard) {
+        // one 10-unit cell per point, so the lines run through the middle of every cell
+        const L = global.CVBoard.pointsLayout(files, ranks, variant.id);
+        html += `<svg class="play-points-lines" preserveAspectRatio="none" viewBox="0 0 ${files * 10} ${ranks * 10}" aria-hidden="true">${global.CVBoard.pointsLinesSVG(L, (c) => c * 10 + 5, (r) => r * 10 + 5, 10, { width: 0.32 })}</svg>`;
+      }
       for (let ri = 0; ri < ranks; ri++) {
         const r = flipped ? ri : (ranks - 1 - ri);
         for (let fi = 0; fi < files; fi++) {

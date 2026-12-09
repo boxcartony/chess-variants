@@ -625,3 +625,17 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .play-free-note{margin:0;padding:0 4px;font-size:0.84rem;line-height:1.4;color:var(--ink-soft);text-align:center;}
 .play-piece-wrap.is-promoted{position:relative;}
 .play-piece-wrap.is-promoted::after{content:"";position:absolute;top:6%;right:6%;width:22%;height:22%;border-radius:50%;background:#c8463a;box-shadow:0 0 0 1.5px #f3ede0;}
+
+/* Points boards (xiangqi, janggi): a wooden board with lines; each cell is the tap area around one point */
+.play-grid.is-points { position: relative; box-sizing: content-box; padding: 9px; width: calc(100% - 21px); background: radial-gradient(120% 90% at 30% 20%, #ecd6a4 0%, #e0c48d 55%, #d2b277 100%); }
+.play-points-lines { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); pointer-events: none; }
+.play-grid.is-points .play-sq,
+[data-theme="light"] .play-grid.is-points .play-sq { background: transparent !important; box-shadow: none !important; }
+.play-grid.is-points .play-sq[data-rk]::before, .play-grid.is-points .play-sq[data-fl]::after { color: rgba(74, 48, 25, 0.6); font-size: 8px; }
+.play-grid.is-points .play-sq[data-rk]::before { top: 50%; left: -9px; width: 9px; text-align: center; transform: translateY(-50%); }
+.play-grid.is-points .play-sq[data-fl]::after { bottom: -9px; right: auto; left: 50%; transform: translateX(-50%); }
+.play-grid.is-points .play-sq.is-last { background: radial-gradient(circle, rgba(196, 140, 40, 0.55) 0 44%, transparent 47%) !important; }
+.play-grid.is-points .play-sq.is-sel { background: radial-gradient(circle, rgba(242, 213, 138, 0.95) 0 46%, transparent 49%) !important; }
+.play-grid.is-points .play-sq.is-check { background: radial-gradient(circle, rgba(224, 88, 76, 0.8) 0 46%, transparent 52%) !important; }
+.play-grid.is-points .play-sq.is-target::after { inset: auto; transform: none; width: 26%; height: 26%; background: rgba(60, 40, 18, 0.55); box-shadow: 0 0 0 2px rgba(255, 244, 214, 0.75); }
+.play-grid.is-points .play-sq.is-capture::after { inset: 4%; width: auto; height: auto; transform: none; border-color: rgba(150, 52, 32, 0.9); }
