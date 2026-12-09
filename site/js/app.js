@@ -2083,8 +2083,8 @@ ${v.rules.pieces && v.rules.pieces.length ? `
       ${v.rules.pieces.map((p) => `
       <div class="fairy-row">
         <div class="fairy-icon">${(() => {
-          const fm = (eq.fairy || []).find((x) => x.code === p.code);
-          return fm && fm.art ? `<img src="${esc(fm.art)}" alt="${esc(p.name)}" class="fairy-thumb-img" width="42" height="42" loading="lazy">` : window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 32);
+          const duck = p.code === "D" && window.CVBoard.pieceKindsFor(v).D === "duck";
+          return window.CVBoard.renderPieceSVG(p.code, duck ? "n" : "w", 40, v);
         })()}</div>
         <div><strong>${esc(p.name)}</strong><p style="margin:2px 0 0;font-size:0.9rem;">${esc(p.moves)}</p></div>
       </div>`).join("")}
@@ -2167,7 +2167,7 @@ const color = g.getAttribute("data-color") || "w";
 const info = getPieceInfo(v, code);
 inspectorEl.innerHTML = `
 <div class="piece-inspector" role="status" aria-live="polite">
-<div class="fairy-icon">${window.CVBoard.renderPieceSVG(code, color, 34)}</div>
+<div class="fairy-icon">${window.CVBoard.renderPieceSVG(code, color, 34, v)}</div>
 <div>
 <strong>${esc(info.name)}</strong>
 <p style="margin:2px 0 0;font-size:0.9rem;color:var(--ink-ivory);">${esc(info.moves)}</p>
@@ -2430,7 +2430,8 @@ name: rp.name,
 moves: rp.moves,
 betza: rp.betza || "",
 subs: eqMatch && eqMatch.substitutes ? eqMatch.substitutes : [],
-variants: []
+variants: [],
+vobj: v
 });
 }
 const entry = byName.get(key);
@@ -2453,7 +2454,7 @@ ${list
 <div class="club-card" style="margin-bottom:0;" data-gloss-item="${esc((p.name + " " + p.moves + " " + p.variants.map((x) => x.name).join(" ")).toLowerCase())}">
 <div class="fairy-row" style="padding:0;background:none;border:none;">
 <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;">
-<div class="fairy-icon">${window.CVBoard.renderPieceSVG(p.code, p.code === "D" ? "n" : "w", 36)}</div>
+<div class="fairy-icon">${window.CVBoard.renderPieceSVG(p.code, p.code === "D" && window.CVBoard.pieceKindsFor(p.vobj).D === "duck" ? "n" : "w", 36, p.vobj)}</div>
 ${p.betza ? window.CVBoard.renderMoveMiniSVG(p.betza, p.code) : ""}
 </div>
 <div>
@@ -2552,10 +2553,10 @@ const templates = [
 ];
 let selected = templates[0];
 const cutTokens = [
-{ code: "A", name: "Archbishop" }, { code: "C", name: "Chancellor" },
-{ code: "H", name: "Hawk" }, { code: "E", name: "Elephant" },
-{ code: "D", name: "Duck" }, { code: "M", name: "Maharajah" },
-{ code: "G", name: "Gold Gen." }, { code: "S", name: "Silver Gen." }
+{ kind: "archbishop", name: "Archbishop" }, { kind: "chancellor", name: "Chancellor" },
+{ kind: "archbishop", name: "Hawk" }, { kind: "chancellor", name: "Elephant (Seirawan)" },
+{ code: "D", name: "Duck" }, { kind: "amazon", name: "Maharajah" },
+{ code: "G", set: "shogi", name: "Gold Gen." }, { code: "S", set: "shogi", name: "Silver Gen." }
 ];
 function paint() {
 root.innerHTML = `
@@ -2589,7 +2590,7 @@ ${cutTokens
 .map(
 (t) => `
 <div class="token-cut">
-${window.CVBoard.renderPieceSVG(t.code, t.code === "D" ? "n" : "w", 28)}
+${t.kind ? window.CVBoard.renderKindSVG(t.kind, "w", 28) : window.CVBoard.renderPieceSVG(t.code, t.code === "D" ? "n" : "w", 28, t.set)}
 <strong>${esc(t.name)}</strong>
 </div>`
 )

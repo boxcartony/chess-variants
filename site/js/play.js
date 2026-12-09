@@ -280,7 +280,7 @@
       });
       el.innerHTML = `<div class="play-hand">${Array.from(counts.entries()).map(([t, e]) => `
         <button type="button" class="play-hand-btn ${selectedDrop === t && turn() === color ? "is-sel" : ""}" data-drop="${esc(t)}" data-drop-c="${color}" aria-label="Drop ${esc(e.code)}">
-          ${global.CVBoard ? global.CVBoard.renderPieceSVG(e.code, color, 26) : esc(e.code)} <span>&times;${e.n}</span>
+          ${global.CVBoard ? global.CVBoard.renderPieceSVG(e.code, color, 26, variant, { flipped }) : esc(e.code)} <span>&times;${e.n}</span>
         </button>`).join("")}</div>`;
       el.querySelectorAll("[data-drop]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -329,7 +329,7 @@
       const hasLetters = all.some((x) => /^[a-z]$/i.test(x.suffix));
       if (/^[a-z]$/i.test(suf)) {
         const code = game && game.namer ? game.namer(suf.toLowerCase()) : suf.toUpperCase();
-        return { svg: global.CVBoard ? global.CVBoard.renderPieceSVG(code.replace("+", ""), turn(), 36) : esc(code), label: code };
+        return { svg: global.CVBoard ? global.CVBoard.renderPieceSVG(code.replace("+", ""), turn(), 36, variant, { flipped, promoted: code.charAt(0) === "+" }) : esc(code), label: code };
       }
       if (suf === "+") return { text: "Promote" };
       if (suf === "-") return { text: "Turn back" };
@@ -442,7 +442,7 @@
           let piece = "";
           if (cell) {
             const colour = cell.neutral ? "n" : cell.c;
-            piece = `<span class="play-piece-wrap${cell.promoted ? " is-promoted" : ""}">${global.CVBoard ? global.CVBoard.renderPieceSVG(cell.p, colour, 36, variant.id) : esc(cell.p)}</span>`;
+            piece = `<span class="play-piece-wrap${cell.promoted ? " is-promoted" : ""}">${global.CVBoard ? global.CVBoard.renderPieceSVG(cell.p, colour, 36, variant, { promoted: cell.promoted, flipped }) : esc(cell.p)}</span>`;
           }
           const rkAttr = fi === 0 ? ` data-rk="${r + 1}"` : "";
           const flAttr = ri === ranks - 1 ? ` data-fl="${String.fromCharCode(97 + f)}"` : "";

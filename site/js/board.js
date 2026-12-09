@@ -121,6 +121,354 @@ return `
 }
 }
 }
+// ---------------------------------------------------------------------------
+// Fairy pieces in 2D: one bold silhouette per piece kind, drawn in the same ink as the orthodox set (45-unit box,
+// pedestal at the bottom, heads face left like the knight). Compounds borrow the parts of the pieces they combine
+// (a knight head on a rook collar is the chancellor), leapers get an animal or engine of their own, and the
+// one-step pieces wear their move on top (+ wazir, diamond ferz, star mann).
+// ---------------------------------------------------------------------------
+const PED = "M11.5 38.5 L33.5 38.5 L32 34 L13 34 Z";
+const HEAD = "M30 24 C30 17 28.5 11 23 8.5 L20.5 5 L19 9 C15.5 11 12.5 15 12 18.5 L15.5 20.5 L18.5 18.5 C19 20.5 18 22.5 17 24 Z";
+const SHORT_BODY = "M16 34 C17 30.5 18 28.5 18.5 25.5 L26.5 25.5 C27 28.5 28 30.5 29 34 Z";
+function star(cx, cy, n, ro, ri, rot) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = (rot || 0) + (Math.PI * i) / n - Math.PI / 2;
+    const r = i % 2 ? ri : ro;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return pts.join(" ");
+}
+const FAIRY2D = {
+  // Rook + Knight: knight head rising out of a rook's battlements
+  chancellor: (c, base, det) => `
+<path d="${HEAD}" ${base}/><circle cx="17" cy="13" r="1.4" fill="${c.detail}"/>
+<path d="M14 34 L15.5 27 L29.5 27 L31 34 Z" ${base}/>
+<path d="M11.5 27.5 L11.5 20 L15.5 20 L15.5 22.8 L20 22.8 L20 20 L25 20 L25 22.8 L29.5 22.8 L29.5 20 L33.5 20 L33.5 27.5 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // Bishop + Knight: knight head with the bishop's ball and mitre cut, on a bishop collar
+  archbishop: (c, base, det) => `
+<path d="${HEAD}" transform="translate(0,2.5)" ${base}/><circle cx="17" cy="15.5" r="1.4" fill="${c.detail}"/>
+<circle cx="21.8" cy="5.2" r="2.6" ${base}/>
+<line x1="22.5" y1="13" x2="28.2" y2="20.5" stroke="${c.detail}" stroke-width="2" stroke-linecap="round"/>
+<path d="M15.5 34 C16.5 31 17.5 29.5 18 27.5 L27 27.5 C27.5 29.5 28.5 31 29.5 34 Z" ${base}/>
+<path d="M14 27.5 C14 24.6 31 24.6 31 27.5 C31 29.6 14 29.6 14 27.5 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // Queen + Knight: knight head wearing the queen's crown
+  amazon: (c, base, det) => `
+<path d="${HEAD}" transform="translate(0,3.5)" ${base}/><circle cx="17" cy="16.5" r="1.4" fill="${c.detail}"/>
+<path d="M17 12.5 L15.5 5.5 L19.8 9 L22.8 3.6 L25.6 9 L30 5.5 L29.6 13.2 C25 11.5 21 11.5 17 12.5 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M13 34 L16 28 L29.5 28 L32 34 Z" ${base}/>
+<path d="M13.5 28.5 C13.5 25.6 31.5 25.6 31.5 28.5 C31.5 30.6 13.5 30.6 13.5 28.5 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // (1,3) leaper: camel bust, hump behind the neck
+  camel: (c, base, det) => `
+<path d="M7.2 13.6 L5.8 12.2 C5.4 10.8 6.6 9.6 8 9.6 L11.6 9.6 C13 9.6 14 10.6 14 12 C14 14.6 14.4 17.4 16 19 C18 12.4 21 8.6 24.6 8.6 C28.4 8.6 30.6 12.4 32 16.2 C33.8 16.8 34.8 18.4 34.6 21 C34.4 24 33.6 25.8 32.2 26.6 L32.6 34.2 L29.8 34.2 L29.2 27.2 C25 27.8 19.8 27.8 16.2 27.2 L15.6 34.2 L12.8 34.2 L13 25.2 C11.4 23 10.8 19.8 10.6 16.4 L9.8 14.2 Z" ${base}/>
+<circle cx="10.4" cy="11.8" r="1.2" fill="${c.detail}"/>
+<path d="M34.4 19.6 C36 21 36.4 23.4 35.6 25.4" fill="none" stroke="${c.stroke}" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M11 38.5 L34 38.5 L33 34.2 L12 34.2 Z" ${base}/>`,
+  // (2,3) leaper: striped horse
+  zebra: (c, base, det) => `
+<path d="M14 38 L33 38 L32 34 C32 25 31 15 24 11 L21 7 L19 11 C15 13 11.5 18 11 22.5 L15 24.5 L19 22 C19.5 25.5 16 29.5 14 34 Z" ${base}/>
+<circle cx="17.5" cy="16.5" r="1.4" fill="${c.detail}"/>
+<path d="M23.4 12.6 L21.4 18.6 M27.4 16 L23.6 22.4 M30.2 21.4 L24.4 27.4 M31.6 27.4 L25.2 32.6" stroke="${c.stroke}" stroke-width="2.4" stroke-linecap="round"/>`,
+  // Knight + Camel: front-facing gnu with sweeping horns
+  wildebeest: (c, base, det) => `
+<path d="M16.5 15 C12 15.5 8 12.5 7.5 7 C10 10.5 13 11.2 17.5 10.8 Z" ${base}/>
+<path d="M28.5 15 C33 15.5 37 12.5 37.5 7 C35 10.5 32 11.2 27.5 10.8 Z" ${base}/>
+<path d="M15 34 C16 30.5 17.5 28.5 18 26 L27 26 C27.5 28.5 29 30.5 30 34 Z" ${base}/>
+<path d="M22.5 9.5 C17.5 9.5 14.5 12.5 14.8 16.5 C15 20 17.6 22.5 18.6 26.5 C19.4 29.2 25.6 29.2 26.4 26.5 C27.4 22.5 30 20 30.2 16.5 C30.5 12.5 27.5 9.5 22.5 9.5 Z" ${base}/>
+<circle cx="19" cy="16.6" r="1.4" fill="${c.detail}"/><circle cx="26" cy="16.6" r="1.4" fill="${c.detail}"/>
+<path d="M20.4 25.4 L21.4 26.2 M24.6 25.4 L23.6 26.2" ${det}/>
+<path d="${PED}" ${base}/>`,
+  // long-necked giraffe with ossicones and spots
+  giraffe: (c, base, det) => `
+<path d="M19.6 34.5 C20.4 26 20.6 18.6 20 13.4 L13 13.6 C10.2 13.6 10 9.8 12.6 9.2 L17.2 8 L17.2 3.6 L19 3.6 L19.4 6.8 L21.2 6.6 L21.4 3.4 L23.2 3.4 L23.4 7.2 C26.6 8.6 27.8 12 28.4 16.4 C29 22.4 29.8 28.4 31.6 34.5 Z" ${base}/>
+<circle cx="17.6" cy="10.6" r="1.2" fill="${c.detail}"/>
+<circle cx="24.6" cy="16.8" r="1.5" fill="${c.stroke}"/><circle cx="23.4" cy="23.2" r="1.6" fill="${c.stroke}"/><circle cx="27.4" cy="28.6" r="1.6" fill="${c.stroke}"/><circle cx="23.2" cy="30.8" r="1.3" fill="${c.stroke}"/><circle cx="27" cy="21.2" r="1.1" fill="${c.stroke}"/>
+<path d="${PED}" ${base}/>`,
+  // repeating knight: knight with a crescent moon
+  nightrider: (c, base, det) => `
+<path d="M14 38 L33 38 L32 34 C32 25 31 15 24 11 L21 7 L19 11 C15 13 11.5 18 11 22.5 L15 24.5 L19 22 C19.5 25.5 16 29.5 14 34 Z" ${base}/>
+<circle cx="17.5" cy="16.5" r="1.4" fill="${c.detail}"/>
+<path d="M33.8 3.6 C29.4 4 27.2 9 29.6 12.6 C31.2 15 34.4 15.6 36.8 14.4 C33.4 13.6 31.6 9.6 33.8 3.6 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  // hurdler: grasshopper with a big jumping leg
+  grasshopper: (c, base, det) => `
+<path d="M17 21 C20 12 27 8.5 31 10 C33.2 11 33.2 13.4 31.6 14.8 L22.6 22 Z" ${base}/>
+<path d="M7 19.6 C7 16.2 10 14.4 13 14.8 L30 19 C34 20 35.2 24 31.6 25 L13 25 C9.6 25 7 23 7 19.6 Z" ${base}/>
+<path d="M31.6 13 L35.6 25.4" stroke="${c.stroke}" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M9.6 15.6 C8.4 11 6.4 8 3.6 6.8 M13.4 24.8 L12 34 M20 25 L19.4 34 M27 25 L27.6 34" fill="none" stroke="${c.stroke}" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="10.6" cy="18.6" r="1.4" fill="${c.detail}"/>
+<path d="M16 20.4 L29 22.4" ${det}/>
+<path d="${PED}" ${base}/>`,
+  // one step orthogonally: plus
+  wazir: (c, base, det) => `
+<path d="${SHORT_BODY}" ${base}/>
+<path d="M19.2 8 L25.8 8 L25.8 13.6 L31.4 13.6 L31.4 20.2 L25.8 20.2 L25.8 25.8 L19.2 25.8 L19.2 20.2 L13.6 20.2 L13.6 13.6 L19.2 13.6 Z" ${base}/>
+<path d="M22.5 11.5 L22.5 22.5 M17 16.9 L28 16.9" stroke="${c.accent}" stroke-width="2" stroke-linecap="round"/>
+<path d="${PED}" ${base}/>`,
+  // one step diagonally: diamond
+  ferz: (c, base, det) => `
+<path d="${SHORT_BODY}" ${base}/>
+<path d="M22.5 6.5 L32.2 16.8 L22.5 27 L12.8 16.8 Z" ${base}/>
+<path d="M22.5 11.6 L27.4 16.8 L22.5 22 L17.6 16.8 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="${PED}" ${base}/>`,
+  // one step any way (non-royal king): eight-point star
+  mann: (c, base, det) => `
+<path d="${SHORT_BODY}" ${base}/>
+<polygon points="${star(22.5, 16.4, 8, 10.2, 4.6)}" ${base}/>
+<circle cx="22.5" cy="16.4" r="2.8" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>
+<path d="${PED}" ${base}/>`,
+  // (2,2) leaper: elephant head, big ear, trunk
+  elephant: (c, base, det) => `
+<path d="M17 34 C18.5 30 19 27 18.6 24.2 C16.4 24.4 15.4 22.8 15.6 20.6 C15.6 24 14.6 27.4 12.4 29.4 C10.2 31.4 7.6 30 8.8 27.6 C10.4 24.8 11 21 10.8 17 C10.6 11.6 14.4 7.6 20.4 7.4 C26.8 7.2 31 11.4 31.4 17.6 C31.8 23.6 30.6 29 31.6 34 Z" ${base}/>
+<path d="M21.6 11.6 C26.6 9.6 32 11.6 32.6 17.4 C33 22.4 30 26.4 25.4 26 C22.4 25.6 21.4 22.8 21.6 19 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 21.2 C15.6 23.6 13.2 24.8 10.6 24.6" fill="none" stroke="${c.stroke}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M17 21.2 C15.6 23.6 13.2 24.8 10.6 24.6" fill="none" stroke="#f6f0e2" stroke-width="1.1" stroke-linecap="round"/>
+<circle cx="16" cy="14.6" r="1.4" fill="${c.detail}"/>
+<path d="${PED}" ${base}/>`,
+  // (2,0) leaper: siege engine with a ram
+  dabbaba: (c, base, det) => `
+<path d="M10.5 18.5 L22.5 7 L34.5 18.5 Z" ${base}/>
+<path d="M12.5 18.5 L32.5 18.5 L32.5 31 L12.5 31 Z" ${base}/>
+<path d="M5.5 22 L16 22 L16 27 L5.5 27 C4 27 4 22 5.5 22 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+<line x1="22.5" y1="18.5" x2="22.5" y2="31" ${det}/>
+<circle cx="16.5" cy="33.6" r="4.4" ${base}/><circle cx="28.5" cy="33.6" r="4.4" ${base}/>
+<circle cx="16.5" cy="33.6" r="1.2" fill="${c.detail}"/><circle cx="28.5" cy="33.6" r="1.2" fill="${c.detail}"/>`,
+  // jumps one screen to capture: cannon on a wheel
+  cannon: (c, base, det) => `
+<path d="M8.6 12.2 L31.6 21.4 C33.4 22.2 33 25.8 30.8 26 L28.4 26.6 L6.2 17.8 C4.6 17.2 5.4 11.4 8.6 12.2 Z" ${base}/>
+<path d="M6.6 11 C4.4 10.6 3.2 17 5.4 18.6" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4"/>
+<path d="M15 31 L20 20.5 L33.5 31 Z" ${base}/>
+<circle cx="24" cy="31" r="6.4" ${base}/>
+<path d="M24 25.2 L24 36.8 M18.2 31 L29.8 31 M19.9 26.9 L28.1 35.1 M28.1 26.9 L19.9 35.1" stroke="${c.detail}" stroke-width="1.2"/>
+<circle cx="24" cy="31" r="1.8" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1"/>`,
+  // long diagonal but never one step: pike
+  picket: (c, base, det) => `
+<path d="M22.5 2.4 C29.4 8 29.4 15.6 22.5 20.4 C15.6 15.6 15.6 8 22.5 2.4 Z" ${base}/>
+<line x1="22.5" y1="7" x2="22.5" y2="16.6" ${det}/>
+<path d="M14 20 L31 20 L31 23.6 L14 23.6 Z" ${base}/>
+<path d="M19.8 23.6 L25.2 23.6 L26.4 34 L18.6 34 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // knightly helm
+  champion: (c, base, det) => `
+<path d="M22.5 5.8 C22 2.8 25.4 1.2 29 2.6 C26.6 3.6 25.4 5 25.6 7 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M13.2 31.5 L13.2 13.4 C13.2 8 17.4 5.4 22.5 5.4 C27.6 5.4 31.8 8 31.8 13.4 L31.8 31.5 Z" ${base}/>
+<path d="M15.8 15.8 L20.2 15.8 M24.8 15.8 L29.2 15.8" stroke="${c.stroke}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M22.5 7.4 L22.5 30" stroke="${c.detail}" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="18" cy="22.6" r="1" fill="${c.detail}"/><circle cx="18" cy="26" r="1" fill="${c.detail}"/><circle cx="27" cy="22.6" r="1" fill="${c.detail}"/><circle cx="27" cy="26" r="1" fill="${c.detail}"/>
+<path d="M12 31.5 L33 31.5 L32 34 L13 34 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // pointed wizard hat with a star
+  wizard: (c, base, det) => `
+<path d="M24.6 3.4 C21 9 16.6 20 15.6 29 L29.4 29 C28.8 21 27.4 13 29.8 8.4 C28 7.2 26.2 5.8 24.6 3.4 Z" ${base}/>
+<path d="M10.6 30.8 C10.6 27.6 34.4 27.6 34.4 30.8 C34.4 33.6 10.6 33.6 10.6 30.8 Z" ${base}/>
+<polygon points="${star(22.4, 19.6, 5, 4.6, 1.9)}" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1" stroke-linejoin="round"/>
+<path d="${PED}" ${base}/>`,
+  // bird of prey head with hooked beak
+  falcon: (c, base, det) => `
+<path d="M16.5 34 C18 29 18 25.6 16.6 22.6 C14 20.8 11.2 20.6 9.4 21.6 C9.8 18.6 11.4 16.4 13.6 15.4 L9.6 14.6 C10.8 9.4 15.4 6.6 20.6 6.6 C27 6.6 31.6 11.6 31.4 18 C31.2 24 29.6 29 30.6 34 Z" ${base}/>
+<path d="M13.6 15.4 C11.4 15.6 9.6 17 9.4 21.6" fill="none" stroke="${c.stroke}" stroke-width="1.4"/>
+<circle cx="18.2" cy="12.6" r="2" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/><circle cx="18.2" cy="12.6" r="0.8" fill="${c.stroke}"/>
+<path d="M21 17.6 C24 20 25.6 24 25.4 29" ${det}/><path d="M24.6 15.6 C27.4 18.6 28.6 22.4 28.6 27" ${det}/>
+<path d="${PED}" ${base}/>`,
+  // bow drawn, arrow up
+  hunter: (c, base, det) => `
+<path d="M10.8 26.6 C11.6 15.4 16.2 8 22.5 4.8 C28.8 8 33.4 15.4 34.2 26.6 L30 26.6 C29.2 18 26.4 12.6 22.5 9.8 C18.6 12.6 15.8 18 15 26.6 Z" ${base}/>
+<line x1="12.6" y1="26.6" x2="32.4" y2="26.6" stroke="${c.stroke}" stroke-width="1.5"/>
+<path d="M22.5 1.8 L26.4 8.2 L23.8 8.2 L23.8 29.4 L21.2 29.4 L21.2 8.2 L18.6 8.2 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M19.6 29.4 L25.4 29.4 L27 34 L18 34 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // king turned inside out: an X where the cross should be
+  "anti-king": (c, base, det) => `
+<path d="M19 5.4 L26 12.4 M26 5.4 L19 12.4" stroke="${c.stroke}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M22.5 14 C16 14 10.5 18 11.5 25 C12.2 29 14.5 31 15 33 L30 33 C30.5 31 32.8 29 33.5 25 C34.5 18 29 14 22.5 14 Z" ${base}/>
+<path d="M14 33 L31 33 L33 38.5 L12 38.5 Z" ${base}/>
+<circle cx="22.5" cy="23.4" r="4.4" fill="none" stroke="${c.detail}" stroke-width="1.6"/><path d="M19.4 26.5 L25.6 20.3" stroke="${c.detail}" stroke-width="1.6"/>`,
+  // bodyguard: kite shield with a boss
+  bodyguard: (c, base, det) => `
+<path d="M22.5 5 C17.5 7.4 13.2 7.6 11.2 7 C10.6 18 14 26.6 22.5 33 C31 26.6 34.4 18 33.8 7 C31.8 7.6 27.5 7.4 22.5 5 Z" ${base}/>
+<path d="M22.5 9 L22.5 29 M14.6 15.6 L30.4 15.6" stroke="${c.detail}" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="22.5" cy="15.6" r="3.2" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/>
+<path d="${PED}" ${base}/>`,
+  // Spartan army: a hoplite's round shield with the lambda; officers in crested Corinthian helmets
+  hoplite: (c, base, det) => `
+<circle cx="22.5" cy="21.6" r="11" ${base}/>
+<circle cx="22.5" cy="21.6" r="8.2" fill="none" stroke="${c.detail}" stroke-width="1.2"/>
+<path d="M17.8 27 L22.5 15 L27.2 27" fill="none" stroke="${c.accent}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${PED}" ${base}/>`,
+  lieutenant: (c, base, det) => spartanHelm(c, base, det, `<circle cx="22.5" cy="9.4" r="3.2" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`),
+  captain: (c, base, det) => spartanHelm(c, base, det, `<path d="M19.4 13 C18.8 6.4 20.4 2.4 22.5 2.4 C24.6 2.4 26.2 6.4 25.6 13 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`),
+  general: (c, base, det) => spartanHelm(c, base, det, `<path d="M9.8 18.4 C9.8 0.4 35.2 0.4 35.2 18.4 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/><path d="M16.4 6.6 L18 11.4 M22.5 4.2 L22.5 11 M28.6 6.6 L27 11.4" stroke="${c.stroke}" stroke-width="1"/>`),
+  warlord: (c, base, det) => spartanHelm(c, base, det, `<path d="M9.8 18.4 C9.8 0.4 35.2 0.4 35.2 18.4 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/><path d="M16.4 6.6 L18 11.4 M22.5 4.2 L22.5 11 M28.6 6.6 L27 11.4" stroke="${c.stroke}" stroke-width="1"/><path d="M12.6 22 C7 20.4 4.6 14.6 5.6 9 C7.8 13.4 10.4 15.6 13 16.4 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/><path d="M32.4 22 C38 20.4 40.4 14.6 39.4 9 C37.2 13.4 34.6 15.6 32 16.4 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`),
+  // Baroque / Ultima: emblems that say what each piece does
+  immobilizer: (c, base, det) => `
+<path d="M16.4 17 L16.4 12.6 C16.4 5.4 28.6 5.4 28.6 12.6 L28.6 17" fill="none" stroke="${c.stroke}" stroke-width="4.2"/>
+<path d="M16.4 17 L16.4 12.6 C16.4 5.4 28.6 5.4 28.6 12.6 L28.6 17" fill="none" stroke="${c.fill}" stroke-width="1.8"/>
+<path d="M12.6 16.4 L32.4 16.4 L32.4 32 L12.6 32 Z" ${base}/>
+<circle cx="22.5" cy="22.4" r="2.4" fill="${c.detail}"/><path d="M21.4 23.6 L20.8 28.4 L24.2 28.4 L23.6 23.6 Z" fill="${c.detail}"/>
+<path d="${PED}" ${base}/>`,
+  coordinator: (c, base, det) => `
+<path d="${SHORT_BODY}" ${base}/>
+<circle cx="22.5" cy="15.6" r="10" ${base}/>
+<circle cx="22.5" cy="15.6" r="5" fill="none" stroke="${c.detail}" stroke-width="1.5"/>
+<path d="M22.5 4 L22.5 11 M22.5 20.2 L22.5 27.2 M10.9 15.6 L17.9 15.6 M27.1 15.6 L34.1 15.6" stroke="${c.stroke}" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="22.5" cy="15.6" r="1.6" fill="${c.accent}"/>
+<path d="${PED}" ${base}/>`,
+  "long-leaper": (c, base, det) => `
+<path d="${SHORT_BODY}" ${base}/>
+<path d="M9 23 C10 9 30 5 34 16.6" fill="none" stroke="${c.stroke}" stroke-width="5" stroke-linecap="round"/>
+<path d="M9 23 C10 9 30 5 34 16.6" fill="none" stroke="${c.fill}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M28.6 15.6 L35.6 19.8 L36.4 11.8 Z" ${base}/>
+<circle cx="22.5" cy="20.6" r="3.4" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2"/>
+<path d="${PED}" ${base}/>`,
+  chameleon: (c, base, det) => `
+<path d="M8 21 C8 15.4 12 12 17 12 C24 12 30 15 31.6 21.6 C33 27.4 29 31.6 24.6 31.6 C21 31.6 19 29 19.6 26.4 C20.2 24 23 23.6 24.4 25.2 C25.4 26.4 24.6 28 23.4 28 L15.6 24.4 C12.6 24.6 8 24.4 8 21 Z" ${base}/>
+<path d="M8.2 20.6 L5.6 19.2 L8.4 18" ${base}/>
+<circle cx="13" cy="17.6" r="2.6" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/><circle cx="13" cy="17.6" r="1" fill="${c.stroke}"/>
+<path d="M17 12.2 C17.4 9 19.6 7.2 22 7.4" fill="none" stroke="${c.stroke}" stroke-width="1.6" stroke-linecap="round"/>
+<path d="${PED}" ${base}/>`,
+  withdrawer: (c, base, det) => `
+<path d="${SHORT_BODY}" ${base}/>
+<path d="M19 4.6 L26 4.6 L26 14.6 L31.4 14.6 L22.5 26 L13.6 14.6 L19 14.6 Z" ${base}/>
+<path d="M22.5 8 L22.5 19.6" ${det}/>
+<path d="${PED}" ${base}/>`,
+};
+function spartanHelm(c, base, det, crest) {
+  return `${crest}
+<path d="M22.5 11 C16 11 12.4 15 12.4 20.6 L12.4 28 C12.4 29.8 13.8 31 15.4 31 L29.6 31 C31.2 31 32.6 29.8 32.6 28 L32.6 20.6 C32.6 15 29 11 22.5 11 Z" ${base}/>
+<path d="M15 19.8 L30 19.8 L30 22.4 L25.6 23.2 L25.6 31 L19.4 31 L19.4 23.2 L15 22.4 Z" fill="${c.stroke}" stroke="${c.stroke}" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M22.5 23.2 L22.5 28.4" stroke="${c.fill}" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M14 31 L31 31 L32 34 L13 34 Z" ${base}/>
+<path d="${PED}" ${base}/>`;
+}
+// Shogi-family tiles: a five-sided wooden tile that points at the opponent, with the piece's character (or, for
+// whale shogi, its printed letter). Promoted faces are inked red.
+const SHOGI_FACES = {
+  shogi: { K: ["玉", "王"], R: "飛", B: "角", G: "金", S: "銀", N: "桂", L: "香", P: "歩", "+R": "龍", "+B": "馬", "+S": "全", "+N": "圭", "+L": "杏", "+P": "と" },
+  kyoto: { K: ["玉", "王"], T: "と", S: "銀", G: "金", P: "歩", "+T": "香", "+S": "角", "+G": "桂", "+P": "飛" },
+  micro: { K: ["玉", "王"], B: "角", G: "金", S: "銀", P: "歩", "+B": "と", "+G": "飛", "+S": "香", "+P": "桂" },
+  tori: { K: "鵬", F: "鷹", C: "鶴", H: "雉", L: ["鶉", "鶉", "左"], Q: ["鶉", "鶉", "右"], P: "燕", "+F": "鵰", "+P": "鴈" },
+  whale: { K: "W", H: "H", G: "G", W: "P", N: "N", B: "B", P: "D", "+W": "K", "+P": "D" }
+};
+const SHOGI_SET_OF = {
+  shogi: "shogi", "mini-shogi": "shogi", "judkins-shogi": "shogi", "kyoto-shogi": "kyoto", "micro-shogi": "micro",
+  "tori-shogi": "tori", "whale-shogi": "whale", "dobutsu-shogi": "dobutsu"
+};
+const SHOGI_INK = "#1d1712", SHOGI_PROMO = "#b0241b";
+function shogiTile(set, code, colorKey, promoted, turned) {
+  const faces = SHOGI_FACES[set] || {};
+  let face = (promoted && faces["+" + code]) || faces[code] || code;
+  let small = "";
+  if (Array.isArray(face)) { small = face[2] || ""; face = colorKey === "b" ? face[1] : face[0]; }
+  const big = code === "K" || (set === "tori" && code === "F");
+  const pts = big ? "22.5,3 33.6,8 37.4,40.5 7.6,40.5 11.4,8" : code === "P" ? "22.5,7 31.6,11 34.6,39.5 10.4,39.5 13.4,11" : "22.5,5 32.6,9.5 36,40 9,40 12.4,9.5";
+  const latin = set === "whale";
+  const fs = latin ? 19 : big ? 18.5 : code === "P" ? 15.5 : 17;
+  const ink = promoted ? SHOGI_PROMO : SHOGI_INK;
+  const font = latin ? "Fraunces, Georgia, serif" : "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif";
+  const ty = latin ? 31 : code === "P" ? 30.4 : 30;
+  const smallTxt = small ? `<text x="22.5" y="16" text-anchor="middle" font-family="${font}" font-size="8" font-weight="700" fill="${ink}">${small}</text>` : "";
+  const tile = `<polygon points="${pts}" fill="#efd39a" stroke="#5a3d1c" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="${pts}" fill="none" stroke="#fff4d6" stroke-opacity="0.55" stroke-width="0.8" transform="translate(22.5 24) scale(0.9) translate(-22.5 -24)"/>`;
+  const txt = `${smallTxt}<text x="22.5" y="${small ? ty + 3 : ty}" text-anchor="middle" font-family="${font}" font-size="${small ? fs - 3 : fs}" font-weight="700" fill="${ink}">${face}</text>`;
+  // characters turn with the tile as on a real board; letters stay upright so a P never reads as a d
+  if (!turned) return tile + txt;
+  return latin ? `<g transform="rotate(180 22.5 22.5)">${tile}</g><g transform="translate(0 -2)">${txt}</g>` : `<g transform="rotate(180 22.5 22.5)">${tile}${txt}</g>`;
+}
+// Dobutsu shogi: square animal tiles with the move dots printed round the edge, as on the real pieces.
+const DOBUTSU = {
+  K: { dirs: "NESWnesw", tint: "#f2c9a0" },
+  G: { dirs: "NESW", tint: "#d9c3e6" },
+  E: { dirs: "nesw", tint: "#d9c3e6" },
+  P: { dirs: "N", tint: "#f5e08a" },
+  "+P": { dirs: "NESWne", tint: "#f5e08a" }
+};
+const DOBUTSU_DOT = { N: [22.5, 8.6], S: [22.5, 36.4], E: [36.4, 22.5], W: [8.6, 22.5], n: [33.6, 11.4], e: [33.6, 33.6], s: [11.4, 33.6], w: [11.4, 11.4] };
+function dobutsuTile(code, colorKey, promoted, turned) {
+  const key = promoted && code === "P" ? "+P" : code;
+  const d = DOBUTSU[key] || DOBUTSU.K;
+  const dots = d.dirs.split("").map((k) => { const p = DOBUTSU_DOT[k]; return `<circle cx="${p[0]}" cy="${p[1]}" r="2.1" fill="#b0241b"/>`; }).join("");
+  let icon;
+  if (code === "K") icon = `<circle cx="22.5" cy="22.5" r="8.6" fill="#c7762c"/><circle cx="22.5" cy="22.5" r="5.4" fill="#f3d6a6"/><circle cx="20.6" cy="21.6" r="0.9" fill="#3a2a1a"/><circle cx="24.4" cy="21.6" r="0.9" fill="#3a2a1a"/><path d="M21.4 24.6 L23.6 24.6 L22.5 25.6 Z" fill="#3a2a1a"/>`;
+  else if (code === "G") icon = `<g transform="translate(9.4 9.6) scale(0.58)">${FAIRY2D.giraffe({ fill: "#e7b04a", stroke: "#3a2a1a", detail: "#3a2a1a", accent: "#3a2a1a" }, `fill="#e7b04a" stroke="#3a2a1a" stroke-width="1.6" stroke-linejoin="round"`, "").replace(/<path d="M11\.5 38\.5[^>]*>/, "")}</g>`;
+  else if (code === "E") icon = `<g transform="translate(9.6 9.2) scale(0.58)">${FAIRY2D.elephant({ fill: "#a9a6c9", stroke: "#3a2a1a", detail: "#3a2a1a", accent: "#c8c4e4" }, `fill="#a9a6c9" stroke="#3a2a1a" stroke-width="1.6" stroke-linejoin="round"`, "").replace(/<path d="M11\.5 38\.5[^>]*>/, "")}</g>`;
+  else if (key === "+P") icon = `<ellipse cx="23" cy="25" rx="7.6" ry="6.4" fill="#f4f1e8" stroke="#3a2a1a" stroke-width="1.1"/><circle cx="19.4" cy="18.6" r="4" fill="#f4f1e8" stroke="#3a2a1a" stroke-width="1.1"/><path d="M17.4 14.8 L18.4 12.2 L19.6 14.2 L21 12 L21.6 15" fill="#c8463a" stroke="#3a2a1a" stroke-width="0.8"/><path d="M15.6 18.6 L13.4 19.6 L15.6 20.4 Z" fill="#e59a2a"/><circle cx="18.6" cy="18" r="0.8" fill="#3a2a1a"/>`;
+  else icon = `<circle cx="22.5" cy="24" r="7" fill="#f7d54a" stroke="#3a2a1a" stroke-width="1.1"/><circle cx="20.2" cy="22.6" r="0.9" fill="#3a2a1a"/><circle cx="24.8" cy="22.6" r="0.9" fill="#3a2a1a"/><path d="M21.4 25 L23.6 25 L22.5 26.6 Z" fill="#e59a2a"/>`;
+  const body = `<rect x="4.5" y="4.5" width="36" height="36" rx="5" fill="${d.tint}" stroke="#5a3d1c" stroke-width="1.6"/>${dots}${icon}`;
+  return turned ? `<g transform="rotate(180 22.5 22.5)">${body}</g>` : body;
+}
+// Which drawing a variant's piece code gets. Movement (betza) decides first, so a piece looks like what it does;
+// names cover the rest. Returns null for the orthodox six.
+const BETZA_KIND = {
+  RN: "chancellor", NR: "chancellor", BN: "archbishop", NB: "archbishop", QN: "amazon", NQ: "amazon",
+  C: "camel", Z: "zebra", NC: "wildebeest", CN: "wildebeest", NN: "nightrider",
+  W: "wazir", F: "ferz", K: "mann", A: "alfil", D: "dabbaba", FA: "elephant", AF: "elephant",
+  mRcpR: "cannon", B2: "picket", G: "giraffe", WAD: "champion", FC: "wizard", fBbR: "falcon", fRbB: "hunter", Q2: "bodyguard"
+};
+const NAME_KIND = [
+  [/anti-?king/i, "anti-king"], [/duck/i, "duck"], [/chancellor|marshal|empress/i, "chancellor"],
+  [/archbishop|cardinal|princess|janus|equerry|hawk|prime minister/i, "archbishop"], [/amazon|maharajah/i, "amazon"],
+  [/wildebeest|gnu/i, "wildebeest"], [/camel|shutur/i, "camel"], [/zebra/i, "zebra"], [/giraffe|zurafa/i, "giraffe"],
+  [/nightrider/i, "nightrider"], [/grasshopper/i, "grasshopper"], [/cannon|pao/i, "cannon"], [/dabbaba|war engine/i, "dabbaba"],
+  [/alfil|elephant/i, "elephant"], [/picket|tali/i, "picket"], [/wazir|vizier|schleich|jester/i, "wazir"], [/ferz|fers|met/i, "ferz"],
+  [/mann|sage|commoner/i, "mann"], [/champion/i, "champion"], [/wizard/i, "wizard"], [/falcon/i, "falcon"], [/hunter/i, "hunter"],
+  [/bodyguard|hia/i, "bodyguard"], [/hoplite/i, "hoplite"], [/lieutenant/i, "lieutenant"], [/captain/i, "captain"],
+  [/warlord/i, "warlord"], [/general/i, "general"], [/immobili[sz]er/i, "immobilizer"], [/coordinator/i, "coordinator"],
+  [/long-?leaper/i, "long-leaper"], [/chameleon/i, "chameleon"], [/withdrawer/i, "withdrawer"]
+];
+const KIND_ALIAS = { alfil: "elephant" };
+const SPARTAN_KINDS = /^(hoplite|lieutenant|captain|general|warlord)$/;
+const KIND_CACHE = new WeakMap();
+function pieceKindsFor(variant) {
+  if (!variant || typeof variant !== "object") return {};
+  if (KIND_CACHE.has(variant)) return KIND_CACHE.get(variant);
+  const out = {};
+  // tiles and token sets draw their own pieces
+  if (SHOGI_SET_OF[variant.id] || TOKEN_SETS[variant.id]) { KIND_CACHE.set(variant, out); return out; }
+  const moves = {};
+  for (const p of ((variant.rules && variant.rules.pieces) || [])) if (p && p.code) moves[p.code] = p;
+  const spartan = /spartan/.test(variant.id || "");
+  for (const fp of ((variant.equipment && variant.equipment.fairy) || [])) {
+    if (!fp || !fp.code) continue;
+    const name = String(fp.name || (moves[fp.code] && moves[fp.code].name) || "");
+    let kind = null;
+    // a Spartan's rank decides its helmet even when its move matches a western compound
+    if (spartan) for (const [re, k] of NAME_KIND) if (/hoplite|lieutenant|captain|warlord|general/.test(k) && re.test(name)) { kind = k; break; }
+    // pieces whose identity is not their move (an anti-king steps like a king)
+    if (!kind && /anti-?king/i.test(name)) kind = "anti-king";
+    if (!kind && /\bduck\b/i.test(name)) kind = "duck";
+    const betza = moves[fp.code] && String(moves[fp.code].betza || "").trim();
+    if (!kind && betza && BETZA_KIND[betza]) kind = BETZA_KIND[betza];
+    if (!kind) for (const [re, k] of NAME_KIND) if ((spartan || !SPARTAN_KINDS.test(k)) && re.test(name)) { kind = k; break; }
+    if (kind) out[fp.code] = KIND_ALIAS[kind] || kind;
+  }
+  KIND_CACHE.set(variant, out);
+  return out;
+}
+function fairyPaths(kind, colorKey) {
+  const draw = FAIRY2D[kind];
+  if (!draw) return null;
+  const c = COLORS[colorKey] || COLORS.w;
+  const sw = colorKey === "b" ? "1.7" : "1.8";
+  const base = `fill="${c.fill}" stroke="${c.stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"`;
+  const det = `fill="none" stroke="${c.detail}" stroke-width="1.4" stroke-linecap="round"`;
+  return draw(c, base, det);
+}
+// The inside of a 45-unit piece box for this variant's code: shogi tiles, a fairy silhouette, or the orthodox set.
+function pieceInner(code, colorKey, variant, opts) {
+  const o = opts || {};
+  const id = variant && (typeof variant === "string" ? variant : variant.id);
+  const set = id && SHOGI_SET_OF[id];
+  const side = colorKey === "b" ? "b" : "w";
+  const turned = (side === "b") !== Boolean(o.flipped);
+  if (set === "dobutsu") return dobutsuTile(code, side, o.promoted, turned);
+  if (set) return shogiTile(set, code, side, o.promoted, turned);
+  const kind = typeof variant === "object" ? pieceKindsFor(variant)[code] : null;
+  if (kind === "duck") return piecePaths("D", "n");
+  if (kind) { const s = fairyPaths(kind, colorKey); if (s) return s; }
+  return piecePaths(code, colorKey);
+}
 // Top-down token art for the regional sets (site/art/tokens/<set>/<side>-<piece>.webp). The first side ("w") is
 // Red in xiangqi and Cho (blue, moves first) in janggi.
 const TOKEN_SETS = {
@@ -132,11 +480,13 @@ const set = TOKEN_SETS[variantId];
 if (!set || !set.names[code] || !set[colorKey]) return null;
 return `art/tokens/${variantId}/${set[colorKey]}-${set.names[code]}.webp`;
 }
-function renderPieceSVG(code, colorKey, size, variantId) {
+// variant: the variant object (or its id); opts: { promoted, flipped } for shogi tiles on a board seen from the other side
+function renderPieceSVG(code, colorKey, size, variant, opts) {
 const px = size || 32;
+const variantId = variant && (typeof variant === "string" ? variant : variant.id);
 const tok = variantId ? tokenArt(variantId, code, colorKey) : null;
 if (tok) return `<img class="cv-piece-svg cv-token-img" src="${tok}" width="${px}" height="${px}" alt="" draggable="false">`;
-return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px}" aria-hidden="true">${piecePaths(code, colorKey)}</svg>`;
+return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px}" aria-hidden="true">${pieceInner(code, colorKey, variant, opts)}</svg>`;
 }
 const COORD_GLYPHS = {
   "0":"M1,0 L4,0 L5,1 L5,6 L4,7 L1,7 L0,6 L0,1 Z",
@@ -393,22 +743,12 @@ const col = flipped ? files - 1 - pos.file : pos.file;
 const row = flipped ? pos.rank - 1 : ranks - pos.rank;
 const x = pad + col * sqSize;
 const y = pad + row * sqSize;
-const colorKey = item.p === "D" ? "n" : item.c === "b" ? "b" : "w";
-const fairyArtMap = opts._fairyArtMap || (opts._fairyArtMap = Object.fromEntries(((eq && eq.fairy) || []).filter((fp) => fp.art).map((fp) => [fp.code, fp.art])));
-const fairyArt = fairyArtMap[item.p];
+const colorKey = item.p === "D" && pieceKindsFor(variant).D === "duck" ? "n" : item.c === "b" ? "b" : "w";
 const std = STD_START_MAP[item.sq];
 const isNewOrMoved = diffMode && (!std || std.p !== item.p || std.c !== item.c);
 const dropCls = dropRank != null && pos.rank === dropRank ? " cv-piece-drop" : "";
 const ringHtml = isNewOrMoved ? `<circle cx="${x + sqSize / 2}" cy="${y + sqSize / 2}" r="${(sqSize * 0.43).toFixed(1)}" fill="none" stroke="#e5c372" stroke-width="2.4"/>` : "";
-if (fairyArt && !opts.noArtTokens) {
-  const cx = x + sqSize / 2, cy = y + sqSize / 2, rad = sqSize * 0.41;
-  const clipId = `cv-ft-${item.sq}-${item.p}`;
-  const rimCol = colorKey === "b" ? "#141614" : colorKey === "n" ? "#e5c372" : "#f6f0e2";
-  const rimOuter = colorKey === "b" ? "#cfa651" : "#181410";
-  piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" data-piece="${item.p}" data-color="${colorKey}"><defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${(rad - 1.5).toFixed(1)}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="${rimCol}" stroke="${rimOuter}" stroke-width="1.8"/><image href="${fairyArt}" x="${(cx - rad + 1.5).toFixed(1)}" y="${(cy - rad + 1.5).toFixed(1)}" width="${((rad - 1.5) * 2).toFixed(1)}" height="${((rad - 1.5) * 2).toFixed(1)}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${(rad - 0.8).toFixed(1)}" fill="none" stroke="${rimCol}" stroke-width="2.2"/></g>`;
-} else {
-  piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" filter="url(#cv-pc-sh)" data-piece="${item.p}" data-color="${colorKey}">${piecePaths(item.p, colorKey)}</g>`;
-}
+piecesHtml += `${ringHtml}<g class="cv-piece-tap${dropCls}" transform="translate(${x}, ${y}) scale(${(sqSize / 45).toFixed(4)})" filter="url(#cv-pc-sh)" data-piece="${item.p}" data-color="${colorKey}">${pieceInner(item.p, colorKey, variant, { flipped, promoted: item.promoted })}</g>`;
 }
 const label = `${variant.name} starting position on a ${files} by ${ranks} board${flipped ? " (flipped for Black)" : ""}${diffMode ? " with standard chess diff overlay" : ""}`;
 return `
@@ -727,9 +1067,16 @@ placement.push({ sq: `${f}8`, p: bRank[i], c: "b" });
 }
 return { wRank, bRank, placement };
 }
+function renderKindSVG(kind, colorKey, size) {
+const px = size || 32;
+return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px}" aria-hidden="true">${fairyPaths(kind, colorKey) || piecePaths(kind, colorKey)}</svg>`;
+}
 global.CVBoard = {
 renderBoardSVG,
 renderPieceSVG,
+renderKindSVG,
+pieceKindsFor,
+fairyKinds: Object.keys(FAIRY2D),
 tokenArt,
 chess960FromNumber,
 randomTranscendental,
