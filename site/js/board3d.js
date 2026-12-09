@@ -489,12 +489,21 @@
   /* ------------------------------------------------------------------ one renderer for the page
      iOS Safari keeps only a few WebGL contexts and little memory per tab, so every 3D view borrows the same
      renderer, gives it back when it goes, and frees what it made. */
-  let shared = null;     // { renderer, lost }
+  let shared = null;     // { renderer, lost, software }
   let activeMount = null;
   function getRenderer(THREE) {
     if (shared && !shared.lost) return shared.renderer;
     const renderer = new THREE.WebGLRenderer({ antialias: !LOW_POWER, alpha: true, powerPreference: LOW_POWER ? "low-power" : "default" });
-    const rec = { renderer, lost: false };
+    // A software renderer (no GPU: some virtual machines and test runners) can take a second per frame and
+    // stall the page, so there the board holds still and draws only when something changes.
+    let software = false;
+    try {
+      const gl = renderer.getContext();
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+      software = /swiftshader|llvmpipe|softpipe|software/i.test(name);
+    } catch (_) { /* assume a GPU */ }
+    const rec = { renderer, lost: false, software };
     renderer.domElement.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
       rec.lost = true;
@@ -621,6 +630,8 @@
     function buildScene(THREE) {
       if (activeMount) activeMount.destroy();
       const renderer = getRenderer(THREE);
+      const still = !!(shared && shared.software);
+      if (still) lockBtn.hidden = true;
       const own = [];      // what this view made and must free
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
@@ -842,7 +853,7 @@
       /* ---------- the loop: runs only while something moves and the view is on screen */
       const SPIN = 0.16;     // radians a second: one turn in about 40 s
       let raf = 0, lastFrame = 0, visible = true, dragging = false, resumeAt = 0;
-      function moving() { return !locked || camTween || hop; }
+      function moving() { return (!locked && !still) || camTween || hop; }
       function kick() {
         if (raf || destroyed || lost) return;
         if (!visible || document.hidden) return;
@@ -858,7 +869,7 @@
         if (LOW_POWER && lastFrame && now - lastFrame < 30 && !hop && !camTween) { raf = requestAnimationFrame(frameFn); return; }
         const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
         lastFrame = now;
-        if (!locked && !dragging && !camTween && now > resumeAt) theta += dt * SPIN;
+        if (!locked && !still && !dragging && !camTween && now > resumeAt) theta += dt * SPIN;
         if (camTween) {
           const t = Math.min(1, (now - camTween.t0) / 650);
           const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -923,6 +934,12 @@
       const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => resize()) : null;
       if (ro) ro.observe(host);
       const onVis = () => { if (!document.hidden) { needDraw = true; kick(); } };
+      // leaving the page: stop drawing at once so the browser isn't kept busy while it unloads
+      const onHide = () => { if (raf) cancelAnimationFrame(raf); raf = 0; visible = false; };
+      global.addEventListener("pagehide", onHide);
+      global.addEventListener("beforeunload", onHide);
+      const onShow = () => { visible = true; needDraw = true; kick(); };
+      global.addEventListener("pageshow", onShow);
       document.addEventListener("visibilitychange", onVis);
       const onHash = () => setTimeout(() => { if (!document.body.contains(host)) api.destroy(); }, 0);
       global.addEventListener("hashchange", onHash);
@@ -958,6 +975,9 @@
         if (ro) ro.disconnect();
         document.removeEventListener("visibilitychange", onVis);
         global.removeEventListener("hashchange", onHash);
+        global.removeEventListener("pagehide", onHide);
+        global.removeEventListener("beforeunload", onHide);
+        global.removeEventListener("pageshow", onShow);
         dom.removeEventListener("pointerdown", onDown);
         dom.removeEventListener("pointermove", onMove);
         dom.removeEventListener("pointerup", onUp);
