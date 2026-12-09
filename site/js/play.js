@@ -246,7 +246,7 @@
       return Array.from(seen.values());
     }
     function companionState() {
-      return { placement: currentPlacementList(), lastMove, checkSq: checkSq(), flipped, moveCount: game ? game.moves.length : 0 };
+      return { placement: currentPlacementList(), vanished: (pos && pos.vanished) || [], lastMove, checkSq: checkSq(), flipped, moveCount: game ? game.moves.length : 0 };
     }
     function sync3D() { if (companion) companion.sync(companionState()); }
     function start3D() {
@@ -390,7 +390,9 @@
       const inChk = !!(game && enforced && game.inCheck());
       const turnLabel = t === "w" ? "White" : "Black";
       const n = game ? game.moves.length : 0;
-      const mvTag = n ? ` · ${Math.floor(n / 2) + 1}` : "";
+      // a turn of several moves (Progressive chess) counts its moves; otherwise the move number
+      const step = game && typeof game.turnStep === "function" ? game.turnStep() : null;
+      const mvTag = step ? ` · move ${step.step} of ${step.of}` : (n ? ` · ${Math.floor(n / 2) + 1}` : "");
       let status;
       if (failed) status = "The rules didn't load. Reload to try again.";
       else if (loading) status = "Setting up…";
@@ -427,11 +429,19 @@
         const L = global.CVBoard.pointsLayout(files, ranks, variant.id);
         html += `<svg class="play-points-lines" preserveAspectRatio="none" viewBox="0 0 ${files * 10} ${ranks * 10}" aria-hidden="true">${global.CVBoard.pointsLinesSVG(L, (c) => c * 10 + 5, (r) => r * 10 + 5, 10, { width: 0.32 })}</svg>`;
       }
+      const gone = new Set(pos.vanished || []);
       for (let ri = 0; ri < ranks; ri++) {
         const r = flipped ? ri : (ranks - 1 - ri);
         for (let fi = 0; fi < files; fi++) {
           const f = flipped ? (files - 1 - fi) : fi;
           const isLight = (f + r) % 2 === 1;
+          const sqn = sqName(f, r);
+          if (gone.has(sqn)) {
+            // a vanished square: a hole in the board that nothing can stand on
+            const rk = fi === 0 ? ` data-rk="${r + 1}"` : "", fl = ri === ranks - 1 ? ` data-fl="${String.fromCharCode(97 + f)}"` : "";
+            html += `<span class="play-sq is-vanished" data-sq="${sqn}" data-vanished${rk}${fl} role="img" aria-label="${sqn} gone"></span>`;
+            continue;
+          }
           const cell = pos.grid[r] && pos.grid[r][f];
           const isSel = sel && sel.f === f && sel.r === r;
           const isLast = lastMove && ((lastMove.from && lastMove.from.f === f && lastMove.from.r === r) || (lastMove.to && lastMove.to.f === f && lastMove.to.r === r));
@@ -446,7 +456,6 @@
           }
           const rkAttr = fi === 0 ? ` data-rk="${r + 1}"` : "";
           const flAttr = ri === ranks - 1 ? ` data-fl="${String.fromCharCode(97 + f)}"` : "";
-          const sqn = sqName(f, r);
           html += `<button type="button" class="${cls}" data-sq="${sqn}" data-sq-f="${f}" data-sq-r="${r}"${tgt ? " data-legal" : ""}${rkAttr}${flAttr} aria-label="${sqn}${cell ? " " + esc(cell.p) : ""}">${piece}</button>`;
         }
       }
