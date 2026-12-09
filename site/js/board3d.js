@@ -1,4 +1,5 @@
-/* Moonshot #5: Studio-Grade 3D Board & Sculpted Lathe Piece Models (PBR Ivory/Ebony, Felt + Walnut Frame, Render-on-Demand) */
+/* The 3D board: a companion view beside the 2D game. It turns slowly and mirrors the position it is given;
+   one WebGL renderer is shared by every view on the page, and phones get a lighter profile. */
 (function (global) {
   "use strict";
 
@@ -22,6 +23,17 @@
   // and ebony on the dark ones; pieces a little larger than a square's turned base.
   const SQ_LIGHT = 0x93a07a, SQ_DARK = 0x2f5b45, PIECE_SCALE = 1.12, PLAY_PHI = 0.7;
 
+  // Phones and tablets (iOS Safari above all) run out of memory long before desktops do: smaller shadow maps,
+  // no multisampling, a capped pixel ratio and about 30 frames a second while the board turns.
+  const LOW_POWER = (function () {
+    try {
+      const ua = navigator.userAgent || "";
+      const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const coarse = !!(global.matchMedia && global.matchMedia("(pointer: coarse)").matches);
+      return ios || coarse;
+    } catch (_) { return false; }
+  })();
+
   // The kitbashed piece models (js/pieces3d.js). Optional: without them the stand-ins below are used.
   let piecesPromise = null;
   function loadPieces() {
@@ -44,7 +56,7 @@
     const P = global.CVPieces3D;
     const eq = (variant && variant.equipment) || {};
     const fairyNames = Object.fromEntries((eq.fairy || []).map((fp) => [String(fp.code).toUpperCase(), fp.name || ""]));
-    let mats = makeMaterials(THREE);
+    let mats = sharedMaterials(THREE);
     let modelFor = () => null;
     if (P) {
       const pm = P.materials(THREE);
@@ -76,7 +88,8 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     key.castShadow = true;
     const span = Math.max(files, ranks) / 2 + 1.5;
-    key.shadow.mapSize.set(2048, 2048);
+    renderer.shadowMap.type = LOW_POWER ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    key.shadow.mapSize.set(LOW_POWER ? 1024 : 2048, LOW_POWER ? 1024 : 2048);
     key.shadow.camera.left = -span; key.shadow.camera.right = span;
     key.shadow.camera.top = span; key.shadow.camera.bottom = -span;
     key.shadow.camera.near = 1; key.shadow.camera.far = 40;
@@ -92,7 +105,7 @@
     const b0 = variant && variant.equipment && variant.equipment.boards && variant.equipment.boards[0];
     return !!(b0 && b0.shape === "points" && global.CVBoard && global.CVBoard.pointsLayout && typeof document !== "undefined");
   }
-  function addPointsSurface(THREE, renderer, scene, variant, files, ranks) {
+  function addPointsSurface(THREE, renderer, scene, variant, files, ranks, own) {
     const L = global.CVBoard.pointsLayout(files, ranks, variant.id);
     const ppu = 128;
     const cv = document.createElement("canvas");
@@ -124,20 +137,7 @@
     const slab = new THREE.Mesh(new THREE.BoxGeometry(files, 0.04, ranks), [side, side, top, side, side, side]);
     slab.position.y = 0.01;
     scene.add(slab);
-    const hitGeo = new THREE.BoxGeometry(1, 0.04, 1);
-    const hitMat = new THREE.MeshBasicMaterial();
-    const hits = [];
-    for (let r = 0; r < ranks; r++) {
-      for (let f = 0; f < files; f++) {
-        const m = new THREE.Mesh(hitGeo, hitMat);
-        m.visible = false;
-        m.position.set(f - files / 2 + 0.5, 0.01, ranks / 2 - r - 0.5);
-        m.userData = { sqF: f, sqR: r };
-        scene.add(m);
-        hits.push(m);
-      }
-    }
-    return hits;
+    if (own) own.push(tex, top, side, slab.geometry);
   }
 
   function makeLathe(THREE, pts, segs) {
@@ -201,6 +201,12 @@
     return h;
   }
 
+  // The stand-in materials, made once per page (every new material is another shader and more memory on a phone).
+  let standInMats = null;
+  function sharedMaterials(THREE) {
+    if (!standInMats || standInMats._T !== THREE) standInMats = Object.assign(makeMaterials(THREE), { _T: THREE });
+    return standInMats;
+  }
   function makeMaterials(THREE) {
     return {
       matW: new THREE.MeshPhysicalMaterial({ color: 0xf4ebd9, roughness: 0.34, metalness: 0.02, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
@@ -479,509 +485,510 @@
     return g;
   }
 
-  function mount3DBoard(container, variant, placementOverride, onFallback) {
-    container.innerHTML = `<div class="b3d-loading">Loading 3D…</div>`;
-    loadThreeAndPieces().then((THREE) => {
-      const b0 = variant.equipment && variant.equipment.boards && variant.equipment.boards[0];
-      const files = (b0 && b0.files) || 8;
-      const ranks = (b0 && b0.ranks) || 8;
-      const pl = placementOverride || (variant.setup && variant.setup.placement) || [];
 
-      container.innerHTML = `
-        <div class="b3d-wrap">
-          <div class="b3d-canvas" id="b3d-canvas"></div>
-          <div class="b3d-bar">
-            <button type="button" class="chip" id="b3d-reset">Reset</button>
-            <button type="button" class="chip" id="b3d-black">Black</button>
-            <button type="button" class="chip" id="b3d-top">Top</button>
-            <button type="button" class="chip" id="b3d-flat">2D</button>
-          </div>
-        </div>
-      `;
-      const host = container.querySelector("#b3d-canvas");
-      const w = Math.max(260, host.clientWidth || 340);
-      const h = 320;
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      } catch (e) {
-        if (onFallback) onFallback();
-        return;
-      }
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-      host.appendChild(renderer.domElement);
-
-      // 3-point studio lighting
-      const hemi = new THREE.HemisphereLight(0xf6efe2, 0x16261d, 0.95);
-      scene.add(hemi);
-      const key = new THREE.DirectionalLight(0xfff4df, 1.45);
-      key.position.set(7, 14, 9);
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0x9ec8b2, 0.55);
-      rim.position.set(-8, 6, -8);
-      scene.add(rim);
-
-      // Walnut board frame + inlaid brass trim
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(files + 0.72, 0.34, ranks + 0.72),
-        new THREE.MeshPhysicalMaterial({ color: 0x382417, roughness: 0.45, clearcoat: 0.35 })
-      );
-      frame.position.y = -0.18;
-      scene.add(frame);
-
-      const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(files + 0.14, 0.05, ranks + 0.14),
-        new THREE.MeshStandardMaterial({ color: 0xd4aa54, roughness: 0.3, metalness: 0.78 })
-      );
-      trim.position.y = -0.01;
-      scene.add(trim);
-
-      // Felt board squares
-      const lightSqMat = new THREE.MeshStandardMaterial({ color: SQ_LIGHT, roughness: 0.92, envMapIntensity: 0.4 });
-      const darkSqMat = new THREE.MeshStandardMaterial({ color: SQ_DARK, roughness: 0.94, envMapIntensity: 0.4 });
-      const sqGeo = new THREE.BoxGeometry(1, 0.04, 1);
-
-      if (isPointsBoard(variant)) addPointsSurface(THREE, renderer, scene, variant, files, ranks);
-      else for (let r = 0; r < ranks; r++) {
-        for (let f = 0; f < files; f++) {
-          const isLight = (f + r) % 2 === 1;
-          const sq = new THREE.Mesh(sqGeo, isLight ? lightSqMat : darkSqMat);
-          sq.position.set(f - files / 2 + 0.5, 0.01, ranks / 2 - r - 0.5);
-          scene.add(sq);
-        }
-      }
-
-      dressScene(THREE, renderer, scene, key, files, ranks, hemi);
-      const makePiece = makePieceFactory(THREE, variant);
-      pl.forEach((it) => {
-        const m = /^([a-z])(\d+)$/.exec(it.sq || "");
-        if (!m) return;
-        const f = m[1].charCodeAt(0) - 97;
-        const r = parseInt(m[2], 10) - 1;
-        if (f < 0 || f >= files || r < 0 || r >= ranks) return;
-        const ck = it.p === "D" ? "n" : (it.c === "b" ? "b" : "w");
-        const pm = makePiece(it, ck);
-        if (ck === "b") pm.rotation.y = Math.PI;
-        pm.position.set(f - files / 2 + 0.5, 0.03, ranks / 2 - r - 0.5);
-        scene.add(pm);
-      });
-
-      const maxSpan = Math.max(files, ranks);
-      // far enough that every file fits a narrow phone canvas
-      const baseRadius = Math.max(maxSpan * 1.46, (files + 0.8) * 1.72 * (h / w));
-      let theta = 0.0, phi = 0.82, radius = baseRadius;
-
-      // Render on demand (zero idle battery drain!)
-      function renderOnce() {
-        if (!document.body.contains(renderer.domElement)) return;
-        camera.position.set(
-          radius * Math.sin(phi) * Math.sin(theta),
-          radius * Math.cos(phi),
-          radius * Math.sin(phi) * Math.cos(theta)
-        );
-        camera.lookAt(0, 0.22, 0);
-        renderer.render(scene, camera);
-      }
-      renderOnce();
-
-      const dom = renderer.domElement;
-      dom.style.touchAction = "none";
-      const pts = new Map();
-      let lastX = 0, lastY = 0, pinchD = 0;
-
-      dom.addEventListener("pointerdown", (e) => {
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        lastX = e.clientX; lastY = e.clientY;
-        if (pts.size === 2) {
-          const a = Array.from(pts.values());
-          pinchD = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) || 1;
-        }
-      });
-      dom.addEventListener("pointermove", (e) => {
-        if (!pts.has(e.pointerId)) return;
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pts.size === 1) {
-          theta -= (e.clientX - lastX) * 0.012;
-          phi = Math.max(0.22, Math.min(1.42, phi - (e.clientY - lastY) * 0.01));
-          lastX = e.clientX; lastY = e.clientY;
-          renderOnce();
-        } else if (pts.size === 2) {
-          const a = Array.from(pts.values());
-          const d = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) || 1;
-          radius = Math.max(maxSpan * 0.72, Math.min(maxSpan * 2.5, radius * (pinchD / d)));
-          pinchD = d;
-          renderOnce();
-        }
-      });
-      const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinchD = 0; };
-      dom.addEventListener("pointerup", up);
-      dom.addEventListener("pointercancel", up);
-
-      container.querySelector("#b3d-reset").addEventListener("click", () => { theta = 0; phi = 0.82; radius = baseRadius; renderOnce(); });
-      container.querySelector("#b3d-black").addEventListener("click", () => { theta = Math.PI; phi = 0.82; radius = baseRadius; renderOnce(); });
-      container.querySelector("#b3d-top").addEventListener("click", () => { theta = 0; phi = 0.22; radius = baseRadius * 0.97; renderOnce(); });
-      container.querySelector("#b3d-flat").addEventListener("click", () => { if (onFallback) onFallback(); });
-    }).catch(() => {
-      if (onFallback) onFallback();
-    });
+  /* ------------------------------------------------------------------ one renderer for the page
+     iOS Safari keeps only a few WebGL contexts and little memory per tab, so every 3D view borrows the same
+     renderer, gives it back when it goes, and frees what it made. */
+  let shared = null;     // { renderer, lost }
+  let activeMount = null;
+  function getRenderer(THREE) {
+    if (shared && !shared.lost) return shared.renderer;
+    const renderer = new THREE.WebGLRenderer({ antialias: !LOW_POWER, alpha: true, powerPreference: LOW_POWER ? "low-power" : "default" });
+    const rec = { renderer, lost: false };
+    renderer.domElement.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      rec.lost = true;
+      if (shared === rec) shared = null;
+      if (activeMount && activeMount.renderer === renderer) activeMount.onLost();
+    }, false);
+    shared = rec;
+    return renderer;
   }
 
-  
-  function mount3DPlayBoard(container, variant, callbacks) {
+  /* A crash breaker. If the tab died while a 3D view was on screen (a phone out of memory reloads the page),
+     the next visit in this tab doesn't start 3D by itself; the view waits for a tap instead. */
+  const LIVE_KEY = "cv3d-live", OFF_KEY = "cv3d-off";
+  function store() { try { return global.sessionStorage || null; } catch (_) { return null; } }
+  (function checkLastVisit() {
+    const s = store();
+    if (!s) return;
+    try {
+      if (s.getItem(LIVE_KEY)) { s.setItem(OFF_KEY, "1"); s.removeItem(LIVE_KEY); }
+    } catch (_) { /* private mode */ }
+  })();
+  function markLive(on) {
+    const s = store();
+    if (!s) return;
+    try { if (on) s.setItem(LIVE_KEY, "1"); else s.removeItem(LIVE_KEY); } catch (_) { /* private mode */ }
+  }
+  function autoStartAllowed() {
+    const s = store();
+    try { return !(s && s.getItem(OFF_KEY)); } catch (_) { return true; }
+  }
+  if (typeof global.addEventListener === "function") {
+    global.addEventListener("pagehide", () => markLive(false));
+    document.addEventListener("visibilitychange", () => markLive(!document.hidden && !!activeMount));
+  }
+
+  const LOCK_KEY = "cv3d-locked";
+  function lockPref() { try { return global.localStorage.getItem(LOCK_KEY) === "1"; } catch (_) { return false; } }
+  function saveLockPref(on) { try { global.localStorage.setItem(LOCK_KEY, on ? "1" : "0"); } catch (_) { /* private mode */ } }
+
+  const LOCK_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+  const SPIN_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>`;
+
+  /* ------------------------------------------------------------------ the companion view
+     mountCompanion(container, variant, opts) draws the board in 3D. It turns slowly on its own, or holds still
+     behind the side at the bottom of the 2D board when locked. It never takes moves: it mirrors what sync() gives it.
+       opts.placement   [{sq, p, c, promoted}] to show first
+       opts.flipped     true when the 2D board has Black at the bottom
+       opts.auto        false: wait for a tap before starting (used after a crash)
+     returns { sync({placement, lastMove, checkSq, flipped, moveCount}), destroy() } */
+  function mountCompanion(container, variant, opts) {
+    opts = opts || {};
     const eq = variant.equipment || {};
     const b0 = (eq.boards && eq.boards[0]) || { files: 8, ranks: 8 };
     const files = Math.min(12, Math.max(4, b0.files || 8));
     const ranks = Math.min(12, Math.max(4, b0.ranks || 8));
-    const onSquareTap = callbacks && callbacks.onSquareTap;
-    const onFallback = callbacks && callbacks.onFallback;
+
+    let state = { placement: opts.placement || (variant.setup && variant.setup.placement) || [], lastMove: null, checkSq: null, flipped: !!opts.flipped, moveCount: 0 };
+    let locked = lockPref();
+    let destroyed = false;
+    let mount = null; // the live scene, once it exists
 
     container.innerHTML = `
-      <div class="b3d-stage" id="b3d-play-canvas-wrap" style="height:360px;">
-        <div class="b3d-loading">Loading 3D board&hellip;</div>
-      </div>
-      <div class="b3d-bar" style="margin-top:8px;">
-        <button type="button" class="chip" id="b3dp-white">White</button>
-        <button type="button" class="chip" id="b3dp-black">Black</button>
-        <button type="button" class="chip" id="b3dp-top">Top</button>
-      </div>
-    `;
-
-    let destroyed = false;
-    let pendingState = null;
-    let syncFn = null;
+      <div class="c3d">
+        <div class="c3d-canvas"><div class="b3d-loading">Loading 3D&hellip;</div></div>
+        <button type="button" class="c3d-lock" aria-pressed="${locked}" aria-label="Lock the 3D view"></button>
+      </div>`;
+    const host = container.querySelector(".c3d-canvas");
+    const lockBtn = container.querySelector(".c3d-lock");
+    function paintLock() {
+      lockBtn.setAttribute("aria-pressed", String(locked));
+      lockBtn.innerHTML = locked ? `${LOCK_ICON}<span>Locked</span>` : `${SPIN_ICON}<span>Turning</span>`;
+      lockBtn.setAttribute("aria-label", locked ? "Let the 3D view turn" : "Lock the 3D view");
+    }
+    paintLock();
+    lockBtn.addEventListener("click", () => {
+      locked = !locked;
+      saveLockPref(locked);
+      paintLock();
+      if (mount) mount.setLocked(locked);
+    });
 
     const handle = {
       sync(info) {
-        pendingState = info;
-        if (syncFn) syncFn(info);
+        if (!info) return;
+        state = Object.assign({}, state, info);
+        if (mount) mount.sync(state);
       },
       destroy() {
         destroyed = true;
+        if (mount) mount.destroy();
+        mount = null;
       }
     };
 
-    loadThreeAndPieces().then((THREE) => {
-      if (destroyed) return;
-      const wrap = container.querySelector("#b3d-play-canvas-wrap");
-      if (!wrap || !document.body.contains(wrap)) return;
-      wrap.innerHTML = "";
-      const w = Math.max(280, wrap.clientWidth || 350);
-      const h = Math.round(Math.min(360, w * 0.82));
-      wrap.style.height = h + "px";
+    function sorry(text) {
+      host.innerHTML = `<p class="c3d-note">${text}</p>`;
+      lockBtn.hidden = true;
+    }
+    function waitForTap(text) {
+      host.innerHTML = `<button type="button" class="c3d-start">${text}</button>`;
+      host.querySelector(".c3d-start").addEventListener("click", () => {
+        host.innerHTML = `<div class="b3d-loading">Loading 3D&hellip;</div>`;
+        start();
+      });
+    }
 
+    function start() {
+      loadThreeAndPieces().then((THREE) => {
+        if (destroyed || !document.body.contains(host)) return;
+        try {
+          mount = buildScene(THREE);
+        } catch (e) {
+          mount = null;
+          sorry("This device can't draw the 3D board. The game itself is all on the board above.");
+          if (opts.onFallback) opts.onFallback();
+        }
+      }).catch(() => {
+        if (destroyed) return;
+        sorry("The 3D board needs a connection the first time.");
+        if (opts.onFallback) opts.onFallback();
+      });
+    }
+
+    function buildScene(THREE) {
+      if (activeMount) activeMount.destroy();
+      const renderer = getRenderer(THREE);
+      const own = [];      // what this view made and must free
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      } catch (_) {
-        if (onFallback) onFallback();
-        return;
-      }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      let w = 0, h = 0;
+      let lost = false;
+
+      host.innerHTML = "";
+      host.appendChild(renderer.domElement);
+      renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
-      wrap.appendChild(renderer.domElement);
+      renderer.shadowMap.autoUpdate = false; // the light and the pieces only change on a move; the camera turning needs no new shadows
+      const dom = renderer.domElement;
+      dom.style.touchAction = "pan-y"; // a vertical swipe still scrolls the page
+      dom.style.display = "block";
 
-      // Club lighting rig
       const hemi = new THREE.HemisphereLight(0xf8f0e0, 0x182b20, 1.0);
-      scene.add(hemi);
       const key = new THREE.DirectionalLight(0xfff4df, 1.5);
       key.position.set(6, 13, 8);
-      scene.add(key);
       const rim = new THREE.DirectionalLight(0xa4d1b8, 0.6);
       rim.position.set(-7, 7, -6);
-      scene.add(rim);
+      scene.add(hemi, key, rim);
 
-      // Walnut board frame + brass inlay
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(files + 0.78, 0.36, ranks + 0.78),
-        new THREE.MeshPhysicalMaterial({ color: 0x3b2516, roughness: 0.42, clearcoat: 0.42 })
-      );
+      // walnut frame, brass inlay and corner studs
+      const frameGeo = new THREE.BoxGeometry(files + 0.78, 0.36, ranks + 0.78);
+      const frameMat = new THREE.MeshPhysicalMaterial({ color: 0x3b2516, roughness: 0.42, clearcoat: 0.42 });
+      const frame = new THREE.Mesh(frameGeo, frameMat);
       frame.position.y = -0.19;
-      scene.add(frame);
-
-      const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(files + 0.16, 0.05, ranks + 0.16),
-        new THREE.MeshStandardMaterial({ color: 0xd8b35e, roughness: 0.28, metalness: 0.82 })
-      );
+      const trimGeo = new THREE.BoxGeometry(files + 0.16, 0.05, ranks + 0.16);
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xd8b35e, roughness: 0.28, metalness: 0.82 });
+      const trim = new THREE.Mesh(trimGeo, trimMat);
       trim.position.y = -0.01;
-      scene.add(trim);
+      scene.add(frame, trim);
       const studGeo = new THREE.CylinderGeometry(0.08, 0.09, 0.06, 12);
-      const studMat = new THREE.MeshStandardMaterial({ color: 0xe5c372, roughness: 0.24, metalness: 0.88 });
       const hx = files / 2 + 0.24, hz = ranks / 2 + 0.24;
-      [[-hx,-hz],[hx,-hz],[-hx,hz],[hx,hz]].forEach(([sx, sz]) => {
-        const stud = new THREE.Mesh(studGeo, studMat);
-        stud.position.set(sx, 0.0, sz);
+      [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].forEach(([sx, sz]) => {
+        const stud = new THREE.Mesh(studGeo, trimMat);
+        stud.position.set(sx, 0, sz);
         scene.add(stud);
       });
+      own.push(frameGeo, frameMat, trimGeo, trimMat, studGeo);
 
-      const lightSqMat = new THREE.MeshStandardMaterial({ color: SQ_LIGHT, roughness: 0.92, envMapIntensity: 0.4 });
-      const darkSqMat = new THREE.MeshStandardMaterial({ color: SQ_DARK, roughness: 0.94, envMapIntensity: 0.4 });
-      const sqGeo = new THREE.BoxGeometry(1, 0.04, 1);
-      const sqMeshes = [];
-
-      function sqToWorld(f, r) {
-        return { x: f - files / 2 + 0.5, z: ranks / 2 - r - 0.5 };
-      }
-
+      function sqToWorld(f, r) { return { x: f - files / 2 + 0.5, z: ranks / 2 - r - 0.5 }; }
       const pointsBoard = isPointsBoard(variant);
-      if (pointsBoard) sqMeshes.push(...addPointsSurface(THREE, renderer, scene, variant, files, ranks));
-      else for (let r = 0; r < ranks; r++) {
-        for (let f = 0; f < files; f++) {
-          const isLight = (f + r) % 2 === 1;
-          const sq = new THREE.Mesh(sqGeo, isLight ? lightSqMat : darkSqMat);
-          const pos = sqToWorld(f, r);
-          sq.position.set(pos.x, 0.01, pos.z);
-          sq.userData = { sqF: f, sqR: r };
+      if (pointsBoard) addPointsSurface(THREE, renderer, scene, variant, files, ranks, own);
+      else {
+        const lightSqMat = new THREE.MeshStandardMaterial({ color: SQ_LIGHT, roughness: 0.92, envMapIntensity: 0.4 });
+        const darkSqMat = new THREE.MeshStandardMaterial({ color: SQ_DARK, roughness: 0.94, envMapIntensity: 0.4 });
+        const sqGeo = new THREE.BoxGeometry(1, 0.04, 1);
+        own.push(lightSqMat, darkSqMat, sqGeo);
+        for (let r = 0; r < ranks; r++) for (let f = 0; f < files; f++) {
+          const sq = new THREE.Mesh(sqGeo, (f + r) % 2 === 1 ? lightSqMat : darkSqMat);
+          const p = sqToWorld(f, r);
+          sq.position.set(p.x, 0.01, p.z);
           scene.add(sq);
-          sqMeshes.push(sq);
         }
       }
-
       dressScene(THREE, renderer, scene, key, files, ranks, hemi);
+
       const piecesGroup = new THREE.Group();
       const overlaysGroup = new THREE.Group();
-      scene.add(overlaysGroup);
-      scene.add(piecesGroup);
-
-      const makePiece = makePieceFactory(THREE, variant);
-      const ovMatSel = new THREE.MeshBasicMaterial({ color: 0xf2d58a, transparent: true, opacity: 0.45, depthWrite: false });
-      const ovMatLast = new THREE.MeshBasicMaterial({ color: 0xd8b35e, transparent: true, opacity: 0.34, depthWrite: false });
+      scene.add(overlaysGroup, piecesGroup);
+      const ovMatLast = new THREE.MeshBasicMaterial({ color: pointsBoard ? 0x9a6a20 : 0xd8b35e, transparent: true, opacity: pointsBoard ? 0.4 : 0.36, depthWrite: false });
       const ovMatCheck = new THREE.MeshBasicMaterial({ color: 0xe0584c, transparent: true, opacity: 0.55, depthWrite: false });
-      // on the light wood of a points board the gold markers vanish, so those use dark ink and a lacquer red
-      const ovMatDot = new THREE.MeshBasicMaterial({ color: pointsBoard ? 0x4a2e14 : 0xf2d58a, transparent: true, opacity: pointsBoard ? 0.7 : 0.85, depthWrite: false });
-      const ovMatCap = new THREE.MeshBasicMaterial({ color: pointsBoard ? 0x9a3420 : 0xf2d58a, transparent: true, opacity: 0.92, depthWrite: false });
-      const ovPlaneGeo = pointsBoard ? new THREE.CircleGeometry(0.47, 32) : new THREE.PlaneGeometry(0.96, 0.96);
-      const ovDotGeo = new THREE.CircleGeometry(0.18, 18);
-      const ovRingGeo = new THREE.RingGeometry(0.35, 0.44, 24);
+      const ovGeo = pointsBoard ? new THREE.CircleGeometry(0.47, 32) : new THREE.PlaneGeometry(0.96, 0.96);
+      own.push(ovMatLast, ovMatCheck, ovGeo);
 
+      // Pieces: one model per kind and side, cloned onto the squares (clones share geometry and materials).
+      const makePiece = makePieceFactory(THREE, variant);
+      const keepGeo = new Set(Object.values(getSharedGeos(THREE)));
+      const keepMat = new Set(Object.values(sharedMaterials(THREE)));
+      const templates = new Map();
+      function pieceFor(it, ck) {
+        const k = it.p + "|" + ck + "|" + (it.promoted ? 1 : 0);
+        let t = templates.get(k);
+        if (!t) {
+          t = makePiece(it, ck);
+          // stand-ins build their own geometry; the kitbashed models share theirs across the page
+          if (!t.name || t.name.indexOf("piece:") !== 0) {
+            t.traverse((o) => {
+              if (o.isMesh) {
+                if (o.geometry && !keepGeo.has(o.geometry)) own.push(o.geometry);
+                if (o.material && !keepMat.has(o.material) && !(global.CVPieces3D && Object.values(global.CVPieces3D.materials(THREE)).includes(o.material))) own.push(o.material);
+              }
+            });
+          }
+          templates.set(k, t);
+        }
+        return t.clone();
+      }
+
+      /* ---------- camera: one distance that fits the board at every angle while it turns,
+         and a tight fit behind the bottom side when locked */
       const maxSpan = Math.max(files, ranks);
-      // Fit the camera distance so the whole board (frame and edge pieces) stays inside a narrow phone canvas.
       const fitPts = [];
       const ex = files / 2 + 0.39, ez = ranks / 2 + 0.39, px = files / 2 - 0.15, pz = ranks / 2 - 0.15;
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-        fitPts.push(new THREE.Vector3(sx * ex, -0.37, sz * ez), new THREE.Vector3(sx * ex, 0.0, sz * ez), new THREE.Vector3(sx * px, 1.35, sz * pz));
+        fitPts.push(new THREE.Vector3(sx * ex, -0.37, sz * ez), new THREE.Vector3(sx * ex, 0, sz * ez), new THREE.Vector3(sx * px, 1.35, sz * pz));
       });
-      const fitTmp = new THREE.Vector3();
-      function placeCamera(rad) {
-        camera.position.set(
-          rad * Math.sin(phi) * Math.sin(theta),
-          rad * Math.cos(phi),
-          rad * Math.sin(phi) * Math.cos(theta)
-        );
+      const tmp = new THREE.Vector3();
+      let theta = 0, phi = PLAY_PHI, radius = maxSpan * 1.5, offY = 0;
+      function placeCamera(th, ph, rad, oy) {
+        camera.position.set(rad * Math.sin(ph) * Math.sin(th), rad * Math.cos(ph), rad * Math.sin(ph) * Math.cos(th));
         camera.lookAt(0, 0.2, 0);
+        if (w && h) camera.setViewOffset(w, h, 0, -oy * h / 2, w, h); else camera.clearViewOffset();
         camera.updateMatrixWorld();
       }
-      function fitBox(rad) {
-        placeCamera(rad);
+      function box(th, ph, rad) {
+        placeCamera(th, ph, rad, 0);
         let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
         fitPts.forEach((v) => {
-          fitTmp.copy(v).project(camera);
-          if (fitTmp.z >= 1) ok = false;
-          x0 = Math.min(x0, fitTmp.x); x1 = Math.max(x1, fitTmp.x);
-          y0 = Math.min(y0, fitTmp.y); y1 = Math.max(y1, fitTmp.y);
+          tmp.copy(v).project(camera);
+          if (tmp.z >= 1) ok = false;
+          x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x);
+          y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y);
         });
         return { ok, x0, x1, y0, y1 };
       }
-      // Find the closest distance where the board fits, then centre it in the canvas with a view offset.
-      function fitRadius() {
-        camera.clearViewOffset();
-        let lo = maxSpan * 0.6, hi = maxSpan * 4;
-        for (let i = 0; i < 18; i++) {
+      // the closest distance where the board fits at every angle in `angles`, and the vertical offset that centres it
+      // The lock button sits over the top edge, so the board is framed in the part of the canvas below it.
+      const TOP_PAD = 46;
+      function fit(angles, margin) {
+        const pad = h ? (2 * TOP_PAD) / h : 0;     // in clip-space units
+        const roomY = margin - pad;
+        let lo = maxSpan * 0.6, hi = maxSpan * 5;
+        for (let i = 0; i < 20; i++) {
           const mid = (lo + hi) / 2;
-          const b = fitBox(mid);
-          if (b.ok && b.x1 - b.x0 <= 1.97 && b.y1 - b.y0 <= 1.97) hi = mid; else lo = mid;
+          const good = angles.every((th) => { const b = box(th, PLAY_PHI, mid); return b.ok && b.x1 - b.x0 <= margin && b.y1 - b.y0 <= roomY; });
+          if (good) hi = mid; else lo = mid;
         }
-        const b = fitBox(hi);
-        camera.setViewOffset(w, h, ((b.x0 + b.x1) / 2) * w / 2, -((b.y0 + b.y1) / 2) * h / 2, w, h);
-        return hi;
+        let cy = 0;
+        angles.forEach((th) => { const b = box(th, PLAY_PHI, hi); cy += (b.y0 + b.y1) / 2; });
+        return { rad: hi, oy: cy / angles.length + pad / 2 };
       }
-      let theta = 0.0, phi = PLAY_PHI, radius = fitRadius();
-      let lastAnimKey = "";
-      let animRaf = null;
-      let lastFlipped = null;
+      let spinFit = null, lockFit = null;
+      function refit() {
+        const ang = [];
+        for (let i = 0; i < 12; i++) ang.push(i * Math.PI / 6);
+        spinFit = fit(ang, 1.94);
+        lockFit = fit([state.flipped ? Math.PI : 0], 1.96);
+      }
+      function lockTheta() { return state.flipped ? Math.PI : 0; }
 
-      function renderOnce() {
-        if (destroyed || !document.body.contains(renderer.domElement)) return;
-        placeCamera(radius);
-        renderer.render(scene, camera);
+      function resize() {
+        const cw = Math.max(240, Math.round(host.clientWidth || 340));
+        const ch = Math.round(Math.min(LOW_POWER ? 480 : 620, Math.max(260, cw * (cw > 560 ? 0.8 : 1.0))));
+        if (cw === w && ch === h) return;
+        w = cw; h = ch;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        refit();
+        const f = locked ? lockFit : spinFit;
+        radius = f.rad; offY = f.oy;
+        needDraw = true;
+        kick();
       }
 
-      function clearGroup(g) {
-        while (g.children.length) g.remove(g.children[0]);
-      }
-
-      function addOverlay(geo, mat, f, r, y) {
-        const m = new THREE.Mesh(geo, mat);
+      /* ---------- the picture */
+      let needDraw = true;
+      let hop = null;          // { mesh, from, to, t0 }
+      let camTween = null;     // { t0, th0, th1, r0, r1, o0, o1 }
+      let lastKey = "", lastMoveKey = "";
+      function addOverlay(mat, f, r, y) {
+        const m = new THREE.Mesh(ovGeo, mat);
         const p = sqToWorld(f, r);
         m.rotation.x = -Math.PI / 2;
         m.position.set(p.x, y, p.z);
         overlaysGroup.add(m);
       }
-
-      syncFn = function (info) {
-        if (destroyed || !info) return;
-        if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
-
-        if (lastFlipped !== info.flipped) {
-          lastFlipped = info.flipped;
-          theta = info.flipped ? Math.PI : 0;
-          radius = fitRadius();
+      function applyState(s) {
+        const key = JSON.stringify([s.placement, s.lastMove, s.checkSq]);
+        const flipChanged = !!s.flipped !== !!applyState.flipped;
+        applyState.flipped = !!s.flipped;
+        if (flipChanged) {
+          refit();
+          if (locked) tweenCamera(lockTheta(), lockFit);
         }
-
-        clearGroup(overlaysGroup);
-        if (info.lastMove) {
-          if (info.lastMove.from) addOverlay(ovPlaneGeo, ovMatLast, info.lastMove.from.f, info.lastMove.from.r, 0.032);
-          if (info.lastMove.to) addOverlay(ovPlaneGeo, ovMatLast, info.lastMove.to.f, info.lastMove.to.r, 0.032);
-        }
-        if (info.selectedSq) {
-          addOverlay(ovPlaneGeo, ovMatSel, info.selectedSq.f, info.selectedSq.r, 0.034);
-        }
-        if (info.checkSq) {
-          addOverlay(ovPlaneGeo, ovMatCheck, info.checkSq.f, info.checkSq.r, 0.035);
-        }
-        if (Array.isArray(info.legalTargets)) {
-          info.legalTargets.forEach((t) => {
-            addOverlay(t.capture ? ovRingGeo : ovDotGeo, t.capture ? ovMatCap : ovMatDot, t.f, t.r, 0.038);
-          });
-        }
-
-        clearGroup(piecesGroup);
-        let animatedMesh = null;
-        let animFrom = null;
-        let animTo = null;
-        const lm = info.lastMove;
-        const lmKey = lm && lm.from && lm.to ? `${lm.from.f},${lm.from.r}->${lm.to.f},${lm.to.r}#${info.moveCount || 0}` : "";
-
-        (info.placement || []).forEach((it) => {
+        if (key === lastKey) return;
+        lastKey = key;
+        while (overlaysGroup.children.length) overlaysGroup.remove(overlaysGroup.children[0]);
+        while (piecesGroup.children.length) piecesGroup.remove(piecesGroup.children[0]);
+        const lm = s.lastMove;
+        if (lm && lm.from) addOverlay(ovMatLast, lm.from.f, lm.from.r, 0.032);
+        if (lm && lm.to) addOverlay(ovMatLast, lm.to.f, lm.to.r, 0.032);
+        if (s.checkSq) addOverlay(ovMatCheck, s.checkSq.f, s.checkSq.r, 0.035);
+        const moveKey = lm && lm.from && lm.to ? `${lm.from.f},${lm.from.r}>${lm.to.f},${lm.to.r}#${s.moveCount || 0}` : "";
+        hop = null;
+        (s.placement || []).forEach((it) => {
           const m = /^([a-z])(\d+)$/.exec(it.sq || "");
           if (!m) return;
-          const f = m[1].charCodeAt(0) - 97;
-          const r = parseInt(m[2], 10) - 1;
+          const f = m[1].charCodeAt(0) - 97, r = parseInt(m[2], 10) - 1;
           if (f < 0 || f >= files || r < 0 || r >= ranks) return;
-          const ck = it.p === "D" ? "n" : (it.c === "b" ? "b" : "w");
-          const pm = makePiece(it, ck);
+          const ck = it.p === "D" || it.c === "n" ? "n" : (it.c === "b" ? "b" : "w");
+          const pm = pieceFor(it, ck);
           if (ck === "b") pm.rotation.y = Math.PI;
-          const pos = sqToWorld(f, r);
-          const isSel = info.selectedSq && info.selectedSq.f === f && info.selectedSq.r === r;
-          pm.position.set(pos.x, isSel ? 0.16 : 0.03, pos.z);
-          pm.userData = { sqF: f, sqR: r };
+          const p = sqToWorld(f, r);
+          pm.position.set(p.x, 0.03, p.z);
           piecesGroup.add(pm);
-
-          if (lmKey && lmKey !== lastAnimKey && lm.to.f === f && lm.to.r === r) {
-            animatedMesh = pm;
-            animFrom = sqToWorld(lm.from.f, lm.from.r);
-            animTo = pos;
+          if (moveKey && moveKey !== lastMoveKey && lm.to.f === f && lm.to.r === r) {
+            hop = { mesh: pm, from: sqToWorld(lm.from.f, lm.from.r), to: p, t0: performance.now() };
+            pm.position.set(hop.from.x, 0.03, hop.from.z);
           }
         });
-
-        if (lmKey) lastAnimKey = lmKey;
-
-        if (animatedMesh && animFrom && animTo) {
-          const start = performance.now();
-          const dur = 230;
-          function tick(now) {
-            if (destroyed) return;
-            const t = Math.min(1, (now - start) / dur);
-            const ease = 1 - Math.pow(1 - t, 3);
-            animatedMesh.position.x = animFrom.x + (animTo.x - animFrom.x) * ease;
-            animatedMesh.position.z = animFrom.z + (animTo.z - animFrom.z) * ease;
-            animatedMesh.position.y = 0.03 + Math.sin(t * Math.PI) * 0.34;
-            renderOnce();
-            if (t < 1) animRaf = requestAnimationFrame(tick);
-            else { animatedMesh.position.y = 0.03; animRaf = null; renderOnce(); }
-          }
-          animRaf = requestAnimationFrame(tick);
-        } else {
-          renderOnce();
-        }
-      };
-
-      // Raycast tap-to-move + smooth orbit/pinch
-      const raycaster = new THREE.Raycaster();
-      const pointerNDC = new THREE.Vector2();
-      const dom = renderer.domElement;
-      dom.style.touchAction = "none";
-      const pts = new Map();
-      let downX = 0, downY = 0, lastX = 0, lastY = 0, movedDist = 0, pinchD = 0;
-
-      dom.addEventListener("pointerdown", (e) => {
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        downX = lastX = e.clientX;
-        downY = lastY = e.clientY;
-        movedDist = 0;
-        if (pts.size === 2) {
-          const a = Array.from(pts.values());
-          pinchD = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) || 1;
-        }
-      });
-
-      dom.addEventListener("pointermove", (e) => {
-        if (!pts.has(e.pointerId)) return;
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        movedDist += Math.hypot(e.clientX - lastX, e.clientY - lastY);
-        if (pts.size === 1) {
-          if (movedDist > 6) {
-            theta -= (e.clientX - lastX) * 0.011;
-            phi = Math.max(0.22, Math.min(1.38, phi - (e.clientY - lastY) * 0.009));
-            renderOnce();
-          }
-          lastX = e.clientX; lastY = e.clientY;
-        } else if (pts.size === 2) {
-          const a = Array.from(pts.values());
-          const d = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) || 1;
-          radius = Math.max(maxSpan * 0.6, Math.min(maxSpan * 3, radius * (pinchD / d)));
-          pinchD = d;
-          renderOnce();
-        }
-      });
-
-      function onUp(e) {
-        const wasTap = pts.size === 1 && movedDist < 12;
-        pts.delete(e.pointerId);
-        if (pts.size < 2) pinchD = 0;
-        if (wasTap && typeof onSquareTap === "function") {
-          const rect = dom.getBoundingClientRect();
-          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(pointerNDC, camera);
-          const hits = raycaster.intersectObjects([...piecesGroup.children, ...sqMeshes], true);
-          for (const h of hits) {
-            let obj = h.object;
-            while (obj && obj.userData && obj.userData.sqF == null) obj = obj.parent;
-            if (obj && obj.userData && obj.userData.sqF != null) {
-              onSquareTap(obj.userData.sqF, obj.userData.sqR);
-              break;
-            }
-          }
-        }
+        lastMoveKey = moveKey;
+        renderer.shadowMap.needsUpdate = true;
+        needDraw = true;
+        kick();
       }
+      function tweenCamera(th1, f) {
+        // the shortest way round
+        let d = (th1 - theta) % (2 * Math.PI);
+        if (d > Math.PI) d -= 2 * Math.PI;
+        if (d < -Math.PI) d += 2 * Math.PI;
+        camTween = { t0: performance.now(), th0: theta, th1: theta + d, r0: radius, r1: f.rad, o0: offY, o1: f.oy };
+        kick();
+      }
+
+      /* ---------- the loop: runs only while something moves and the view is on screen */
+      const SPIN = 0.16;     // radians a second: one turn in about 40 s
+      let raf = 0, lastFrame = 0, visible = true, dragging = false, resumeAt = 0;
+      function moving() { return !locked || camTween || hop; }
+      function kick() {
+        if (raf || destroyed || lost) return;
+        if (!visible || document.hidden) return;
+        if (!needDraw && !moving()) return;
+        lastFrame = 0;
+        raf = requestAnimationFrame(frameFn);
+      }
+      function frameFn(now) {
+        raf = 0;
+        if (destroyed || lost) return;
+        if (!document.body.contains(host)) { api.destroy(); return; }
+        if (!visible || document.hidden) return;
+        if (LOW_POWER && lastFrame && now - lastFrame < 30 && !hop && !camTween) { raf = requestAnimationFrame(frameFn); return; }
+        const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
+        lastFrame = now;
+        if (!locked && !dragging && !camTween && now > resumeAt) theta += dt * SPIN;
+        if (camTween) {
+          const t = Math.min(1, (now - camTween.t0) / 650);
+          const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          theta = camTween.th0 + (camTween.th1 - camTween.th0) * e;
+          radius = camTween.r0 + (camTween.r1 - camTween.r0) * e;
+          offY = camTween.o0 + (camTween.o1 - camTween.o0) * e;
+          if (t >= 1) camTween = null;
+        }
+        if (hop) {
+          const t = Math.min(1, (now - hop.t0) / 420);
+          const e = 1 - Math.pow(1 - t, 3);
+          hop.mesh.position.x = hop.from.x + (hop.to.x - hop.from.x) * e;
+          hop.mesh.position.z = hop.from.z + (hop.to.z - hop.from.z) * e;
+          hop.mesh.position.y = 0.03 + Math.sin(t * Math.PI) * 0.4;
+          renderer.shadowMap.needsUpdate = true;
+          if (t >= 1) { hop.mesh.position.y = 0.03; hop = null; }
+        }
+        draw();
+        if (moving()) raf = requestAnimationFrame(frameFn);
+      }
+      function draw() {
+        if (!w || !h || lost) return;
+        placeCamera(theta, phi, radius, offY);
+        renderer.render(scene, camera);
+        needDraw = false;
+      }
+
+      /* ---------- touch: a sideways drag turns the board while it is free; locked, it stays put */
+      const pts = new Map();
+      let lastX = 0, lastY = 0, moved = 0;
+      function onDown(e) {
+        pts.set(e.pointerId, true);
+        lastX = e.clientX; lastY = e.clientY; moved = 0;
+      }
+      function onMove(e) {
+        if (!pts.has(e.pointerId) || pts.size !== 1 || locked) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (!dragging && moved > 8 && Math.abs(dx) > Math.abs(dy)) { dragging = true; camTween = null; }
+        if (dragging) {
+          theta -= dx * 0.011;
+          if (e.pointerType === "mouse") phi = Math.max(0.3, Math.min(1.25, phi - dy * 0.008));
+          needDraw = true;
+          kick();
+        }
+        lastX = e.clientX; lastY = e.clientY;
+      }
+      function onUp(e) {
+        pts.delete(e.pointerId);
+        if (dragging && !pts.size) { dragging = false; resumeAt = performance.now() + 1600; }
+      }
+      dom.addEventListener("pointerdown", onDown);
+      dom.addEventListener("pointermove", onMove);
       dom.addEventListener("pointerup", onUp);
-      dom.addEventListener("pointercancel", (e) => { pts.delete(e.pointerId); });
+      dom.addEventListener("pointercancel", onUp);
+      dom.addEventListener("pointerleave", onUp);
 
-      const bW = container.querySelector("#b3dp-white");
-      const bB = container.querySelector("#b3dp-black");
-      const bT = container.querySelector("#b3dp-top");
-      if (bW) bW.addEventListener("click", () => { theta = 0; phi = PLAY_PHI; radius = fitRadius(); renderOnce(); });
-      if (bB) bB.addEventListener("click", () => { theta = Math.PI; phi = PLAY_PHI; radius = fitRadius(); renderOnce(); });
-      if (bT) bT.addEventListener("click", () => { phi = 0.22; radius = fitRadius(); renderOnce(); });
+      const io = typeof IntersectionObserver === "function"
+        ? new IntersectionObserver((en) => { visible = en.some((x) => x.isIntersecting); if (visible) { needDraw = true; kick(); } })
+        : null;
+      if (io) io.observe(host);
+      const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => resize()) : null;
+      if (ro) ro.observe(host);
+      const onVis = () => { if (!document.hidden) { needDraw = true; kick(); } };
+      document.addEventListener("visibilitychange", onVis);
+      const onHash = () => setTimeout(() => { if (!document.body.contains(host)) api.destroy(); }, 0);
+      global.addEventListener("hashchange", onHash);
 
-      if (pendingState) syncFn(pendingState);
-      else renderOnce();
-    }).catch(() => {
-      if (onFallback) onFallback();
-    });
+      const api = {
+        renderer,
+        sync(s) { applyState(s); },
+        setLocked(on) {
+          refit();
+          if (on) tweenCamera(lockTheta(), lockFit);
+          else { phi = PLAY_PHI; camTween = { t0: performance.now(), th0: theta, th1: theta, r0: radius, r1: spinFit.rad, o0: offY, o1: spinFit.oy }; }
+          kick();
+        },
+        onLost() {
+          lost = true;
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          markLive(false);
+          waitForTap("The 3D view stopped to save memory. Tap to show it again.");
+          mount = null;
+          cleanup(false);
+        },
+        destroy() { cleanup(true); }
+      };
+      let cleaned = false;
+      function cleanup(detach) {
+        if (cleaned) return;
+        cleaned = true;
+        destroyed = destroyed || detach;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        if (io) io.disconnect();
+        if (ro) ro.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+        global.removeEventListener("hashchange", onHash);
+        dom.removeEventListener("pointerdown", onDown);
+        dom.removeEventListener("pointermove", onMove);
+        dom.removeEventListener("pointerup", onUp);
+        dom.removeEventListener("pointercancel", onUp);
+        dom.removeEventListener("pointerleave", onUp);
+        own.forEach((x) => { try { x.dispose(); } catch (_) { /* already gone */ } });
+        templates.clear();
+        scene.clear();
+        if (!lost) {
+          renderer.renderLists.dispose();
+          if (detach && dom.parentNode === host) dom.remove();
+          if (detach) renderer.setSize(1, 1); // give the drawing buffer's memory back
+        }
+        if (activeMount === api) { activeMount = null; markLive(false); }
+      }
 
+      activeMount = api;
+      markLive(true);
+      resize();
+      radius = (locked ? lockFit : spinFit).rad;
+      offY = (locked ? lockFit : spinFit).oy;
+      theta = locked ? lockTheta() : 0.5;
+      applyState.flipped = !!state.flipped;
+      applyState(state);
+      return api;
+    }
+
+    if (opts.auto === false || !autoStartAllowed()) waitForTap("Show the 3D board");
+    else start();
     return handle;
   }
 
-  global.CVBoard3D = { mount3DBoard, mount3DPlayBoard, buildSculptedPiece, makeMaterials, loadThree };
+  global.CVBoard3D = { mountCompanion, buildSculptedPiece, makeMaterials, loadThree, autoStartAllowed, LOW_POWER };
 })(typeof window !== "undefined" ? window : globalThis);

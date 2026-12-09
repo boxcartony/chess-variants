@@ -1,4 +1,5 @@
-/* Play mode (#/play/<id>): 2D and 3D, against the bot or a friend.
+/* Play mode (#/play/<id>): the game is played on the 2D board, against the bot or a friend; a 3D view beside it
+   turns slowly and mirrors every move.
    Every rule comes from js/rules.js (Fairy-Stockfish's rules library); this file only draws and listens. */
 (function (global) {
   "use strict";
@@ -134,7 +135,6 @@
     let duckPending = null;    // moves that share from/to and wait for a duck square
     let result = null;
     let lastMove = null;
-    let view3D = false;
     let flipped = false;
     let opponent = "bot";
     let playerSide = "w";
@@ -149,10 +149,6 @@
         <div class="detail-calm-bar">
           <a href="#/v/${esc(variant.id)}" class="icon-btn" aria-label="Back to rules">&larr;</a>
           <div class="detail-calm-title"><h1>${esc(variant.name)}</h1></div>
-          <div class="cv-seg" role="group" aria-label="Board dimension">
-            <button type="button" class="cv-seg-btn is-active" id="play-2d-btn" aria-pressed="true">2D</button>
-            <button type="button" class="cv-seg-btn" id="play-3d-btn" data-cv="view-3d" aria-pressed="false">3D</button>
-          </div>
           <button type="button" class="icon-btn" id="play-moves-btn" aria-label="Move list" title="Moves">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           </button>
@@ -161,6 +157,7 @@
           </button>
         </div>
 
+        <div class="play-main">
         <div class="play-status-bar">
           <span class="play-turn-pill" id="play-turn-pill"></span>
           <span id="play-mode-note" style="color:var(--brass-hi);font-size:0.8rem;"></span>
@@ -171,7 +168,6 @@
 
         <div class="play-board-wrap">
           <div id="play-2d-stage"></div>
-          <div id="play-3d-stage" class="play-3d-stage" hidden></div>
         </div>
 
         <div id="play-hand-bottom"></div>
@@ -183,6 +179,8 @@
           <button type="button" class="play-act-btn" id="play-new">New</button>
           <button type="button" class="play-act-btn" id="play-resign">Resign</button>
         </div>
+        </div>
+        ${hasBoard ? `<aside class="play-side" data-cv="view-3d" aria-label="The game in 3D"><div id="play-3d-stage" class="play-3d-stage"></div></aside>` : ""}
       </section>
     `;
 
@@ -193,8 +191,6 @@
     const stage3D = root.querySelector("#play-3d-stage");
     const handTop = root.querySelector("#play-hand-top");
     const handBottom = root.querySelector("#play-hand-bottom");
-    const btn2D = root.querySelector("#play-2d-btn");
-    const btn3D = root.querySelector("#play-3d-btn");
 
     function alive() { return document.body.contains(root) && root.querySelector("#play-2d-stage") === stage2D; }
 
@@ -237,8 +233,8 @@
       return out;
     }
 
-    /* ---------- 3D */
-    let board3DHandle = null;
+    /* ---------- 3D: a companion view that mirrors the 2D game. It starts when it scrolls near the screen. */
+    let companion = null;
     function targetSquares() {
       if (duckPending) return duckPending.map((m) => Object.assign(parseSq(m.duckTo), { capture: false }));
       const seen = new Map();
@@ -249,36 +245,28 @@
       }
       return Array.from(seen.values());
     }
-    function get3DSyncPayload() {
-      return {
-        placement: currentPlacementList(),
-        selectedSq,
-        legalTargets: targetSquares(),
-        lastMove,
-        checkSq: checkSq(),
-        flipped,
-        moveCount: game ? game.moves.length : 0
-      };
+    function companionState() {
+      return { placement: currentPlacementList(), lastMove, checkSq: checkSq(), flipped, moveCount: game ? game.moves.length : 0 };
     }
-    function paint3D() {
-      if (!view3D) return;
-      if (board3DHandle) { board3DHandle.sync(get3DSyncPayload()); return; }
-      if (typeof opts.ensureBoard3D === "function") {
-        opts.ensureBoard3D().then(() => {
-          if (!view3D || !document.body.contains(stage3D)) return;
-          if (global.CVBoard3D && global.CVBoard3D.mount3DPlayBoard) {
-            board3DHandle = global.CVBoard3D.mount3DPlayBoard(stage3D, variant, {
-              onSquareTap: (f, r) => handleSquareTap(f, r),
-              onFallback: () => { stage3D.innerHTML = `<p style="padding:18px;text-align:center;">This device can't draw the 3D board. The 2D board has the same game.</p>`; }
-            });
-            board3DHandle.sync(get3DSyncPayload());
-          } else if (global.CVBoard3D) {
-            global.CVBoard3D.mount3DBoard(stage3D, variant, currentPlacementList());
-          }
-        }).catch(() => {
-          stage3D.innerHTML = `<p style="padding:18px;text-align:center;">The 3D board needs a connection the first time. The 2D board has the same game.</p>`;
-        });
-      }
+    function sync3D() { if (companion) companion.sync(companionState()); }
+    function start3D() {
+      if (companion || !stage3D || typeof opts.ensureBoard3D !== "function") return;
+      companion = { sync() {} }; // a placeholder until the script is in
+      opts.ensureBoard3D().then(() => {
+        if (!alive() || !global.CVBoard3D || !global.CVBoard3D.mountCompanion) return;
+        companion = global.CVBoard3D.mountCompanion(stage3D, variant, Object.assign({}, companionState()));
+        sync3D();
+      }).catch(() => {
+        stage3D.innerHTML = `<p class="c3d-note">The 3D board needs a connection the first time.</p>`;
+      });
+    }
+    if (stage3D) {
+      if (typeof IntersectionObserver === "function") {
+        const io = new IntersectionObserver((en) => {
+          if (en.some((x) => x.isIntersecting)) { io.disconnect(); start3D(); }
+        }, { rootMargin: "240px 0px" });
+        io.observe(stage3D);
+      } else start3D();
     }
 
     /* ---------- hands (pieces in hand for drop variants) */
@@ -467,7 +455,7 @@
       stage2D.querySelectorAll("[data-sq-f]").forEach((btn) => {
         btn.addEventListener("click", () => handleSquareTap(Number(btn.getAttribute("data-sq-f")), Number(btn.getAttribute("data-sq-r"))));
       });
-      if (view3D) paint3D();
+      sync3D();
     }
 
     /* ---------- game lifecycle */
@@ -504,19 +492,6 @@
         loading = false; failed = true; paint();
       });
     }
-
-    btn2D.addEventListener("click", () => {
-      view3D = false; stage2D.hidden = false; stage3D.hidden = true;
-      btn2D.classList.add("is-active"); btn2D.setAttribute("aria-pressed", "true");
-      btn3D.classList.remove("is-active"); btn3D.setAttribute("aria-pressed", "false");
-      paint();
-    });
-    btn3D.addEventListener("click", () => {
-      view3D = true; stage2D.hidden = true; stage3D.hidden = false;
-      btn3D.classList.add("is-active"); btn3D.setAttribute("aria-pressed", "true");
-      btn2D.classList.remove("is-active"); btn2D.setAttribute("aria-pressed", "false");
-      paint3D();
-    });
 
     root.querySelector("#play-undo").addEventListener("click", () => {
       if (!game || !game.moves.length) return;
