@@ -3412,3 +3412,818 @@ PASS: 0 problem(s), 1 warning(s)
 
 ## M14-r16
 - **Section F**: Tightened visitor text for `courier-chess` (enforced; meaning preserved) and `whale-shogi`.
+
+## M15-r01
+Round M15-r01: Section J batch 1/14 (10 taglines + sets_apart leads) and Section F (march-hare-chess, rifle-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `chess960`, `king-of-the-hill`, `los-alamos`, `xiangqi`, `shatranj`, `makruk`, `courier-chess`, `dunsanys-chess`, `chess-with-odds`, `spartan-chess`: rewrote taglines so words 1–7 state the table difference (no history/dates/inventors) and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `march-hare-chess` (free): tightened visitor text and rules wording; removed ALL-CAPS/exclamation marks; updated second source to Gambiter. Sources: Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`), Gambiter (`https://gambiter.com/chess/players/Parton.html`).
+- `rifle-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), LookIntoChess (`https://lookintochess.com/rifle-chess-modern-warfare-with-distance-captures/`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r02
+Round M15-r02: Section J batch 2/14 (10 taglines + sets_apart leads) and Section F (cheshire-cat-chess, chess-with-different-armies)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `chaturanga`, `shatar`, `tori-shogi`, `tamerlane-chess`, `baroque-chess`, `bird-chess`, `chaturaji`, `dobutsu-shogi`, `no-castling-chess`, `diana-chess`: rewrote taglines so words 1–7 state the table difference (no history/dates/inventors) and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `cheshire-cat-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`), LookIntoChess (`https://lookintochess.com/cheshire-cat-chess-why-do-the-squares-disappear/`).
+- `chess-with-different-armies` (free): tightened visitor text and rules wording; corrected invention year to 1979 in `verified.notes`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Chess_with_different_armies`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Chess_with_Different_Armies`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r03
+Round M15-r03: Section J batch 3/14 (10 taglines + sets_apart leads) and Section F (chaturanga, dark-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `weak-chess`, `baby-chess`, `sort-of-almost-chess`, `casablanca-chess`, `judkins-shogi`, `chancellor-chess`, `modern-chess`, `hiashatar`, `four-seasons-chess`, `duck-chess`: rewrote taglines so words 1–7 state the table difference (no history/dates/inventors) and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `chaturanga` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Chaturanga`), Chess.com (`https://www.chess.com/terms/chaturanga-game`).
+- `dark-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Dark_chess`), Chess.com (`https://www.chess.com/terms/fog-of-war-chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r04
+Round M15-r04: Section J batch 4/14 (10 taglines + sets_apart leads) and Section F (knight-relay-chess, racing-kings)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `three-check`, `atomic`, `antichess`, `horde`, `crazyhouse`, `bughouse`, `capablanca-chess`, `blindfold-chess`, `racing-kings`, `monster-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `knight-relay-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording; updated second source to LookIntoChess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Knight_relay_chess`), LookIntoChess (`https://lookintochess.com/knight-relay-chess-turn-your-army-into-a-knight-powered-cavalry/`).
+- `racing-kings` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Lichess (`https://lichess.org/variant/racingKings`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Racing_Kings`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r05
+Round M15-r05: Section J batch 5/14 (10 taglines + sets_apart leads) and Section F (extinction-chess, magnetic-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `knightmate`, `marseillais-chess`, `progressive-chess`, `cylinder-chess`, `dice-chess`, `gardner-minichess`, `seirawan-chess`, `shogi`, `alice-chess`, `extinction-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `extinction-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Extinction_chess`), Green Chess (`https://greenchess.net/rules.php?v=extinction`).
+- `magnetic-chess` (free): tightened visitor text and rules wording. Sources: João Pedro Neto (`https://www.di.fc.ul.pt/~jpn/cv/magnetic.htm`), Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r06
+Round M15-r06: Section J batch 6/14 (10 taglines + sets_apart leads) and Section F (grid-chess, monochromatic-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `maharajah-and-the-sepoys`, `berolina-chess`, `upside-down-chess`, `peasants-revolt`, `andernach-chess`, `circe-chess`, `pawns-game`, `grand-chess`, `mini-shogi`, `janggi`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `grid-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Grid_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Grid_Chess`).
+- `monochromatic-chess` (free): tightened visitor text and rules wording; updated primary source to Wikipedia Monochromatic chess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Monochromatic_chess`, `https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r07
+Round M15-r07: Section J batch 7/14 (10 taglines + sets_apart leads) and Section F (replacement-chess, circe-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `microchess`, `legan-chess`, `omega-chess`, `kriegspiel`, `four-player-chess`, `glinski-hexagonal-chess`, `gothic-chess`, `sittuyin`, `displacement-chess`, `wildebeest-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `replacement-chess` (free): tightened visitor text and rules wording; updated second source to HTTPS. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `circe-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Circe_chess`), Wikibooks (`https://en.m.wikibooks.org/wiki/Chess_Variants/Circe_Chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r08
+Round M15-r08: Section J batch 8/14 (10 taglines + sets_apart leads) and Section F (blindfold-chess, tic-tac-chec)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `senterej`, `mccooey-hexagonal-chess`, `chess-with-different-armies`, `three-player-chess`, `fog-of-war-paper`, `transcendental-chess`, `checkless-chess`, `kamikaze-chess`, `circular-chess`, `hexapawn`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `blindfold-chess` (free): tightened visitor text and rules wording; updated Chess.com source URL. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Blindfold_chess`), Chess.com (`https://www.chess.com/terms/blindfold-chess`).
+- `tic-tac-chec` (free): tightened visitor text and clarified that movement remains unlocked after the first 3 drops even if captures later reduce on-board pieces; updated sources. Sources: Dream Green (`https://dreamgreen.org/dreamgreen/tic-tac-chec/99-ttc-rules`), Brian H. Liou (`https://brianhliou.com/posts/solving-tic-tac-chec/`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r09
+Round M15-r09: Section J batch 9/14 (10 taglines + sets_apart leads) and Section F (four-seasons-chess, beirut-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `benedict-chess`, `avalanche-chess`, `torpedo-chess`, `madrasi-chess`, `monochromatic-chess`, `almost-chess`, `pre-chess`, `hostage-chess`, `janus-chess`, `embassy-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `four-seasons-chess` (free): tightened visitor text and rules wording. Sources: Trevor L. Davis (`https://trevorldavis.com/piecepackr/share/rules/four-seasons-chess.pdf`), European Commission Math-GAMES Compendium (`https://ec.europa.eu/programmes/erasmus-plus/project-result-content/9fa79d5d-ecee-4b1b-a154-9647e7097dc9/Math-GAMES%20IO1%20EN.pdf`).
+- `beirut-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Beirut_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Beirut_Chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r10
+Round M15-r10: Section J batch 10/14 (10 taglines + sets_apart leads) and Section F (double-move-chess, andernach-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `silverman-4x5`, `plunderchess`, `charge-of-the-light-brigade`, `kyoto-shogi`, `refusal-chess`, `pocket-knight-chess`, `rifle-chess`, `patrol-chess`, `knight-relay-chess`, `replacement-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `double-move-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording; updated sources. Sources: Green Chess (`https://greenchess.net/rules.php?v=double-move`), Wikipedia (`https://en.wikipedia.org/wiki/Marseillais_chess`).
+- `andernach-chess` (enforced; rule meaning preserved): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Andernach_chess`), Retrograde Analysis Corner (`https://www.janko.at/Retros/Glossary/Andernach.htm`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r11
+Round M15-r11: Section J batch 11/14 (10 taglines + sets_apart leads) and Section F (tweedledum-tweedledee, swarm-chess)
+
+### Files made
+- None (text-focused round).
+
+### Section J (taglines & sets_apart leads)
+- `grid-chess`, `anti-king-chess`, `dark-chess`, `demi-chess`, `magnetic-chess`, `apocalypse-chess`, `kinglet-chess`, `co-regal-chess`, `doublewide-chess`, `active-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `tweedledum-tweedledee` (free): tightened visitor text and rules wording; updated second source to Gambiter. Sources: Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`), Gambiter (`https://gambiter.com/chess/players/Parton.html`).
+- `swarm-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Beasley Encyclopedia (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r12
+### Section J (taglines & sets_apart leads)
+- `cheshire-cat-chess`, `jacobs-meirovitz-chess`, `mallett-5x5`, `shako-chess`, `silverman-4x4`, `tic-tac-chec`, `micro-shogi`, `falcon-hunter-chess`, `lhermittes-game`, `capablanca-random-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `absorption-chess` (free): tightened visitor text and rules wording; updated second source to Card Game Database Wiki. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `sort-of-almost-chess` (enforced): tightened visitor text and rules wording (enforced Black-Chancellor meaning preserved); updated sources. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Almost_chess`), PyChess (`https://www.pychess.org/variants/sortofalmost`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r13
+### Section J (taglines & sets_apart leads)
+- `pocket-mutation-chess`, `absorption-chess`, `double-move-chess`, `swarm-chess`, `beirut-chess`, `dynamo-chess`, `screen-chess`, `reincarnation-chess`, `march-hare-chess`, `tweedledum-tweedledee`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words).
+
+### Variants edited (Section F)
+- `pocket-knight-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `avalanche-chess` (free): tightened visitor text and rules wording; updated second source to Wikibooks. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Avalanche_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Avalanche_Chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r14
+### Section J (taglines & sets_apart leads — COMPLETE 133/133)
+- `mad-hatter-chess`, `whale-shogi`, `knightmare-chess`: rewrote taglines so words 1–7 state the table difference and aligned the first sentence of `sets_apart` (<= 25 words). Full audit across all 133 variants passed with 0 issues and 0 duplicate 3-word openings.
+
+### Variants edited (Section F)
+- `screen-chess` (free): tightened visitor text and rules wording; updated primary source to PyChess. Sources: PyChess (`https://www.pychess.org/variants/screen`), Fairy-Stockfish `variants.ini` (`https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini`).
+- `berolina-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated second source to Wikibooks. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Berolina_pawn`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Berolina_Chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r15
+### Section K (New variant 1/4)
+- `grant-acedrex` (free, 12×12): added Alfonso X's 1283 Grant Acedrex with full 48-piece placement, cover (`site/art/covers/grant-acedrex.webp`, 480×640, 89.5 KB), and thumbnail (`site/art/thumbs/grant-acedrex.webp`, 192×192, 3.7 KB). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Grant_Acedrex`), World Chess Hall of Fame (`https://worldchesshof.org/wp-content/uploads/2025/09/ChessVariants.pdf`).
+
+### Variants edited (Section F)
+- `casablanca-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated second source to ChessBase. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), ChessBase (`https://en.chessbase.com/post/back-to-the-future-with-casablanca-chess`).
+- `charge-of-the-light-brigade` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Green Chess (`https://greenchess.net/rules.php?v=queens-vs-knights`), Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 0 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r16
+### Section K (New variant 2/4)
+- `jetan` (free, 10×10): added Edgar Rice Burroughs's 1922 Martian Chess with full 40-piece placement, cover (`site/art/covers/jetan.webp`, 480×640, 88.3 KB), and thumbnail (`site/art/thumbs/jetan.webp`, 192×192, 3.2 KB). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Jetan`), The New Abstract Games (`https://www.abstractgames.org/jetan.html`).
+
+### Variants edited (Section F)
+- `upside-down-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Green Chess (`https://greenchess.net/rules.php?v=upside-down`).
+- `lhermittes-game` (free): tightened visitor text and rules wording; corrected `verified.notes` castling record; updated sources. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), Beasley Encyclopedia (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r17
+### Section K (New variant 3/4)
+- `tutti-frutti-chess` (free, 8×8): added Betza & Cohen's 1978 Tutti-Frutti Chess with full 32-piece placement, cover (`site/art/covers/tutti-frutti-chess.webp`, 480×640, 81.1 KB), and thumbnail (`site/art/thumbs/tutti-frutti-chess.webp`, 192×192, 3.6 KB). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Tutti-frutti_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Tutti-Frutti_Chess`).
+
+### Variants edited (Section F)
+- `modern-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated second source. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Modern_chess`), Chess Stack Exchange (`https://chess.stackexchange.com/questions/21254/rejected-game-variant-for-adding-a-new-chess-piece`).
+- `demi-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); corrected `verified.notes` promotion detail. Sources: CCIF (`https://ccif.sourceforge.net/chess-variants.html`), Beasley Encyclopedia (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r18
+### Section K (New variant 4/4 — COMPLETE)
+- `grasshopper-chess` (free, 8×8): added Boyer's 1951 Grasshopper Chess with full 48-piece placement, cover (`site/art/covers/grasshopper-chess.webp`, 480×640, 68.1 KB), thumbnail (`site/art/thumbs/grasshopper-chess.webp`, 192×192, 3.6 KB), and figurine (`site/art/pieces/grasshopper.webp`, 512×512, 20.2 KB). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Grasshopper_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Grasshopper_Chess`).
+
+### Variants edited (Section F)
+- `gardner-minichess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), ChessBase (`https://en.chessbase.com/post/martin-gardner-s-100th-anniversary`).
+- `kinglet-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`), Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r19
+### Quality Pass 1
+- Inspected all 9 new M15 WebP renders side-by-side against existing covers, thumbnails (48 px), and figurines (42/140 px): 0 redos needed. Full 137-variant Section J audit passed with 0 issues.
+
+### Variants edited (Section F)
+- `weak-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `mccooey-hexagonal-chess` (free): tightened visitor text and rules wording; updated second source to Green Chess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Hexagonal_chess`), Green Chess (`https://greenchess.net/rules.php?v=mccooey`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r20
+### Quality Pass 2 (Second consecutive clean pass — Marathon M15 COMPLETE)
+- Second consecutive audit of all 9 new M15 WebP renders and all 137 catalog records confirmed 0 redos needed.
+
+### Variants edited (Section F)
+- `capablanca-random-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Capablanca_chess`), BrainKing (`https://brainking.com/en/GameRules?tp=75`).
+- `diana-chess` (free): tightened visitor text and rules wording; updated second source to Green Chess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), Green Chess (`https://greenchess.net/rules.php?v=diana`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r21
+### Variants edited (Section F)
+- `madrasi-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated primary source. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Madrasi_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `microchess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); added Wikibooks source. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), Green Chess (`https://greenchess.net/rules.php?v=microchess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Minichess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r22
+### Variants edited (Section F)
+- `kamikaze-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`), Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `baby-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Minichess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r23
+### Variants edited (Section F)
+- `falcon-hunter-chess` (free): tightened visitor text and rules wording; clarified drop-check rule. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Falcon%E2%80%93hunter_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `glinski-hexagonal-chess` (free): tightened visitor text and rules wording; updated second source to Green Chess. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Hexagonal_chess`), Green Chess (`https://greenchess.net/rules.php?v=glinski`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r24
+### Variants edited (Section F)
+- `no-castling-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated second source. Sources: Wikipedia (`https://en.wikipedia.org/wiki/No_Castling_Chess`), Chess.com (`https://www.chess.com/news/view/new-chess-variants`).
+- `dunsanys-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); fixed color swap in `verified.notes`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Dunsany%27s_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r25
+### Variants edited (Section F)
+- `embassy-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Capablanca_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `gothic-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); fixed back-rank typo in `verified.notes`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Capablanca_chess`), Green Chess (`https://greenchess.net/rules.php?v=gothic`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r26
+### Variants edited (Section F)
+- `chancellor-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Chancellor_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Chancellor_Chess`).
+- `janus-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Green Chess (`https://greenchess.net/rules.php?v=janus`), Wikipedia (`https://en.wikipedia.org/wiki/Capablanca_chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r27
+### Variants edited (Section F)
+- `bird-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Capablanca_chess`), Mats Winther (`https://mats-winther.github.io/bg/capablanca.htm`).
+- `los-alamos` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Los_Alamos_chess`), Green Chess (`https://greenchess.net/rules.php?v=los-alamos`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r28
+### Variants edited (Section F)
+- `torpedo-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated second source. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), arXiv (`https://arxiv.org/html/2009.04374v2`).
+- `active-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), CCIF (`https://ccif.sourceforge.net/chess-variants.html`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r29
+### Variants edited (Section F)
+- `pre-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); fixed castling note in `verified.notes`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `almost-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Almost_chess`), Green Chess (`https://greenchess.net/rules.php?v=chancellor`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r30
+### Variants edited (Section F)
+- `peasants-revolt` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `checkless-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Wikipedia Outline of chess (`https://en.wikipedia.org/wiki/Outline_of_chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r31
+### Variants edited (Section F)
+- `displacement-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Displacement_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+- `hexapawn` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Hexapawn`), HERMMES AI Unplugged Guide (`https://hermmes.eu/wp-content/uploads/2026/04/Hexapawn-%E2%80%93-Playing-chess-against-a-matchbox-computer-to-grasp-the-feedback-principle-underlying-machine-learning-AI-unplugged-3.pdf`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r32
+### Variants edited (Section F)
+- `silverman-4x4` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Minichess`), Wikipedia (`https://en.wikipedia.org/wiki/Minichess`).
+- `transcendental-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); fixed inventor attribution in `verified.notes` and postal turn-1 note. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Transcendental_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r33
+### Variants edited (Section F)
+- `mallett-5x5` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Minichess`).
+- `jacobs-meirovitz-chess` (enforced): tightened visitor text and rules wording (enforced meaning preserved); updated year to 1995. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Minichess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Minichess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r34
+### Variants edited (Section F)
+- `pawns-game` (enforced): tightened visitor text and rules wording (enforced meaning preserved); fixed `verified.notes` contradiction. Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `silverman-4x5` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Minichess`), Wikipedia (`https://en.wikipedia.org/wiki/Minichess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r35
+### Variants edited (Section F)
+- `king-of-the-hill` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Lichess (`https://lichess.org/variant/kingOfTheHill`), Chess.com (`https://www.chess.com/terms/king-of-the-hill-chess`).
+- `three-check` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Lichess (`https://lichess.org/variant/threeCheck`), Wikipedia (`https://en.wikipedia.org/wiki/Three-check_chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r36
+### Variants edited (Section F)
+- `knightmate` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/List_of_chess_variants`), Green Chess (`https://greenchess.net/rules.php?v=knightmate`).
+- `chess-with-odds` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Handicap_(chess)`), Chess.com (`https://www.chess.com/article/view/what-you-can-learn-from-odds-chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r37
+### Variants edited (Section F)
+- `wildebeest-chess` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Wildebeest_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Wildebeest_Chess`).
+- `senterej` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Senterej`), senterej.com (`https://senterej.com/rules/`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r38
+### Variants edited (Section F)
+- `judkins-shogi` (enforced): tightened visitor text and rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Judkins_shogi`), PyChess (`https://www.pychess.org/variants/judkins`).
+- `mad-hatter-chess` (free): tightened visitor text; logged source discrepancy in `verified.notes`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`), Gambiter (`https://gambiter.com/chess/players/Parton.html`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r39
+### Variants edited (Section F)
+- `reincarnation-chess` (free): added second source URL (Beasley Encyclopedia). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Philip_M._Cohen`), Beasley Encyclopedia (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`).
+- `bughouse` (free): tightened rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Bughouse_chess`), Chess.com Help Center (`https://support.chess.com/en/articles/8615092-what-is-bughouse`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r40
+### Variants edited (Section F)
+- `horde` (enforced): cleaned remaining ALL-CAPS/exclamation marks (enforced meaning preserved). Sources: Lichess (`https://lichess.org/variant/horde`), Wikipedia (`https://en.wikipedia.org/wiki/Dunsany%27s_chess`).
+- `patrol-chess` (enforced): cleaned remaining ALL-CAPS emphasis (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Patrol_chess`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r41
+### Variants edited (Section F)
+- `doublewide-chess` (free): cleaned remaining ALL-CAPS/exclamation marks. Sources: Chess.com (`https://www.chess.com/blog/samyakdeshpande/chess-variants`), Wikipedia Archive (`http://taggedwiki.zubiaga.org/new_content/edbb3d3d2d03d790bae9adb4fd0cd780`).
+- `maharajah-and-the-sepoys` (enforced): cleaned exclamation mark (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Maharajah_and_the_Sepoys`), PyChess (`https://www.pychess.org/variants/maharajah`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r42
+### Variants edited (Section F)
+- `fog-of-war-paper` (free): cleaned exclamation mark. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Dark_chess`), Chess.com (`https://www.chess.com/terms/fog-of-war-chess`).
+- `blindfold-chess` (free): cleaned exclamation mark in `equipment.notes`. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Blindfold_chess`), Chess.com (`https://www.chess.com/terms/blindfold-chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r43
+### Variants edited (Section F)
+- `tamerlane-chess` (free): upgraded second source to HTTPS (Wikibooks). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Great_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Tamerlane_Chess`).
+- `doublewide-chess` (free): upgraded second source to HTTPS (Card Game Database Wiki); 100% of catalog sources are now HTTPS. Sources: Chess.com (`https://www.chess.com/blog/samyakdeshpande/chess-variants`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r44
+### Variants edited (Section F)
+- `mad-hatter-chess` (free): confirmed 3-player 10x10 dual-King rules via Card Game Database Wiki (Mad Threeparty Chess). Sources: Wikipedia (`https://en.wikipedia.org/wiki/V._R._Parton`), Card Game Database Wiki (`https://cardgamedatabase.fandom.com/wiki/Chess_variant`).
+- `duck-chess` (enforced): tightened rules wording (enforced meaning preserved). Sources: Chess.com Help Center (`https://support.chess.com/en/articles/8615411-what-is-duck-chess`), House of Staunton (`https://www.houseofstaunton.com/blogs/chess-variants/what-is-duck-chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r45
+### Variants edited (Section F)
+- `kyoto-shogi` (enforced): tightened rules wording (enforced meaning preserved). Sources: Lishogi (`https://lishogi.org/variant/kyotoshogi`), PyChess (`https://www.pychess.org/variants/kyotoshogi`).
+- `chaturaji` (free): tightened rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Chaturaji`), Ludii Portal (`https://ludii.games/details.php?keyword=Chaturaji`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r46
+### Variants edited (Section F)
+- `chess960` (enforced): tightened rules wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Chess960`), FIDE (`https://www.fide.com/history-of-chess960/`).
+- `atomic` (enforced): tightened rules wording (enforced meaning preserved). Sources: Lichess (`https://lichess.org/variant/atomic`), Wikipedia (`https://en.wikipedia.org/wiki/Atomic_chess`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r47
+### Variants edited (Section F)
+- `seirawan-chess` (enforced): tightened rules wording (enforced meaning preserved). Sources: PyChess (`https://www.pychess.org/variants/seirawan`), Chess.com (`https://www.chess.com/terms/seirawan-chess`).
+- `plunderchess` (free): tightened rules wording. Sources: PlunderChess (`https://www.plunderchess.com/`), Wikipedia List of chess variants (`https://en.wikipedia.org/wiki/List_of_chess_variants`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r48
+### Variants edited (Section F)
+- `xiangqi` (enforced): tightened rules details wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Xiangqi`), Xiangqi.com (`https://www.xiangqi.com/help/pieces-and-moves`).
+- `janggi` (enforced): tightened rules details wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Janggi`), PyChess (`https://www.pychess.org/variants/janggi`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r49
+### Variants edited (Section F)
+- `shogi` (enforced): tightened rules details wording (enforced meaning preserved). Sources: Wikipedia (`https://en.wikipedia.org/wiki/Shogi`), Shogi Türkiye (`https://sogiturkiye.com/en/rules`).
+- `baroque-chess` (free): tightened rules details wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Baroque_chess`), Wikibooks (`https://en.wikibooks.org/wiki/Chess_Variants/Ultima`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).
+
+## M15-r50
+### Variants edited (Section F)
+- `spartan-chess` (enforced): tightened rules summary wording (enforced meaning preserved). Sources: PyChess (`https://www.pychess.org/variants/spartan`), Ludii Portal (`https://ludii.games/details.php?keyword=Spartan%20Chess`).
+- `whale-shogi` (free): tightened visitor text and rules wording. Sources: Wikipedia (`https://en.wikipedia.org/wiki/Whale_Shogi`), PyChess (`https://www.pychess.org/variants/whaleshogi`).
+
+### Thrown away
+- None.
+
+### Checker
+PASS: 0 problem(s), 1 warning(s)
+
+### Not checked
+- Live phone-browser rendering (`kit/check.py` requires a browser).

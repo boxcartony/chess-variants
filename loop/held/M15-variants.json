@@ -1,0 +1,433 @@
+[
+ {
+  "id": "jetan",
+  "name": "Jetan",
+  "aka": [
+   "Martian Chess",
+   "Barsoomian Chess"
+  ],
+  "tagline": "March multi-step Martian warriors to capture the enemy Princess on 10×10",
+  "family": "large-board",
+  "year": 1922,
+  "creator": "Edgar Rice Burroughs",
+  "origin": "Invented by Edgar Rice Burroughs and published with full rules in the appendix to his 1922 novel The Chessmen of Mars.",
+  "why_created": "Edgar Rice Burroughs created Jetan in 1922 for his novel The Chessmen of Mars, designing a complete 10×10 Martian board game with an original cast of pieces. Instead of sliding across open lines, every Jetan piece weaves across the board in fixed two- or three-step paths.",
+  "sets_apart": "Every piece moves by counting exact one-square steps that can bend mid-turn, and capturing the opponent's non-capturing Princess wins. Taking the enemy Chief with your own Chief also wins, while each Princess holds one ten-square escape leap.",
+  "reasons_to_play": [
+   "Plays directly on any 10×10 international checkers board with zero sliding pieces",
+   "Bending two- and three-step moves create surprising wrap-around captures unlike standard chess",
+   "The Princess's once-per-game ten-square escape adds dramatic late-game suspense"
+  ],
+  "best_for": [
+   "large-board",
+   "fairy-piece",
+   "thematic",
+   "club-night"
+  ],
+  "difficulty": {
+   "learn": 3,
+   "depth": 4
+  },
+  "minutes": {
+   "min": 30,
+   "max": 60
+  },
+  "equipment": {
+   "players": {
+    "min": 2,
+    "max": 2
+   },
+   "boards": [
+    {
+     "shape": "square",
+     "files": 10,
+     "ranks": 10,
+     "count": 1
+    }
+   ],
+   "alt_boards": [],
+   "standard_sets": 1,
+   "pieces": {
+    "w": {
+     "K": 1,
+     "Q": 1,
+     "R": 0,
+     "B": 0,
+     "N": 0,
+     "P": 8
+    },
+    "b": {
+     "K": 1,
+     "Q": 1,
+     "R": 0,
+     "B": 0,
+     "N": 0,
+     "P": 8
+    }
+   },
+   "fairy": [
+    {
+     "code": "F",
+     "name": "Flier",
+     "per_side": 2,
+     "substitutes": [
+      "Bishop",
+      "marked token 'F'"
+     ],
+     "art": "art/pieces/falcon.webp"
+    },
+    {
+     "code": "D",
+     "name": "Dwar",
+     "per_side": 2,
+     "substitutes": [
+      "Rook",
+      "marked token 'D'"
+     ],
+     "art": "art/pieces/captain.webp"
+    },
+    {
+     "code": "A",
+     "name": "Padwar",
+     "per_side": 2,
+     "substitutes": [
+      "spare Bishop with coin",
+      "marked token 'A'"
+     ],
+     "art": "art/pieces/lieutenant.webp"
+    },
+    {
+     "code": "W",
+     "name": "Warrior",
+     "per_side": 2,
+     "substitutes": [
+      "spare Rook with coin",
+      "marked token 'W'"
+     ],
+     "art": "art/pieces/soldier.webp"
+    },
+    {
+     "code": "T",
+     "name": "Thoat",
+     "per_side": 2,
+     "substitutes": [
+      "Knight",
+      "marked token 'T'"
+     ],
+     "art": "art/pieces/horse.webp"
+    }
+   ],
+   "tokens": {
+    "count": 8,
+    "what": "4 extra pieces per side (or a second chess set) to distinguish Warriors, Padwars, Dwars, Fliers, and Thoats"
+   },
+   "dice": 0,
+   "clock": false,
+   "other": [],
+   "notes": "Play on a 10×10 international draughts board using a chess set plus four spare pieces per side: King = Chief, Queen = Princess, Bishops = Fliers, Rooks = Dwars, Knights = Thoats, Pawns = Panthans, and marked spares for Padwars and Warriors."
+  },
+  "setup": {
+   "randomized": false,
+   "placement": [
+    {
+     "sq": "a1",
+     "p": "W",
+     "c": "w"
+    },
+    {
+     "sq": "b1",
+     "p": "A",
+     "c": "w"
+    },
+    {
+     "sq": "c1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "d1",
+     "p": "F",
+     "c": "w"
+    },
+    {
+     "sq": "e1",
+     "p": "K",
+     "c": "w"
+    },
+    {
+     "sq": "f1",
+     "p": "Q",
+     "c": "w"
+    },
+    {
+     "sq": "g1",
+     "p": "F",
+     "c": "w"
+    },
+    {
+     "sq": "h1",
+     "p": "D",
+     "c": "w"
+    },
+    {
+     "sq": "i1",
+     "p": "A",
+     "c": "w"
+    },
+    {
+     "sq": "j1",
+     "p": "W",
+     "c": "w"
+    },
+    {
+     "sq": "a2",
+     "p": "T",
+     "c": "w"
+    },
+    {
+     "sq": "b2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "c2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "d2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "e2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "f2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "g2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "h2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "i2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "j2",
+     "p": "T",
+     "c": "w"
+    },
+    {
+     "sq": "a9",
+     "p": "T",
+     "c": "b"
+    },
+    {
+     "sq": "b9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "c9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "d9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "e9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "f9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "g9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "h9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "i9",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "j9",
+     "p": "T",
+     "c": "b"
+    },
+    {
+     "sq": "a10",
+     "p": "W",
+     "c": "b"
+    },
+    {
+     "sq": "b10",
+     "p": "A",
+     "c": "b"
+    },
+    {
+     "sq": "c10",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "d10",
+     "p": "F",
+     "c": "b"
+    },
+    {
+     "sq": "e10",
+     "p": "Q",
+     "c": "b"
+    },
+    {
+     "sq": "f10",
+     "p": "K",
+     "c": "b"
+    },
+    {
+     "sq": "g10",
+     "p": "F",
+     "c": "b"
+    },
+    {
+     "sq": "h10",
+     "p": "D",
+     "c": "b"
+    },
+    {
+     "sq": "i10",
+     "p": "A",
+     "c": "b"
+    },
+    {
+     "sq": "j10",
+     "p": "W",
+     "c": "b"
+    }
+   ],
+   "steps": [
+    "On a 10×10 board, place White's back rank (a1–j1) from left to right: Warrior, Padwar, Dwar, Flier, Chief, Princess, Flier, Dwar, Padwar, Warrior.",
+    "Place White's second rank (a2–j2) as Thoat on a2, eight Panthans across b2–i2, and Thoat on j2.",
+    "Place Black's army on ranks 10 and 9 in the same left-to-right order from Black's side (so Black's Chief sits on f10 and Princess on e10, diagonally opposite White's)."
+   ]
+  },
+  "rules": {
+   "summary": "Played on a 10×10 board with 20 pieces per side. Every piece moves an exact number of one-square steps (bending direction between steps without revisiting a square) and captures only on its final step. Capturing the enemy Princess—or capturing the enemy Chief with your own Chief—wins.",
+   "changes": [
+    "Exact-step bending movement: pieces must take their full step count (2 or 3 steps), may change direction at each step within their allowed step types, cannot revisit a square on the same turn, and capture only on their final square.",
+    "Only the Flier and Princess may jump over intervening pieces; all other pieces must follow unobstructed squares.",
+    "The Princess cannot capture and cannot move onto an attacked square, but once per game she may make an Escape leap of up to ten squares to any empty, unthreatened square.",
+    "A Chief can be captured only by the enemy Chief; there is no pawn promotion or castling."
+   ],
+   "win": [
+    "Capture the opponent's Princess with any piece.",
+    "Capture the opponent's Chief with your own Chief.",
+    "If both players are reduced to three pieces of equal value, the game is drawn unless won within ten moves (Burroughs's appendix draw rule)."
+   ],
+   "details": [
+    {
+     "title": "Chief and Princess",
+     "text": "The Chief takes three steps in any combination of orthogonal and diagonal directions (cannot jump). The Princess also takes three steps in any direction and may jump over pieces, but never captures and has one ten-square Escape leap per game."
+    },
+    {
+     "title": "Panthans",
+     "text": "The eight front-row Panthans step one square forward, sideways, or diagonally forward (never straight or diagonally backward) and do not promote."
+    }
+   ],
+   "pieces": [
+    {
+     "code": "F",
+     "name": "Flier",
+     "moves": "Takes three diagonal steps in any combination of diagonal directions, and may jump over intervening pieces.",
+     "betza": "F3"
+    },
+    {
+     "code": "D",
+     "name": "Dwar",
+     "moves": "Takes three orthogonal steps in any combination of straight directions without jumping or revisiting a square.",
+     "betza": "W3"
+    },
+    {
+     "code": "A",
+     "name": "Padwar",
+     "moves": "Takes two diagonal steps in any combination of diagonal directions without jumping.",
+     "betza": "F2"
+    },
+    {
+     "code": "W",
+     "name": "Warrior",
+     "moves": "Takes two orthogonal steps in any combination of straight directions without jumping.",
+     "betza": "W2"
+    },
+    {
+     "code": "T",
+     "name": "Thoat",
+     "moves": "Takes one orthogonal step and one diagonal step (in either order) without jumping.",
+     "betza": "WF"
+    }
+   ],
+   "mistakes": [
+    "Stopping a two- or three-step piece early—every multi-step Jetan piece must complete its full step count.",
+    "Capturing the enemy Chief with a minor piece—under Burroughs's rules, only a Chief may capture the opposing Chief."
+   ]
+  },
+  "sources": [
+   {
+    "title": "Jetan — Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jetan"
+   },
+   {
+    "title": "Jetan Rules & Analysis — The New Abstract Games",
+    "url": "https://www.abstractgames.org/jetan.html"
+   }
+  ],
+  "verified": {
+   "round": "M15-r16",
+   "notes": "Verified 10×10 starting layout (W-Pd-D-F-C-Pr-F-D-Pd-W and T-8Pt-T from each player's left), multi-step bending moves, Flier/Princess jumping, Princess ten-space Escape, and win/draw conditions against Wikipedia (Jetan), The New Abstract Games (jetan.html), and ERBzine 3303 (Appendix to The Chessmen of Mars)."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    "shatranj"
+   ],
+   "note": "Created by Edgar Rice Burroughs in 1922 for The Chessmen of Mars: a 10×10 literary variant using exact multi-step paths."
+  },
+  "traits": {
+   "chaos": 3,
+   "luck": 1,
+   "interaction": 4
+  },
+  "play": {
+   "mode": "free"
+  },
+  "art": {
+   "cover": "art/covers/jetan.webp",
+   "thumb": "art/thumbs/jetan.webp"
+  }
+ }
+]
