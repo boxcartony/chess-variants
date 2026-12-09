@@ -369,10 +369,12 @@ function shogiTile(set, code, colorKey, promoted, turned) {
   const font = latin ? "Fraunces, Georgia, serif" : "'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif";
   const ty = latin ? 31 : code === "P" ? 30.4 : 30;
   const smallTxt = small ? `<text x="22.5" y="16" text-anchor="middle" font-family="${font}" font-size="8" font-weight="700" fill="${ink}">${small}</text>` : "";
-  const body = `<polygon points="${pts}" fill="#efd39a" stroke="#5a3d1c" stroke-width="1.6" stroke-linejoin="round"/>
-<polygon points="${pts}" fill="none" stroke="#fff4d6" stroke-opacity="0.55" stroke-width="0.8" transform="translate(22.5 24) scale(0.9) translate(-22.5 -24)"/>
-${smallTxt}<text x="22.5" y="${small ? ty + 3 : ty}" text-anchor="middle" font-family="${font}" font-size="${small ? fs - 3 : fs}" font-weight="700" fill="${ink}">${face}</text>`;
-  return turned ? `<g transform="rotate(180 22.5 22.5)">${body}</g>` : body;
+  const tile = `<polygon points="${pts}" fill="#efd39a" stroke="#5a3d1c" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="${pts}" fill="none" stroke="#fff4d6" stroke-opacity="0.55" stroke-width="0.8" transform="translate(22.5 24) scale(0.9) translate(-22.5 -24)"/>`;
+  const txt = `${smallTxt}<text x="22.5" y="${small ? ty + 3 : ty}" text-anchor="middle" font-family="${font}" font-size="${small ? fs - 3 : fs}" font-weight="700" fill="${ink}">${face}</text>`;
+  // characters turn with the tile as on a real board; letters stay upright so a P never reads as a d
+  if (!turned) return tile + txt;
+  return latin ? `<g transform="rotate(180 22.5 22.5)">${tile}</g><g transform="translate(0 -2)">${txt}</g>` : `<g transform="rotate(180 22.5 22.5)">${tile}${txt}</g>`;
 }
 // Dobutsu shogi: square animal tiles with the move dots printed round the edge, as on the real pieces.
 const DOBUTSU = {
