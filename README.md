@@ -7,7 +7,7 @@ Your loop:
 | When | What | |
 |---|---|---|
 | start a marathon | download the pack zip a Claude thread posts (or run `.\tools\pack.ps1`) | the pack holds the live site, the art list, screenshots and Neon's checker |
-| (in Gemini) | new chat, Neon, task mode, attach the pack zip, paste the prompt | Neon posts `cv_M11_r01.zip`, `cv_M11_r02.zip`... Save them to Downloads |
+| (in Gemini) | new chat, Neon, task mode, attach the pack zip, paste the prompt | Neon works round after round and holds its zips; when you want the result type the line in `loop/STOP.md` and it posts the newest `cv_M13_rNN.zip`. Save it to Downloads |
 | when it is done | `.\tools\gather.ps1`, then drag the zip it selects into the Claude project | each round zip holds everything since the pack, so the newest one is enough |
 | on your phone | review the pull request's screenshots, tap merge | the site updates in a minute or two |
 

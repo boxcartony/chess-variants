@@ -4,10 +4,10 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M12): start at section D
-Sections A, B and C are done and live (M11). Work D (tree thumbnails), then E (orthodox and shogi renders), then the quality pass.
-- Owner decisions after M11: keep the janggi Cho characters in the clear serif you used (no semi-cursive redo). Quality pass item: the Tamerlane picket reads as a rook at 42 px; redo it as a mounted scout on horseback under a NEW file name (site/art/pieces/picket-scout.webp) and point tamerlane-chess fairy T at it.
-- Thumbnails are the visitor-facing priority: a full batch of 12 per round, every one distinct from its neighbours.
+## Next marathon: continue section D at batch T02
+Sections A, B and C are done and live (M11). T01 thumbnails are done (M12) and shown on the tree. Work the rest of D (T02 to T11), then E (orthodox and shogi renders), then the quality pass.
+- Owner decisions: keep the janggi Cho characters in the clear serif (no semi-cursive redo). Quality pass item: the Tamerlane picket reads as a rook at 42 px; redo it as a mounted scout on horseback under a NEW file name (site/art/pieces/picket-scout.webp) and point tamerlane-chess fairy T at it.
+- Thumbnails are the visitor-facing priority: a full batch of 12 per round, every one distinct from its neighbours. The T01 set (chess960, duck, atomic...) is the bar: one bold carved-ivory-and-brass subject per variant.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -87,7 +87,7 @@ Each of these pieces shows another piece's figurine today. Make its own, then se
 Set art.thumb for that variant to "art/thumbs/<id>.webp" in variants.json (only that field). Write the subject you chose next to the batch, one or two words per variant.
 | Batch | Variant ids | Status |
 |---|---|---|
-| T01 | chess960, duck-chess, king-of-the-hill, three-check, atomic, antichess, horde, crazyhouse, bughouse, los-alamos, capablanca-chess, blindfold-chess | open |
+| T01 | chess960 (rook-knight swap), duck-chess (ivory duck), king-of-the-hill (king on pyramid), three-check (triple lightning crown), atomic (orbital pawn), antichess (inverted king), horde (pawn wedge), crazyhouse (dropping knight), bughouse (twin boards bridge), los-alamos (6x6 board), capablanca-chess (archbishop), blindfold-chess (blindfolded knight) | done (r01) |
 | T02 | racing-kings, monster-chess, knightmate, marseillais-chess, progressive-chess, cylinder-chess, dice-chess, gardner-minichess, seirawan-chess, xiangqi, shogi, shatranj | open |
 | T03 | makruk, alice-chess, extinction-chess, maharajah-and-the-sepoys, berolina-chess, upside-down-chess, peasants-revolt, andernach-chess, circe-chess, pawns-game, grand-chess, mini-shogi | open |
 | T04 | janggi, microchess, legan-chess, omega-chess, kriegspiel, four-player-chess, glinski-hexagonal-chess, gothic-chess, courier-chess, sittuyin, dunsanys-chess, chess-with-odds | open |
@@ -133,3 +133,5 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | r05 | plunderchess | Tightened visitor text and rules wording; updated official site source URL | PlunderChess.com, Wikipedia (List of chess variants) |
 | r06 | chaturaji | Tightened visitor text and rules wording; separated 54-point 3-Raja bonus from Sinhasana; updated Ludii source | Wikipedia (Chaturaji), Ludii Portal |
 | r06 | seirawan-chess | Tightened visitor text and rules wording (enforced meaning preserved); updated sources | PyChess, Chess.com |
+| M12-r01 | spartan-chess | Tightened visitor text and rules wording (enforced meaning preserved) | PyChess, Ludii Portal |
+| M12-r01 | reincarnation-chess | Tightened visitor text and rules wording; updated second source to Abstract Play Community Wiki | Wikipedia (Philip M. Cohen), Abstract Play Community Wiki |
