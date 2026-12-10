@@ -351,10 +351,11 @@ const SHOGI_FACES = {
   tori: { K: "鵬", F: "鷹", C: "鶴", H: "雉", L: ["鶉", "鶉", "左"], Q: ["鶉", "鶉", "右"], P: "燕", "+F": "鵰", "+P": "鴈" },
   sho: { K: ["玉", "王"], R: "飛", B: "角", G: "金", S: "銀", N: "桂", L: "香", P: "歩", DE: ["象", "象", "酔"], "+R": "龍", "+B": "馬", "+S": "全", "+N": "圭", "+L": "杏", "+P": "と", "+DE": ["子", "子", "太"] },
   yari: { K: ["玉", "王"], YR: ["車", "車", "槍"], YB: ["角", "角", "槍"], YN: ["桂", "桂", "槍"], P: "歩", "+YR": "飛", "+YB": ["金", "金", "槍"], "+YN": ["金", "金", "槍"], "+P": ["銀", "銀", "槍"] },
+  okisaki: { K: ["玉", "王"], Q: "后", R: "飛", B: "角", G: "金", S: "銀", N: "桂", L: "香", P: "歩", "+R": "龍", "+B": "馬", "+S": "全", "+N": "圭", "+L": "杏", "+P": "と" },
   whale: { K: "W", H: "H", G: "G", W: "P", N: "N", B: "B", P: "D", "+W": "K", "+P": "D" }
 };
 const SHOGI_SET_OF = {
-  shogi: "shogi", "mini-shogi": "shogi", "gorogoro-shogi": "shogi", "judkins-shogi": "shogi", "kyoto-shogi": "kyoto", "micro-shogi": "micro",
+  shogi: "shogi", "mini-shogi": "shogi", "gorogoro-shogi": "shogi", "euroshogi": "shogi", "okisaki-shogi": "okisaki", "judkins-shogi": "shogi", "kyoto-shogi": "kyoto", "micro-shogi": "micro",
   "sho-shogi": "sho", "yari-shogi": "yari", "tori-shogi": "tori", "whale-shogi": "whale", "dobutsu-shogi": "dobutsu"
 };
 const SHOGI_INK = "#1d1712", SHOGI_PROMO = "#b0241b";

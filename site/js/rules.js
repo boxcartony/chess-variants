@@ -169,6 +169,7 @@
     horde: "Every white piece captured", antichess: "No pieces left", giveaway: "No pieces left",
     xiangqi: "Perpetual check or chase", janggi: "Game over", duck: "King captured",
     cvshatranj: "Bare king", cvchaturanga: "Bare king",
+    karouk: "First check", jesonmor: "Knight held the centre", shoshogi: "King and Prince captured",
   };
   // Shatranj-family bare-king rule: when each side is left with a lone king (a counter-bare), the game is drawn
   const BARE_KING = new Set(["shatranj", "cvshatranj", "chaturanga", "cvchaturanga"]);
@@ -219,6 +220,14 @@
       const r = b.result(true);
       const winner = r === "1-0" ? "w" : r === "0-1" ? "b" : "draw";
       let reason;
+      const ev = this.prof.ev, fenNow = b.fen();
+      // check-count wins (3check, 5check, Kar Ouk): the FEN holds the checks each side still needs, "w+b"
+      const cnt = fenNow.split(" ").find((t) => /^\d+\+\d+$/.test(t));
+      if (winner !== "draw" && cnt && WIN_REASON[ev] && Number(cnt.split("+")[winner === "w" ? 0 : 1]) === 0) return { winner, reason: WIN_REASON[ev] };
+      if (winner !== "draw" && ev === "jesonmor") {
+        const loserHas = /[a-z]/i.test(fenNow.split(" ")[0].replace(winner === "w" ? /[A-Z]/g : /[a-z]/g, "").replace(/[^a-zA-Z]/g, ""));
+        return { winner, reason: loserHas ? WIN_REASON.jesonmor : "Every Knight captured" };
+      }
       if (!this.legal().length) reason = this.inCheck() ? "Checkmate" : (winner === "draw" ? "Stalemate" : (NO_MOVES_REASON[this.prof.ev] || "No moves left"));
       else if (winner === "draw") {
         reason = b.isInsufficientMaterial() ? "Not enough material" : (b.halfmoveClock() >= 100 ? "Fifty-move rule" : "Draw by repetition");
