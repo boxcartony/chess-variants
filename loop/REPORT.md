@@ -1,21 +1,22 @@
-Round M17-r10: Final Quality Pass (Section N + Section P complete)
+Round M18-r10: Final Quality Pass (Section R + Section Q complete)
 
-Audit of all 18 M17 renders (inspected side by side against shogi-gold.webp, shogi-dragon.webp, and sho-shogi.webp at full resolution and display sizes: 42 px / 180 px for tiles, 48 px for thumbnails, 200 px for covers):
-- Section N Sho Shogi tiles (512x512, <= 90 KB):
-  - site/art/pieces/shogi-drunk-elephant.webp (20.0 KB, black 酔象): exact Japanese shinjitai strokes, matches shogi-gold.webp studio lighting and boxwood grain; sho-shogi DE art repointed.
-  - site/art/pieces/shogi-crown-prince.webp (19.7 KB, red 太子): exact strokes, matches shogi-dragon.webp crimson lacquer and angle; no data change.
-- Section P New Fairy-Stockfish variants (8/8 added, play.mode: "free", no demo, exact Fairy-Stockfish startFens in setup.notation and verified.notes, 2 opened HTTPS sources each):
-  - chigorin-chess (cover 74.8 KB, thumb 2.8 KB) — FS [chigorin]
-  - manchu-chess (cover 76.1 KB, thumb 5.0 KB) — FS [manchu]
-  - minixiangqi (cover 77.8 KB, thumb 4.1 KB) — FS [minixiangqi]
-  - hoppel-poppel (cover 79.5 KB, thumb 2.7 KB) — FS [hoppelpoppel]
-  - gorogoro-shogi (cover 76.2 KB, thumb 2.4 KB) — FS [gorogoro]
-  - yari-shogi (cover 70.5 KB, thumb 3.7 KB) — FS [yarishogi]
-  - new-zealand-chess (cover 83.1 KB, thumb 3.0 KB) — FS [newzealand]
-  - asean-chess (cover 85.2 KB, thumb 2.5 KB) — FS [asean]
+Audit of all 19 M18 renders (inspected side by side on full-resolution and display-size contact sheets: 192px & 48px for all 11 thumbnails, 480x640 & 180x240 for all 8 covers):
+- Section R Thumbnail Redos (192x192, <= 24 KB, art.thumb repointed in site/data/variants.json):
+  - site/art/thumbs/minixiangqi-v2.webp (6.1 KB): 7x7 carved ivory line board with no river and centered ivory-brass xiangqi disc.
+  - site/art/thumbs/gorogoro-shogi-v2.webp (6.1 KB): compact wooden shogi board with shogi tiles crowded across the middle rows.
+  - site/art/thumbs/yari-shogi-v2.webp (2.0 KB): tall carved ivory spear-like tile with antique-brass spearhead.
+- Section Q New Fairy-Stockfish Variants (8/8 added, play.mode: "free", no demo, exact Fairy-Stockfish startFens in setup.notation and verified.notes, 2 opened HTTPS sources each):
+  - euroshogi (cover 80.3 KB, thumb 4.2 KB) — FS [euroshogi]
+  - okisaki-shogi (cover 85.0 KB, thumb 4.4 KB) — FS [okisakishogi]
+  - amazon-chess (cover 88.3 KB, thumb 3.9 KB) — FS [amazon]
+  - nightrider-chess (cover 87.3 KB, thumb 5.0 KB) — FS [nightrider]
+  - kar-ouk (cover 79.2 KB, thumb 2.6 KB) — FS [karouk]
+  - makpong (cover 81.7 KB, thumb 3.6 KB) — FS [makpong]
+  - five-check (cover 92.3 KB, thumb 3.7 KB) — FS [5check]
+  - dragon-chess (cover 86.9 KB, thumb 4.1 KB) — FS [dragon]
 
 Discarded:
-- None; all 18 renders passed side-by-side visual and size inspection with zero re-renders needed.
+- Early okisaki-shogi thumbnail (blank shogi tile with small crown) was discarded in r03 and replaced with sculpted Queen + wooden shogi grid emblem. Zero additional redos needed in final quality pass.
 
 Not checked:
 - None.
