@@ -349,11 +349,12 @@ const SHOGI_FACES = {
   kyoto: { K: ["玉", "王"], T: "と", S: "銀", G: "金", P: "歩", "+T": "香", "+S": "角", "+G": "桂", "+P": "飛" },
   micro: { K: ["玉", "王"], B: "角", G: "金", S: "銀", P: "歩", "+B": "と", "+G": "飛", "+S": "香", "+P": "桂" },
   tori: { K: "鵬", F: "鷹", C: "鶴", H: "雉", L: ["鶉", "鶉", "左"], Q: ["鶉", "鶉", "右"], P: "燕", "+F": "鵰", "+P": "鴈" },
+  sho: { K: ["玉", "王"], R: "飛", B: "角", G: "金", S: "銀", N: "桂", L: "香", P: "歩", DE: ["象", "象", "酔"], "+R": "龍", "+B": "馬", "+S": "全", "+N": "圭", "+L": "杏", "+P": "と", "+DE": ["子", "子", "太"] },
   whale: { K: "W", H: "H", G: "G", W: "P", N: "N", B: "B", P: "D", "+W": "K", "+P": "D" }
 };
 const SHOGI_SET_OF = {
   shogi: "shogi", "mini-shogi": "shogi", "judkins-shogi": "shogi", "kyoto-shogi": "kyoto", "micro-shogi": "micro",
-  "tori-shogi": "tori", "whale-shogi": "whale", "dobutsu-shogi": "dobutsu"
+  "sho-shogi": "sho", "tori-shogi": "tori", "whale-shogi": "whale", "dobutsu-shogi": "dobutsu"
 };
 const SHOGI_INK = "#1d1712", SHOGI_PROMO = "#b0241b";
 function shogiTile(set, code, colorKey, promoted, turned) {
