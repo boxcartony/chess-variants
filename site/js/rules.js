@@ -224,6 +224,10 @@
       // check-count wins (3check, 5check, Kar Ouk): the FEN holds the checks each side still needs, "w+b"
       const cnt = fenNow.split(" ").find((t) => /^\d+\+\d+$/.test(t));
       if (winner !== "draw" && cnt && WIN_REASON[ev] && Number(cnt.split("+")[winner === "w" ? 0 : 1]) === 0) return { winner, reason: WIN_REASON[ev] };
+      if (winner !== "draw" && ev === "losers") {
+        const mine = fenNow.split(" ")[0].replace(/\[.*?\]/g, "").replace(winner === "w" ? /[^A-Z]/g : /[^a-z]/g, "");
+        return { winner, reason: mine.length <= 1 ? "Lost every piece" : this.inCheck() ? "Was checkmated" : "Was stalemated" };
+      }
       if (winner !== "draw" && ev === "jesonmor") {
         const loserHas = /[a-z]/i.test(fenNow.split(" ")[0].replace(winner === "w" ? /[A-Z]/g : /[a-z]/g, "").replace(/[^a-zA-Z]/g, ""));
         return { winner, reason: loserHas ? WIN_REASON.jesonmor : "Every Knight captured" };
