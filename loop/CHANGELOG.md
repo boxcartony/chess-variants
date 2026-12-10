@@ -4742,3 +4742,219 @@ Not checked:
 - None.
 
 Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r01: Section R — 3 thumbnail redos (minixiangqi-v2, gorogoro-shogi-v2, yari-shogi-v2) + art.thumb repoints
+
+Files made:
+- site/art/thumbs/minixiangqi-v2.webp (192x192, 6.1 KB): compact 7x7 carved ivory line board with antique brass corners, no central river, and one round carved ivory-and-brass xiangqi disc centered on it.
+- site/art/thumbs/gorogoro-shogi-v2.webp (192x192, 6.1 KB): compact wooden shogi board with antique brass corners and blank carved ivory shogi tiles crowded across the middle two rows.
+- site/art/thumbs/yari-shogi-v2.webp (192x192, 2.0 KB): tall, slender, carved ivory spear-like pentagonal tile topped with an antique brass spearhead on deep felt green.
+- site/data/variants.json: repointed art.thumb for minixiangqi, gorogoro-shogi, and yari-shogi to the new -v2.webp thumbnails.
+
+Sources checked:
+- Style bible and Section R specifications in loop/ART.md.
+
+Discarded:
+- None; all 3 renders passed 192px and 48px visual inspection.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 0 warning(s)
+
+---
+
+Round M18-r02: Section Q #1 — euroshogi (EuroShogi, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/euroshogi.webp (480x640): vintage parchment-and-gold framed European parlor table with 8x8 wooden board, two-tone cubic EuroShogi pieces, reserve trays, brass lamp, and coffee cup.
+- site/art/thumbs/euroshogi.webp (192x192): carved ivory-and-brass cubic shogi piece with inlaid brass knight emblem and curved rotation arrow on deep felt green.
+- site/data/variants.json: added euroshogi (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [euroshogi] startFen 1nbgkgn1/1r4b1/pppppppp/8/8/PPPPPPPP/1B4R1/1NGKGBN1[-] w 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/EuroShogi)
+- Gambiter (https://gambiter.com/shogi/variants/EuroShogi.html)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 0 warning(s)
+
+---
+
+Round M18-r03: Section Q #2 — okisaki-shogi (Okisaki Shogi, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/okisaki-shogi.webp (480x640): vintage parchment-and-gold framed Japanese tatami parlor with cherry blossoms outside, paper lantern, 10x10 kaya-wood shogi table, komadai stands, and steaming teacup.
+- site/art/thumbs/okisaki-shogi.webp (192x192): carved ivory Western Queen figurine with antique-brass crown standing beside an angled brass-framed wooden shogi grid tile on deep felt green.
+- site/data/variants.json: added okisaki-shogi (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [okisakishogi] startFen lnsgkqgsnl/1r6b1/pppppppppp/10/10/10/10/PPPPPPPPPP/1B6R1/LNSGQKGSNL[-] w 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/Okisaki_shogi)
+- PyChess (https://www.pychess.org/variants/okisakishogi)
+
+Discarded:
+- First okisaki-shogi thumbnail attempt (blank shogi tile topped with small crown) discarded for looking too close to a plain tile; regenerated with sculpted Queen + shogi grid emblem.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r04: Section Q #3 — amazon-chess (Amazon Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/amazon-chess.webp (480x640): vintage parchment-and-gold framed candlelit classical study with ivory and ebony mounted Queen-Knight Amazons facing off across an 8x8 chessboard.
+- site/art/thumbs/amazon-chess.webp (192x192): carved ivory Queen-Knight Amazon figurine (draped Queen body, antique-brass crown, rearing warhorse head) on deep felt green.
+- site/data/variants.json: added amazon-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [amazon] startFen rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w KQkq - 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/Amazon_(chess))
+- PyChess (https://www.pychess.org/variants/amazon)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r05: Section Q #4 — nightrider-chess (Nightrider Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/nightrider-chess.webp (480x640): vintage parchment-and-gold framed moonlit stone observatory with brass telescope, star chart, lantern, and winged ivory/ebony Nightriders arcing across an 8x8 board.
+- site/art/thumbs/nightrider-chess.webp (192x192): carved ivory rearing winged warhorse Knight with antique-brass wings and crescent-moon collar on deep felt green.
+- site/data/variants.json: added nightrider-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [nightrider] startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/Nightrider_(chess))
+- Wikipedia (https://en.wikipedia.org/wiki/V._R._Parton)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r06: Section Q #5 — kar-ouk (Kar Ouk, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/kar-ouk.webp (480x640): vintage parchment-and-gold framed Cambodian teakwood veranda overlooking Angkor temples at sunset with Khmer chess pieces and a golden arc of first check striking the King.
+- site/art/thumbs/kar-ouk.webp (192x192): carved ivory Khmer pagoda King struck by a single antique-brass lightning bolt on deep felt green.
+- site/data/variants.json: added kar-ouk (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [karouk] startFen rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/Makruk)
+- Fairy-Stockfish GitHub (https://github.com/fairy-stockfish/Fairy-Stockfish/issues/39)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r07: Section Q #6 — makpong (Makpong, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/makpong.webp (480x640): vintage parchment-and-gold framed Thai teakwood sala overlooking golden chedi and lotus pond, with Makruk board showing a rooted ivory King shielded by a sliding Rook.
+- site/art/thumbs/makpong.webp (192x192): carved ivory Thai chedi King with antique-brass waist shield and heavy brass base anchor ring on deep felt green.
+- site/data/variants.json: added makpong (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [makpong] startFen rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/makpong)
+- Wikipedia (https://en.wikipedia.org/wiki/Makruk)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r08: Section Q #7 — five-check (Five-Check, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/five-check.webp (480x640): vintage parchment-and-gold framed European chess café with analog chess clock, espresso, and inlaid brass rack of five glowing check-spheres beside the board.
+- site/art/thumbs/five-check.webp (192x192): carved ivory Western King with five-pointed radial antique-brass star-burst halo on deep felt green.
+- site/data/variants.json: added five-check (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [5check] startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 5+5 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/analysis/5check)
+- Fairy-Stockfish (https://fairy-stockfish.github.io/variants/)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r09: Section Q #8 (FINAL) — dragon-chess (Dragon Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/dragon-chess.webp (480x640): vintage parchment-and-gold framed Spanish chess club study with 8x8 starting board and carved ivory/ebony Dragon reserve pieces on crimson velvet coasters.
+- site/art/thumbs/dragon-chess.webp (192x192): carved ivory horned Dragon head with sweeping antique-brass wings rising from a bishop-miter collar on deep felt green.
+- site/data/variants.json: added dragon-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [dragon] startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR[Dd] w KQkq - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/dragon)
+- Global Chess Festival (https://www.globalchessfestival.com/index.php/en/?view=article&id=185:dragon-chess&catid=11)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M18-r10: Final Quality Pass (Section R + Section Q complete)
+
+Audit of all 19 M18 renders (inspected side by side on full-resolution and display-size contact sheets: 192px & 48px for all 11 thumbnails, 480x640 & 180x240 for all 8 covers):
+- Section R Thumbnail Redos (192x192, <= 24 KB, art.thumb repointed in site/data/variants.json):
+  - site/art/thumbs/minixiangqi-v2.webp (6.1 KB): 7x7 carved ivory line board with no river and centered ivory-brass xiangqi disc.
+  - site/art/thumbs/gorogoro-shogi-v2.webp (6.1 KB): compact wooden shogi board with shogi tiles crowded across the middle rows.
+  - site/art/thumbs/yari-shogi-v2.webp (2.0 KB): tall carved ivory spear-like tile with antique-brass spearhead.
+- Section Q New Fairy-Stockfish Variants (8/8 added, play.mode: "free", no demo, exact Fairy-Stockfish startFens in setup.notation and verified.notes, 2 opened HTTPS sources each):
+  - euroshogi (cover 80.3 KB, thumb 4.2 KB) — FS [euroshogi]
+  - okisaki-shogi (cover 85.0 KB, thumb 4.4 KB) — FS [okisakishogi]
+  - amazon-chess (cover 88.3 KB, thumb 3.9 KB) — FS [amazon]
+  - nightrider-chess (cover 87.3 KB, thumb 5.0 KB) — FS [nightrider]
+  - kar-ouk (cover 79.2 KB, thumb 2.6 KB) — FS [karouk]
+  - makpong (cover 81.7 KB, thumb 3.6 KB) — FS [makpong]
+  - five-check (cover 92.3 KB, thumb 3.7 KB) — FS [5check]
+  - dragon-chess (cover 86.9 KB, thumb 4.1 KB) — FS [dragon]
+
+Discarded:
+- Early okisaki-shogi thumbnail (blank shogi tile with small crown) was discarded in r03 and replaced with sculpted Queen + wooden shogi grid emblem. Zero additional redos needed in final quality pass.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)

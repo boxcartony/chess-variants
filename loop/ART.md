@@ -4,11 +4,10 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M18): R, then Q
-A to P are done (M11-M17). This marathon adds more variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot with little work. The owner wants every variant playable against a bot eventually. It is finite: when R and Q are done, run one quality pass, post the zip and stop.
-- R. Three thumbnail redos for M17 variants that came out as plain tiles.
-- Q. Eight more variants that Fairy-Stockfish has built in, 1 per round.
-- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M17 figurines and covers are the quality bar.
+## Next marathon (M19): S
+A to R are done (M11-M18). This marathon adds a third batch of variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot with little work. It is finite: when S is done, run one quality pass, post the zip and stop.
+- S. Eight more variants that Fairy-Stockfish has built in, 1 per round.
+- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M18 figurines and covers are the quality bar.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -201,27 +200,43 @@ Same rules as K: 2 players, one flat board, every piece on a square at the start
 ## R. Thumbnail redos -> site/art/thumbs/<id>-v2.webp, 192x192, at most 24 KB, then repoint that variant's art.thumb
 | Variant | What the new thumbnail should show | Status |
 |---|---|---|
-| minixiangqi | the small 7x7 line board with no river, one carved xiangqi disc on it | open |
-| gorogoro-shogi | the 5x6 board with the shogi tiles crowded in the middle | open |
-| yari-shogi | the Yari (spear) pieces: one tall carved spear-like tile | open |
+| minixiangqi | the small 7x7 line board with no river, one carved xiangqi disc on it | done (r01) |
+| gorogoro-shogi | the 5x6 board with the shogi tiles crowded in the middle | done (r01) |
+| yari-shogi | the Yari (spear) pieces: one tall carved spear-like tile | done (r01) |
 Each must read at 48 px and must not look like its neighbours (xiangqi, mini-shogi, micro-shogi, shogi).
 
 ## Q. More variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
 | id to use | Variant | Fairy-Stockfish name | Status |
 |---|---|---|---|
-| euroshogi | EuroShogi | euroshogi | open |
-| okisaki-shogi | Okisaki Shogi | okisakishogi | open |
-| amazon-chess | Amazon Chess | amazon | open |
-| nightrider-chess | Nightrider Chess | nightrider | open |
-| kar-ouk | Kar Ouk | karouk | open |
-| makpong | Makpong | makpong | open |
-| five-check | Five-Check | 5check | open |
-| dragon-chess | Dragon Chess | dragon | open |
+| euroshogi | EuroShogi | euroshogi | done (r02) |
+| okisaki-shogi | Okisaki Shogi | okisakishogi | done (r03) |
+| amazon-chess | Amazon Chess | amazon | done (r04) |
+| nightrider-chess | Nightrider Chess | nightrider | done (r05) |
+| kar-ouk | Kar Ouk | karouk | done (r06) |
+| makpong | Makpong | makpong | done (r07) |
+| five-check | Five-Check | 5check | done (r08) |
+| dragon-chess | Dragon Chess | dragon | done (r09) |
 Same rules as P: 2 players, one flat board, every piece on a square or in hand at the start, a cover and a thumbnail in the existing styles, 2 sources you actually opened, play {"mode": "free"}. Also:
 - The setup must be exactly Fairy-Stockfish's start position for that name (variants.ini on GitHub: raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini, or pychess.org's page for the variant). Write the start position as a FEN in verified.notes.
 - Check the id is not already on the site under another name (search variants.json for the name and its words first).
 - Kar Ouk and Makpong are Makruk/Ouk relatives: say in one line what differs from Makruk, and nothing you cannot source.
 - A thread will switch the variant on against the bot after checking it with the engine. You never set play to anything but free.
+
+## S. A third batch of variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
+| id to use | Variant | Fairy-Stockfish name | Status |
+|---|---|---|---|
+| georgian-chess | Georgian Chess | georgian | open |
+| raazuvaa | Raazuvaa (Maldivian chess) | raazuvaa | open |
+| losers-chess | Losers Chess | losers | open |
+| perfect-chess | Perfect Chess | perfect | open |
+| centaur-chess | Centaur Chess (Royal Court) | centaur | open |
+| wolf-chess | Wolf Chess | wolf | open |
+| pawn-sideways | Pawn Sideways | pawnsideways | open |
+| pawnback | Pawnback | pawnback | open |
+Same rules as Q. Also:
+- The setup must be exactly Fairy-Stockfish's start position for that name; write it as a FEN in verified.notes. Fairy-Stockfish's src/variant.cpp on GitHub names a source above each variant: open it first.
+- Losers Chess is not Antichess: say in one line how it differs, from its sources only.
+- Lineage parents must be existing variant ids (the checker rejects "chess"); pick the closest relative.
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
@@ -478,3 +493,12 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M17-r07 | yari-shogi | NEW variant (Section P 6/8: Yari Shogi, FS yarishogi) + cover + thumb | Wikipedia, CCIF |
 | M17-r08 | new-zealand-chess | NEW variant (Section P 7/8: New Zealand Chess, FS newzealand) + cover + thumb | PyChess, Beasley Encyclopedia |
 | M17-r09 | asean-chess | NEW variant (Section P 8/8 — COMPLETE: ASEAN Chess, FS asean) + cover + thumb | PyChess, CCIF |
+| M18-r01 | minixiangqi, gorogoro-shogi, yari-shogi | Section R thumbnail redos (`-v2.webp`) + repointed `art.thumb` | Style bible (ART.md Section R) |
+| M18-r02 | euroshogi | NEW variant (Section Q 1/8: 8×8 Shogi with drops & sideways-stepping Knights) + cover + thumb | Wikipedia (EuroShogi), Gambiter (EuroShogi) |
+| M18-r03 | okisaki-shogi | NEW variant (Section Q 2/8: 10×10 Shogi with Western Queen, 8-way Knights & Two-Way Lances) + cover + thumb | Wikipedia (Okisaki shogi), PyChess (Okisaki Shogi) |
+| M18-r04 | amazon-chess | NEW variant (Section Q 3/8: 8×8 chess with Queen+Knight Amazons) + cover + thumb | Wikipedia (Amazon (chess)), PyChess (Amazon Chess) |
+| M18-r05 | nightrider-chess | NEW variant (Section Q 4/8: 8×8 chess with sliding Nightriders replacing Knights) + cover + thumb | Wikipedia (Nightrider (chess), V. R. Parton) |
+| M18-r06 | kar-ouk | NEW variant (Section Q 5/8: Cambodian Ouk Chaktrang where first check wins) + cover + thumb | Wikipedia (Makruk), Fairy-Stockfish GitHub #39 |
+| M18-r07 | makpong | NEW variant (Section Q 6/8: Thai Makruk tiebreaker where King cannot flee check) + cover + thumb | PyChess (Makpong), Wikipedia (Makruk) |
+| M18-r08 | five-check | NEW variant (Section Q 7/8: standard 8×8 chess where 5th check wins) + cover + thumb | PyChess (5check), Fairy-Stockfish Variants |
+| M18-r09 | dragon-chess | NEW variant (Section Q 8/8 FINAL: GM Miguel Illescas's 8×8 Dragon Chess with reserve Bishop+Knight Dragon) + cover + thumb | PyChess (Dragon Chess), Global Chess Festival |
