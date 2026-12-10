@@ -4227,3 +4227,292 @@ PASS: 0 problem(s), 1 warning(s)
 
 ### Not checked
 - Live phone-browser rendering (`kit/check.py` requires a browser).
+
+# Round M16-r01: Grant Acedrex figurines (anqa, unicorn, lion) and data repoint
+
+## Files made
+- `site/art/pieces/anqa.webp` (512x512, 15.0 KB): carved ivory Anqa figurine (raised wings, eagle head, seated lion haunches) on turned ivory base with brass collar, felt-green backdrop.
+- `site/art/pieces/unicorn.webp` (512x512, 14.1 KB): carved ivory rearing Unicorn figurine with long spiral horn on turned ivory base with brass collar, felt-green backdrop.
+- `site/art/pieces/lion.webp` (512x512, 15.5 KB): carved ivory seated Lion figurine with full mane on turned ivory base with brass collar, felt-green backdrop.
+
+## Variants updated
+- `grant-acedrex`: repointed `equipment.fairy[].art` for `AQ` (`art/pieces/anqa.webp`), `UN` (`art/pieces/unicorn.webp`), and `LN` (`art/pieces/lion.webp`). No rule text changed.
+
+## Discarded
+- None. All three renders matched the studio ivory-on-felt reference (`grasshopper.webp`, `camel.webp`) and remained distinct at 180 px and 42 px.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- Live phone browser rendering (verified visually at 180 px and 42 px in sandbox contact sheet).
+
+# Round M16-r02: Part M specific sources (upside-down-chess, peasants-revolt, pawns-game)
+
+## Files made
+- None (Part M source verification round).
+
+## Variants updated
+- `upside-down-chess`: verified existing Green Chess rules page (`https://greenchess.net/rules.php?v=upside-down`); no second openable specific source found (`chessvariants.com` inaccessible), left Wikipedia list entry and logged in `verified.notes`.
+- `peasants-revolt`: replaced Card Game Database Wiki with Green Chess (`https://greenchess.net/rules.php?v=pawns-vs-knights`); left Wikipedia list entry as second source (`no specific source found` logged in `verified.notes`).
+- `pawns-game`: replaced Card Game Database Wiki with Green Chess (`https://greenchess.net/rules.php?v=pawn-endgame`); left Wikipedia list entry as second source (`no specific source found` logged in `verified.notes`).
+
+## Discarded
+- `https://www.chessvariants.com/diffsetup.dir/upside.html` (could not be opened).
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- None.
+
+# Round M16-r03: Part M specific sources (grand-chess, displacement-chess, transcendental-chess)
+
+## Files made
+- None (Part M source verification round).
+
+## Variants updated
+- `grand-chess`: replaced Wikipedia List of chess variants with PyChess (`https://www.pychess.org/variants/grand`); rules match.
+- `displacement-chess`: replaced Wikipedia List of chess variants with Green Chess (`https://greenchess.net/rules.php?v=mongredien`); rules match.
+- `transcendental-chess`: kept dedicated Wikipedia article (`https://en.wikipedia.org/wiki/Transcendental_chess`); no specific source found to replace second generic list entry, logged in `verified.notes`.
+
+## Discarded
+- None.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- None.
+
+# Round M16-r04: Part M specific sources (checkless-chess, kamikaze-chess, benedict-chess)
+
+Rule difference noted (rules text NOT changed):
+- `kamikaze-chess`: OzProblems (`https://www.ozproblems.com/walkabout/walkabout2017/aug13`) states that kings are exempt from mutual removal and capture normally, whereas the site record states that kings can never capture (as doing so would destroy the king).
+
+## Files made
+- None (Part M source verification round).
+
+## Variants updated
+- `checkless-chess`: replaced Wikipedia List of chess variants with dedicated Wikipedia Checkless chess article (`https://en.wikipedia.org/wiki/Checkless_chess`); rules match. No specific source found to replace second generic Outline entry.
+- `kamikaze-chess`: replaced Card Game Database Wiki with OzProblems (`https://www.ozproblems.com/walkabout/walkabout2017/aug13`); noted King-capture rule difference above. No specific source found for second entry.
+- `benedict-chess`: replaced Wikipedia List of chess variants with C/CIF Formalized Board Rules (`https://ccif.sourceforge.net/formal-board-rules.html`); rules match.
+
+## Discarded
+- None.
+
+## Checker
+PASS: 0 problem(s), 0 warning(s)
+
+## Not checked
+- None.
+
+---
+
+# Round M16-r05 Report
+
+## Summary
+Part M batch 4 (3 variants): replaced generic Wikipedia list/outline sources with specific, opened rules pages on `torpedo-chess`, `madrasi-chess`, and `monochromatic-chess`. No rule text was modified; all opened pages agree with the existing records.
+
+## Sources Updated
+- `torpedo-chess`: replaced `List of chess variants` with `https://www.chess.com/terms/torpedo-chess` (opened; confirms 1- or 2-square pawn advances from any rank and en passant on any 2-square advance).
+- `madrasi-chess`: replaced `List of chess variants` with `https://chessbase.in/news/Learning-Madrasi-Chess-with-IM-Narayan-Shankar-Ram` (opened; confirms mutual paralysis of opposing same-type non-King pieces).
+- `monochromatic-chess`: removed `List of chess variants` and `Outline of chess`; added `https://www.jsbeasley.co.uk/encyc/encyc.pdf` (p. 51, opened; confirms same-color lock and double-leap knights) alongside `https://en.wikipedia.org/wiki/Monochromatic_chess` (opened).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+
+---
+
+# Round M16-r06 Report
+
+## Summary
+Part M batch 5 (3 variants): replaced generic Wikipedia list sources on `pre-chess` and `plunderchess` with specific opened rules pages, and re-verified `charge-of-the-light-brigade` (kept generic second link after finding no second openable specific text source). No rule text was modified; all opened pages agree with the existing records.
+
+## Sources Updated
+- `pre-chess`: replaced `List of chess variants` with `https://www.pychess.org/variants/placement` (opened; confirms alternating back-rank placement and classical-square castling).
+- `plunderchess`: replaced `List of chess variants` with `https://board-game-rules.com/boardgames/plunderchess/` (opened) and pointed official link directly to `https://www.plunderchess.com/rules` (opened).
+- `charge-of-the-light-brigade`: re-verified `https://greenchess.net/rules.php?v=queens-vs-knights` (opened); no second specific openable text source found, so kept generic link and recorded `"no specific source found"` in `verified.notes`.
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r07 Report
+
+## Rule Difference Flagged (Rule Text Unchanged)
+- `rifle-chess`: Both newly opened sources — LookIntoChess (`https://lookintochess.com/rifle-chess-modern-warfare-with-distance-captures/`) and Pritchard/Beasley *Classified Encyclopedia of Chess Variants* (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`, p. 40) — note that Rifle Chess is usually/typically played with **mandatory captures** ("captures are obligatory") to balance the power of line pieces. The site's current `rifle-chess` record treats captures as optional (standard chess except stationary capture). Per Part M instructions, no rule text was changed.
+
+## Summary
+Part M batch 6 (3 variants): replaced generic sources on `refusal-chess`, `pocket-knight-chess`, and `rifle-chess` with specific opened rules pages.
+
+## Sources Updated
+- `refusal-chess`: replaced `List of chess variants` with `https://futureskill.com/challenges/6b02e491905054bebb5d16b1` (opened; confirms one refusal per turn and sole legal move cannot be refused).
+- `pocket-knight-chess`: replaced Card Game Database Wiki with `https://www.jsbeasley.co.uk/encyc/encyc.pdf` (p. 52, opened); no second specific openable source found, so kept Wikipedia `List of chess variants` as second source and noted it in `verified.notes`.
+- `rifle-chess`: replaced `List of chess variants` with `https://www.jsbeasley.co.uk/encyc/encyc.pdf` (p. 40, opened) alongside `https://lookintochess.com/rifle-chess-modern-warfare-with-distance-captures/` (opened).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r08 Report
+
+## Rule Difference Flagged (Rule Text Unchanged)
+- `replacement-chess`: Pritchard/Beasley *Classified Encyclopedia of Chess Variants* (`https://www.jsbeasley.co.uk/encyc/encyc.pdf`, p. 55) specifies that a replaced Bishop must be placed on a square of its original color, whereas the site's current `replacement-chess` record only mentions restricting Pawns from ranks 1 and 8. Per Part M instructions, no rule text was changed.
+
+## Summary
+Part M batch 7 (3 variants): replaced generic Wikipedia list sources on `patrol-chess`, `replacement-chess`, and `anti-king-chess` with specific opened rules pages.
+
+## Sources Updated
+- `patrol-chess`: replaced `List of chess variants` with `https://www.janko.at/Retros/Glossary/Patrol.htm` (opened) alongside `https://en.wikipedia.org/wiki/Patrol_chess` (opened).
+- `replacement-chess`: replaced `List of chess variants` with `https://www.jsbeasley.co.uk/encyc/encyc.pdf` (p. 55, opened).
+- `anti-king-chess`: replaced `List of chess variants` with `https://ccif.sourceforge.net/formal-board-rules.html` (opened, `antiroyal` rules).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r09 Report
+
+## Summary
+Part M batch 8 (3 variants): replaced generic Wikipedia list sources on `magnetic-chess` and `weak-chess` with specific opened rules pages, and logged `kinglet-chess` (`no specific source found` for replacing its Card Game Database Wiki link). No rule text was modified.
+
+## Sources Updated
+- `magnetic-chess`: replaced `List of chess variants` with `https://ccif.sourceforge.net/formal-board-rules.html` (opened, `magnetic` rules).
+- `kinglet-chess`: no second specific openable HTTPS page found; kept Card Game Database Wiki alongside `V. R. Parton — Wikipedia` and recorded `"no specific source found"` in `verified.notes`.
+- `weak-chess`: replaced `List of chess variants` with `https://greenchess.net/rules.php?v=def-vs-knights` (opened, Knight Army / Weak!).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r10 Report
+
+## Summary
+Part M batch 9 (3 variants): replaced generic Wikipedia list sources on `active-chess`, `casablanca-chess`, and `shako-chess` with specific opened rules pages. No rule text was modified; all opened pages agree with the existing records.
+
+## Sources Updated
+- `active-chess`: replaced `List of chess variants` with `https://greenchess.net/rules.php?v=active` (opened).
+- `casablanca-chess`: replaced `List of chess variants` with `https://www.fide.com/back-to-the-future-with-casablanca-chess/` (opened).
+- `shako-chess`: replaced `List of chess variants` with `https://musketeerchess.net/p/games/shako/rules/rules.php` (opened).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r11 Report
+
+## Summary
+Part M batch 10 (3 variants): re-verified primary opened sources on `pocket-mutation-chess` and `swarm-chess` and checked `absorption-chess`; no additional openable specific text rules pages were found for these three, so generic second links were retained and `"no specific source found"` was recorded in `verified.notes`. No rule text was modified.
+
+## Sources Updated
+- `pocket-mutation-chess`: re-verified `https://en.wikipedia.org/wiki/Pocket_mutation_chess` (opened); no second specific openable source found.
+- `absorption-chess`: no specific openable text rules page found to replace `List of chess variants`.
+- `swarm-chess`: verified `https://www.jsbeasley.co.uk/encyc/encyc.pdf` (p. 32, opened); no second specific openable source found.
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r12 Report
+
+## Summary
+Part M batch 11 (final 3 of 33 variants): replaced generic Wikipedia list sources on `modern-chess`, `dynamo-chess`, and `hiashatar` with specific opened rules pages. Part M is now complete (all 33 variants processed across M16-r02 through M16-r12). No rule text was modified.
+
+## Sources Updated
+- `modern-chess`: replaced `List of chess variants` with `https://en.wikibooks.org/wiki/Chess_Variants/Modern_Chess` (opened) alongside `https://en.wikipedia.org/wiki/Modern_chess` (opened).
+- `dynamo-chess`: replaced `List of chess variants` with `https://www.janko.at/Retros/Glossary/Dynamo.htm` (opened).
+- `hiashatar`: replaced `List of chess variants` with `https://en.wikipedia.org/wiki/Shatar` (opened, Hiashatar section).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r13 Report
+
+## Summary
+Part K new variant 1 of 4: added `jeson-mor` (Jeson Mor, 9×9 Mongolian nine-Knights race game) with custom box cover (`site/art/covers/jeson-mor.webp`, 480×640, 82.3 KB) and tree thumbnail (`site/art/thumbs/jeson-mor.webp`, 192×192, 3.5 KB), verified against 2 opened HTTPS sources.
+
+## Art & Data Added
+- `site/art/covers/jeson-mor.webp` (480×640, 82.3 KB, verified at display size).
+- `site/art/thumbs/jeson-mor.webp` (192×192, 3.5 KB, verified at 48 px).
+- `site/data/variants.json`: added `jeson-mor` (`play.mode: "free"`, no `demo`, `status: "verified"`, 2 opened sources: Wikipedia + PyChess).
+
+## Checker Result
+`PASS: 0 problem(s), 0 warning(s)`
+
+---
+
+# Round M16-r14 Report
+
+## Summary
+Part K new variant 2 of 4: added `ouk-chaktrang` (Ouk Chaktrang / Cambodian Chess) with custom box cover (`site/art/covers/ouk-chaktrang.webp`, 480×640, 79.0 KB) and tree thumbnail (`site/art/thumbs/ouk-chaktrang.webp`, 192×192, 2.8 KB), verified against 2 opened HTTPS sources.
+
+## Art & Data Added
+- `site/art/covers/ouk-chaktrang.webp` (480×640, 79.0 KB, verified at display size).
+- `site/art/thumbs/ouk-chaktrang.webp` (192×192, 2.8 KB, verified at 48 px).
+- `site/data/variants.json`: added `ouk-chaktrang` (`play.mode: "free"`, no `demo`, `status: "verified"`, 2 opened sources: PyChess + Wikipedia).
+
+## Checker Result
+`PASS: 0 problem(s), 1 warning(s)`
+
+---
+
+# Round M16-r15 Report
+
+## Summary
+Part K new variant 3 of 4: added `coregal-chess` (Co-regal Chess, V. R. Parton 1970) with custom box cover (`site/art/covers/coregal-chess.webp`, 480×640, 77.9 KB) and tree thumbnail (`site/art/thumbs/coregal-chess.webp`, 192×192, 2.7 KB), verified against 2 opened HTTPS sources.
+
+## Art & Data Added
+- `site/art/covers/coregal-chess.webp` (480×640, 77.9 KB, verified at display size).
+- `site/art/thumbs/coregal-chess.webp` (192×192, 2.7 KB, verified at 48 px).
+- `site/data/variants.json`: added `coregal-chess` (`play.mode: "free"`, no `demo`, `status: "verified"`, 2 opened sources: Green Chess + Wikipedia).
+
+## Checker Result
+`PASS: 0 problem(s), 1 warning(s)`
+
+---
+
+# Round M16-r16 Report
+
+## Summary
+Part K new variant 4 of 4: added `sho-shogi` (Sho Shogi, 16th-century 9×9 Shogi ancestor without drops and with the Drunken Elephant / Crown Prince) with custom box cover (`site/art/covers/sho-shogi.webp`, 480×640, 62.1 KB) and tree thumbnail (`site/art/thumbs/sho-shogi.webp`, 192×192, 3.0 KB), verified against 2 opened HTTPS sources. Part K is now complete (4 of 4 new variants added).
+
+## Art & Data Added
+- `site/art/covers/sho-shogi.webp` (480×640, 62.1 KB, verified at display size).
+- `site/art/thumbs/sho-shogi.webp` (192×192, 3.0 KB, verified at 48 px).
+- `site/data/variants.json`: added `sho-shogi` (`play.mode: "free"`, no `demo`, `status: "verified"`, 2 opened sources: Wikipedia + PyChess).
+
+## Checker Result
+`PASS: 0 problem(s), 1 warning(s)`
+
+---
+
+# Round M16-r17 Report (Final Quality Pass)
+
+## Summary
+Completed the final quality pass over all 11 M16 renders (3 Grant Acedrex figurines, 4 new variant box covers, and 4 new variant tree thumbnails) inspected side by side against reference assets (`grasshopper.webp`, `makruk.webp`) at full and display sizes (42 px for figurines, 48 px for thumbnails, 200 px for covers). All 11 renders match the studio lighting, felt-green backdrop, antique-gold/parchment parlor cover frame, and silhouette clarity requirements; no re-renders were required.
+
+## Audit of M16 Renders
+- **Figurines (`site/art/pieces/`, 512×512, <= 90 KB)**:
+  - `anqa.webp` (15.0 KB), `unicorn.webp` (14.1 KB), `lion.webp` (15.5 KB): crisp ivory silhouettes on turned bases, uniform felt-green backdrop, readable at 42 px and 180 px; `grant-acedrex` fairy art repointed.
+- **Covers (`site/art/covers/`, 480×640, <= 140 KB)**:
+  - `jeson-mor.webp` (82.3 KB), `ouk-chaktrang.webp` (79.0 KB), `coregal-chess.webp` (77.9 KB), `sho-shogi.webp` (62.1 KB): consistent weathered parchment margin, antique-gold filigree border, warm candlelit parlor scenes, zero text artifacts.
+- **Thumbnails (`site/art/thumbs/`, 192×192, <= 24 KB)**:
+  - `jeson-mor.webp` (3.5 KB), `ouk-chaktrang.webp` (2.8 KB), `coregal-chess.webp` (2.7 KB), `sho-shogi.webp` (3.0 KB): single centered ivory subjects on felt green, instant readability at 48 px.
+
+## Marathon Totals
+- **Part L**: 3/3 Grant Acedrex figurines rendered & repointed (`r01`).
+- **Part M**: 33/33 variants processed across 11 rounds (`r02`–`r12`), replacing generic sources with opened specific rules pages (and noting `"no specific source found"` where none existed, plus flagging rule differences on `kamikaze-chess`, `rifle-chess`, and `replacement-chess` without altering rule text).
+- **Part K**: 4/4 new verified variants added (`jeson-mor`, `ouk-chaktrang`, `coregal-chess`, `sho-shogi`, `r13`–`r16`), each with cover, thumbnail, `play.mode: "free"`, no `demo`, and 2 opened HTTPS sources.
+
+## Checker Result
+`PASS: 0 problem(s), 1 warning(s)`

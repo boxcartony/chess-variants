@@ -17,11 +17,10 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 ====================================================================
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
-Work down loop/ART.md from its "Next marathon" section, which comes in three parts:
-- L: three Grant Acedrex figurines, then repoint that variant's three pieces.
-- M: replace generic sources with specific ones, 3 variants per round.
-- K: at most 4 new variants that the site can show, each with a cover and a thumbnail.
-This marathon is finite. When L, M and K are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
+Work down loop/ART.md from its "Next marathon" section:
+- N: two Sho Shogi tiles (酔象, 太子).
+- P: up to 8 new variants that Fairy-Stockfish already plays. Each start position must match the engine's exactly.
+This marathon is finite. When N and P are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================

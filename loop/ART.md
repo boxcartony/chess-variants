@@ -4,13 +4,11 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M16): L, then M, then K
-A to E, G, H and J are done (M11-M15). This marathon is shorter and finite: when L, M and K are done, run one quality pass, post the zip and stop. Do not do rule-text tightening for its own sake anymore. Most text was tightened in M13-M15, and each pass costs a careful review.
-- L. Three figurines for Grant Acedrex's pieces, which borrow other renders today.
-- M. Replace generic sources with specific ones, 3 variants per round.
-- K. New variants: at most 4, only kinds the site can show (unchanged).
-- The home card now shows only about the first 5 words of a tagline (one line, about 35 characters). The M15 taglines mostly work. Only fix a tagline whose first 5 words say nothing on their own, and log it in F.
-- Owner decisions: keep the janggi Cho characters in serif. The T01-T11 thumbnails, the M13 shogi tiles and the M14 shogi tokens are the quality bar.
+## Next marathon (M17): N, then P
+A to M are done (M11-M16). This marathon adds variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot with little work. The owner wants every variant playable against a bot eventually. It is finite: when N and P are done, run one quality pass, post the zip and stop.
+- N. Two shogi tiles for Sho Shogi.
+- P. New variants that Fairy-Stockfish has built in: at most 8, 1 per round.
+- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M16 figurines are the quality bar.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -169,14 +167,36 @@ Only kinds the site can show today: 2 players, one flat square board of at most 
 ## L. Grant Acedrex figurines -> site/art/pieces/<file>.webp, 512x512, at most 90 KB, then repoint equipment.fairy[].art in grant-acedrex
 | File | Piece | What it must show | Status |
 |---|---|---|---|
-| anqa.webp | Anqa (code AQ) | The anqa: a griffin-like bird of Arabic legend with great raised wings, eagle head and lion haunches. Not the existing falcon. | open |
-| unicorn.webp | Unicorn (code UN) | A rearing or standing unicorn with a long spiral horn, clearly not a knight's horse at 42 px. | open |
-| lion.webp | Lion (code LN) | A seated lion with a full mane, not the wildebeest. | open |
+| anqa.webp | Anqa (code AQ) | The anqa: a griffin-like bird of Arabic legend with great raised wings, eagle head and lion haunches. Not the existing falcon. | done (M16-r01) |
+| unicorn.webp | Unicorn (code UN) | A rearing or standing unicorn with a long spiral horn, clearly not a knight's horse at 42 px. | done (M16-r01) |
+| lion.webp | Lion (code LN) | A seated lion with a full mane, not the wildebeest. | done (M16-r01) |
 Use the same studio look as the M15 grasshopper.webp and the Grant Acedrex cover. Repoint only grant-acedrex's three entries.
 
 ## M. Specific sources instead of generic ones (3 variants per round, until none are left)
 Each of these cites a general page (Wikipedia "List of chess variants", "Outline of chess", or a card-game wiki's chess-variant list) that does not state the variant's rules: upside-down-chess, peasants-revolt, pawns-game, grand-chess, displacement-chess, transcendental-chess, checkless-chess, kamikaze-chess, benedict-chess, torpedo-chess, madrasi-chess, monochromatic-chess, pre-chess, plunderchess, charge-of-the-light-brigade, refusal-chess, pocket-knight-chess, rifle-chess, patrol-chess, replacement-chess, anti-king-chess, magnetic-chess, kinglet-chess, weak-chess, active-chess, casablanca-chess, shako-chess, pocket-mutation-chess, absorption-chess, swarm-chess, modern-chess, dynamo-chess, hiashatar.
 For each one, find a page you can actually open that states this variant's rules: the inventor's page, a chessvariants.com rules page, a pychess, greenchess or lichess rules page, a federation, or a book page. Replace the general source with it. If the new page disagrees with the record's rules text, do not change the rules: write the difference at the top of REPORT.md. If you cannot find one, leave the source and write "no specific source found" in verified.notes. Never cite a page you could not open. Log each variant in F as "source".
+
+## N. Sho Shogi tiles -> site/art/pieces/<file>.webp, 512x512, at most 90 KB, in exactly the style of shogi-gold.webp
+| File | Characters | Then | Status |
+|---|---|---|---|
+| shogi-drunk-elephant.webp | 酔象 (black) | repoint sho-shogi's DE fairy art to it | open |
+| shogi-crown-prince.webp | 太子 (red, the promoted side) | no data change | open |
+Compare both characters stroke by stroke with 2 sources (Wikipedia "Sho shogi", and one other) and name them in REPORT.md.
+
+## P. Variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
+| id to use | Variant | Fairy-Stockfish name |
+|---|---|---|
+| chigorin-chess | Chigorin Chess | chigorin |
+| manchu-chess | Manchu Chess | manchu |
+| minixiangqi | Minixiangqi | minixiangqi |
+| hoppel-poppel | Hoppel-Poppel | hoppelpoppel |
+| gorogoro-shogi | Goro Goro Shogi | gorogoro |
+| yari-shogi | Yari Shogi | yarishogi |
+| new-zealand-chess | New Zealand Chess | newzealand |
+| asean-chess | ASEAN Chess | asean |
+Same rules as K: 2 players, one flat board, every piece on a square at the start, a cover and a thumbnail in the existing styles, 2 sources you actually opened, play {"mode": "free"}. Also:
+- The setup must be exactly Fairy-Stockfish's start position for that name. Check it against the Fairy-Stockfish variants.ini on GitHub (raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini) or pychess.org's page for the variant, and write the start position as a FEN in verified.notes.
+- A thread will switch the variant on against the bot after checking it with the engine. You never set play to anything but free.
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
@@ -385,3 +405,41 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M15-r49 | baroque-chess | Tightened rules details wording | Wikipedia (Baroque chess), Wikibooks (Ultima) |
 | M15-r50 | spartan-chess | Tightened rules.summary wording (enforced meaning preserved) | PyChess, Ludii Portal |
 | M15-r50 | whale-shogi | Tightened visitor text and rules wording | Wikipedia (Whale Shogi), PyChess |
+| M16-r01 | grant-acedrex | Repointed AQ/UN/LN fairy art to new figurines (anqa.webp, unicorn.webp, lion.webp) | — |
+| M16-r02 | upside-down-chess | source: verified Green Chess; no specific second source found | Green Chess (upside-down) |
+| M16-r02 | peasants-revolt | source: replaced Card Game Database Wiki with Green Chess (Pawns vs Knights); no specific second source found | Green Chess (pawns-vs-knights) |
+| M16-r02 | pawns-game | source: replaced Card Game Database Wiki with Green Chess (Pawn Endgame); no specific second source found | Green Chess (pawn-endgame) |
+| M16-r03 | grand-chess | source: replaced Wikipedia list with PyChess (grand) | Wikipedia (Grand Chess), PyChess |
+| M16-r03 | displacement-chess | source: replaced Wikipedia list with Green Chess (mongredien) | Wikipedia (Displacement chess), Green Chess |
+| M16-r03 | transcendental-chess | source: Wikipedia article specific; no specific second source found | Wikipedia (Transcendental chess) |
+| M16-r04 | checkless-chess | source: replaced Wikipedia list with dedicated Wikipedia Checkless chess article; no specific second source found | Wikipedia (Checkless chess) |
+| M16-r04 | kamikaze-chess | source: replaced Card Game Database Wiki with OzProblems (Kamikaze Chess); logged King-capture difference | OzProblems (Kamikaze Chess) |
+| M16-r04 | benedict-chess | source: replaced Wikipedia list with C/CIF Formalized Board Rules (Benedict Chess) | C/CIF (FBR), Internet Archive |
+| `torpedo-chess` | M16-r05 | source |
+| `madrasi-chess` | M16-r05 | source |
+| `monochromatic-chess` | M16-r05 | source |
+| `pre-chess` | M16-r06 | source |
+| `plunderchess` | M16-r06 | source |
+| `charge-of-the-light-brigade` | M16-r06 | source |
+| `refusal-chess` | M16-r07 | source |
+| `pocket-knight-chess` | M16-r07 | source |
+| `rifle-chess` | M16-r07 | source |
+| `patrol-chess` | M16-r08 | source |
+| `replacement-chess` | M16-r08 | source |
+| `anti-king-chess` | M16-r08 | source |
+| `magnetic-chess` | M16-r09 | source |
+| `kinglet-chess` | M16-r09 | source |
+| `weak-chess` | M16-r09 | source |
+| `active-chess` | M16-r10 | source |
+| `casablanca-chess` | M16-r10 | source |
+| `shako-chess` | M16-r10 | source |
+| `pocket-mutation-chess` | M16-r11 | source |
+| `absorption-chess` | M16-r11 | source |
+| `swarm-chess` | M16-r11 | source |
+| `modern-chess` | M16-r12 | source |
+| `dynamo-chess` | M16-r12 | source |
+| `hiashatar` | M16-r12 | source |
+| `jeson-mor` | M16-r13 | new |
+| `ouk-chaktrang` | M16-r14 | new |
+| `coregal-chess` | M16-r15 | new |
+| `sho-shogi` | M16-r16 | new |
