@@ -419,7 +419,7 @@
   /* ---------------------------------------------------------------- custom rules on top of ffish
      For rules Fairy-Stockfish cannot express. Each kind builds on ffish's own move generator and attack
      test, and every kind ships play.tests in the data that prove what it allows and what it refuses. */
-  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle", "monochrome", "progressive"];
+  const CUSTOM_KINDS = ["checkless", "kamikaze", "rifle", "doublemove", "marseillais", "monster", "grid", "patrol", "benedict", "andernach", "circe", "relay", "madrasi", "swapcastle", "flexcastle", "monochrome", "progressive", "cheshire"];
   const FFISH_BASED_KINDS = ["swapcastle", "flexcastle"];
   const PSEUDO = "cvsitepseudo";
   const PSEUDO_INI = "[cvsitepseudo:chess]\nking = -\ncommoner = k\ncastlingKingPiece = k\nextinctionValue = loss\nextinctionPieceTypes = k\n";
@@ -559,6 +559,7 @@
       const nf = v.setup && v.setup.notation;
       const b = this.kind === "monster" && nf && nf.type === "fen" ? new ff.Board("chess", nf.value) : new ff.Board("chess");
       this.startFen = withSide(b.fen(), "w"); b.delete();
+      if (this.kind === "cheshire") { const p0 = this.startFen.split(" "); p0[2] = "-"; this.startFen = p0.join(" "); }   // no castling
       this.fenNow = this.startFen;
       // turn state for the multi-move kinds (Marseillais, Monster)
       this.kingHome = { w: true, b: true };
@@ -808,6 +809,41 @@
             out.set(m, f);
           }
         } finally { this.release(b); }
+        return out;
+      }
+      if (this.kind === "cheshire") {
+        // Cheshire Cat: every square a piece leaves vanishes; nothing may land there, but pieces and checks pass over it.
+        // An unmoved King may move like a Queen, once.
+        const gone = this.vanished();
+        const b = this.std(fen);
+        try {
+          for (const m of b.legalMoves().split(" ").filter(Boolean)) {
+            if (gone.has(parseMove(m).to)) continue;
+            b.push(m); out.set(m, b.fen()); b.pop();
+          }
+        } finally { this.release(b); }
+        if (this.kingHome[me]) {
+          const g0 = fenGrid(fen), K = me === "w" ? "K" : "k", from = kingSq(g0, K);
+          if (from) {
+            const { f, r } = sqToFR(from);
+            for (const [dx, dy] of DIRS.r.concat(DIRS.b)) {
+              for (let x = f + dx, y = r + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) {
+                const to = frToSq(x, y), target = at(g0, to);
+                if (target && colourOf(target) === me) break;
+                if (!gone.has(to) && !out.has(from + to)) {
+                  const g = fenGrid(fen);
+                  put(g, from, ""); put(g, to, K);
+                  g.parts[1] = them; g.parts[2] = "-"; g.parts[3] = "-";
+                  g.parts[4] = target ? "0" : String((+g.parts[4] || 0) + 1);
+                  if (me === "b") g.parts[5] = String((+g.parts[5] || 1) + 1);
+                  const f2 = gridFen(g);
+                  if (!this.attacked(f2, me)) out.set(from + to, f2);
+                }
+                if (target) break;
+              }
+            }
+          }
+        }
         return out;
       }
       if (this.kind === "progressive") {
@@ -1070,11 +1106,14 @@
       if (this.inCheck()) return { winner: this.turn() === "w" ? "b" : "w", reason: "Checkmate" };
       return { winner: "draw", reason: "Stalemate" };
     }
+    vanished() { const s = new Set(); if (this.kind === "cheshire") for (const m of this.moves) { const f = parseMove(m).from; if (f) s.add(f); } return s; }
     position() {
       const p = parseFen(this.fenNow, 8);
       const grid = Array.from({ length: 8 }, () => Array(8).fill(null));
       for (const [k, cell] of p.cells) { const [f, r] = k.split(",").map(Number); grid[r][f] = { p: cell.t.toUpperCase(), c: cell.c }; }
-      return { grid, hand: { w: [], b: [] }, handRaw: { w: [], b: [] } };
+      const out = { grid, hand: { w: [], b: [] }, handRaw: { w: [], b: [] } };
+      if (this.kind === "cheshire") out.vanished = Array.from(this.vanished());     // the play board draws these as holes
+      return out;
     }
     delete() { for (const k of Object.keys(this.pools)) for (const b of this.pools[k]) { try { b.delete(); } catch (e) { /* ignore */ } } this.pools = {}; }
   }
