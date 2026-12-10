@@ -1,5 +1,5 @@
 /* Relative-path offline + cross-origin isolation service worker (COOP + COEP credentialless) */
-const CACHE_NAME = "cv-2026-12-09-quiz-pieces2d-play2d";
+const CACHE_NAME = "cv-2026-12-09-play2d-vanished";
 const ASSETS = [
   "./",
   "index.html",

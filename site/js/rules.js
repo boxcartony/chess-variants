@@ -1063,6 +1063,8 @@
     }
     fen() { return this.fenNow; }
     multi() { return this.kind === "marseillais" || this.kind === "monster" || this.kind === "progressive"; }
+    // Where a turn has several moves, which one is next: { step, of } (the play board shows "move 2 of 3")
+    turnStep() { return this.kind === "progressive" ? { step: this.half + 1, of: this.series } : null; }
     turn() {
       if (this.multi()) return this.side;
       return this.kind === "doublemove" ? this.sideOf(this.ply) : (this.fenNow.split(" ")[1] === "b" ? "b" : "w");
