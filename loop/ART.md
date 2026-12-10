@@ -4,11 +4,11 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M17): N, then P
-A to M are done (M11-M16). This marathon adds variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot with little work. The owner wants every variant playable against a bot eventually. It is finite: when N and P are done, run one quality pass, post the zip and stop.
-- N. Two shogi tiles for Sho Shogi.
-- P. New variants that Fairy-Stockfish has built in: at most 8, 1 per round.
-- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M16 figurines are the quality bar.
+## Next marathon (M18): R, then Q
+A to P are done (M11-M17). This marathon adds more variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot with little work. The owner wants every variant playable against a bot eventually. It is finite: when R and Q are done, run one quality pass, post the zip and stop.
+- R. Three thumbnail redos for M17 variants that came out as plain tiles.
+- Q. Eight more variants that Fairy-Stockfish has built in, 1 per round.
+- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M17 figurines and covers are the quality bar.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -179,23 +179,48 @@ For each one, find a page you can actually open that states this variant's rules
 ## N. Sho Shogi tiles -> site/art/pieces/<file>.webp, 512x512, at most 90 KB, in exactly the style of shogi-gold.webp
 | File | Characters | Then | Status |
 |---|---|---|---|
-| shogi-drunk-elephant.webp | 酔象 (black) | repoint sho-shogi's DE fairy art to it | open |
-| shogi-crown-prince.webp | 太子 (red, the promoted side) | no data change | open |
+| shogi-drunk-elephant.webp | 酔象 (black) | repoint sho-shogi's DE fairy art to it | done (M17-r01) |
+| shogi-crown-prince.webp | 太子 (red, the promoted side) | no data change | done (M17-r01) |
 Compare both characters stroke by stroke with 2 sources (Wikipedia "Sho shogi", and one other) and name them in REPORT.md.
 
 ## P. Variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
 | id to use | Variant | Fairy-Stockfish name |
 |---|---|---|
-| chigorin-chess | Chigorin Chess | chigorin |
-| manchu-chess | Manchu Chess | manchu |
-| minixiangqi | Minixiangqi | minixiangqi |
-| hoppel-poppel | Hoppel-Poppel | hoppelpoppel |
-| gorogoro-shogi | Goro Goro Shogi | gorogoro |
-| yari-shogi | Yari Shogi | yarishogi |
-| new-zealand-chess | New Zealand Chess | newzealand |
-| asean-chess | ASEAN Chess | asean |
+| chigorin-chess | Chigorin Chess | chigorin | done (M17-r02) |
+| manchu-chess | Manchu Chess | manchu | done (M17-r03) |
+| minixiangqi | Minixiangqi | minixiangqi | done (M17-r04) |
+| hoppel-poppel | Hoppel-Poppel | hoppelpoppel | done (M17-r05) |
+| gorogoro-shogi | Goro Goro Shogi | gorogoro | done (M17-r06) |
+| yari-shogi | Yari Shogi | yarishogi | done (M17-r07) |
+| new-zealand-chess | New Zealand Chess | newzealand | done (M17-r08) |
+| asean-chess | ASEAN Chess | asean | done (M17-r09) |
 Same rules as K: 2 players, one flat board, every piece on a square at the start, a cover and a thumbnail in the existing styles, 2 sources you actually opened, play {"mode": "free"}. Also:
 - The setup must be exactly Fairy-Stockfish's start position for that name. Check it against the Fairy-Stockfish variants.ini on GitHub (raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini) or pychess.org's page for the variant, and write the start position as a FEN in verified.notes.
+- A thread will switch the variant on against the bot after checking it with the engine. You never set play to anything but free.
+
+## R. Thumbnail redos -> site/art/thumbs/<id>-v2.webp, 192x192, at most 24 KB, then repoint that variant's art.thumb
+| Variant | What the new thumbnail should show | Status |
+|---|---|---|
+| minixiangqi | the small 7x7 line board with no river, one carved xiangqi disc on it | open |
+| gorogoro-shogi | the 5x6 board with the shogi tiles crowded in the middle | open |
+| yari-shogi | the Yari (spear) pieces: one tall carved spear-like tile | open |
+Each must read at 48 px and must not look like its neighbours (xiangqi, mini-shogi, micro-shogi, shogi).
+
+## Q. More variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
+| id to use | Variant | Fairy-Stockfish name | Status |
+|---|---|---|---|
+| euroshogi | EuroShogi | euroshogi | open |
+| okisaki-shogi | Okisaki Shogi | okisakishogi | open |
+| amazon-chess | Amazon Chess | amazon | open |
+| nightrider-chess | Nightrider Chess | nightrider | open |
+| kar-ouk | Kar Ouk | karouk | open |
+| makpong | Makpong | makpong | open |
+| five-check | Five-Check | 5check | open |
+| dragon-chess | Dragon Chess | dragon | open |
+Same rules as P: 2 players, one flat board, every piece on a square or in hand at the start, a cover and a thumbnail in the existing styles, 2 sources you actually opened, play {"mode": "free"}. Also:
+- The setup must be exactly Fairy-Stockfish's start position for that name (variants.ini on GitHub: raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini, or pychess.org's page for the variant). Write the start position as a FEN in verified.notes.
+- Check the id is not already on the site under another name (search variants.json for the name and its words first).
+- Kar Ouk and Makpong are Makruk/Ouk relatives: say in one line what differs from Makruk, and nothing you cannot source.
 - A thread will switch the variant on against the bot after checking it with the engine. You never set play to anything but free.
 
 ## F. Text and new variants (every round, after the art)
@@ -443,3 +468,13 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | `ouk-chaktrang` | M16-r14 | new |
 | `coregal-chess` | M16-r15 | new |
 | `sho-shogi` | M16-r16 | new |
+
+| M17-r01 | sho-shogi | Repointed DE (Drunken Elephant) fairy art to `art/pieces/shogi-drunk-elephant.webp`; rendered `shogi-crown-prince.webp` (promoted side, no data change) | Wikipedia (Sho shogi), Jxiv JST preprint 7184 (Sho shogi) |
+| M17-r02 | chigorin-chess | NEW variant (Section P 1/8: Chigorin Chess, FS chigorin) + cover + thumb | PyChess, Green Chess |
+| M17-r03 | manchu-chess | NEW variant (Section P 2/8: Manchu Chess, FS manchu) + cover + thumb | Wikipedia, PyChess |
+| M17-r04 | minixiangqi | NEW variant (Section P 3/8: Minixiangqi, FS minixiangqi) + cover + thumb | PyChess, PlayStrategy |
+| M17-r05 | hoppel-poppel | NEW variant (Section P 4/8: Hoppel-Poppel, FS hoppelpoppel) + cover + thumb | PyChess, Wikipedia |
+| M17-r06 | gorogoro-shogi | NEW variant (Section P 5/8: Goro Goro Shogi, FS gorogoro) + cover + thumb | Phoenix Shogi, Wikipedia |
+| M17-r07 | yari-shogi | NEW variant (Section P 6/8: Yari Shogi, FS yarishogi) + cover + thumb | Wikipedia, CCIF |
+| M17-r08 | new-zealand-chess | NEW variant (Section P 7/8: New Zealand Chess, FS newzealand) + cover + thumb | PyChess, Beasley Encyclopedia |
+| M17-r09 | asean-chess | NEW variant (Section P 8/8 — COMPLETE: ASEAN Chess, FS asean) + cover + thumb | PyChess, CCIF |

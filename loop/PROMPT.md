@@ -18,9 +18,9 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
 Work down loop/ART.md from its "Next marathon" section:
-- N: two Sho Shogi tiles (酔象, 太子).
-- P: up to 8 new variants that Fairy-Stockfish already plays. Each start position must match the engine's exactly.
-This marathon is finite. When N and P are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
+- R: three thumbnail redos (minixiangqi, gorogoro-shogi, yari-shogi) as new -v2 files, then repoint art.thumb.
+- Q: up to 8 more new variants that Fairy-Stockfish already plays. Each start position must match the engine's exactly.
+This marathon is finite. When R and Q are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================
@@ -31,7 +31,7 @@ ALLOWED
 - In site/data/variants.json:
     * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (section H repoints): relative paths like "art/pieces/shogi-gold.webp".
     * Visitor text: tagline, why_created, sets_apart, reasons_to_play, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, rules.pieces[].moves (wording only), equipment.notes, equipment.fairy[].substitutes, sources, verified, status. Section 5 says how.
-    * At most 6 NEW variants in the whole marathon, with "play": {"mode": "free"} and no "demo" (section 5).
+    * At most 8 NEW variants in the whole marathon, with "play": {"mode": "free"} and no "demo" (section 5).
 - loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md.
 NEVER
 - Never edit, add or delete anything else in site/: no HTML, CSS, JavaScript, sw.js, manifest, engine files, fonts, covers, existing images. Never replace an existing image file: a better version gets a NEW file name.
