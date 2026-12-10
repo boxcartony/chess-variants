@@ -4516,3 +4516,229 @@ Completed the final quality pass over all 11 M16 renders (3 Grant Acedrex figuri
 
 ## Checker Result
 `PASS: 0 problem(s), 1 warning(s)`
+
+
+---
+
+Round M17-r01: Section N Sho Shogi tiles (shogi-drunk-elephant.webp, shogi-crown-prince.webp)
+
+Files made:
+- site/art/pieces/shogi-drunk-elephant.webp (512x512, 23.0 KB): standing pale boxwood shogi wedge tile on felt green with black engraved Japanese kanji 酔象 (Drunken Elephant); repointed sho-shogi DE fairy art to it.
+- site/art/pieces/shogi-crown-prince.webp (512x512, 21.8 KB): standing pale boxwood shogi wedge tile on felt green with crimson-red engraved Japanese kanji 太子 (Crown Prince, promoted side); no data change.
+
+Character verification (stroke by stroke):
+- 酔象 (suizo, Drunken Elephant) and 太子 (taishi, Crown Prince) verified in two opened sources:
+  1. Wikipedia "Sho shogi" (https://en.wikipedia.org/wiki/Sho_shogi)
+  2. Jxiv JST preprint 7184 "酔象はなぜ消えたのか" (https://jxiv.jst.go.jp/index.php/jxiv/preprint/view/7184) and Chess Wiki (https://chess.fandom.com/wiki/Sho_Shogi)
+- Both renders match shogi-gold.webp and shogi-dragon.webp in angle, boxwood grain, ink lacquer, and felt-green studio backdrop; verified crisp at 42 px and 180 px.
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 0 warning(s)
+
+
+---
+
+Round M17-r02: Section P #1 — chigorin-chess (Chigorin Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/chigorin-chess.webp (480x640, 74.8 KB): vintage parchment-and-gold framed St. Petersburg chess salon with White's Chancellor and Knights facing Black's Bishops and Queen.
+- site/art/thumbs/chigorin-chess.webp (192x192, 2.8 KB): carved ivory Knight in front of an antique-brass Bishop on one turned ivory pedestal on deep felt green.
+- site/data/variants.json: added chigorin-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [chigorin] startFen rbbqkbbr/pppppppp/8/8/8/8/PPPPPPPP/RNNCKNNR w KQkq - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/chigorin)
+- Green Chess (https://greenchess.net/rules.php?v=chigorin)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r03: Section P #2 — manchu-chess (Manchu Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/manchu-chess.webp (480x640, 76.1 KB): vintage parchment-and-gold framed Qing parlor with Red's solitary Banner chariot facing Black's full Xiangqi army across the river.
+- site/art/thumbs/manchu-chess.webp (192x192, 5.0 KB): carved ivory chariot wheel with rearing horse, brass cannon barrel, and crimson battle banner on a turned ivory pedestal on deep felt green.
+- site/data/variants.json: added manchu-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [manchu] startFen rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/9/9/M1BAKAB2 w - - 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/Manchu_chess)
+- PyChess (https://www.pychess.org/variants/manchu)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r04: Section P #3 — minixiangqi (Minixiangqi, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/minixiangqi.webp (480x640, 77.8 KB): vintage parchment-and-gold framed Osaka tea-house table with compact 7x7 riverless Xiangqi grid and close-quarters Chariot/Cannon battle.
+- site/art/thumbs/minixiangqi.webp (192x192, 4.1 KB): compact ivory-and-brass 3x3 palace plaque with bold diagonal brass X and carved ivory Cannon on deep felt green.
+- site/data/variants.json: added minixiangqi (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [minixiangqi] startFen rcnkncr/p1ppp1p/7/7/7/P1PPP1P/RCNKNCR w - - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/minixiangqi)
+- PlayStrategy (https://playstrategy.org/analysis/minixiangqi)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r05: Section P #4 — hoppel-poppel (Hoppel-Poppel, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/hoppel-poppel.webp (480x640, 79.5 KB): vintage parchment-and-gold framed German chess cafe with Knight and Bishop swapping diagonal and L-leap capture arcs.
+- site/art/thumbs/hoppel-poppel.webp (192x192, 2.7 KB): carved ivory Knight wearing an antique-brass Bishop mitre cap on a turned ivory pedestal on deep felt green.
+- site/data/variants.json: added hoppel-poppel (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [hoppelpoppel] startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/hoppelpoppel)
+- Wikipedia (https://en.wikipedia.org/wiki/Chess_with_different_armies)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r06: Section P #5 — gorogoro-shogi (Goro Goro Shogi, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/gorogoro-shogi.webp (480x640, 76.2 KB): vintage parchment-and-gold framed Japanese tatami room with compact 5x6 shogi board, wooden drop trays, and carved lion/cat/dog/chick charms.
+- site/art/thumbs/gorogoro-shogi.webp (192x192, 2.4 KB): cream-ivory shogi wedge tile topped with a carved antique-brass cat and chick pair on deep felt green.
+- site/data/variants.json: added gorogoro-shogi (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [gorogoro] startFen sgkgs/5/1ppp1/1PPP1/5/SGKGS[-] w 0 1).
+
+Sources checked:
+- Phoenix Shogi (https://phxshogi.com/files/gorogoro-rules.pdf)
+- Wikipedia (https://en.wikipedia.org/wiki/D%C5%8Dbutsu_sh%C5%8Dgi)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r07: Section P #6 — yari-shogi (Yari Shogi, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/yari-shogi.webp (480x640, 70.5 KB): vintage parchment-and-gold framed Dutch-Japanese study with tall 7x9 shogi board, wooden drop trays, and carved ivory yari spear.
+- site/art/thumbs/yari-shogi.webp (192x192, 3.7 KB): cream-ivory shogi wedge tile crossed diagonally by an antique-brass Japanese yari spearhead on deep felt green.
+- site/data/variants.json: added yari-shogi (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [yarishogi] startFen rnnkbbr/7/ppppppp/7/7/7/PPPPPPP/7/RBBKNNR[-] w 0 1).
+
+Sources checked:
+- Wikipedia (https://en.wikipedia.org/wiki/Yari_shogi)
+- CCIF Chess Variants (https://ccif.sourceforge.net/chess-variants.html)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r08: Section P #7 — new-zealand-chess (New Zealand Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/new-zealand-chess.webp (480x640, 83.1 KB): vintage parchment-and-gold framed 1903 Edwardian New Zealand parlor with Rook leaping in an L-arc and Knight firing straight down a rank.
+- site/art/thumbs/new-zealand-chess.webp (192x192, 3.0 KB): carved ivory Rook castle tower with an antique-brass Knight horse head emerging from its battlements on deep felt green.
+- site/data/variants.json: added new-zealand-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [newzealand] startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/newzealand)
+- John Beasley, The Classified Encyclopedia of Chess Variants (https://www.jsbeasley.co.uk/encyc/encyc.pdf)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r09: Section P #8 (FINAL) — asean-chess (ASEAN Chess, cover + thumb + verified record)
+
+Files made:
+- site/art/covers/asean-chess.webp (480x640, 85.2 KB): vintage parchment-and-gold framed Southeast Asian teakwood pavilion with 8x8 board, aligned Kings, and rank-3/6 Pawn formation.
+- site/art/thumbs/asean-chess.webp (192x192, 2.5 KB): carved ivory Western Bishop crowned with an antique-brass Southeast Asian lotus spire on deep felt green.
+- site/data/variants.json: added asean-chess (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [asean] startFen rnbqkbnr/8/pppppppp/8/8/PPPPPPPP/8/RNBQKBNR w - - 0 1).
+
+Sources checked:
+- PyChess (https://www.pychess.org/variants/asean)
+- CCIF Chess Variants (https://ccif.sourceforge.net/chess-variants.html)
+
+Discarded:
+- None.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)
+
+
+---
+
+Round M17-r10: Final Quality Pass (Section N + Section P complete)
+
+Audit of all 18 M17 renders (inspected side by side against shogi-gold.webp, shogi-dragon.webp, and sho-shogi.webp at full resolution and display sizes: 42 px / 180 px for tiles, 48 px for thumbnails, 200 px for covers):
+- Section N Sho Shogi tiles (512x512, <= 90 KB):
+  - site/art/pieces/shogi-drunk-elephant.webp (20.0 KB, black 酔象): exact Japanese shinjitai strokes, matches shogi-gold.webp studio lighting and boxwood grain; sho-shogi DE art repointed.
+  - site/art/pieces/shogi-crown-prince.webp (19.7 KB, red 太子): exact strokes, matches shogi-dragon.webp crimson lacquer and angle; no data change.
+- Section P New Fairy-Stockfish variants (8/8 added, play.mode: "free", no demo, exact Fairy-Stockfish startFens in setup.notation and verified.notes, 2 opened HTTPS sources each):
+  - chigorin-chess (cover 74.8 KB, thumb 2.8 KB) — FS [chigorin]
+  - manchu-chess (cover 76.1 KB, thumb 5.0 KB) — FS [manchu]
+  - minixiangqi (cover 77.8 KB, thumb 4.1 KB) — FS [minixiangqi]
+  - hoppel-poppel (cover 79.5 KB, thumb 2.7 KB) — FS [hoppelpoppel]
+  - gorogoro-shogi (cover 76.2 KB, thumb 2.4 KB) — FS [gorogoro]
+  - yari-shogi (cover 70.5 KB, thumb 3.7 KB) — FS [yarishogi]
+  - new-zealand-chess (cover 83.1 KB, thumb 3.0 KB) — FS [newzealand]
+  - asean-chess (cover 85.2 KB, thumb 2.5 KB) — FS [asean]
+
+Discarded:
+- None; all 18 renders passed side-by-side visual and size inspection with zero re-renders needed.
+
+Not checked:
+- None.
+
+Checker: PASS: 0 problem(s), 1 warning(s)

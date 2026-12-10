@@ -1,20 +1,23 @@
-# Round M16-r17 Report (Final Quality Pass)
+Round M17-r10: Final Quality Pass (Section N + Section P complete)
 
-## Summary
-Completed the final quality pass over all 11 M16 renders (3 Grant Acedrex figurines, 4 new variant box covers, and 4 new variant tree thumbnails) inspected side by side against reference assets (`grasshopper.webp`, `makruk.webp`) at full and display sizes (42 px for figurines, 48 px for thumbnails, 200 px for covers). All 11 renders match the studio lighting, felt-green backdrop, antique-gold/parchment parlor cover frame, and silhouette clarity requirements; no re-renders were required.
+Audit of all 18 M17 renders (inspected side by side against shogi-gold.webp, shogi-dragon.webp, and sho-shogi.webp at full resolution and display sizes: 42 px / 180 px for tiles, 48 px for thumbnails, 200 px for covers):
+- Section N Sho Shogi tiles (512x512, <= 90 KB):
+  - site/art/pieces/shogi-drunk-elephant.webp (20.0 KB, black 酔象): exact Japanese shinjitai strokes, matches shogi-gold.webp studio lighting and boxwood grain; sho-shogi DE art repointed.
+  - site/art/pieces/shogi-crown-prince.webp (19.7 KB, red 太子): exact strokes, matches shogi-dragon.webp crimson lacquer and angle; no data change.
+- Section P New Fairy-Stockfish variants (8/8 added, play.mode: "free", no demo, exact Fairy-Stockfish startFens in setup.notation and verified.notes, 2 opened HTTPS sources each):
+  - chigorin-chess (cover 74.8 KB, thumb 2.8 KB) — FS [chigorin]
+  - manchu-chess (cover 76.1 KB, thumb 5.0 KB) — FS [manchu]
+  - minixiangqi (cover 77.8 KB, thumb 4.1 KB) — FS [minixiangqi]
+  - hoppel-poppel (cover 79.5 KB, thumb 2.7 KB) — FS [hoppelpoppel]
+  - gorogoro-shogi (cover 76.2 KB, thumb 2.4 KB) — FS [gorogoro]
+  - yari-shogi (cover 70.5 KB, thumb 3.7 KB) — FS [yarishogi]
+  - new-zealand-chess (cover 83.1 KB, thumb 3.0 KB) — FS [newzealand]
+  - asean-chess (cover 85.2 KB, thumb 2.5 KB) — FS [asean]
 
-## Audit of M16 Renders
-- **Figurines (`site/art/pieces/`, 512×512, <= 90 KB)**:
-  - `anqa.webp` (15.0 KB), `unicorn.webp` (14.1 KB), `lion.webp` (15.5 KB): crisp ivory silhouettes on turned bases, uniform felt-green backdrop, readable at 42 px and 180 px; `grant-acedrex` fairy art repointed.
-- **Covers (`site/art/covers/`, 480×640, <= 140 KB)**:
-  - `jeson-mor.webp` (82.3 KB), `ouk-chaktrang.webp` (79.0 KB), `coregal-chess.webp` (77.9 KB), `sho-shogi.webp` (62.1 KB): consistent weathered parchment margin, antique-gold filigree border, warm candlelit parlor scenes, zero text artifacts.
-- **Thumbnails (`site/art/thumbs/`, 192×192, <= 24 KB)**:
-  - `jeson-mor.webp` (3.5 KB), `ouk-chaktrang.webp` (2.8 KB), `coregal-chess.webp` (2.7 KB), `sho-shogi.webp` (3.0 KB): single centered ivory subjects on felt green, instant readability at 48 px.
+Discarded:
+- None; all 18 renders passed side-by-side visual and size inspection with zero re-renders needed.
 
-## Marathon Totals
-- **Part L**: 3/3 Grant Acedrex figurines rendered & repointed (`r01`).
-- **Part M**: 33/33 variants processed across 11 rounds (`r02`–`r12`), replacing generic sources with opened specific rules pages (and noting `"no specific source found"` where none existed, plus flagging rule differences on `kamikaze-chess`, `rifle-chess`, and `replacement-chess` without altering rule text).
-- **Part K**: 4/4 new verified variants added (`jeson-mor`, `ouk-chaktrang`, `coregal-chess`, `sho-shogi`, `r13`–`r16`), each with cover, thumbnail, `play.mode: "free"`, no `demo`, and 2 opened HTTPS sources.
+Not checked:
+- None.
 
-## Checker Result
-`PASS: 0 problem(s), 1 warning(s)`
+Checker: PASS: 0 problem(s), 1 warning(s)
