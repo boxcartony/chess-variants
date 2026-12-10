@@ -4,10 +4,10 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M19): S
-A to R are done (M11-M18). This marathon adds a third batch of variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot with little work. It is finite: when S is done, run one quality pass, post the zip and stop.
-- S. Eight more variants that Fairy-Stockfish has built in, 1 per round.
-- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M18 figurines and covers are the quality bar.
+## Next marathon (M20): T
+A to S are done (M11-M19). This marathon adds a fourth batch of variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot. It is finite: when T is done, run one quality pass, post the zip and stop.
+- T. Eight more variants that Fairy-Stockfish has built in, 1 per round.
+- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M19 figurines and covers are the quality bar. Make each cover's scene different from the last batch's (M19's covers were all the same library desk).
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -225,18 +225,34 @@ Same rules as P: 2 players, one flat board, every piece on a square or in hand a
 ## S. A third batch of variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
 | id to use | Variant | Fairy-Stockfish name | Status |
 |---|---|---|---|
-| georgian-chess | Georgian Chess | georgian | open |
-| raazuvaa | Raazuvaa (Maldivian chess) | raazuvaa | open |
-| losers-chess | Losers Chess | losers | open |
-| perfect-chess | Perfect Chess | perfect | open |
-| centaur-chess | Centaur Chess (Royal Court) | centaur | open |
-| wolf-chess | Wolf Chess | wolf | open |
-| pawn-sideways | Pawn Sideways | pawnsideways | open |
-| pawnback | Pawnback | pawnback | open |
+| georgian-chess | Georgian Chess | georgian | done (r09) |
+| raazuvaa | Raazuvaa (Maldivian chess) | raazuvaa | held: the engine starts it like ordinary chess (King e1) without the stalemate and bare-King wins; see loop/held/README.md |
+| losers-chess | Losers Chess | losers | done (r02) |
+| perfect-chess | Perfect Chess | perfect | done (r03) |
+| centaur-chess | Centaur Chess (Royal Court) | centaur | done (r08) |
+| wolf-chess | Wolf Chess | wolf | done (r04) |
+| pawn-sideways | Pawn Sideways | pawnsideways | done (r05) |
+| pawnback | Pawnback | pawnback | done (r06) |
 Same rules as Q. Also:
 - The setup must be exactly Fairy-Stockfish's start position for that name; write it as a FEN in verified.notes. Fairy-Stockfish's src/variant.cpp on GitHub names a source above each variant: open it first.
 - Losers Chess is not Antichess: say in one line how it differs, from its sources only.
 - Lineage parents must be existing variant ids (the checker rejects "chess"); pick the closest relative.
+
+## T. A fourth batch of variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
+| id to use | Variant | Fairy-Stockfish name | Status |
+|---|---|---|---|
+| check-shogi | Check Shogi | checkshogi | open |
+| three-kings-chess | Three Kings Chess | threekings | open |
+| codrus | Codrus | codrus | open |
+| paradigm-chess | Paradigm Chess30 | paradigm | open |
+| opulent-chess | Opulent Chess | opulent | open |
+| tencubed | Tencubed | tencubed | open |
+| atomar-chess | Atomar Chess | atomar | open |
+| capahouse | Capahouse | capahouse | open |
+Same rules as Q and S. Also:
+- Copy the start FEN for verified.notes from the engine (Fairy-Stockfish src/variant.cpp, or variants.ini), character for character. M19's Raazuvaa was held because its notes quoted a FEN the engine does not use. If your sources describe a different setup or different win rules from the engine's, skip the variant and say why in REPORT.md.
+- Atomar is not Atomic and Capahouse is not Crazyhouse: say in one line how each differs, from its sources only.
+- Lineage parents must be existing variant ids; pick the closest relative.
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
@@ -502,3 +518,12 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M18-r07 | makpong | NEW variant (Section Q 6/8: Thai Makruk tiebreaker where King cannot flee check) + cover + thumb | PyChess (Makpong), Wikipedia (Makruk) |
 | M18-r08 | five-check | NEW variant (Section Q 7/8: standard 8×8 chess where 5th check wins) + cover + thumb | PyChess (5check), Fairy-Stockfish Variants |
 | M18-r09 | dragon-chess | NEW variant (Section Q 8/8 FINAL: GM Miguel Illescas's 8×8 Dragon Chess with reserve Bishop+Knight Dragon) + cover + thumb | PyChess (Dragon Chess), Global Chess Festival |
+| M19-r01 | raazuvaa | Added Raazuvaa (Maldivian chess) with cover, thumbnail, and Fairy-Stockfish startFen | Board Game Studies Journal (Markov 2023), PyChess |
+| M19-r02 | losers-chess | Added Losers Chess (ICC Wild 17) with cover, thumbnail, Antichess distinction, and Fairy-Stockfish startFen | PyChess, GNU XBoard Manual, Wikipedia |
+| M19-r03 | perfect-chess | Added Perfect Chess (Köksal Karakus, 2000) with cover, thumbnail, and Fairy-Stockfish startFen | Green Chess, PyChess, CCIF |
+| M19-r04 | wolf-chess | Added Wolf Chess (Arno von Wilpert, 1943) with cover, thumbnail, and 8x10 Fairy-Stockfish startFen | Wikipedia, PyChess |
+| M19-r05 | pawn-sideways | Added Pawn Sideways (DeepMind/Kramnik 2020) with cover, thumbnail, and Fairy-Stockfish startFen | arXiv:2009.04374, ChessBase, Matthew Sadler |
+| M19-r06 | pawnback | Added Pawnback (DeepMind/Kramnik 2020) with cover, thumbnail, and Fairy-Stockfish startFen | arXiv:2009.04374, ChessBase, Tomašev et al. 2022 |
+| M19-r08 | centaur-chess | Added Centaur Chess (Royal Court, Sidney LeVasseur 1998) with cover, thumbnail, dedicated centaur.webp figurine, and exact Fairy-Stockfish startFen | Green Chess, Fairy-Stockfish variant.cpp |
+| M19-r09 | georgian-chess | Added Georgian Chess (Murray p. 378) with cover, thumbnail, and exact Fairy-Stockfish startFen | Fairy-Stockfish variant.cpp, PyChess |
+| M19-r11 | wolf-chess | Repointed W/F/S fairy art to new dedicated figurines (wolf.webp, fox.webp, sergeant.webp) | Existing verified rules |

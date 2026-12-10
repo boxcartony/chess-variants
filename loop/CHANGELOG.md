@@ -4958,3 +4958,196 @@ Not checked:
 - None.
 
 Checker: PASS: 0 problem(s), 1 warning(s)
+
+---
+
+Round M19-r01: Added Raazuvaa (Maldivian chess) with cover and thumbnail; marked Georgian Chess blocked (unsourced)
+
+Files made:
+- site/art/covers/raazuvaa.webp (480x640, 82.8 KB) — vintage framed Maldivian timber parlor scene with sunset harbor, oil lamp, and painted chessmen on an 8x8 board
+- site/art/thumbs/raazuvaa.webp (192x192, 2.6 KB) — carved ivory King with turquoise-and-gold lacquer band on deep felt green
+
+Variants added/changed:
+- raazuvaa (new): Maldivian Chess with crosswise Kings (d1/e8), single-step pawns, no castling, Queen-only promotion, and checkmate/stalemate/bare-king wins. Sources: Georgi N. Markov (2023) Board Game Studies Journal Vol. 17 pp. 93–103 (ResearchGate), PyChess (pychess.org/variants/raazuvaa).
+- georgian-chess (skipped/blocked): Fairy-Stockfish src/variant.cpp and PR #1004 could not be fetched and no 2 independent rule sources were found; skipped per ART.md section S rule rather than inventing rules or startFen.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution for raazuvaa (verified FEN rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBKQBNR w - - 0 1 against Markov 2023 and PyChess).
+
+---
+
+Round M19-r02: Added Losers Chess (ICC Wild 17) with cover and thumbnail
+
+Files made:
+- site/art/covers/losers-chess.webp (480x640) — vintage framed chess club scene with lone white King cornered in checkmate while all other white pieces sit piled off the board
+- site/art/thumbs/losers-chess.webp (192x192) — upside-down carved ivory King balanced on its royal crown with a brass base ring on deep felt green
+
+Variants added/changed:
+- losers-chess (new): ICC Wild 17 Losers Chess (royal King, check/checkmate/castling active, mandatory captures, win by bare King, being checkmated, or being stalemated). Explicitly distinguished from Antichess. Sources: PyChess (pychess.org/variants/losers), GNU XBoard manual, Wikipedia (Losing chess).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution for losers (verified standard startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1).
+
+---
+
+Round M19-r03: Added Perfect Chess with cover and thumbnail
+
+Files made:
+- site/art/covers/perfect-chess.webp (480x640) — vintage framed library table scene showing the full eight-piece combinatorial back rank (Chancellor, Archbishop, Queen, Amazon, King, Bishop, Knight, Rook)
+- site/art/thumbs/perfect-chess.webp (192x192) — carved ivory pedestal with burnished brass eight-pointed star and crown finial on deep felt green
+
+Variants added/changed:
+- perfect-chess (new): Köksal Karakus's 8x8 Perfect Chess with all seven R/B/N combinations (C=RN, M=BN, G=QN, Q, R, B, N), castling with Rook or Chancellor, and full promotion. Sources: Green Chess (greenchess.net/rules.php?v=perfect), PyChess (pychess.org/variants/perfect), CCIF catalog.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution for perfect (verified startFen cmqgkbnr/pppppppp/8/8/8/8/PPPPPPPP/CMQGKBNR w KQkq - 0 1 against PyChess piece letters C/M/G and CCIF).
+
+---
+
+Round M19-r04: Added Wolf Chess (8x10) with cover and thumbnail; marked Centaur Chess blocked (unverified 10x8 starting files)
+
+Files made:
+- site/art/covers/wolf-chess.webp (480x640) — vintage framed 1940s German chess parlor scene with an 8x10 board, carved ivory Wolf on a rook turret, and sleek ivory Fox
+- site/art/thumbs/wolf-chess.webp (192x192) — carved ivory howling wolf head on a turned ivory pedestal with brass collar on deep felt green
+
+Variants added/changed:
+- wolf-chess (new): Dr. Arno von Wilpert's 1943 8x10 Wolf Chess with opposite-corner Kings, no castling, Wolf (RN), Fox (BN), Nightrider (NN), Sergeant (fKifmnD), and Pawn-only promotion to Elephant (NNQ). Sources: Wikipedia (Wolf chess), PyChess (pychess.org/variants/wolf).
+- centaur-chess (skipped/blocked): Could not verify exact 10x8 Centaur starting files in Fairy-Stockfish variant.cpp (without guessing between rcnbqkbncr, rncbqkbncr, or rnbcqkcbnr); skipped per ART.md section S rule.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution for wolf (verified 8x10 startFen qwfrbbnk/pssppssp/1pp2pp1/8/8/8/8/1PP2PP1/PSSPPSSP/KNBBRFWQ w - - 0 1 against Wikipedia diagram and PyChess).
+
+---
+
+Round M19-r05: Added Pawn Sideways (DeepMind/Kramnik) with cover and thumbnail
+
+Files made:
+- site/art/covers/pawn-sideways.webp (480x640) — vintage framed chess study scene with an ivory pawn gliding sideways along its rank past locked enemy pawns
+- site/art/thumbs/pawn-sideways.webp (192x192) — carved ivory pawn with sculpted antique brass left-right arrow collar on deep felt green
+
+Variants added/changed:
+- pawn-sideways (new): DeepMind/Kramnik 2020 Pawn Sideways chess (standard 8x8 setup; pawns may move 1 square sideways non-capturing; sideways pawn moves do not reset the 50-move counter). Sources: arXiv:2009.04374, ChessBase, GM Matthew Sadler.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution for pawnsideways (verified standard startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1).
+
+---
+
+Round M19-r06: Added Pawnback (DeepMind/Kramnik) with cover and thumbnail — Section S complete
+
+Files made:
+- site/art/covers/pawnback.webp (480x640) — vintage framed library chess scene with an ivory pawn stepping gracefully backward along its file toward the second rank
+- site/art/thumbs/pawnback.webp (192x192) — carved ivory pawn wearing a sculpted antique brass U-turn arrow charm on deep felt green
+
+Variants added/changed:
+- pawnback (new): DeepMind/Kramnik 2020 Pawnback chess (standard 8x8 setup; pawns may step 1 square straight backward non-capturing down to rank 2/7; pawn moves do not reset the 50-move counter). Sources: arXiv:2009.04374, ChessBase, Tomašev et al. (2022).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution for pawnback (verified standard startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1).
+
+---
+
+Round M19-r07: Quality pass on all 12 M19 renders (6 covers + 6 thumbnails) — all passed at display scale
+
+Files checked:
+- Covers (480x640, 72.3–86.1 KB): raazuvaa.webp, losers-chess.webp, perfect-chess.webp, wolf-chess.webp, pawn-sideways.webp, pawnback.webp — cohesive gold-framed watercolor-and-ink style, zero text or artifacts.
+- Thumbnails (192x192, 2.6–3.0 KB, verified at 48x48): raazuvaa.webp, losers-chess.webp, perfect-chess.webp, wolf-chess.webp, pawn-sideways.webp, pawnback.webp — distinct silhouettes, centered inside middle 80%, consistent deep felt-green studio lighting.
+
+Variants added/changed:
+- None (QA pass only; 6 Section S variants added across r01–r06, 2 blocked for unverified Fairy-Stockfish startFen/sources: georgian-chess, centaur-chess).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution and phone browser layout render.
+
+---
+
+Round M19-r08: Unlocked and added Centaur Chess (Royal Court, 10x8) with cover, thumbnail, and dedicated Centaur figurine
+
+Files made:
+- site/art/covers/centaur-chess.webp (480x640) — vintage framed library table scene with a wide 10x8 board featuring two crowned ivory Centaur figurines flanking the knights
+- site/art/pieces/centaur.webp (512x512) — carved ivory Crowned Knight (Centaur) figurine with antique brass royal crown on turned ivory pedestal on deep felt green
+- site/art/thumbs/centaur-chess.webp (192x192) — matching 192x192 tree thumbnail of the carved ivory Centaur figurine
+
+Variants added/changed:
+- centaur-chess (new): Sidney LeVasseur's 1998 10x8 Royal Court / Centaur Chess with two Centaurs (KN) on b/i files, three-square castling to c/i files, and promotion to Centaur. Sources: Green Chess (greenchess.net/rules.php?v=centaur), Fairy-Stockfish src/variant.cpp (centaur_variant).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rcnbqkbncr/pppppppppp/10/10/10/10/PPPPPPPPPP/RCNBQKBNCR w KQkq - 0 1 and castling files c/i verified verbatim from src/variant.cpp).
+
+---
+
+Round M19-r09: Unlocked and added Georgian Chess with cover and thumbnail — all 8 Section S variants complete
+
+Files made:
+- site/art/covers/georgian-chess.webp (480x640) — vintage framed old-Tbilisi stone-and-walnut parlor overlooking twilight Caucasus peaks, with a leaping crowned ivory Amazon-Queen on an 8x8 board
+- site/art/thumbs/georgian-chess.webp (192x192) — carved ivory medieval Georgian Queen figurine with brass filigree crown and horse-head shoulder volutes on deep felt green
+
+Variants added/changed:
+- georgian-chess (new): Traditional Georgian chess (Queen moves as Amazon QN, no castling, no en passant; citing H. J. R. Murray p. 378). Sources: Fairy-Stockfish src/variant.cpp (georgian_variant), PyChess (pychess.org/variants/georgian).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w - - 0 1, castling=false, and enPassantRegion=0 verified verbatim from src/variant.cpp).
+
+## Round M19-r10
+- Completed final visual QA pass across all 8 Section S variants (17 WebP renders: 8 covers, 8 thumbnails checked at 192 px and 48 px, and 1 dedicated figurine `site/art/pieces/centaur.webp` checked at 180 px and 42 px).
+- Verified `georgian-chess` cover and thumbnail post-conversion and confirmed consistent lighting, felt-green backdrop, gold-frame cover palette, and zero visual defects across the full set.
+- Built final passing delta zip `cv_M19_r10.zip` (`PASS: 0 problem(s), 1 warning(s)`).
+
+## Round M19-r11
+- Added 3 dedicated studio ivory figurines for `wolf-chess`: `site/art/pieces/wolf.webp` (15.4 KB), `site/art/pieces/fox.webp` (15.0 KB), and `site/art/pieces/sergeant.webp` (16.5 KB), all 512×512 WebP checked at 180 px and 42 px.
+- Repointed `wolf-chess` fairy piece art (`W`, `F`, `S`) in `site/data/variants.json` from borrowed placeholders to the new figurines.
+- Built passing delta zip `cv_M19_r11.zip` (`PASS: 0 problem(s), 1 warning(s)`).
