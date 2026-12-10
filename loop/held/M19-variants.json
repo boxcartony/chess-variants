@@ -1,0 +1,313 @@
+[
+ {
+  "id": "raazuvaa",
+  "name": "Raazuvaa",
+  "aka": [
+   "Maldivian Chess"
+  ],
+  "tagline": "Win by stalemate or bare king with crosswise Kings and single-step pawns.",
+  "family": "regional",
+  "year": 1700,
+  "creator": "Traditional Maldivian",
+  "origin": "Maldives (traditional Dhivehi chess closely resembling pre-19th-century Ottoman chess)",
+  "why_created": "Raazuvaa preserves an older Indian Ocean and Ottoman-era rule set where modern long-range Queens and Bishops coexist with Shatranj's victory conditions and no castling. Because stalemate and baring the enemy King both win, endgames stay sharp and decisive.",
+  "sets_apart": "Modern long-range pieces play under Shatranj-like rules: Kings start diagonally opposite on d1 and e8, pawns move only one square with no castling, promotion is to Queen only, and stalemate or baring the enemy King wins.",
+  "reasons_to_play": [
+   "Plays immediately with any standard 8×8 chess set and zero extra equipment.",
+   "Eliminates stalemate swindles—trapping an opponent with no legal moves wins the game.",
+   "Unrestricted Queen promotions and bare-king victories turn quiet single-step pawn endgames into tactical races."
+  ],
+  "best_for": [
+   "regional",
+   "zero-extra-gear",
+   "historical",
+   "club-players"
+  ],
+  "difficulty": {
+   "learn": 1,
+   "depth": 5
+  },
+  "minutes": {
+   "min": 20,
+   "max": 45
+  },
+  "equipment": {
+   "players": {
+    "min": 2,
+    "max": 2
+   },
+   "boards": [
+    {
+     "shape": "square",
+     "files": 8,
+     "ranks": 8,
+     "count": 1
+    }
+   ],
+   "alt_boards": [],
+   "standard_sets": 1,
+   "pieces": {
+    "w": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 8
+    },
+    "b": {
+     "K": 1,
+     "Q": 1,
+     "R": 2,
+     "B": 2,
+     "N": 2,
+     "P": 8
+    }
+   },
+   "fairy": [],
+   "tokens": {
+    "count": 0,
+    "what": ""
+   },
+   "dice": 0,
+   "clock": false,
+   "other": [],
+   "notes": "Plays with a standard 8×8 chess set. Traditional Maldivian boards are unchequered and pieces are painted in bright colors; on a chequered board, corner square color does not matter."
+  },
+  "setup": {
+   "randomized": false,
+   "steps": [
+    "Set White's back rank on a1–h1 with King on d1 and Queen on e1 (R N B K Q B N R), placing the Queen to the King's right.",
+    "Set Black's back rank on a8–h8 with Queen on d8 and King on e8 (r n b q k b n r), so Black's Queen is also to Black's King's right and the Kings face crosswise.",
+    "Place White's eight pawns on rank 2 (a2–h2) and Black's eight pawns on rank 7 (a7–h7)."
+   ],
+   "placement": [
+    {
+     "sq": "a8",
+     "p": "R",
+     "c": "b"
+    },
+    {
+     "sq": "b8",
+     "p": "N",
+     "c": "b"
+    },
+    {
+     "sq": "c8",
+     "p": "B",
+     "c": "b"
+    },
+    {
+     "sq": "d8",
+     "p": "Q",
+     "c": "b"
+    },
+    {
+     "sq": "e8",
+     "p": "K",
+     "c": "b"
+    },
+    {
+     "sq": "f8",
+     "p": "B",
+     "c": "b"
+    },
+    {
+     "sq": "g8",
+     "p": "N",
+     "c": "b"
+    },
+    {
+     "sq": "h8",
+     "p": "R",
+     "c": "b"
+    },
+    {
+     "sq": "a7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "b7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "c7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "d7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "e7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "f7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "g7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "h7",
+     "p": "P",
+     "c": "b"
+    },
+    {
+     "sq": "a2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "b2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "c2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "d2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "e2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "f2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "g2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "h2",
+     "p": "P",
+     "c": "w"
+    },
+    {
+     "sq": "a1",
+     "p": "R",
+     "c": "w"
+    },
+    {
+     "sq": "b1",
+     "p": "N",
+     "c": "w"
+    },
+    {
+     "sq": "c1",
+     "p": "B",
+     "c": "w"
+    },
+    {
+     "sq": "d1",
+     "p": "K",
+     "c": "w"
+    },
+    {
+     "sq": "e1",
+     "p": "Q",
+     "c": "w"
+    },
+    {
+     "sq": "f1",
+     "p": "B",
+     "c": "w"
+    },
+    {
+     "sq": "g1",
+     "p": "N",
+     "c": "w"
+    },
+    {
+     "sq": "h1",
+     "p": "R",
+     "c": "w"
+    }
+   ],
+   "notation": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBKQBNR w - - 0 1"
+  },
+  "rules": {
+   "summary": "Raazuvaa combines modern chess piece movements with Shatranj's endgame goals: Kings start crosswise (d1 and e8), pawns advance only one square with no castling, promotion is always to a Queen, and checkmate, stalemate, or baring the opponent's King all win.",
+   "changes": [
+    "Crosswise Kings: each player places their Queen to their own King's right (White King on d1, Queen on e1; Black King on e8, Queen on d8).",
+    "Pawns move only one square forward (no initial double-step and therefore no en passant).",
+    "There is no castling and no other special King leap.",
+    "A pawn reaching the far rank must promote to a Queen (traditionally marked by flipping the pawn), with no limit on the number of Queens.",
+    "You win by checkmate, by stalemating your opponent, or by baring the opponent's King (capturing their last non-King piece)—unless the bared King can immediately capture your last remaining non-King piece on the very next move, which is a draw."
+   ],
+   "win": [
+    "Checkmate the opponent's King.",
+    "Stalemate the opponent (the stalemated player loses).",
+    "Bare the opponent's King by capturing all their other pieces, provided they cannot immediately bare your King on the reply (which is a draw)."
+   ],
+   "details": [
+    {
+     "title": "Bare-King Counter-Capture Exception",
+     "text": "Just as in classical Shatranj, reducing your opponent to a lone King wins immediately unless their King can capture your own last non-King piece on the very next turn, leaving both Kings bare for a draw."
+    },
+    {
+     "title": "Relation to Ottoman Chess",
+     "text": "Research by Georgi N. Markov (2023) notes that Raazuvaa's combination of modern Queen/Bishop moves, crosswise Kings, no castling, Queen-only promotion, and stalemate/bare-king wins closely mirrors pre-19th-century Ottoman chess."
+    }
+   ],
+   "mistakes": [
+    "Pushing a pawn two squares on its first move or attempting to castle—neither move exists in Raazuvaa.",
+    "Setting the Kings directly opposite each other on the e-file instead of crosswise on d1 and e8.",
+    "Treating stalemate as a draw instead of a win for the player who delivered it."
+   ],
+   "pieces": []
+  },
+  "sources": [
+   {
+    "title": "Maldivian Chess (Raazuvaa) — Board Game Studies Journal (Georgi N. Markov, 2023)",
+    "url": "https://www.researchgate.net/publication/374859315_Maldivian_Chess_Raazuvaa"
+   },
+   {
+    "title": "Raazuvaa — PyChess",
+    "url": "https://www.pychess.org/variants/raazuvaa"
+   }
+  ],
+  "verified": {
+   "round": "M19-r01",
+   "notes": "Fairy-Stockfish [raazuvaa] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBKQBNR w - - 0 1 (Ks crosswise on d1/e8, Q to K's right for both sides; modern Q/B moves, single-step pawns only, no castling, promotion to Q only, stalemate and bare king win with bare-king counter-capture draw). Verified against Georgi N. Markov (2023) Board Game Studies Journal Vol. 17 pp. 93-103 and PyChess (pychess.org/variants/raazuvaa)."
+  },
+  "status": "verified",
+  "lineage": {
+   "parents": [
+    "shatranj"
+   ],
+   "note": "Traditional Maldivian chess combining modern Queen and Bishop movement with Shatranj's victory conditions and crosswise Kings."
+  },
+  "traits": {
+   "chaos": 1,
+   "luck": 1,
+   "interaction": 5
+  },
+  "play": {
+   "mode": "free"
+  },
+  "art": {
+   "cover": "art/covers/raazuvaa.webp",
+   "thumb": "art/thumbs/raazuvaa.webp"
+  }
+ }
+]

@@ -17,3 +17,9 @@ Images: `covers-<id>.webp`, `thumbs-<id>.webp`. They go back to `site/art/covers
 | Variant | Why it is held | What would let it in |
 |---|---|---|
 | jetan | One win rule could not be confirmed from any source we could open: Neon wrote that a Chief can only be captured by the enemy Chief. Burroughs' appendix may instead make a Chief taken by a lesser piece a draw. Readers also interpret Jetan in several ways. | Burroughs' appendix (ERBzine, or Ekman's 2022 book) checked for the Chief rule, the draw rule and the setup. |
+
+## Held from M19
+
+| Variant | Why it is held | What would let it in |
+|---|---|---|
+| raazuvaa | The text puts the Kings crosswise (White King d1, Queen e1) and makes stalemate and bare King wins, from Markov (2023). Fairy-Stockfish's built-in raazuvaa starts like ordinary chess (King e1) and has neither rule, and Neon's notes misquoted the engine's start position. We could not open Markov's paper or a PyChess page for it. | Markov's paper read for the setup and win rules; then either a custom engine config matching it, or text matching the engine with a source for that version. |
