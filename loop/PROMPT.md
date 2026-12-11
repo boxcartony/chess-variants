@@ -18,8 +18,8 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
 Work down loop/ART.md from its "Next marathon" section:
-- T: up to 8 more new variants that Fairy-Stockfish already plays. Each start position and win rule must match the engine's exactly.
-This marathon is finite. When T is done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
+- U: up to 8 new variants from Fairy-Stockfish's variants.ini that pychess.org plays. Each start position and win rule must match the ini exactly.
+This marathon is finite. When U is done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================

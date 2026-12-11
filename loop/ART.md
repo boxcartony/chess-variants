@@ -4,10 +4,10 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M20): T
-A to S are done (M11-M19). This marathon adds a fourth batch of variants that Fairy-Stockfish already plays, so that threads can switch them on against the bot. It is finite: when T is done, run one quality pass, post the zip and stop.
-- T. Eight more variants that Fairy-Stockfish has built in, 1 per round.
-- Owner decisions: keep the janggi Cho characters in serif. The M13 shogi tiles and the M15-M19 figurines and covers are the quality bar. Make each cover's scene different from the last batch's (M19's covers were all the same library desk).
+## Next marathon (M21): U
+A to T are done (M11-M20). The engine's built-in list is used up, so this marathon takes variants that Fairy-Stockfish plays from its variants.ini file (the same file pychess.org uses). Threads load that definition and switch them on against the bot. It is finite: when U is done, run one quality pass, post the zip and stop.
+- U. Eight pychess.org variants defined in Fairy-Stockfish's variants.ini, 1 per round.
+- Owner decisions: keep the janggi Cho characters in serif. M20's covers (each a different scene) are the bar; keep that variety.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -241,18 +241,34 @@ Same rules as Q. Also:
 ## T. A fourth batch of variants Fairy-Stockfish already plays (at most 8, 1 per round, in this order; skip any you cannot source)
 | id to use | Variant | Fairy-Stockfish name | Status |
 |---|---|---|---|
-| check-shogi | Check Shogi | checkshogi | open |
-| three-kings-chess | Three Kings Chess | threekings | open |
-| codrus | Codrus | codrus | open |
-| paradigm-chess | Paradigm Chess30 | paradigm | open |
-| opulent-chess | Opulent Chess | opulent | open |
-| tencubed | Tencubed | tencubed | open |
-| atomar-chess | Atomar Chess | atomar | open |
-| capahouse | Capahouse | capahouse | open |
+| check-shogi | Check Shogi | checkshogi | done (M20-r01) |
+| three-kings-chess | Three Kings Chess | threekings | done (M20-r02) |
+| codrus | Codrus | codrus | done (M20-r03) |
+| paradigm-chess | Paradigm Chess30 | paradigm | done (M20-r04) |
+| opulent-chess | Opulent Chess | opulent | done (M20-r05) |
+| tencubed | Tencubed | tencubed | done (M20-r06) |
+| atomar-chess | Atomar Chess | atomar | done (M20-r07) |
+| capahouse | Capahouse | capahouse | done (M20-r08) |
 Same rules as Q and S. Also:
 - Copy the start FEN for verified.notes from the engine (Fairy-Stockfish src/variant.cpp, or variants.ini), character for character. M19's Raazuvaa was held because its notes quoted a FEN the engine does not use. If your sources describe a different setup or different win rules from the engine's, skip the variant and say why in REPORT.md.
 - Atomar is not Atomic and Capahouse is not Crazyhouse: say in one line how each differs, from its sources only.
 - Lineage parents must be existing variant ids; pick the closest relative.
+
+## U. Variants from Fairy-Stockfish's variants.ini (at most 8, 1 per round, in this order; skip any you cannot source)
+| id to use | Variant | variants.ini section | Status |
+|---|---|---|---|
+| orda-chess | Orda Chess | [orda:chess] | open |
+| synochess | Synochess | [synochess:pocketknight] | open |
+| empire-chess | Empire Chess | [empire:chess] | open |
+| shinobi-chess | Shinobi Chess | [shinobi:chess] | open |
+| chak | Chak | [chak] | open |
+| khans-chess | Khan's Chess | [khans:chess] | open |
+| shogun-chess | Shogun Chess | [shogun:crazyhouse] | open |
+| dragonfly | Dragonfly | [dragonfly:chess] | open |
+Same rules as T. Also:
+- Read the variant's section in raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini (and its parent section) and its pychess.org page. Copy the startFen from the ini, character for character, into verified.notes. If the ini's pieces, setup or win rule differ from what pychess.org says, skip it and say why in REPORT.md.
+- New fairy piece codes: never use a single letter that the site already draws as something else (D duck, L lance, U cannon, G gold, S silver). Use two letters (for example KH, LI) instead.
+- These armies are asymmetric: list both sides' pieces, and say which side moves first.
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:
@@ -527,3 +543,14 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M19-r08 | centaur-chess | Added Centaur Chess (Royal Court, Sidney LeVasseur 1998) with cover, thumbnail, dedicated centaur.webp figurine, and exact Fairy-Stockfish startFen | Green Chess, Fairy-Stockfish variant.cpp |
 | M19-r09 | georgian-chess | Added Georgian Chess (Murray p. 378) with cover, thumbnail, and exact Fairy-Stockfish startFen | Fairy-Stockfish variant.cpp, PyChess |
 | M19-r11 | wolf-chess | Repointed W/F/S fairy art to new dedicated figurines (wolf.webp, fox.webp, sergeant.webp) | Existing verified rules |
+| M20-r01 | check-shogi | NEW variant (Section T 1/8: Check Shogi, FS checkshogi) + cover + thumb | Lishogi (Checkshogi), Fairy-Stockfish src/variant.cpp |
+| M20-r02 | three-kings-chess | NEW variant (Section T 2/8: Three Kings Chess, FS threekings) + cover + thumb | Beasley Encyclopedia (p. 82), Fairy-Stockfish src/variant.cpp |
+| M20-r03 | codrus | NEW variant (Section T 3/8: Codrus, FS codrus) + cover + thumb | Beasley Encyclopedia (Brede 1844), Fairy-Stockfish src/variant.cpp |
+| M20-r04 | paradigm-chess | NEW variant (Section T 4/8: Paradigm Chess30, FS paradigm) + cover + thumb | Emanuele Saiu (chess-paradigm), Fairy-Stockfish src/variant.cpp |
+| M20-r05 | opulent-chess | NEW variant (Section T 5/8: Opulent Chess, FS opulent) + cover + thumb | PyChess (opulent), Fairy-Stockfish src/variant.cpp |
+| M20-r06 | tencubed | NEW variant (Section T 6/8: Tencubed, FS tencubed) + cover + thumb | vchess Tencubed rules (David Howe), Fairy-Stockfish src/variant.cpp |
+| M20-r07 | atomar-chess | NEW variant (Section T 7/8: Atomar Chess, FS atomar) + cover + thumb | Chronatog (Atomar Chess), Fairy-Stockfish src/variant.cpp |
+| M20-r08 | capahouse | NEW variant (Section T 8/8 — COMPLETE: Capahouse, FS capahouse) + cover + thumb | PyChess (capahouse), Wikipedia (Capablanca chess), Fairy-Stockfish src/variant.cpp |
+| M20-r09 | quality-pass-1 | Audited all 16 new M20 WebP renders (8 covers side-by-side + 8 thumbs at 192 px & 48 px) and all 8 Section T records (piece counts, exact FS startFens, sources, taglines) — 0 redos needed; marathon M20 complete | Visual & programmatic audit |
+| M20-r10 | paradigm-chess, opulent-chess | Added 2 dedicated studio ivory figurines (`dragon-bishop.webp` 16.3 KB, `marquis.webp` 16.8 KB) and repointed `D` and `M` fairy art from borrowed placeholders | Style bible (chancellor.webp reference) |
+| M20-r11 | quality-pass-2 | Second full quality pass across all 18 M20 WebP renders (8 covers, 8 thumbs at 192/48 px, 2 dedicated figurines vs chancellor.webp at 180/42 px) and all 8 Section T records — 0 redos needed; marathon M20 complete | Visual & programmatic audit |

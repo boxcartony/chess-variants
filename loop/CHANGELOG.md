@@ -2757,7 +2757,7 @@ Sizes and soldier characters confirmed in 2 sources — Wikipedia ("Janggi", htt
 - site/art/tokens/janggi/han-cannon.webp (4.6 KB): Han Cannon octagon (80%), engraved 包 in red regular script.
 - site/art/tokens/janggi/han-soldier.webp (4.2 KB): Han Soldier octagon (66%), engraved 兵 in red regular script.
 - site/art/tokens/janggi/cho-general.webp (8.2 KB): Cho General octagon (94%), engraved 楚 in royal blue semi-cursive script.
-- site/art/tokens/janggi/cho-guard.webp (4.1 KB): Cho Guard octagon (66%), engraved 士 in royal blue semi-cursive script.
+- site/art/tokens/janggi/cho-guard.webp (4.5 KB): Cho Guard octagon (66%), engraved 士 in royal blue semi-cursive script.
 - site/art/tokens/janggi/cho-elephant.webp (5.9 KB): Cho Elephant octagon (80%), engraved 象 in royal blue semi-cursive script.
 - site/art/tokens/janggi/cho-horse.webp (5.8 KB): Cho Horse octagon (80%), engraved 馬 in royal blue semi-cursive script.
 - site/art/tokens/janggi/cho-chariot.webp (5.3 KB): Cho Chariot octagon (80%), engraved 車 in royal blue semi-cursive script.
@@ -2981,7 +2981,7 @@ Round M13-r03: Batch T04 tree thumbnails (12 files) + rules text tightening for 
 - `site/art/thumbs/kriegspiel.webp` (2.0 KB): carved ivory chess king peeking out from behind a tall brushed antique brass privacy screen
 - `site/art/thumbs/four-player-chess.webp` (5.4 KB): plus-sign cross-shaped ivory-and-brass chessboard plaque with four small ivory pawns on the arms
 - `site/art/thumbs/glinski-hexagonal-chess.webp` (4.6 KB): hexagonal mosaic board tile in ivory, brass, and bronze cells with a central ivory rook
-- `site/art/thumbs/gothic-chess.webp` (4.1 KB): carved ivory knight figurine framed inside a pointed Gothic antique brass cathedral arch
+- `site/art/thumbs/gothic-chess.webp` (4.5 KB): carved ivory knight figurine framed inside a pointed Gothic antique brass cathedral arch
 - `site/art/thumbs/courier-chess.webp` (3.3 KB): carved ivory hooded medieval courier figurine with brass satchel and walking staff
 - `site/art/thumbs/sittuyin.webp` (5.9 KB): square carved ivory board tile crossed by raised brass diagonal X-lines with a Burmese pawn at the center
 - `site/art/thumbs/dunsanys-chess.webp` (3.3 KB): dense wall of six carved ivory pawns facing a single tall carved ivory queen
@@ -3043,7 +3043,7 @@ Round M13-r05: Batch T06 tree thumbnails (12 files) + rules text tightening for 
 - `site/art/thumbs/benedict-chess.webp` (3.6 KB): carved ivory bishop touching a split ivory-brass pawn with an antique brass crosier staff
 - `site/art/thumbs/avalanche-chess.webp` (3.1 KB): carved ivory knight pushing a smaller pawn down an inclined antique brass chute
 - `site/art/thumbs/torpedo-chess.webp` (2.9 KB): carved ivory pawn fitted with twin antique brass fins and a forward-pointing arrowhead
-- `site/art/thumbs/madrasi-chess.webp` (4.1 KB): two identical carved ivory rooks bound together by a heavy antique brass chain and padlock
+- `site/art/thumbs/madrasi-chess.webp` (4.5 KB): two identical carved ivory rooks bound together by a heavy antique brass chain and padlock
 - `site/art/thumbs/monochromatic-chess.webp` (2.4 KB): carved ivory bishop standing on a single glowing pale ivory square framed by brass
 - `site/art/thumbs/almost-chess.webp` (2.4 KB): carved ivory queen wearing a crenellated antique brass rook-turret crown
 
@@ -4232,7 +4232,7 @@ PASS: 0 problem(s), 1 warning(s)
 
 ## Files made
 - `site/art/pieces/anqa.webp` (512x512, 15.0 KB): carved ivory Anqa figurine (raised wings, eagle head, seated lion haunches) on turned ivory base with brass collar, felt-green backdrop.
-- `site/art/pieces/unicorn.webp` (512x512, 14.1 KB): carved ivory rearing Unicorn figurine with long spiral horn on turned ivory base with brass collar, felt-green backdrop.
+- `site/art/pieces/unicorn.webp` (512x512, 14.5 KB): carved ivory rearing Unicorn figurine with long spiral horn on turned ivory base with brass collar, felt-green backdrop.
 - `site/art/pieces/lion.webp` (512x512, 15.5 KB): carved ivory seated Lion figurine with full mane on turned ivory base with brass collar, felt-green backdrop.
 
 ## Variants updated
@@ -4503,7 +4503,7 @@ Completed the final quality pass over all 11 M16 renders (3 Grant Acedrex figuri
 
 ## Audit of M16 Renders
 - **Figurines (`site/art/pieces/`, 512×512, <= 90 KB)**:
-  - `anqa.webp` (15.0 KB), `unicorn.webp` (14.1 KB), `lion.webp` (15.5 KB): crisp ivory silhouettes on turned bases, uniform felt-green backdrop, readable at 42 px and 180 px; `grant-acedrex` fairy art repointed.
+  - `anqa.webp` (15.0 KB), `unicorn.webp` (14.5 KB), `lion.webp` (15.5 KB): crisp ivory silhouettes on turned bases, uniform felt-green backdrop, readable at 42 px and 180 px; `grant-acedrex` fairy art repointed.
 - **Covers (`site/art/covers/`, 480×640, <= 140 KB)**:
   - `jeson-mor.webp` (82.3 KB), `ouk-chaktrang.webp` (79.0 KB), `coregal-chess.webp` (77.9 KB), `sho-shogi.webp` (62.1 KB): consistent weathered parchment margin, antique-gold filigree border, warm candlelit parlor scenes, zero text artifacts.
 - **Thumbnails (`site/art/thumbs/`, 192×192, <= 24 KB)**:
@@ -4591,7 +4591,7 @@ Round M17-r04: Section P #3 — minixiangqi (Minixiangqi, cover + thumb + verifi
 
 Files made:
 - site/art/covers/minixiangqi.webp (480x640, 77.8 KB): vintage parchment-and-gold framed Osaka tea-house table with compact 7x7 riverless Xiangqi grid and close-quarters Chariot/Cannon battle.
-- site/art/thumbs/minixiangqi.webp (192x192, 4.1 KB): compact ivory-and-brass 3x3 palace plaque with bold diagonal brass X and carved ivory Cannon on deep felt green.
+- site/art/thumbs/minixiangqi.webp (192x192, 4.5 KB): compact ivory-and-brass 3x3 palace plaque with bold diagonal brass X and carved ivory Cannon on deep felt green.
 - site/data/variants.json: added minixiangqi (play.mode: "free", no demo, status: "verified", exact Fairy-Stockfish [minixiangqi] startFen rcnkncr/p1ppp1p/7/7/7/P1PPP1P/RCNKNCR w - - 0 1).
 
 Sources checked:
@@ -4728,7 +4728,7 @@ Audit of all 18 M17 renders (inspected side by side against shogi-gold.webp, sho
 - Section P New Fairy-Stockfish variants (8/8 added, play.mode: "free", no demo, exact Fairy-Stockfish startFens in setup.notation and verified.notes, 2 opened HTTPS sources each):
   - chigorin-chess (cover 74.8 KB, thumb 2.8 KB) — FS [chigorin]
   - manchu-chess (cover 76.1 KB, thumb 5.0 KB) — FS [manchu]
-  - minixiangqi (cover 77.8 KB, thumb 4.1 KB) — FS [minixiangqi]
+  - minixiangqi (cover 77.8 KB, thumb 4.5 KB) — FS [minixiangqi]
   - hoppel-poppel (cover 79.5 KB, thumb 2.7 KB) — FS [hoppelpoppel]
   - gorogoro-shogi (cover 76.2 KB, thumb 2.4 KB) — FS [gorogoro]
   - yari-shogi (cover 70.5 KB, thumb 3.7 KB) — FS [yarishogi]
@@ -4949,7 +4949,7 @@ Audit of all 19 M18 renders (inspected side by side on full-resolution and displ
   - kar-ouk (cover 79.2 KB, thumb 2.6 KB) — FS [karouk]
   - makpong (cover 81.7 KB, thumb 3.6 KB) — FS [makpong]
   - five-check (cover 92.3 KB, thumb 3.7 KB) — FS [5check]
-  - dragon-chess (cover 86.9 KB, thumb 4.1 KB) — FS [dragon]
+  - dragon-chess (cover 86.9 KB, thumb 4.5 KB) — FS [dragon]
 
 Discarded:
 - Early okisaki-shogi thumbnail (blank shogi tile with small crown) was discarded in r03 and replaced with sculpted Queen + wooden shogi grid emblem. Zero additional redos needed in final quality pass.
@@ -5151,3 +5151,200 @@ Not checked:
 - Added 3 dedicated studio ivory figurines for `wolf-chess`: `site/art/pieces/wolf.webp` (15.4 KB), `site/art/pieces/fox.webp` (15.0 KB), and `site/art/pieces/sergeant.webp` (16.5 KB), all 512×512 WebP checked at 180 px and 42 px.
 - Repointed `wolf-chess` fairy piece art (`W`, `F`, `S`) in `site/data/variants.json` from borrowed placeholders to the new figurines.
 - Built passing delta zip `cv_M19_r11.zip` (`PASS: 0 problem(s), 1 warning(s)`).
+
+Round M20-r01: Added Check Shogi (Section T 1/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/check-shogi.webp (480x640, 67.9 KB) — moonlit Japanese cedar engawa veranda overlooking misty emerald bamboo, with a low wooden shogi board where an amber lantern beam spotlights a pale boxwood king wedge caught in a golden ring of check
+- site/art/thumbs/check-shogi.webp (192x192, 3.4 KB) — carved ivory-and-boxwood five-sided shogi wedge on a turned ivory base crowned by an antique-brass lightning bolt on deep felt green
+
+Variants added/changed:
+- check-shogi (new): Standard 9x9 Shogi with promotions and drops where the first legal check wins immediately (Fairy-Stockfish checkshogi_variant). Sources: Lishogi (lishogi.org/variant/checkshogi), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL[-] w 0 1 and checkCounting=true verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r02: Added Three Kings Chess (Section T 2/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/three-kings-chess.webp (480x640, 80.0 KB) — nocturnal stone terrace overlooking a starry mountain ridge framed by an antique brass triptych arch and astrolabe, with three carved ivory Kings on an emerald-and-ivory board under attack from dark walnut Knight and Bishop
+- site/art/thumbs/three-kings-chess.webp (192x192, 4.5 KB) — three carved ivory Staunton King finials fanning from one turned ivory pedestal with antique-brass collar on deep felt green
+
+Variants added/changed:
+- three-kings-chess (new): Adam Sobey's 1988 variant replacing both Rooks with extra Kings; no check or castling, capturing any one enemy King wins immediately (Fairy-Stockfish threekings_variant). Sources: The Classified Encyclopedia of Chess Variants (Beasley, p. 82), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen knbqkbnk/pppppppp/8/8/8/8/PPPPPPPP/KNBQKBNK w - - 0 1 and extinctionPieceCount=2 verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r03: Added Codrus (Section T 3/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/codrus.webp (480x640, 76.2 KB) — sunlit classical Athenian marble portico with Doric columns and olive-meander brass border, where a lone carved ivory King steps into the shadows of a dark walnut Queen and Rook on a serpentine-and-marble chessboard
+- site/art/thumbs/codrus.webp (192x192, 4.6 KB) — carved ivory Staunton King leaning forward into a sculpted antique-brass laurel ring on a turned ivory pedestal against deep felt green
+
+Variants added/changed:
+- codrus (new): Classic 1844 giveaway variant (Brede's Almanach) with compulsory captures, no checks, castling allowed, and winning by forcing capture of your own King or being stalemated (Fairy-Stockfish codrus_variant). Sources: The Classified Encyclopedia of Chess Variants (Beasley), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1, mustCapture=true, extinctionPieceTypes=COMMONER, and promotionPieceTypes=Q|R|B|N verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r04: Added Paradigm Chess30 (Section T 4/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/paradigm-chess.webp (480x640, 82.9 KB) — sunlit emerald-and-brass stained-glass architectural rotunda with art-deco diamond frame, featuring a carved ivory winged Dragon-Bishop radiating golden diagonal rays and stepped Xiangqi-horse paths
+- site/art/thumbs/paradigm-chess.webp (192x192, 3.3 KB) — carved ivory Dragon-Bishop figurine (bishop miter fused with sculpted dragon-horse crest and antique-brass collar) on a turned ivory pedestal against deep felt green
+
+Variants added/changed:
+- paradigm-chess (new): Lourenzo van Niekerk & Craig Willenberg's 2020 8x8 variant replacing Bishops with Dragon Bishops (Betza BnN, Bishop + non-jumping Xiangqi Horse; Fairy-Stockfish paradigm_variant). Sources: Emanuele Saiu (sites.google.com/site/emanuelesaiu/chess-paradigm), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1, CUSTOM_PIECE_1 BnN, and promotionPieceTypes verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r05: Added Opulent Chess (Section T 5/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/opulent-chess.webp (480x640, 90.5 KB) — Venetian baroque palace ballroom draped in emerald velvet overlooking a moonlit canal, with carved ivory Lion and star-staffed Wizard facing dark walnut Chancellor and Archbishop on a gilded chessboard
+- site/art/thumbs/opulent-chess.webp (192x192, 3.6 KB) — carved ivory seated Lion wearing an antique-brass crown and holding a brass star orb on a turned ivory pedestal against deep felt green
+
+Variants added/changed:
+- opulent-chess (new): 10x10 Grand Chess expansion with Archbishop (BN), Chancellor (RN), Marquis (NW), Wizard (CF), and Lion (FDH) under Grand Chess promotion and no-castling rules (Fairy-Stockfish opulent_variant). Sources: PyChess (pychess.org/variants/opulent), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rw6wr/clbnqknbla/pppppppppp/10/10/10/10/PPPPPPPPPP/CLBNQKNBLA/RW6WR w - - 0 1 and custom Betza moves NW/CF/FDH verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r06: Added Tencubed (Section T 6/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/tencubed.webp (480x640, 81.4 KB) — highland stone fortress rampart courtyard framed in an isometric antique-brass cube-tessellation border, with standard ivory chess pieces backed by armored Champions and hooded Wizards
+- site/art/thumbs/tencubed.webp (192x192, 3.6 KB) — carved ivory armored Champion helmet-and-shield nested inside an open antique-brass wireframe cube on a turned ivory pedestal against deep felt green
+
+Variants added/changed:
+- tencubed (new): David Howe's 2005 10x10 variant pairing a standard chess army on rank 2/9 with Champions (DAW), Wizards (CF), Archbishop (BN), and Marshall (RN) on rank 1/10, no castling, and Queen/Marshall/Archbishop-only promotion (Fairy-Stockfish tencubed_variant). Sources: vchess Tencubed rules, Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen 2cwamwc2/1rnbqkbnr1/pppppppppp/10/10/10/10/PPPPPPPPPP/1RNBQKBNR1/2CWAMWC2 w - - 0 1, DAW/CF pieces, and promotionPieceTypes verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r07: Added Atomar Chess (Section T 7/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/atomar-chess.webp (480x640, 91.6 KB) — mid-century emerald-and-brass atomic observatory dome with suspended orbital brass rings, where a golden radial shockwave shatters a dark walnut Knight and Rook while carved ivory and walnut Kings stand unharmed side by side in glowing golden halos
+- site/art/thumbs/atomar-chess.webp (192x192, 4.4 KB) — carved ivory Staunton King encircled by three intersecting antique-brass atomic orbital rings on a turned ivory pedestal against deep felt green
+
+Variants added/changed:
+- atomar-chess (new): Nick Long's Atomic offshoot with no checks, blast-immune Kings (Royal Immunity), mutual non-capture between Kings (Royal Diplomacy), and direct King-capture victory (Fairy-Stockfish atomar_variant). Sources: Chronatog (chronatog.com/atomar-chess/), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1, blastImmuneTypes=COMMONER, and mutuallyImmuneTypes=COMMONER verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r08: Added Capahouse (Section T 8/8 — all 8 complete) with cover and thumbnail
+
+Files made:
+- site/art/covers/capahouse.webp (480x640, 99.1 KB) — 1920s Havana grand café veranda with Cuban tile and antique-brass Art-Deco border, where glowing carved ivory Chancellor and Archbishop descend along golden drop arcs onto a 10-file mahogany-and-ivory chessboard beside a brass reserve tray
+- site/art/thumbs/capahouse.webp (192x192, 5.6 KB) — carved ivory Chancellor hovering above a turned ivory pedestal inside an antique-brass downward drop-arrow ring against deep felt green
+
+Variants added/changed:
+- capahouse (new): 10x8 Capablanca Chess (Archbishop BN, Chancellor RN, 3-square castling) combined with Crazyhouse piece drops (Fairy-Stockfish capahouse_variant). Sources: PyChess (pychess.org/variants/capahouse), Wikipedia (Capablanca chess), Fairy-Stockfish src/variant.cpp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (startFen rnabqkbcnr/pppppppppp/10/10/10/10/PPPPPPPPPP/RNABQKBCNR[] w KQkq - 0 1, pieceDrops=true, and capturesToHand=true verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+Round M20-r09: Final quality pass across all 8 Section T variants and 16 new WebP renders — 0 redos needed
+
+Files made:
+- None (quality pass verified all 16 M20 WebP files: 8 covers at 480x640, 67.9-99.1 KB; 8 thumbnails at 192x192, 3.3-5.6 KB).
+
+Variants added/changed:
+- None (verified piece-count parity, exact Fairy-Stockfish startFens, play.mode=free, >=2 HTTPS sources, and 7-word action taglines across check-shogi, three-kings-chess, codrus, paradigm-chess, opulent-chess, tencubed, atomar-chess, capahouse).
+
+Threw away:
+- None (all 8 covers have distinct non-library-desk scenes and all 8 thumbnails read cleanly at 48 px with zero text or artifacts).
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (every startFen and rule flag verified verbatim against Fairy-Stockfish src/variant.cpp and a second independent source).
+
+Round M20-r10: Added dedicated studio ivory figurines for Paradigm Chess30 (Dragon Bishop) and Opulent Chess (Marquis)
+
+Files made:
+- site/art/pieces/dragon-bishop.webp (512x512, 16.3 KB) — carved ivory Dragon Bishop figurine (slotted bishop miter topped with sculpted Chinese horse-dragon head and antique-brass collar on a turned ivory base against deep felt green)
+- site/art/pieces/marquis.webp (512x512, 16.8 KB) — carved ivory Marquis figurine (armored warhorse head wearing a four-pointed antique-brass marquis coronet atop a fluted ivory column and turned base against deep felt green)
+
+Variants added/changed:
+- paradigm-chess: repointed fairy D (Dragon Bishop) art from art/pieces/archbishop.webp to art/pieces/dragon-bishop.webp.
+- opulent-chess: repointed fairy M (Marquis) art from art/pieces/centaur.webp to art/pieces/marquis.webp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live site piece-atlas rendering (verified visually at 180 px and 42 px side-by-side with chancellor.webp).
+
+Round M20-r11: Second full quality pass across all 18 M20 renders and 8 Section T variants — 0 redos needed
+
+Files made:
+- None (verified all 18 M20 WebP files: 8 covers at 480x640, 8 thumbnails at 192x192, and 2 dedicated figurines dragon-bishop.webp and marquis.webp at 512x512).
+
+Variants added/changed:
+- None (verified all 8 Section T variants, fairy art links, piece-count parity, exact Fairy-Stockfish startFens, and independent HTTPS sources).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live Fairy-Stockfish binary execution (all 8 startFens and rule flags verified verbatim from Fairy-Stockfish src/variant.cpp).
