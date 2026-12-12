@@ -257,14 +257,14 @@ Same rules as Q and S. Also:
 ## U. Variants from Fairy-Stockfish's variants.ini (at most 8, 1 per round, in this order; skip any you cannot source)
 | id to use | Variant | variants.ini section | Status |
 |---|---|---|---|
-| orda-chess | Orda Chess | [orda:chess] | open |
-| synochess | Synochess | [synochess:pocketknight] | open |
-| empire-chess | Empire Chess | [empire:chess] | open |
-| shinobi-chess | Shinobi Chess | [shinobi:chess] | open |
-| chak | Chak | [chak] | open |
-| khans-chess | Khan's Chess | [khans:chess] | open |
-| shogun-chess | Shogun Chess | [shogun:crazyhouse] | open |
-| dragonfly | Dragonfly | [dragonfly:chess] | open |
+| orda-chess | Orda Chess | [orda:chess] | done (M21-r01) |
+| synochess | Synochess | [synochess:pocketknight] | done (M21-r02) |
+| empire-chess | Empire Chess | [empire:chess] | done (M21-r03) |
+| shinobi-chess | Shinobi Chess | [shinobi:chess] | blocked: pychess.org plays Shinobi+ (adds Fox, different setup & rank-6 promotion) while variants.ini [shinobi:chess] is older pre-Fox version |
+| chak | Chak | [chak] | done (M21-r04) |
+| khans-chess | Khan's Chess | [khans:chess] | done (M21-r05) |
+| shogun-chess | Shogun Chess | [shogun:crazyhouse] | done (M21-r06) |
+| dragonfly | Dragonfly | [dragonfly:chess] | done (M21-r07) |
 Same rules as T. Also:
 - Read the variant's section in raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini (and its parent section) and its pychess.org page. Copy the startFen from the ini, character for character, into verified.notes. If the ini's pieces, setup or win rule differ from what pychess.org says, skip it and say why in REPORT.md.
 - New fairy piece codes: never use a single letter that the site already draws as something else (D duck, L lance, U cannon, G gold, S silver). Use two letters (for example KH, LI) instead.
@@ -554,3 +554,20 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M20-r09 | quality-pass-1 | Audited all 16 new M20 WebP renders (8 covers side-by-side + 8 thumbs at 192 px & 48 px) and all 8 Section T records (piece counts, exact FS startFens, sources, taglines) — 0 redos needed; marathon M20 complete | Visual & programmatic audit |
 | M20-r10 | paradigm-chess, opulent-chess | Added 2 dedicated studio ivory figurines (`dragon-bishop.webp` 16.3 KB, `marquis.webp` 16.8 KB) and repointed `D` and `M` fairy art from borrowed placeholders | Style bible (chancellor.webp reference) |
 | M20-r11 | quality-pass-2 | Second full quality pass across all 18 M20 WebP renders (8 covers, 8 thumbs at 192/48 px, 2 dedicated figurines vs chancellor.webp at 180/42 px) and all 8 Section T records — 0 redos needed; marathon M20 complete | Visual & programmatic audit |
+| M21-r01 | orda-chess | NEW variant (Section U 1/8: Orda Chess, FS [orda:chess]) + cover + thumb | PyChess (orda), Fairy-Stockfish src/variants.ini |
+| M21-r02 | synochess | NEW variant (Section U 2/8: Synochess, FS [synochess:pocketknight]) + cover + thumb | PyChess (synochess), Fairy-Stockfish src/variants.ini |
+| M21-r03 | empire-chess | NEW variant (Section U 3/8: Empire Chess, FS [empire:chess]) + cover + thumb | PyChess (empire), Fairy-Stockfish src/variants.ini |
+| M21-r04 | shinobi-chess | SKIPPED (Section U 4/8): pychess.org/variants/shinobiplus plays Shinobi+ (new Fox piece, shifted hand/setup, rank-6 Black pawn promotion) which differs from Fairy-Stockfish variants.ini [shinobi:chess] | PyChess (shinobiplus), Fairy-Stockfish src/variants.ini |
+| M21-r04 | chak | NEW variant (Section U 5/8: Chak, FS [chak]) + cover + thumb | PyChess (chak), Fairy-Stockfish src/variants.ini |
+| M21-r05 | khans-chess | NEW variant (Section U 6/8: Khan's Chess, FS [khans:chess]) + cover + thumb | PyChess (khans), PyChess Spring Update |
+| M21-r06 | shogun-chess | NEW variant (Section U 7/8: Shogun Chess, FS [shogun:crazyhouse]) + cover + thumb | PyChess (shogun), Fairy-Stockfish src/variants.ini |
+| M21-r07 | dragonfly | NEW variant (Section U 8/8 — COMPLETE: Dragonfly, FS [dragonfly:chess]) + cover + thumb | PyChess (dragonfly), Wikipedia (Dragonfly (chess variant)) |
+| M21-r08 | quality-pass-1 | Audited all 14 M21 WebP renders (7 covers side-by-side + 7 thumbs at 192 px & 48 px) and all 7 Section U records (FEN/placement counts, fairy codes, sources, taglines); fixed dragonfly lineage parent id to los-alamos — 0 art redos needed; marathon M21 complete | Visual & programmatic audit |
+| M21-r09 | chak, khans-chess, orda-chess | Added 4 dedicated studio ivory figurines (quetzal.webp, jaguar.webp, khatun.webp, yurt.webp) and repointed QZ, JA, KT, YU fairy art from borrowed placeholders | Style bible (chancellor.webp, crane.webp reference) |
+| M21-r10 | empire-chess, orda-chess, khans-chess, chak | Added 4 dedicated studio ivory figurines (siege-tower.webp, imperial-eagle.webp, horse-archer.webp, offering.webp) and repointed ST, EA, HA, OF fairy art from borrowed placeholders | Style bible (chancellor.webp, horse.webp reference) |
+| M21-r11 | quality-pass-2 | Second full quality pass across all 22 M21 WebP renders (7 covers, 7 thumbs at 192/48 px, 8 dedicated figurines vs chancellor.webp at 180/42 px) and all 7 Section U records — 0 art redos needed; marathon M21 complete | Visual & programmatic audit |
+| M21-r12 | orda-chess, khans-chess, chak, empire-chess | Added 4 dedicated studio ivory figurines (lancer.webp, kheshig.webp, shaman.webp, duke.webp) and repointed LA, KH, SH, DK fairy art from borrowed placeholders | Style bible (chancellor.webp, horse.webp reference) |
+| M21-r13 | shogun-chess | Added 4 dedicated studio ivory figurines (duchess.webp, shogun-captain.webp, shogun-general.webp, mortar.webp) and repointed DU, CA, GE, MO fairy art from borrowed placeholders | Style bible (chancellor.webp reference) |
+| M21-r14 | quality-pass-3 | Third full quality pass across all 30 M21 WebP renders (7 covers, 7 thumbs, 16 dedicated studio ivory figurines including r12-r13 lancer, kheshig, shaman, duke, duchess, shogun-captain, shogun-general, mortar vs chancellor.webp at 180/42 px) and all 7 Section U records — 0 art redos needed; marathon M21 complete | Visual & programmatic audit |
+| M21-r15 | synochess, khans-chess, chak, empire-chess | Added 4 dedicated studio ivory figurines (advisor.webp, steppe-scout.webp, chak-pawn.webp, cardinal.webp) and repointed AD, SC, CP, CD fairy art from borrowed placeholders | Style bible (chancellor.webp reference) |
+| M21-r16 | quality-pass-4 | Fourth full quality pass across all 34 M21 WebP renders (7 covers, 7 thumbs, 20 dedicated studio ivory figurines including r15 advisor, steppe-scout, chak-pawn, cardinal vs chancellor.webp at 180/42 px) and all 7 Section U records — 0 borrowed fairy placeholders remaining, 0 art redos needed; marathon M21 complete | Visual & programmatic audit |

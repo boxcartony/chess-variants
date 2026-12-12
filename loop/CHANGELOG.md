@@ -5348,3 +5348,330 @@ PASS: 0 problem(s), 1 warning(s)
 
 Not checked:
 - Live Fairy-Stockfish binary execution (all 8 startFens and rule flags verified verbatim from Fairy-Stockfish src/variant.cpp).
+
+
+Round M21-r01: Added Orda Chess (Section U 1/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/orda-chess.webp (480x640, 82.2 KB): Twilight Mongolian steppe chess duel pitting ivory Kingdom pieces against dark bronze Mongol Horde horsemen, archers, Khan, and yurt inside an ornate brass frame.
+- site/art/thumbs/orda-chess.webp (192x192, 3.9 KB): Carved ivory Mongol Kheshig centaur figurine with brass-trimmed conical helmet and recurve bow on a turned ivory base against felt green.
+
+Variants added/changed:
+- orda-chess (NEW): Added complete record matching Fairy-Stockfish [orda:chess] startFen (lhaykahl/8/pppppppp/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1), asymmetric Kingdom vs. Horde armies, White moves first, Queen/Kheshig-only promotion, and campmate victory. Sources: PyChess (https://www.pychess.org/variants/orda), Fairy-Stockfish src/variants.ini (https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r02: Added Synochess (Section U 2/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/synochess.webp (480x640, WebP): Moonlit stone terrace bridging a Western castle and an East Asian red-pillared pavilion, with ivory chess pieces facing crimson-and-bronze Dynasty Cannons, Elephant, Soldiers, and Advisor inside an ornate lacquer-and-gold frame.
+- site/art/thumbs/synochess.webp (192x192, WebP): Carved ivory-and-bronze dragon-headed wheeled siege cannon mounted on a turned ivory chess base against felt green.
+
+Variants added/changed:
+- synochess (NEW): Added complete record matching Fairy-Stockfish [synochess:pocketknight] startFen (rneakenr/8/1c4c1/1ss2ss1/8/8/PPPPPPPP/RNBQKBNR[ss] w KQ - 0 1), asymmetric Kingdom vs. Dynasty armies, White moves first, rank-5 reserve Soldier drops, King Faceoff, Campmate, and Xiangqi stalemate/perpetual-check losses. Sources: PyChess (https://www.pychess.org/variants/synochess), Fairy-Stockfish src/variants.ini (https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r03: Added Empire Chess (Section U 3/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/empire-chess.webp (480x640, WebP): Sunlit imperial marble balcony overlooking a baroque palace and alpine peaks, with carved ivory Siege Tower, Eagle, Cardinal, and Duke facing dark obsidian Kingdom pieces inside an imperial laurel-and-gold frame.
+- site/art/thumbs/empire-chess.webp (192x192, WebP): Carved ivory heraldic imperial eagle with spread wings and brass crown collar on a turned ivory chess base against felt green.
+
+Variants added/changed:
+- empire-chess (NEW): Added complete record matching Fairy-Stockfish [empire:chess] startFen (rnbqkbnr/pppppppp/8/8/8/PPPSSPPP/8/TECDKCET w kq - 0 1), asymmetric Empire (White, moves first) vs. Kingdom (Black) armies, Queen-only promotion, King-Kaiser Faceoff, Campmate, and stalemate/repetition losses. Sources: PyChess (https://www.pychess.org/variants/empire), Fairy-Stockfish src/variants.ini (https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r04: Skipped Shinobi Chess (ini vs. PyChess Shinobi+ mismatch) and added Chak (Section U 5/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/chak.webp (480x640, WebP): Golden-dawn Mayan jungle temple courtyard with stepped pyramids, a limestone-and-jade 9x9 chessboard bisected by a turquoise river waterfall, glowing altar bowl, jaguar, quetzal, and serpents inside a carved Mayan jade-and-gold frame.
+- site/art/thumbs/chak.webp (192x192, WebP): Carved ivory Mayan jaguar figurine with an intricate brass sun-disc collar on a turned ivory chess base against felt green.
+
+Variants added/changed:
+- shinobi-chess (SKIPPED): PyChess now plays Shinobi+ (https://www.pychess.org/variants/shinobiplus), which adds the Fox piece, moves most Clan pieces to hand, and changes Black Kingdom pawn promotion to rank 6, whereas Fairy-Stockfish src/variants.ini [shinobi:chess] still defines the older pre-Fox version (promotionRegionWhite=*7 *8, no Fox). Skipped per ART.md Section U rule.
+- chak (NEW): Added complete 9x9 record matching Fairy-Stockfish [chak] startFen (rvsqkjsvr/4o4/p1p1p1p1p/9/9/9/P1P1P1P1P/4O4/RVSJKQSVR w - - 0 1), White moves first, rotational Jaguar/Quetzal placement, river promotion to Divine King and Warrior, immobile Altar Offerings, and checkmate/Altar Mate/stalemate win rules. Sources: PyChess (https://www.pychess.org/variants/chak), Fairy-Stockfish src/variants.ini (https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r05: Added Khan's Chess (Section U 6/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/khans-chess.webp (480x640, WebP): Snow-dusted Altai mountain-pass dawn overlooking a slate-and-ivory chessboard where bronze-and-gold Mongol cavalry (Khatun, Scouts, Lancers, Khan beneath horsehair standards) clash with ivory European pieces inside a hammered-gold steppe filigree frame.
+- site/art/thumbs/khans-chess.webp (192x192, WebP): Carved ivory Mongol Khatun noblewoman figurine in a tall traditional bogtag headdress with antique brass filigree on a turned ivory base against felt green.
+
+Variants added/changed:
+- khans-chess (NEW): Added complete record matching PyChess/Fairy-Stockfish [khans:chess] startFen (lhatkahl/ssssssss/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1), asymmetric Kingdom (White, moves first) vs. all-cavalry Horde (Black) armies, Khatun (mNcK) and Scout (mfhNcfW) rules, Campmate, and stalemate-as-loss. Sources: PyChess (https://www.pychess.org/variants/khans), PyChess Spring Update (https://www.pychess.org/blogs/@/gbtami/spring-update/L198ad55).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r06: Added Shogun Chess (Section U 7/8) with cover and thumbnail
+
+Files made:
+- site/art/covers/shogun-chess.webp (480x640, WebP): Autumn Japanese castle verandah overlooking red maples and a dusky pagoda, with ivory Western pieces facing crimson-and-gold promoted samurai champions (General, Archbishop, Mortar, Queen) and a wooden komadai drop tray inside a black-lacquer and gold-leaf frame.
+- site/art/thumbs/shogun-chess.webp (192x192, WebP): Carved ivory ceremonial Japanese Shogun kabuto helmet with a sculpted antique brass crescent-moon crest on a turned ivory base against felt green.
+
+Variants added/changed:
+- shogun-chess (NEW): Added complete record matching Fairy-Stockfish [shogun:crazyhouse] startFen (rnb+fkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB+FKBNR[] w KQkq - 0 1), standard 8x8 start with promoted Queens (+f), 3-rank fixed promotions (Captain, General, Archbishop, Mortar, Queen), 1-per-side major promotion caps, Duchess demotion, and 5-rank drop zones. Sources: PyChess (https://www.pychess.org/variants/shogun), Fairy-Stockfish src/variants.ini (https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r07: Added Dragonfly (Section U 8/8 — COMPLETE) with cover and thumbnail
+
+Files made:
+- site/art/covers/dragonfly.webp (480x640, WebP): Sunlit botanical glasshouse beside a lotus pond with a 7x7 queenless chessboard and a gleaming brass mechanical dragonfly dropping a carved ivory Knight onto the board inside an Art Nouveau dragonfly-wing brass-and-emerald frame.
+- site/art/thumbs/dragonfly.webp (192x192, WebP): Carved ivory sculptural dragonfly with delicate brass-veined spread wings perched atop a turned ivory chess base against felt green.
+
+Variants added/changed:
+- dragonfly (NEW): Added complete 7x7 record matching PyChess/Fairy-Stockfish [dragonfly:chess] startFen (rbbknnr/ppppppp/7/7/7/PPPPPPP/RBBKNNR[] w KQkq - 0 1), queenless R-B-B-K-N-N-R start, White moves first, piece drops, no double-step pawns, R/B/N-only promotion, and two-square castling to b- and f-files. Sources: PyChess (https://www.pychess.org/variants/dragonfly), Wikipedia (https://en.wikipedia.org/wiki/Dragonfly_(chess_variant)).
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant card (no browser in sandbox).
+
+
+Round M21-r08: Quality pass on all 14 M21 renders and 7 Section U records — marathon M21 complete
+
+Files made:
+- None (visual audit of all 7 covers side-by-side and all 7 thumbnails at 192x192 and 48x48 found 0 redos needed).
+
+Variants added/changed:
+- dragonfly: Fixed lineage.parents id from "los-alamos-chess" to "los-alamos" to match existing catalog id.
+- Audited all 7 new Section U records (orda-chess, synochess, empire-chess, chak, khans-chess, shogun-chess, dragonfly): verified exact startFen-to-placement piece counts, two-letter fairy codes with zero single-letter collisions, 2+ HTTPS sources each, and first-7-word taglines; confirmed shinobi-chess skip remains documented due to Fairy-Stockfish variants.ini vs. PyChess Shinobi+ mismatch.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new variant cards (no browser in sandbox).
+
+
+Round M21-r09: Added 4 dedicated studio ivory figurines for Section U fairy pieces (Quetzal, Jaguar, Khatun, Yurt)
+
+Files made:
+- site/art/pieces/quetzal.webp (512x512, WebP): Carved ivory Mayan Quetzal bird with feathered crest, long flowing tail plumes, and antique brass neck ring on a turned ivory base against felt green.
+- site/art/pieces/jaguar.webp (512x512, WebP): Carved ivory roaring Mayan jaguar with carved rosette spots and brass ceremonial neck band on a turned ivory base against felt green.
+- site/art/pieces/khatun.webp (512x512, WebP): Carved ivory Mongol Khatun queen in steppe robes and tall flared bogtag headdress with antique brass band on a turned ivory base against felt green.
+- site/art/pieces/yurt.webp (512x512, WebP): Carved ivory domed Mongolian royal yurt with latticework walls, arched doorway, and antique brass finial ring on a turned ivory base against felt green.
+
+Variants added/changed:
+- chak: Repointed QZ (Quetzal) to art/pieces/quetzal.webp and JA (Jaguar) to art/pieces/jaguar.webp.
+- khans-chess: Repointed KT (Khatun) to art/pieces/khatun.webp.
+- orda-chess: Repointed YU (Yurt) to art/pieces/yurt.webp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new figurines (no browser in sandbox).
+
+
+Round M21-r10: Added 4 dedicated studio ivory figurines for Section U fairy pieces (Siege Tower, Imperial Eagle, Horse Archer, Offering)
+
+Files made:
+- site/art/pieces/siege-tower.webp (512x512, 23.1 KB, WebP): Carved ivory medieval wheeled siege tower with timber slats, battlements, and brass corner bands on a turned ivory base against felt green.
+- site/art/pieces/imperial-eagle.webp (512x512, 22.2 KB, WebP): Carved ivory heraldic imperial eagle with spread wings, crown, and brass breastplate on a turned ivory base against felt green.
+- site/art/pieces/horse-archer.webp (512x512, 21.8 KB, WebP): Carved ivory steppe horse archer bust with plumed helm and recurve bow with antique brass collar on a turned ivory base against felt green.
+- site/art/pieces/offering.webp (512x512, 17.8 KB, WebP): Carved ivory Mayan ceremonial offering chalice with stepped glyph rim and brass band on a turned ivory base against felt green.
+
+Variants added/changed:
+- empire-chess: Repointed ST (Tower) to art/pieces/siege-tower.webp and EA (Eagle) to art/pieces/imperial-eagle.webp.
+- orda-chess: Repointed HA (Horse Archer) to art/pieces/horse-archer.webp.
+- khans-chess: Repointed HA (Horse Archer) to art/pieces/horse-archer.webp.
+- chak: Repointed OF (Offering) to art/pieces/offering.webp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new figurines (no browser in sandbox).
+
+
+Round M21-r11: Quality Pass 2 across all 22 M21 WebP renders (including all 8 bespoke ivory figurines) and all 7 Section U records
+
+Files made:
+- None (audit and verification round; 0 art redos needed).
+
+Variants added/changed:
+- Audited all 7 Section U variants (orda-chess, synochess, empire-chess, chak, khans-chess, shogun-chess, dragonfly) and all 22 M21 WebP renders (7 covers, 7 thumbs, 8 bespoke ivory figurines: quetzal, jaguar, khatun, yurt, siege-tower, imperial-eagle, horse-archer, offering).
+- Visually verified all 8 new figurines side-by-side against chancellor.webp at 180 px and 42 px: consistent camera, upper-left studio light, carved ivory material, felt-green backdrop, and clear silhouettes; 0 defects.
+- Programmatically verified dimensions, KB budgets, valid art paths, lineage parents, startFen notes, and >=2 https sources across all 7 variants.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the updated variant pages (no browser in sandbox).
+
+
+Round M21-r12: Added 4 dedicated studio ivory figurines for Section U fairy pieces (Lancer, Kheshig, Shaman, Duke)
+
+Files made:
+- site/art/pieces/lancer.webp (512x512, 16.5 KB, WebP): Carved ivory lamellar-armored steppe horse bust with tall pennant lance and antique brass collar ring on a turned ivory base against felt green.
+- site/art/pieces/kheshig.webp (512x512, 19.8 KB, WebP): Carved ivory Mongol Kheshig bodyguard in lamellar armor and pointed helm with brass brow band, curved saber, and buckler shield on a turned ivory base against felt green.
+- site/art/pieces/shaman.webp (512x512, 21.3 KB, WebP): Carved ivory Mayan ceremonial shaman in stepped feathered headdress with brass medallion band and ritual rattle staff on a turned ivory base against felt green.
+- site/art/pieces/duke.webp (512x512, 18.3 KB, WebP): Carved ivory medieval European Duke bust in draped cloak and strawberry-leaf ducal coronet with brass band on a turned ivory base against felt green.
+
+Variants added/changed:
+- orda-chess: Repointed LA (Lancer) to art/pieces/lancer.webp and KH (Kheshig) to art/pieces/kheshig.webp.
+- khans-chess: Repointed LA (Lancer) to art/pieces/lancer.webp and KH (Kheshig) to art/pieces/kheshig.webp.
+- chak: Repointed SH (Shaman) to art/pieces/shaman.webp.
+- empire-chess: Repointed DK (Duke) to art/pieces/duke.webp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new figurines (no browser in sandbox).
+
+
+Round M21-r13: Added 4 dedicated studio ivory figurines for Shogun Chess (Duchess, Shogun Captain, Shogun General, Mortar)
+
+Files made:
+- site/art/pieces/duchess.webp (512x512, 18.6 KB, WebP): Carved ivory noble Duchess bust in high-collared gown with braided hair and antique brass coronet on a turned ivory base against felt green.
+- site/art/pieces/shogun-captain.webp (512x512, 20.3 KB, WebP): Carved ivory samurai Captain bust in lamellar shoulder guards and kabuto helmet with antique brass crescent crest on a turned ivory base against felt green.
+- site/art/pieces/shogun-general.webp (512x512, 22.3 KB, WebP): Carved ivory Shogunate General in full o-yoroi armor and wide-horned kabuto with brass sun crest, holding a war fan gunbai, on a turned ivory base against felt green.
+- site/art/pieces/mortar.webp (512x512, 19.9 KB, WebP): Carved ivory siege Mortar with bronze-banded short wide barrel angled upward on a carved carriage block with brass trunnions on a turned ivory base against felt green.
+
+Variants added/changed:
+- shogun-chess: Repointed DU (Duchess) to art/pieces/duchess.webp, CA (Captain) to art/pieces/shogun-captain.webp, GE (General) to art/pieces/shogun-general.webp, and MO (Mortar) to art/pieces/mortar.webp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new figurines (no browser in sandbox).
+
+
+Round M21-r14: Quality Pass 3 across all 30 M21 WebP renders (including 8 new r12-r13 figurines) and all 7 Section U records
+
+Files made:
+- None (audit and verification round; 0 art redos needed).
+
+Variants added/changed:
+- Audited all 7 Section U variants (orda-chess, synochess, empire-chess, chak, khans-chess, shogun-chess, dragonfly) and all 30 M21 WebP renders (7 covers, 7 thumbs, 16 dedicated studio ivory figurines).
+- Visually verified all 8 r12-r13 figurines (lancer, kheshig, shaman, duke, duchess, shogun-captain, shogun-general, mortar) side-by-side against chancellor.webp at 180 px and 42 px: consistent camera, upper-left studio light, carved ivory material, felt-green backdrop, and unmistakable silhouettes; 0 defects.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the updated variant pages (no browser in sandbox).
+
+
+Round M21-r15: Added final 4 dedicated studio ivory figurines for Section U fairy pieces (Advisor, Steppe Scout, Chak Pawn, Cardinal)
+
+Files made:
+- site/art/pieces/advisor.webp (512x512, 17.3 KB, WebP): Carved ivory Chinese imperial court Advisor in winged court hat holding a ceremonial hu tablet with antique brass collar clasp on a turned ivory base against felt green.
+- site/art/pieces/steppe-scout.webp (512x512, 22.7 KB, WebP): Carved ivory Mongol Steppe Scout in fur-trimmed conical cap with brass finial and perched hunting falcon on his armored shoulder on a turned ivory base against felt green.
+- site/art/pieces/chak-pawn.webp (512x512, 22.1 KB, WebP): Carved ivory Mayan Chak Pawn stepped-pyramid warrior totem with sun shield, antique brass waist ring, and obsidian-tipped spear on a turned ivory base against felt green.
+- site/art/pieces/cardinal.webp (512x512, 15.9 KB, WebP): Carved ivory Renaissance Cardinal bust in mozzetta cape and ridged biretta with antique brass pectoral cross on a turned ivory base against felt green.
+
+Variants added/changed:
+- synochess: Repointed AD (Advisor) to art/pieces/advisor.webp.
+- khans-chess: Repointed SC (Scout) to art/pieces/steppe-scout.webp.
+- chak: Repointed CP (Chak Pawn) to art/pieces/chak-pawn.webp.
+- empire-chess: Repointed CD (Cardinal) to art/pieces/cardinal.webp.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the new figurines (no browser in sandbox).
+
+
+Round M21-r16: Quality Pass 4 across all 34 M21 WebP renders (including final 4 r15 figurines) and all 7 Section U records
+
+Files made:
+- None (audit and verification round; 0 art redos needed).
+
+Variants added/changed:
+- Audited all 7 Section U variants (orda-chess, synochess, empire-chess, chak, khans-chess, shogun-chess, dragonfly) and all 34 M21 WebP renders (7 covers, 7 thumbs, 20 dedicated studio ivory figurines).
+- Visually verified all 4 r15 figurines (advisor, steppe-scout, chak-pawn, cardinal) side-by-side against chancellor.webp at 180 px and 42 px: consistent camera, upper-left studio light, carved ivory material, felt-green backdrop, and unmistakable silhouettes; 0 defects and 0 borrowed fairy placeholders remaining across all 7 Section U variants.
+
+Threw away:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live browser rendering of the updated variant pages (no browser in sandbox).
