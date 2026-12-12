@@ -18,8 +18,10 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
 Work down loop/ART.md from its "Next marathon" section:
-- U: up to 8 new variants from Fairy-Stockfish's variants.ini that pychess.org plays. Each start position and win rule must match the ini exactly.
-This marathon is finite. When U is done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
+- V: six figurines for pieces that still borrow another piece's render, each repointed in its one variant.
+- W: one new variant, Shinobi+, from Fairy-Stockfish's variants.ini [shinobiplus:crazyhouse], with a cover and a thumbnail.
+site/data/variants.json is near its size limit: add no other variant and do not lengthen existing text.
+This marathon is finite. When V and W are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================
@@ -28,9 +30,9 @@ Quality beats count. A round with 4 excellent renders beats a round with 12 that
 ALLOWED
 - NEW image files at the exact paths in loop/ART.md: site/art/tokens/xiangqi/, site/art/tokens/janggi/, site/art/tokens/shogi/, site/art/pieces/, site/art/thumbs/. Lowercase letters, digits and hyphens, .webp only. A new variant may also get a NEW cover, site/art/covers/<its id>.webp.
 - In site/data/variants.json:
-    * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (section H repoints): relative paths like "art/pieces/shogi-gold.webp".
+    * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (sections H and V repoint): relative paths like "art/pieces/shogi-gold.webp".
     * Visitor text: tagline, why_created, sets_apart, reasons_to_play, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, rules.pieces[].moves (wording only), equipment.notes, equipment.fairy[].substitutes, sources, verified, status. Section 5 says how.
-    * At most 8 NEW variants in the whole marathon, with "play": {"mode": "free"} and no "demo" (section 5).
+    * At most 1 NEW variant in the whole marathon (loop/ART.md section W), with "play": {"mode": "free"} and no "demo" (section 5).
 - loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md.
 NEVER
 - Never edit, add or delete anything else in site/: no HTML, CSS, JavaScript, sw.js, manifest, engine files, fonts, covers, existing images. Never replace an existing image file: a better version gets a NEW file name.
