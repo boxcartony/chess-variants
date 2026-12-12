@@ -170,6 +170,7 @@
     xiangqi: "Perpetual check or chase", janggi: "Game over", duck: "King captured",
     cvshatranj: "Bare king", cvchaturanga: "Bare king",
     karouk: "First check", jesonmor: "Knight held the centre", shoshogi: "King and Prince captured",
+    checkshogi: "First check",
   };
   // Shatranj-family bare-king rule: when each side is left with a lone king (a counter-bare), the game is drawn
   const BARE_KING = new Set(["shatranj", "cvshatranj", "chaturanga", "cvchaturanga"]);
@@ -227,6 +228,13 @@
       if (winner !== "draw" && ev === "losers") {
         const mine = fenNow.split(" ")[0].replace(/\[.*?\]/g, "").replace(winner === "w" ? /[^A-Z]/g : /[^a-z]/g, "");
         return { winner, reason: mine.length <= 1 ? "Lost every piece" : this.inCheck() ? "Was checkmated" : "Was stalemated" };
+      }
+      if (winner !== "draw" && (ev === "threekings" || ev === "codrus" || ev === "atomar")) {
+        const board = fenNow.split(" ")[0].replace(/\[.*?\]/g, "");
+        const kings = (side) => (board.match(side === "w" ? /K/g : /k/g) || []).length;
+        const loser = winner === "w" ? "b" : "w";
+        if (ev === "codrus") return { winner, reason: kings(winner) === 0 ? "Own King captured" : "No moves left" };
+        if (ev === "threekings" ? kings(loser) < 3 : kings(loser) === 0) return { winner, reason: "King captured" };
       }
       if (winner !== "draw" && ev === "jesonmor") {
         const loserHas = /[a-z]/i.test(fenNow.split(" ")[0].replace(winner === "w" ? /[A-Z]/g : /[a-z]/g, "").replace(/[^a-zA-Z]/g, ""));
