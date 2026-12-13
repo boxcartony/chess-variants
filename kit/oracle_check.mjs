@@ -1,5 +1,5 @@
 // Node-only pre-check of the play data against real Fairy-Stockfish (no browser needed).
-// usage (from the folder that holds site/ and kit/):  node kit/oracle_check.mjs [site/data/variants.json]
+// usage (from the folder that holds site/ and kit/):  node kit/oracle_check.mjs [data/variants.json]
 // For every variant with play.engine "fairy-stockfish": the definition loads, the name exists, the default
 // start position matches setup.placement square by square (colour only), and two random games run.
 // It cannot test your site's own code: the checker (kit/tools/check.py) does that in a browser.
@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ffDir = path.join(here, "vendor", "npm", "ffish-es6@0.7.10");
-const vjson = process.argv[2] || "site/data/variants.json";
+const vjson = process.argv[2] || "data/variants.json";
 const mod = await import(pathToFileURL(path.join(ffDir, "ffish.js")).href);
 const ff = await mod.default({ wasmBinary: fs.readFileSync(path.join(ffDir, "ffish.wasm")) });
 ff.loadVariantConfig("[cvoraclenoop:chess]\n");

@@ -17,7 +17,7 @@ Files:
 - `loop/PROMPT.md`: Neon's prompt (art and content scope). `{{RUN}}` is filled in by pack.
 - `loop/ART.md`: the renders to make, in order, with file names, sizes and status. Neon keeps it current.
 - `loop/INTAKE.md`: how a Claude thread checks a Neon zip and turns it into a pull request.
-- `loop/NEON_KIT.md`: the kit README packed for Neon. `tools/neon_check.py` (scope check, round zip, intake merge) and `tools/build_index.py` (regenerates `site/data/index.json`) go into the pack's `kit/`.
+- `loop/NEON_KIT.md`: the kit README packed for Neon. `tools/neon_check.py` (scope check, round zip, intake merge) and `tools/build_index.py` (regenerates `site/data/` from `data/variants.json`) go into the pack's `kit/`.
 - `loop/BACKLOG.md`, `loop/MOONSHOTS.md`: the season 3 code plan, now worked by Claude threads.
 - `loop/CHANGELOG.md`, `loop/REPORT.md`: what each round did.
 - `loop/SCORECARD.md`: the checker's verdict on the last build it looked at.

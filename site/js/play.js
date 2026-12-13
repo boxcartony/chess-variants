@@ -24,8 +24,17 @@
   function findVariant(id) {
     return allVariantsRef.find((v) => v.id === id) || null;
   }
+  // the list holds slim records; the site loads a variant's full record (data/v/<id>.json) on demand
+  async function fullVariant(id) {
+    const load = global.CV && global.CV.loadVariant;
+    if (typeof load === "function") {
+      const v = await load(id);
+      if (v) return v;
+    }
+    return findVariant(id);
+  }
   async function gameAfter(id, moves) {
-    const v = findVariant(id);
+    const v = await fullVariant(id);
     if (!v) throw new Error("unknown variant " + id);
     const game = await R().newGame(v);
     try {

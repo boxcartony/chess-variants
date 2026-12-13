@@ -8,7 +8,7 @@ Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi
 A to U are done (M11-M21). This marathon is short and art first: six figurines for pieces that still borrow another piece's render, then one new variant. It is finite: when V and W are done, run one quality pass, post the zip and stop.
 - V. Six figurines, then repoint each variant's equipment.fairy[].art (1 to 3 per round).
 - W. Shinobi+ from Fairy-Stockfish's variants.ini [shinobiplus:crazyhouse] (one round).
-- site/data/variants.json is close to its size limit: add no variant other than W, keep verified.notes to 2 short sentences, and do not lengthen any existing text.
+- Add no variant other than W, and keep verified.notes to 2 short sentences.
 - Owner decisions: keep the janggi Cho characters in serif. M20's covers (each a different scene) are the bar; keep that variety.
 
 ## Style bible (every render)
@@ -58,7 +58,7 @@ Octagonal pieces, top-down. Size shows rank, as in real sets: general largest (a
 Confirm the sizes and the soldier characters (兵 for Han, 卒 for Cho) in 2 sources first and write them in REPORT.md; if the sources disagree, say so there and keep this table.
 
 ## C. Figurines for pieces that borrow another piece's render (23 files) -> site/art/pieces/<file>.webp, 512x512, at most 90 KB
-Each of these pieces shows another piece's figurine today. Make its own, then set equipment.fairy[].art for that variant and code to "art/pieces/<file>.webp" in site/data/variants.json (only that field).
+Each of these pieces shows another piece's figurine today. Make its own, then set equipment.fairy[].art for that variant and code to "art/pieces/<file>.webp" in data/variants.json (only that field).
 | File | Variant, code | Piece and what it should look like | Shows today | Status |
 |---|---|---|---|---|
 | xiangqi-general | xiangqi, G | Xiangqi general: a Chinese commander in lamellar armour, seated or standing, holding a command flag | bodyguard | done (r03) |

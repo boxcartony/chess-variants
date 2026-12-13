@@ -2026,10 +2026,10 @@ progEl.classList.toggle("is-done", doneCount === allBtns.length);
 });
 });
 }
-function renderPiecesGlossary(root) {
+function renderPiecesGlossary(root, withPieces) {
 document.title = "Fairy & Regional Piece Glossary — Chess Variants";
 const byName = new Map();
-for (const v of variants) {
+for (const v of withPieces || variants) {
 const rulePieces = (v.rules && v.rules.pieces) || [];
 const eqFairy = (v.equipment && v.equipment.fairy) || [];
 for (const rp of rulePieces) {
@@ -2170,8 +2170,9 @@ root.innerHTML = `
 `;
 }
 
-let fullVariantsLoaded = false;
-let fullVariantsPromise = null;
+// Each variant's full record is its own small file (data/v/<id>.json), loaded when its page or game opens.
+const fullIds = new Set();
+const variantLoads = new Map();
 function expandCompactPlacement(list) {
   list.forEach((v) => {
     if (v.setup && typeof v.setup.pl === "string" && !Array.isArray(v.setup.placement)) {
@@ -2183,26 +2184,58 @@ function expandCompactPlacement(list) {
   });
   return list;
 }
-function ensureFullVariantsLoaded() {
-  if (fullVariantsLoaded) return Promise.resolve();
-  if (fullVariantsPromise) return fullVariantsPromise;
-  fullVariantsPromise = fetch("data/variants.json", { cache: "no-cache" })
+function ensureVariantLoaded(id) {
+  if (!id || fullIds.has(id) || !variantsById.has(id)) return Promise.resolve(variantsById.get(id) || null);
+  if (variantLoads.has(id)) return variantLoads.get(id);
+  const load = fetch("data/v/" + encodeURIComponent(id) + ".json", { cache: "no-cache" })
     .then((resp) => {
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       return resp.json();
     })
-    .then((json) => {
-      const full = Array.isArray(json.variants) ? json.variants : [];
-      variants = full;
-      variantsById = new Map(variants.map((v) => [v.id, v]));
+    .then((full) => {
+      const slim = variantsById.get(id);
+      // a new object, so caches keyed on the list record (board piece kinds) start fresh
+      const merged = Object.assign({}, slim, full);
+      const i = variants.indexOf(slim);
+      if (i >= 0) variants[i] = merged;
+      variantsById.set(id, merged);
       window.CV.setVariants(variants);
-      fullVariantsLoaded = true;
+      fullIds.add(id);
+      variantLoads.delete(id);
+      return merged;
     })
     .catch((err) => {
-      fullVariantsPromise = null;
+      variantLoads.delete(id);
       throw err;
     });
-  return fullVariantsPromise;
+  variantLoads.set(id, load);
+  return load;
+}
+window.CV.loadVariant = ensureVariantLoaded;
+// rules.pieces of every variant, for the fairy piece atlas
+let piecesById = null;
+let piecesPromise = null;
+function ensurePiecesLoaded() {
+  if (piecesById) return Promise.resolve();
+  if (piecesPromise) return piecesPromise;
+  piecesPromise = fetch("data/pieces.json", { cache: "no-cache" })
+    .then((resp) => {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.json();
+    })
+    .then((json) => { piecesById = json || {}; })
+    .catch((err) => {
+      piecesPromise = null;
+      throw err;
+    });
+  return piecesPromise;
+}
+function variantsWithPieces() {
+  return variants.map((v) => {
+    const pieces = piecesById && piecesById[v.id];
+    if (!pieces || (v.rules && v.rules.pieces)) return v;
+    return Object.assign({}, v, { rules: Object.assign({}, v.rules, { pieces }) });
+  });
 }
 let swipeLoadPromise = null;
 function ensureSwipeLoaded() {
@@ -2311,7 +2344,7 @@ function matchContext() {
     isShogi: isShogiGame,
     getHideShogi: () => hideShogi,
     setHideShogi: setHideShogi,
-    ensureFull: ensureFullVariantsLoaded,
+    ensureVariant: ensureVariantLoaded,
     renderThumb: (v) => renderMiniBoardThumb(v),
     params: new URLSearchParams(q >= 0 ? raw.slice(q + 1) : ""),
   };
@@ -2450,10 +2483,17 @@ return;
 applyHashQueryParams();
 const route = getRoute();
 updateNavActive(route.view);
-const needsFull = route.view === "variant" || route.view === "pieces" || route.view === "print" || route.view === "play" || route.view === "matches";
-if (needsFull && !fullVariantsLoaded) {
+const needsFull = (route.view === "variant" || route.view === "play") && route.id && variantsById.has(route.id) && !fullIds.has(route.id);
+if (needsFull) {
 root.innerHTML = `<section class="club-card"><p>Loading full rules…</p></section>`;
-ensureFullVariantsLoaded().then(() => renderCurrentRoute()).catch(() => {
+ensureVariantLoaded(route.id).then(() => renderCurrentRoute()).catch(() => {
+root.innerHTML = `<section class="club-card"><h1>Could not load full rules</h1><p>Please reload the page.</p></section>`;
+});
+return;
+}
+if (route.view === "pieces" && !piecesById) {
+root.innerHTML = `<section class="club-card"><p>Loading full rules…</p></section>`;
+ensurePiecesLoaded().then(() => renderCurrentRoute()).catch(() => {
 root.innerHTML = `<section class="club-card"><h1>Could not load full rules</h1><p>Please reload the page.</p></section>`;
 });
 return;
@@ -2482,11 +2522,11 @@ else if (route.view === "shortlist") renderShortlist(root);
 else if (route.view === "pieces") {
   if (!window.CVAtlas) {
     root.innerHTML = `<section class="club-card"><p>Opening the Fairy Piece Atlas…</p></section>`;
-    ensureAtlasLoaded().then(() => renderCurrentRoute()).catch(() => renderPiecesGlossary(root));
+    ensureAtlasLoaded().then(() => renderCurrentRoute()).catch(() => renderPiecesGlossary(root, variantsWithPieces()));
     return;
   }
   document.title = "Fairy Piece Atlas — Chess Variants";
-  window.CVAtlas.renderAtlas(root, variants);
+  window.CVAtlas.renderAtlas(root, variantsWithPieces());
 }
 else if (route.view === "tree") renderTreeRoute(root);
 else if (route.view === "lab") renderLab(root);
@@ -2565,19 +2605,15 @@ navigator.serviceWorker.register("sw.js").catch(() => {});
 updateShortlistBadge();
 window.addEventListener("hashchange", renderCurrentRoute);
 try {
-let resp = await fetch("data/index.json", { cache: "no-cache" });
-if (!resp.ok) {
-  resp = await fetch("data/variants.json", { cache: "no-cache" });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading variant data`);
-  fullVariantsLoaded = true;
-}
+const resp = await fetch("data/index.json", { cache: "no-cache" });
+if (!resp.ok) throw new Error(`HTTP ${resp.status} loading variant data`);
 const json = await resp.json();
 variants = expandCompactPlacement(Array.isArray(json.variants) ? json.variants : []);
 variantsById = new Map(variants.map((v) => [v.id, v]));
 window.CV.setVariants(variants);
 dataLoaded = true;
 } catch (err) {
-dataError = err && err.message ? err.message : "Failed to load data/variants.json";
+dataError = err && err.message ? err.message : "Failed to load data/index.json";
 }
 renderCurrentRoute();
 }

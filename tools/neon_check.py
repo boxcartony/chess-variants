@@ -2,7 +2,7 @@
 
 Neon (in its sandbox, from the unzipped pack folder):
   python3 kit/neon_check.py . --base kit/base.json                       check only
-  python3 kit/neon_check.py . --base kit/base.json --delta cv_M11_r01.zip  check, rebuild index.json, write the round zip
+  python3 kit/neon_check.py . --base kit/base.json --delta cv_M11_r01.zip  check, rebuild site/data, write the round zip
 
 Claude intake thread (in the repository, on the unzipped round zip):
   python3 tools/neon_check.py /tmp/neon/in --base /tmp/neon/in/NEON_BASE.json
@@ -11,9 +11,12 @@ Claude intake thread (in the repository, on the unzipped round zip):
 Seed (tools/loop.py pack does this):
   python3 tools/neon_check.py --make-base site OUT.json --run M11 --commit <sha>
 
-BUILD is a folder holding site/ (a full site or only the changed files) and optionally loop/.
+BUILD is a folder holding site/ (a full site or only the changed files), data/variants.json (the variant source, next to
+site/, never published) and optionally loop/. The site's data files (site/data/index.json, v/<id>.json, pieces.json) are
+generated from data/variants.json by build_index.py, so they are not checked or carried; a pack made before the source
+moved has it at site/data/variants.json, and that is still read.
 The round zip (--delta) holds every file changed since the pack, not just this round's, so the newest zip stands alone.
---apply copies the allowed changes into REPO: new or changed images, and a field-by-field merge of variants.json onto
+--apply copies the allowed changes into REPO: new or changed images, and a field-by-field merge of data/variants.json onto
 the repository's current file (fields Neon did not change keep the repository's value; locked fields are never taken).
 The base file carries the pack's own copy of variants.json, so the merge does not depend on git history.
 Exit code 0 = no FAIL, 1 = at least one FAIL, 2 = the tool itself broke.
@@ -48,7 +51,13 @@ ART_RULES = [
      40, ("square", 256, 256), "shogi token"),
     (re.compile(r"^site/art/thumbs/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$"), 24, ("square", 192, 192), "tree thumbnail"),
 ]
-DATA_FILES = {"site/data/variants.json", "site/data/index.json"}
+SOURCES = ("data/variants.json", "site/data/variants.json")  # the variant source; the second is the layout before 2026-12-13
+
+
+def generated(rel):
+    """Files build_index.py writes from the source: never Neon's to change, rebuilt on intake."""
+    return rel in ("site/data/index.json", "site/data/pieces.json") or rel.startswith("site/data/v/")
+
 LOOP_FILES = {"loop/ART.md", "loop/REPORT.md", "loop/CHANGELOG.md"}
 IMAGE_HARD_MAX = 300 * 1024
 
@@ -90,9 +99,16 @@ def locked_of(v):
     return out
 
 
+def source_files(root):
+    """The variant source(s) in a build: {rel: full path}."""
+    return {rel: os.path.join(root, *rel.split("/")) for rel in SOURCES if os.path.isfile(os.path.join(root, *rel.split("/")))}
+
+
 def make_base(site, out, run, commit):
     files = {rel: sha(full) for rel, full in walk(site).items()}
-    with open(os.path.join(site, "data", "variants.json"), encoding="utf-8") as f:
+    src = build_index.source_path(site)
+    files[os.path.relpath(src, os.path.dirname(os.path.abspath(site))).replace("\\", "/")] = sha(src)
+    with open(src, encoding="utf-8") as f:
         data = json.load(f)
     base = {"run": run, "commit": commit, "files": files, "locked": {v["id"]: locked_of(v) for v in data["variants"]},
             "text": {v["id"]: text_hashes(v) for v in data["variants"]}, "seed_variants": data}
@@ -102,7 +118,7 @@ def make_base(site, out, run, commit):
 
 
 def find_root(path):
-    if os.path.isdir(os.path.join(path, "site")):
+    if any(os.path.exists(os.path.join(path, x)) for x in ("site", "data", "NEON_BASE.json")):
         return path
     entries = [e for e in os.listdir(path) if not e.startswith("__MACOSX")]
     if len(entries) == 1 and os.path.isdir(os.path.join(path, entries[0])):
@@ -199,17 +215,17 @@ def art_paths(v):
             yield f"fairy {f.get('code')}.art", f["art"]
 
 
-def check_variants(build_site, base, fails, warns):
-    path = os.path.join(build_site, "data", "variants.json")
+def check_variants(build_site, path, base, fails, warns):
+    rel = os.path.relpath(path, os.path.dirname(os.path.abspath(build_site))).replace("\\", "/")
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except Exception as ex:
-        fails.append(f"site/data/variants.json does not parse: {ex}")
+        fails.append(f"{rel} does not parse: {ex}")
         return None
     vs = data.get("variants") if isinstance(data, dict) else None
     if not isinstance(vs, list):
-        fails.append("site/data/variants.json: no variants list")
+        fails.append(f"{rel}: no variants list")
         return None
     ids = [v.get("id") for v in vs if isinstance(v, dict)]
     dup = sorted({i for i in ids if ids.count(i) > 1})
@@ -258,6 +274,7 @@ def changed_files(root, base):
     full_build = os.path.isfile(os.path.join(site, "index.html"))
     changes, deleted = {}, []
     files = walk(site) if os.path.isdir(site) else {}
+    files.update(source_files(root))
     for rel, full in files.items():
         if base["files"].get(rel) != sha(full):
             changes[rel] = full
@@ -270,10 +287,11 @@ def run_check(root, base):
     fails, warns = [], []
     changes, deleted = changed_files(root, base)
     for rel in deleted:
-        fails.append(f"{rel}: deleted (never delete published files)")
+        if not generated(rel) and rel not in SOURCES:
+            fails.append(f"{rel}: deleted (never delete published files)")
     art = 0
     for rel, full in sorted(changes.items()):
-        if rel in DATA_FILES:
+        if rel in SOURCES or generated(rel):
             continue
         if rel.startswith("site/art/"):
             if rel in base["files"]:
@@ -281,10 +299,11 @@ def run_check(root, base):
             check_image(rel, full, fails, warns)
             art += 1
         else:
-            fails.append(f"{rel}: outside Neon's scope (only site/art/** images and site/data/variants.json may change)")
+            fails.append(f"{rel}: outside Neon's scope (only site/art/** images and data/variants.json may change)")
     data = None
-    if "site/data/variants.json" in changes:
-        data = check_variants(os.path.join(root, "site"), base, fails, warns)
+    src = next((rel for rel in SOURCES if rel in changes), None)
+    if src:
+        data = check_variants(os.path.join(root, "site"), changes[src], base, fails, warns)
     for rel in sorted(os.listdir(os.path.join(root, "loop"))) if os.path.isdir(os.path.join(root, "loop")) else []:
         if f"loop/{rel}" not in LOOP_FILES:
             warns.append(f"loop/{rel}: ignored (only ART.md, REPORT.md and CHANGELOG.md travel back)")
@@ -292,10 +311,7 @@ def run_check(root, base):
 
 
 def write_delta(root, changes, base, out):
-    build_index.build(os.path.join(root, "site"))
-    idx = os.path.join(root, "site", "data", "index.json")
-    if base["files"].get("site/data/index.json") != sha(idx):
-        changes["site/data/index.json"] = idx
+    changes = {rel: full for rel, full in changes.items() if not generated(rel)}  # rebuilt on intake
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for rel, full in sorted(changes.items()):
             z.write(full, rel)
@@ -372,10 +388,11 @@ def apply(root, base, repo, seed_full):
             d.write(s.read())
         copied.append(rel)
     fields = added = 0
-    if "site/data/variants.json" in changes:
-        with open(os.path.join(root, "site", "data", "variants.json"), encoding="utf-8") as f:
+    src = next((rel for rel in SOURCES if rel in changes), None)
+    if src:
+        with open(changes[src], encoding="utf-8") as f:
             neon = json.load(f)
-        vpath = os.path.join(repo, "site", "data", "variants.json")
+        vpath = os.path.join(repo, "data", "variants.json")
         with open(vpath, encoding="utf-8") as f:
             cur = json.load(f)
         seed_by = {v["id"]: v for v in seed_full["variants"]}
@@ -422,10 +439,11 @@ def seed_variants(base, repo):
         return base["seed_variants"]
     if not base.get("commit"):
         raise SystemExit("--apply needs the pack's commit in the base file")
-    r = subprocess.run(["git", "show", f"{base['commit']}:site/data/variants.json"], cwd=repo, capture_output=True)
-    if r.returncode != 0:
-        raise SystemExit(f"git show {base['commit']}:site/data/variants.json failed: {r.stderr.decode(errors='replace')}")
-    return json.loads(r.stdout.decode("utf-8"))
+    for rel in SOURCES:
+        r = subprocess.run(["git", "show", f"{base['commit']}:{rel}"], cwd=repo, capture_output=True)
+        if r.returncode == 0:
+            return json.loads(r.stdout.decode("utf-8"))
+    raise SystemExit(f"git show {base['commit']}:data/variants.json failed: {r.stderr.decode(errors='replace')}")
 
 
 def main():
@@ -464,7 +482,7 @@ def main():
         print(f"Wrote {a.delta}: {n} changed file(s) since the pack, plus loop/ART.md, REPORT.md, CHANGELOG.md")
     if a.apply:
         copied, fields, added, conflicts = apply(root, base, a.apply, seed_full)
-        print(f"Applied to {a.apply}: {len(copied)} image(s), {fields} field(s) in existing variants, {added} new variant(s); index.json rebuilt")
+        print(f"Applied to {a.apply}: {len(copied)} image(s), {fields} field(s) in existing variants, {added} new variant(s); site/data rebuilt")
         for c in conflicts:
             print(f"  CONFLICT {c}")
     return 0

@@ -8,7 +8,7 @@ Read next: `docs/coordinator/QC_M10_r18.md` (the current build, judged), `docs/c
 - Who: someone at a table, or about to be, with a chess set and whatever else is around (a second set, checkers, coins, dice, a 10x10 board, friends). They want a fun variant they can play with that stuff, set it up right, and know the rules without hunting the web.
 - Jobs: A, DECIDE which variant from the equipment, time, players and mood (the decider, the swipe deck). B, everything to SET UP and PLAY it at the table: equipment and stand-ins, the start position, placement steps, complete rules, win conditions, common mistakes, the story. C, PLAY any variant on the phone against a bot or hotseat, 2D or 3D, with the rules enforced honestly (the owner's top priority now).
 - Mobile is the primary version. Look: "the after-hours chess club" (felt green, ivory, brass, walnut, editorial serif). Calm and visual: show, don't tell.
-- Content: 132 researched variants in `site/data/variants.json` (2+ sources each, lineage, traits, 126 rule demos, 132 box covers, 31 figurine renders covering 90 fairy-piece entries).
+- Content: 132 researched variants in `data/variants.json` (2+ sources each, lineage, traits, 126 rule demos, 132 box covers, 31 figurine renders covering 90 fairy-piece entries).
 
 ## The owner
 - Wants hard, specific QC, not cheerleading. Strict about the front of house: nothing unfinished or workshop-ish is ever public; experiments live at `#/lab/<name>`.
