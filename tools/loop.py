@@ -90,9 +90,9 @@ def cmd_pack(a):
     import neon_check  # noqa: E402
     runs_file = p("loop", "runs.txt")
     run = (a.run or next_run(runs_file)).upper()
-    dirty = git("status", "--porcelain", "--", "site", check=False)
+    dirty = git("status", "--porcelain", "--", "site", "data", check=False)
     if dirty:
-        say("WARNING: site/ has uncommitted changes; the pack holds them, but they are not on GitHub:\n" + dirty)
+        say("WARNING: site/ or data/ has uncommitted changes; the pack holds them, but they are not on GitHub:\n" + dirty)
     commit = git("rev-parse", "HEAD", check=False)
     with open(runs_file, "a", encoding="utf-8") as f:
         f.write(f"{run} packed {datetime.datetime.now():%Y-%m-%d %H:%M} from {commit[:7]} (art and content scope)\n")
@@ -102,6 +102,8 @@ def cmd_pack(a):
     os.makedirs(os.path.join(send, "loop"))
     os.makedirs(os.path.join(send, "kit"))
     shutil.copytree(SITE, os.path.join(send, "site"))
+    os.makedirs(os.path.join(send, "data"))
+    shutil.copy2(p("data", "variants.json"), os.path.join(send, "data", "variants.json"))  # the source; site/data is built from it
     for f in ("ART.md", "CHANGELOG.md"):
         if os.path.exists(p("loop", f)):
             shutil.copy2(p("loop", f), os.path.join(send, "loop", f))

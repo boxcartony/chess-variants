@@ -24,6 +24,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serve  # noqa: E402
 import check_play  # noqa: E402
+import build_index  # noqa: E402
 
 ALLOWED_LOOP = {"BACKLOG.md", "CHANGELOG.md", "REPORT.md", "MOONSHOTS.md"}
 ALLOWED_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"}
@@ -86,7 +87,7 @@ TOLERATED = {"NOTES.md", "RUN.txt", "shots", "kit", "loop/SCORECARD.md"}  # pack
 
 def check_layout(root, card, repo=False):
     if repo:
-        card.h("H1", "zip holds only site/** and loop/{MOONSHOTS,BACKLOG,CHANGELOG,REPORT}.md", True,
+        card.h("H1", "zip holds only site/**, data/variants.json and loop/{MOONSHOTS,BACKLOG,CHANGELOG,REPORT}.md", True,
                "repo mode: checking a working tree, zip layout not judged")
         site = os.path.join(root, "site")
         has_index = os.path.isfile(os.path.join(site, "index.html"))
@@ -97,6 +98,9 @@ def check_layout(root, card, repo=False):
     for e in os.listdir(root):
         p = os.path.join(root, e)
         if e == "site" and os.path.isdir(p):
+            continue
+        if e == "data" and os.path.isdir(p):
+            bad += ["data/" + f for f in os.listdir(p) if f != "variants.json"]
             continue
         if e == "loop" and os.path.isdir(p):
             for f in os.listdir(p):
@@ -109,7 +113,7 @@ def check_layout(root, card, repo=False):
             card.warn.append(f"{e} was in the zip (ignored)")
             continue
         bad.append(e)
-    card.h("H1", "zip holds only site/** and loop/{MOONSHOTS,BACKLOG,CHANGELOG,REPORT}.md", not bad, short(bad) if bad else "ok")
+    card.h("H1", "zip holds only site/**, data/variants.json and loop/{MOONSHOTS,BACKLOG,CHANGELOG,REPORT}.md", not bad, short(bad) if bad else "ok")
     site = os.path.join(root, "site")
     has_index = os.path.isfile(os.path.join(site, "index.html"))
     placeholder = os.path.exists(os.path.join(site, "PLACEHOLDER.txt"))
@@ -321,20 +325,26 @@ def validate_demo(v, tag, board0, fairy_codes):
 
 
 def check_data(site, card):
-    path = os.path.join(site, "data", "variants.json")
+    path = build_index.source_path(site)
+    label = "data/variants.json parses; site/data is generated from it"
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except FileNotFoundError:
-        card.h("H3", "site/data/variants.json parses", False, "file missing")
+        card.h("H3", label, False, "data/variants.json missing")
         return [], []
     except Exception as ex:
-        card.h("H3", "site/data/variants.json parses", False, f"{type(ex).__name__}: {ex}")
+        card.h("H3", label, False, f"{type(ex).__name__}: {ex}")
         return [], []
     vs = data.get("variants") if isinstance(data, dict) else None
-    card.h("H3", "site/data/variants.json parses", isinstance(vs, list), "ok" if isinstance(vs, list) else 'no "variants" list at the top')
     if not isinstance(vs, list):
+        card.h("H3", label, False, 'no "variants" list at the top')
         return [], []
+    if os.path.abspath(path) == os.path.abspath(os.path.join(site, "data", "variants.json")):
+        card.h("H3", label, False, "the source is still site/data/variants.json: move it to data/variants.json (it must not be published)")
+    else:
+        stale = build_index.stale(site, data)
+        card.h("H3", label, not stale, short(stale) + " (run python3 tools/build_index.py)" if stale else "ok")
     errs = []
     for i, v in enumerate(vs):
         errs += validate_variant(v, i)

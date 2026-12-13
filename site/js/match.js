@@ -414,6 +414,7 @@
     if (state.how === "board" && a.status === "ready" && b.status !== "ready") return `It edges out ${b.v.name} because you need no stand-ins.`;
     return `${b.v.name} is just as close a match; try both.`;
   }
+  const noHook = new Set();   // top matches whose file did not load: the hook falls back to the tagline
   function hook(v) {
     const raw = String(v.sets_apart || "").trim();
     if (!raw) return String(v.tagline || "");
@@ -442,7 +443,6 @@
     const how = ctx.params && ctx.params.get("how");
     let i = 0;
     if (how === "screen" || how === "board") { state.how = how; i = 1; }
-    if (typeof ctx.ensureFull === "function") ctx.ensureFull().catch(() => {});
 
     function finish() {
       state.at = Date.now();
@@ -536,6 +536,14 @@
           <div class="match-foot">${shogiChip}</div>
         </section>`;
       bindShogi();
+      return;
+    }
+    // the hook line comes from the top match's full record (its own small file)
+    const topId = rows[0].v.id;
+    if (typeof ctx.ensureVariant === "function" && !("sets_apart" in rows[0].v) && !noHook.has(topId)) {
+      root.innerHTML = `<section class="club-card"><p>Loading full rules…</p></section>`;
+      const again = () => { if ((global.location.hash || "").indexOf("#/matches") === 0) renderMatches(root, ctx); };
+      ctx.ensureVariant(topId).then(again).catch(() => { noHook.add(topId); again(); });
       return;
     }
     const top = rows[0];

@@ -6,7 +6,7 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 - site/ : the live website, exactly as it is published. Read it; change only what section 2 allows.
 - site/art/pieces/*.webp : the existing figurine renders. They are the style reference for everything you make. Open several before your first image.
 - site/art/covers/*.webp : one box cover per variant (all 132 exist; do not redo them).
-- site/data/variants.json : every variant's content. site/data/index.json is generated from it (kit/build_index.py).
+- data/variants.json : every variant's content (next to site/, not published). site/data/index.json, site/data/pieces.json and site/data/v/<id>.json are generated from it (kit/build_index.py); never edit those.
 - loop/ART.md : THE WORK LIST. Sections A to E are the images to make, in order, with exact file names, sizes and what each must show. Keep its Status column current.
 - loop/CHANGELOG.md : earlier rounds by earlier marathons (they built the site's code; that work is now done by others). Append to it; never rewrite old blocks.
 - shots/*.jpg : phone screenshots (390 px wide) of the live site, so you see where your art appears: the piece atlas, variant pages with setup diagrams, the tree, the play board.
@@ -20,7 +20,7 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 Work down loop/ART.md from its "Next marathon" section:
 - V: six figurines for pieces that still borrow another piece's render, each repointed in its one variant.
 - W: one new variant, Shinobi+, from Fairy-Stockfish's variants.ini [shinobiplus:crazyhouse], with a cover and a thumbnail.
-site/data/variants.json is near its size limit: add no other variant and do not lengthen existing text.
+Add no other variant.
 This marathon is finite. When V and W are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
@@ -29,7 +29,7 @@ Quality beats count. A round with 4 excellent renders beats a round with 12 that
 ====================================================================
 ALLOWED
 - NEW image files at the exact paths in loop/ART.md: site/art/tokens/xiangqi/, site/art/tokens/janggi/, site/art/tokens/shogi/, site/art/pieces/, site/art/thumbs/. Lowercase letters, digits and hyphens, .webp only. A new variant may also get a NEW cover, site/art/covers/<its id>.webp.
-- In site/data/variants.json:
+- In data/variants.json:
     * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (sections H and V repoint): relative paths like "art/pieces/shogi-gold.webp".
     * Visitor text: tagline, why_created, sets_apart, reasons_to_play, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, rules.pieces[].moves (wording only), equipment.notes, equipment.fairy[].substitutes, sources, verified, status. Section 5 says how.
     * At most 1 NEW variant in the whole marathon (loop/ART.md section W), with "play": {"mode": "free"} and no "demo" (section 5).
@@ -79,7 +79,7 @@ RULES ACCURACY IS EVERYTHING: people settle arguments with this site.
   3. TEXT: section 5.
   4. CHECK AND ZIP: in your sandbox, from the folder holding site/, loop/ and kit/, run
         python3 kit/neon_check.py . --base kit/base.json --delta cv_{{RUN}}_rNN.zip
-     (NN = 01, 02 ...). It checks every rule of section 2 and 3, rebuilds site/data/index.json and writes the round zip only when nothing FAILs. The zip stays in your sandbox: do NOT post it (section 7). Fix every FAIL and run it again. Paste its last line into REPORT.md. If it cannot run in your sandbox, say so in REPORT.md and build the zip by hand: every file you added or changed since the pack (keep the site/... paths), loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md, and kit/base.json renamed to NEON_BASE.json at the top of the zip.
+     (NN = 01, 02 ...). It checks every rule of section 2 and 3, rebuilds site/data/ from data/variants.json and writes the round zip only when nothing FAILs. The zip stays in your sandbox: do NOT post it (section 7). Fix every FAIL and run it again. Paste its last line into REPORT.md. If it cannot run in your sandbox, say so in REPORT.md and build the zip by hand: every file you added or changed since the pack (keep the site/... paths), loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md, and kit/base.json renamed to NEON_BASE.json at the top of the zip.
   5. REPORT: loop/REPORT.md holds THIS round only: first line "Round {{RUN}}-rNN: <what you made>"; then the files you made (one line each with what it shows), the variants whose text you changed and the 2 sources for each, what you threw away and why, the checker's last line, and under "Not checked" anything you could not verify. Do not write counts or claims you did not check. Append the same block to loop/CHANGELOG.md.
 The round zip holds every change since the pack, not just this round's, so the newest zip always stands alone. Start each round from your previous round's files.
   6. NEXT: write ONE progress line in the chat ("r05 done: T04 thumbnails, PASS") and start the next round straight away, in the same turn. Do not attach the zip, do not summarise, do not wait.
