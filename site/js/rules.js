@@ -156,6 +156,8 @@
     return function (t) {
       if (t === "*") return "D";
       if (map.has(t)) return map.get(t);
+      // a promoted form with its own name (play.letters {"DV": "+k"}) keeps the promoted mark
+      if (t[0] === "+" && inv[t.toLowerCase()]) return "+" + inv[t.toLowerCase()];
       const base = t.replace("+", "");
       const code = map.get(base) || inv[base] || base.toUpperCase();
       return t[0] === "+" ? "+" + code : code;
@@ -172,10 +174,16 @@
     karouk: "First check", jesonmor: "Knight held the centre", shoshogi: "King and Prince captured",
     checkshogi: "First check",
   };
+  // wins by reaching a goal: the King (Chak: the Divine King, a promoted King) on the far rank or a goal square
+  const FLAG_WIN = {
+    cvorda: { tokens: ["k"], reason: "Campmate" }, cvkhans: { tokens: ["k"], reason: "Campmate" },
+    cvsynochess: { tokens: ["k"], reason: "Campmate" },
+    cvchak: { tokens: ["+k", "d"], sq: { w: "e8", b: "e2" }, reason: "Altar mate" },
+  };
   // Shatranj-family bare-king rule: when each side is left with a lone king (a counter-bare), the game is drawn
   const BARE_KING = new Set(["shatranj", "cvshatranj", "chaturanga", "cvchaturanga"]);
   // where a player with no legal move (not in check) wins, call it what the rules call it
-  const NO_MOVES_REASON = { cvchaturanga: "Stalemate" };
+  const NO_MOVES_REASON = { cvchaturanga: "Stalemate", cvkhans: "Stalemate", cvsynochess: "Stalemate", cvchak: "Stalemate" };
   function onlyKings(fen) { return fen.split(" ")[0].replace(/\[.*?\]/g, "").replace(/[^a-zA-Z]/g, "").toLowerCase() === "kk"; }
 
   /* ---------------------------------------------------------------- the game */
@@ -239,6 +247,16 @@
       if (winner !== "draw" && ev === "jesonmor") {
         const loserHas = /[a-z]/i.test(fenNow.split(" ")[0].replace(winner === "w" ? /[A-Z]/g : /[a-z]/g, "").replace(/[^a-zA-Z]/g, ""));
         return { winner, reason: loserHas ? WIN_REASON.jesonmor : "Every Knight captured" };
+      }
+      if (winner !== "draw" && FLAG_WIN[ev]) {
+        // campmate-style wins: the winner's King (Chak: the Divine King) stands on its goal square
+        const fw = FLAG_WIN[ev], ranks = this.prof.ranks;
+        for (const [k, cell] of parseFen(fenNow, ranks).cells) {
+          const [f, r] = k.split(",").map(Number);
+          const at = fw.sq ? fw.sq[winner] === String.fromCharCode(97 + f) + (r + 1) : r === (winner === "w" ? ranks - 1 : 0);
+          if (cell.c === winner && fw.tokens.includes(cell.t) && at) reason = fw.reason;
+        }
+        if (reason) return { winner, reason };
       }
       if (!this.legal().length) reason = this.inCheck() ? "Checkmate" : (winner === "draw" ? "Stalemate" : (NO_MOVES_REASON[this.prof.ev] || "No moves left"));
       else if (winner === "draw") {

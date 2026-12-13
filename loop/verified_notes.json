@@ -1,0 +1,710 @@
+{
+ "chess960": {
+  "round": "M15-r46",
+  "notes": "Verified against Wikipedia (Chess960) and FIDE Chess960 rules: opposite-color bishops, king strictly between rooks, mirrored rank 8, castling targets g1/f1 and c1/d1 with both paths clear; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "duck-chess": {
+  "round": "M15-r44",
+  "notes": "Verified against Chess.com Help Center and House of Staunton: two-step turn (chess move then relocate Duck to a different empty square), knights jump Duck, no check/checkmate, King capture wins immediately, stalemate wins for the stalemated side; enforced custom rule meaning preserved."
+ },
+ "king-of-the-hill": {
+  "round": "M15-r35",
+  "notes": "Verified against Lichess (King of the Hill) and Chess.com (King of the Hill Chess): standard FIDE chess plus a legal King move onto d4, d5, e4, or e5 wins immediately; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "three-check": {
+  "round": "M15-r35",
+  "notes": "Verified against Lichess (Three-Check) and Wikipedia (Three-check chess): standard FIDE chess plus delivering a 3rd legal check (double check counts as 1) wins immediately; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "atomic": {
+  "round": "M15-r46",
+  "notes": "Verified against Lichess Atomic rules and Wikipedia (Atomic chess) / Wikibooks: 3x3 capture blasts remove capturer, target, and adjacent non-pawns (adjacent pawns survive), kings cannot capture and may stand adjacent, exploding enemy king wins immediately; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "antichess": {
+  "round": "M14-r09",
+  "notes": "Tightened visitor text (enforced meaning preserved) against Lichess Antichess and Wikipedia Losing chess."
+ },
+ "horde": {
+  "round": "M15-r40",
+  "notes": "Verified against Lichess Horde and Wikipedia (Dunsany's chess): 36 White pawns (ranks 1–4 + b5/c5/f5/g5, rank-1 double-step) vs standard Black army, White moves first; cleaned remaining ALL-CAPS/exclamation marks; enforced rule meaning preserved."
+ },
+ "crazyhouse": {
+  "round": "M13-r14",
+  "notes": "Re-verified against Lichess Crazyhouse and Chess.com Crazyhouse rules: captured pieces flip colour into pocket and may be dropped on any empty square (no pawns on 1st/8th; promoted pawns revert to pawns when captured)."
+ },
+ "bughouse": {
+  "round": "M15-r39",
+  "notes": "Verified against Wikipedia (Bughouse chess) and Chess.com Help Center: 4 players, 2 boards, opposite-color partners, captured pieces enter partner reserve for drops (no pawns on 1st/8th rank, promoted pawns revert to pawns), first board finish wins match."
+ },
+ "los-alamos": {
+  "round": "M15-r27",
+  "notes": "Verified against Wikipedia (Los Alamos chess) and Green Chess (Los Alamos Chess): 6x6 board, no bishops, no pawn double-step, no castling, no bishop promotion; enforced Fairy-Stockfish losalamos rule meaning preserved."
+ },
+ "capablanca-chess": {
+  "round": "M14-r15",
+  "notes": "Tightened visitor text (enforced meaning preserved) against Wikipedia Capablanca chess and PyChess."
+ },
+ "blindfold-chess": {
+  "round": "M15-r42",
+  "notes": "Verified boardless spoken-notation chess (standard FIDE rules, optional referee, empty-board/handicap options) against Wikipedia and Chess.com."
+ },
+ "racing-kings": {
+  "round": "M15-r04",
+  "notes": "Verified side-by-side ranks 1–2 setup, strict no-check rule, rank-8 victory, and Black's equalizing move against Lichess and Wikibooks."
+ },
+ "monster-chess": {
+  "round": "M13-r05",
+  "notes": "Verified against Wikipedia (Monster chess) and ChessVariants.com (monster.html)."
+ },
+ "knightmate": {
+  "round": "M15-r36",
+  "notes": "Verified against Wikipedia (List of chess variants) and Green Chess: Bruce Zimov (1972), royal Knight on e1/e8, two capturable Commoners on b1/g1, pawns promote to Q/R/B/Commoner (not Knight); enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "marseillais-chess": {
+  "round": "M13-r12",
+  "notes": "Verified against Wikipedia (Marseillais chess) and Mats Winther: balanced 1-2-2 cadence, check on move 1 ends turn, must escape check on move 1, en passant on move 1."
+ },
+ "progressive-chess": {
+  "round": "M13-r07",
+  "notes": "Verified against Wikipedia (Progressive chess) and Wikibooks: turn lengths 1, 2, 3, 4...; must escape check on 1st move; Italian (check only on final move) vs Scottish (check ends series); 10-turn draw and progressive stalemate."
+ },
+ "cylinder-chess": {
+  "round": "M13-r11",
+  "notes": "Verified against Wikipedia (Cylinder chess) and Green Chess: a/h files connect, no null full-loop moves, wrap-around en passant, no rank 1/8 wrap."
+ },
+ "dice-chess": {
+  "round": "M13-r10",
+  "notes": "Verified against Wikipedia (Dice chess) and Wikibooks (Dice Chess): 2 dice mapping 1=P..6=K, doubles = any move, king capture win condition."
+ },
+ "gardner-minichess": {
+  "round": "M15-r18",
+  "notes": "Tightened wording while preserving enforced Fairy-Stockfish gardner rules (5×5 RNBQK setup, no pawn double-step, no castling); verified against Wikipedia (Minichess) and ChessBase."
+ },
+ "seirawan-chess": {
+  "round": "M15-r47",
+  "notes": "Verified against PyChess (S-Chess), Chess.com (Seirawan Chess), and Little Golem Docs: 8x8 board, Hawk (B+N) and Elephant (R+N) gated onto vacated home-rank square on first move of original back-rank piece, 1 gate max on castling, no gating to block check, H/E promotion allowed; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "xiangqi": {
+  "round": "M15-r48",
+  "notes": "Verified against Wikipedia (Xiangqi) and Xiangqi.com: 9x10 intersections, Red moves first, Flying General, blocked Horse/Elephant, Cannon capture screen, Soldier sideways post-river, stalemate wins, perpetual check/chase illegal; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "shogi": {
+  "round": "M15-r49",
+  "notes": "Verified against Wikipedia (Shogi) and Shogi Türkiye: 9x9 board, Sente moves first, captured pieces drop unpromoted, 3-rank promotion zone, Nifu and Uchifuzume drop bans, mandatory promotion on dead ranks; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "shatranj": {
+  "round": "M13-r13",
+  "notes": "Re-verified against Wikipedia Shatranj and ChessVariants.com: 8×8 board, Alfil leaps 2 diagonally, Fers steps 1 diagonally, no double pawn push or castling, win by checkmate, stalemate, or baring the opponent's King."
+ },
+ "makruk": {
+  "round": "M13-r13",
+  "notes": "Re-verified against Wikipedia Makruk and Thai Chess rules: 8×8 board, pawns start on ranks 3 and 6 and promote to Met (1 diagonal step) on rank 6/3, Khon moves 1 diagonally or 1 straight forward, counting rules for endgame."
+ },
+ "alice-chess": {
+  "round": "M13-r09",
+  "notes": "Verified against Wikipedia (Alice chess and V. R. Parton): 2 boards (A and B), legal move on current board, destination on opposite board must be empty, immediate transfer."
+ },
+ "extinction-chess": {
+  "round": "M15-r05",
+  "notes": "Verified six-species extinction win, no check/checkmate, promotion to King, simultaneous extinction tie-breaker, and stalemate draw against Wikipedia and Green Chess."
+ },
+ "maharajah-and-the-sepoys": {
+  "round": "M15-r41",
+  "notes": "Verified against Wikipedia (Maharajah and the Sepoys) and PyChess: solo royal Amazon (Q+N) on e1 vs full Black army without pawn promotion; cleaned exclamation mark; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "berolina-chess": {
+  "round": "M15-r14",
+  "notes": "Tightened rules wording while preserving enforced Fairy-Stockfish berolina rules (diagonal forward steps, straight-ahead captures, orthogonal en passant); verified against Wikipedia and Wikibooks."
+ },
+ "upside-down-chess": {
+  "round": "M16-r02",
+  "notes": "Opened Green Chess (greenchess.net/rules.php?v=upside-down); rules match. No specific source found to replace Wikipedia List of chess variants (chessvariants.com blocked)."
+ },
+ "peasants-revolt": {
+  "round": "M16-r02",
+  "notes": "Opened Green Chess (greenchess.net/rules.php?v=pawns-vs-knights); rules match (R. L. Frey 1947, White K+8P vs Black K+P+knights). No specific source found to replace second generic Wikipedia list entry (chessvariants.com blocked)."
+ },
+ "andernach-chess": {
+  "round": "M15-r10",
+  "notes": "Verified non-King capture color flip, King immunity, promote-then-flip rule, and illegal self-check captures against Wikipedia and Retrograde Analysis Corner."
+ },
+ "circe-chess": {
+  "round": "M15-r07",
+  "notes": "Verified Circe rebirth squares (Q to d1/d8, P to home rank on capture file, R/N/B to same-color home square, blocked square = permanent capture, reborn Rook castling) against Wikipedia and Wikibooks."
+ },
+ "pawns-game": {
+  "round": "M16-r02",
+  "notes": "Opened Green Chess (greenchess.net/rules.php?v=pawn-endgame); rules match (King + 8 Pawns per side, standard chess rules). No specific source found to replace second generic Wikipedia list entry."
+ },
+ "grand-chess": {
+  "round": "M16-r03",
+  "notes": "Opened PyChess (pychess.org/variants/grand); rules match Wikipedia Grand Chess (10x10, Marshal+Cardinal, optional promotion ranks 8-9 / mandatory rank 10 to lost piece only, no castling)."
+ },
+ "mini-shogi": {
+  "round": "M14-r05",
+  "notes": "Re-verified against Wikipedia Minishogi (Shigenobu Kusumoto, 1970) and Lishogi: 5×5 board, K/G/S/B/R/P per side, 1-rank promotion zone, full Shogi drop rules including nifu and uchifuzume."
+ },
+ "janggi": {
+  "round": "M15-r48",
+  "notes": "Verified against Wikipedia (Janggi) and PyChess (Janggi): 9x10 intersections, no river, Blue (Cho) moves first, pre-game Horse/Elephant pairing, Cannon must jump a non-Cannon screen to move or capture, pass (Hansuswim) allowed, Bikjang draw option; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "microchess": {
+  "round": "M15-r21",
+  "notes": "Verified against Wikipedia (Minichess), Green Chess, and Wikibooks: 4x5 board (knbr/p3/4/3P/RBNK), no pawn double-step, castling allowed in Glimne's 1997 rules, normal Q/R/B/N promotion; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "legan-chess": {
+  "round": "M14-r07",
+  "notes": "Re-verified against Wikipedia Legan Chess (L. Legan, 1913) and ChessVariants.com: rotated corner setup with diagonal pawn marches (White NW, Black SE) and promotion in the opponent's corner four squares."
+ },
+ "omega-chess": {
+  "round": "M13-r04",
+  "notes": "Verified against Wikipedia (Omega Chess) and Wikibooks (Omega Chess)."
+ },
+ "kriegspiel": {
+  "round": "M13-r06",
+  "notes": "Verified against Wikipedia (Kriegspiel (chess) and Glossary of chess): 3-board Umpire setup, 'Any?' pawn-capture query, capture-square announcement, and check direction calls."
+ },
+ "four-player-chess": {
+  "round": "M13-r02",
+  "notes": "Verified against Wikipedia (Four-player chess) and Chess.com Help Center (4PC)."
+ },
+ "glinski-hexagonal-chess": {
+  "round": "M15-r23",
+  "notes": "Verified against Wikipedia (Hexagonal chess) and Green Chess (Gliński's Chess): 91-hex board, 3 Bishops, 9 Pawns, no castling, 2-step from any friendly pawn start hex, 60-degree orthogonal-forward pawn capture, 3/4–1/4 tournament stalemate scoring."
+ },
+ "gothic-chess": {
+  "round": "M15-r25",
+  "notes": "Verified against Wikipedia (Capablanca chess) and Green Chess (Gothic Chess): Ed Trice (2000), 10x8 board, RNBQCKABNR starting array (fixed prior verified.notes typo), Chancellor (R+N) on e-file, Archbishop (B+N) on g-file, 3-square castling; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "courier-chess": {
+  "round": "M14-r16",
+  "notes": "Tightened visitor text (enforced meaning preserved) against Wikipedia Courier chess and PyChess."
+ },
+ "sittuyin": {
+  "round": "M13-r04",
+  "notes": "Verified against Wikipedia (Sittuyin) and PyChess (sittuyin)."
+ },
+ "dunsanys-chess": {
+  "round": "M15-r24",
+  "notes": "Verified against Wikipedia (Dunsany's chess) and Wikipedia (List of chess variants): White has 32 single-step pawns on ranks 1–4 with no King vs Black's standard army, Black moves first, White wins by checkmate, Black wins by capturing all 32 White pieces; fixed prior verified.notes color swap; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "chess-with-odds": {
+  "round": "M15-r36",
+  "notes": "Verified against Wikipedia (Handicap (chess)) and Chess.com: standard FIDE chess with material/move odds (f7 Pawn & Move, Pawn & Two Moves, b8 Knight, a8 Rook, d8 Queen); enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "displacement-chess": {
+  "round": "M16-r03",
+  "notes": "Opened Green Chess (greenchess.net/rules.php?v=mongredien); rules match Wikipedia Displacement chess (Augustus Mongredien 1868, b-Knight/f-Bishop swap, standard castling)."
+ },
+ "spartan-chess": {
+  "round": "M15-r50",
+  "notes": "Verified against PyChess (Spartan Chess) and Ludii Portal: Steven Streetman (2010), 8x8 asymmetric Persian vs Spartan armies, two Spartan Kings (duple-check or capture one + mate second), no en passant, Spartans cannot castle; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "wildebeest-chess": {
+  "round": "M15-r37",
+  "notes": "Retained existing verified rules from Wikipedia (Wildebeest chess) and Wikibooks (Wildebeest Chess): 11x10 board, Camel (3,1), Wildebeest (Knight+Camel), flexible 1–4 square castling, Queen/Wildebeest-only promotion, stalemate wins; search returned no additional live snippet to alter existing rules."
+ },
+ "chaturanga": {
+  "round": "M15-r03",
+  "notes": "Verified diagonally opposite Rajas (e1/d8), 1-step diagonal Mantri, 2-square diagonal Gaja leap, single-step pawns, and bare-king/stalemate rules against Wikipedia and Chess.com."
+ },
+ "senterej": {
+  "round": "M15-r37",
+  "notes": "Verified against Wikipedia (List of chess variants — Senterej) and Historical Chess Variants (Scribd): Ethiopian/Eritrean Shatranj-based chess, simultaneous Werera mobilization until first capture, King-and-Pawns-only draw rule."
+ },
+ "shatar": {
+  "round": "M14-r07",
+  "notes": "Re-verified against Wikipedia Shatar (Mongolian Chess) and ChessVariants.com: 8×8 board, mandatory first pawn double-step on d-file (or central pawn), Bers (Queen) moves like Queen, checkmate requires a check with a non-knight or specific shak/tug rules."
+ },
+ "tori-shogi": {
+  "round": "M14-r14",
+  "notes": "Tightened visitor text (enforced meaning preserved) against Wikipedia Tori shogi and PyChess."
+ },
+ "mccooey-hexagonal-chess": {
+  "round": "M15-r19",
+  "notes": "Tightened wording and re-verified 91-hex setup, 7 pawns with diagonal captures, single-step f-pawn, no castling, and drawn stalemate against Wikipedia and Green Chess."
+ },
+ "tamerlane-chess": {
+  "round": "M15-r43",
+  "notes": "Verified against Wikipedia (Great chess) and Wikibooks (Tamerlane Chess): 11x10 board plus two protruding Citadels, 28 pieces per side, 11 specialized pawn types, once-per-game Shah swap, stalemate wins, Citadel entry draws; upgraded second source to HTTPS."
+ },
+ "chess-with-different-armies": {
+  "round": "M15-r02",
+  "notes": "Verified Ralph Betza's four official armies (1979), promotion to either army's officers, and colorbound castling adjustment against Wikipedia and Wikibooks."
+ },
+ "three-player-chess": {
+  "round": "M13-r12",
+  "notes": "Verified against Wikipedia (Three-player chess and Three-man chess) and Green Chess: 96-cell tripartite board, clockwise play, center-hub rook/bishop routing, first-checkmate win."
+ },
+ "fog-of-war-paper": {
+  "round": "M15-r42",
+  "notes": "Verified against Wikipedia (Dark chess) and Chess.com (Fog of War Chess): referee-reported visibility of legal-move target squares, no check warnings, King capture wins; cleaned exclamation mark."
+ },
+ "transcendental-chess": {
+  "round": "M16-r03",
+  "notes": "Wikipedia Transcendental chess (en.wikipedia.org/wiki/Transcendental_chess) is specific; no specific source found to replace second generic Wikipedia List of chess variants entry."
+ },
+ "checkless-chess": {
+  "round": "M16-r04",
+  "notes": "Opened Wikipedia Checkless chess (en.wikipedia.org/wiki/Checkless_chess); rules match (no checks unless checkmate). No specific source found to replace second generic Wikipedia Outline entry."
+ },
+ "kamikaze-chess": {
+  "round": "M16-r04",
+  "notes": "Opened OzProblems (ozproblems.com/walkabout/walkabout2017/aug13); note rule difference: OzProblems exempts kings (kings capture normally), whereas record says kings cannot capture (per Wikipedia list). No specific source found for second entry."
+ },
+ "baroque-chess": {
+  "round": "M15-r49",
+  "notes": "Verified against Wikipedia (Baroque chess) and Wikibooks (Ultima): Robert Abbott (1962/1963), no castling or promotion, Rook-sliding sandwich Pawns, Queen-sliding Withdrawer/Long-Leaper/Coordinator/Immobilizer/Chameleon."
+ },
+ "circular-chess": {
+  "round": "M14-r06",
+  "notes": "Re-verified against Wikipedia Circular Chess (Byzantine/Shatranj al-Muddawara) and ChessVariants.com: 64 squares arranged in 4 concentric rings of 16 cells, pawns march in opposite directions around the ring."
+ },
+ "hexapawn": {
+  "round": "M15-r31",
+  "notes": "Verified against Wikipedia (Hexapawn) and HERMMES AI Unplugged Guide: Martin Gardner (1962), 3x3 board, 3 single-step pawns per side, win by reaching far rank, capturing all enemy pawns, or blocking opponent; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "benedict-chess": {
+  "round": "M16-r04",
+  "notes": "Opened C/CIF Formalized Board Rules (ccif.sourceforge.net/formal-board-rules.html); rules match (move-only, all attacked enemy pieces flip color, win by flipping enemy King)."
+ },
+ "avalanche-chess": {
+  "round": "M15-r13",
+  "notes": "Tightened rules wording and re-verified Betza's 1977 two-part turn, opponent-chosen forced promotion, and immediate loss on self-check push against Wikipedia and Wikibooks."
+ },
+ "torpedo-chess": {
+  "round": "M16-r05",
+  "notes": "Replaced generic Wikipedia list source with Chess.com Terms (Torpedo Chess, opened and verified: pawns may advance 1 or 2 squares forward on any turn and any 2-square advance allows en passant); arXiv 2009.04374v2 retained. Rule text unchanged."
+ },
+ "madrasi-chess": {
+  "round": "M16-r05",
+  "notes": "Replaced generic Wikipedia list source with ChessBase India (Learning Madrasi Chess, opened and verified: mutual paralysis of opposing same-type non-King pieces; Kings exempt); Wikipedia (Madrasi chess) retained. Rule text unchanged."
+ },
+ "monochromatic-chess": {
+  "round": "M16-r05",
+  "notes": "Removed generic Wikipedia list and Outline of chess sources; verified against Wikipedia (Monochromatic chess) and Pritchard/Beasley Classified Encyclopedia of Chess Variants (p. 51, opened: same-color square lock, double-leap knights). Rule text unchanged."
+ },
+ "almost-chess": {
+  "round": "M15-r29",
+  "notes": "Verified against Wikipedia (Almost chess) and Green Chess: Ralph Betza (1977), Chancellors (R+N) replace Queens on d1/d8, pawns promote to C/R/B/N (no Queens), standard castling; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "pre-chess": {
+  "round": "M16-r06",
+  "notes": "Replaced generic Wikipedia list source with PyChess (Placement / Pre-Chess, opened and verified: alternating back-rank placement behind pawns, castling only if King and Rook are placed on standard squares); Chess.com forum source retained. Rule text unchanged."
+ },
+ "hostage-chess": {
+  "round": "M13-r10",
+  "notes": "Verified against Wikipedia (Hostage chess) and Closer To Truth: 1 set, Prison (right) / Airfield (left), value ladder P < N=B < R < Q, hostage exchange and airfield drop rules."
+ },
+ "janus-chess": {
+  "round": "M15-r26",
+  "notes": "Verified against Green Chess (Janus Chess) and Wikipedia (Capablanca chess): Werner Schöndorf (1978), 10x8 board, two Januses (B+N) per side on b/i files, King on e-file, Queen on f-file, corner castling to b/i; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "embassy-chess": {
+  "round": "M15-r25",
+  "notes": "Verified against Wikipedia (Capablanca chess) and Wikipedia (List of chess variants): Kevin Hill (2005), 10x8 board with Grand Chess back rank RNBQKCABNR, Marshal (R+N) and Cardinal (B+N), 3-square castling; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "bird-chess": {
+  "round": "M15-r27",
+  "notes": "Verified against Wikipedia (Capablanca chess — Bird's chess) and Mats Winther (Bird's Chess 1874): 10x8 board, RNBCQKABNR with Guard (R+N) on d-file and Equerry (B+N) on g-file, 3-square castling; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "silverman-4x5": {
+  "round": "M15-r34",
+  "notes": "Verified against Wikibooks (Chess Variants/Minichess) and Wikipedia (Minichess): 4x5 RQKR setup with 4 pawns per side, pawn double-step and en passant allowed, no castling, Q/R promotion; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "chaturaji": {
+  "round": "M15-r45",
+  "notes": "Verified against Wikipedia (Chaturaji) and Ludii Portal (Murray 1913): four 8-piece corner armies, Boat 2-diagonal leap, Elephant orthogonal slide, direct Raja capture scoring (1/2/3/4/5 + 54-point 3-Raja bonus), Vrihannauka Boat Triumph, optional 2-die mode."
+ },
+ "plunderchess": {
+  "round": "M16-r06",
+  "notes": "Replaced generic Wikipedia list source with Board Game Rules (PlunderChess, opened) and updated official link to PlunderChess Official Rules (opened): optional one-use vest plundered on capture, max one vest per piece, discarded on use. Rule text unchanged."
+ },
+ "charge-of-the-light-brigade": {
+  "round": "M16-r06",
+  "notes": "Re-verified Green Chess (Queens vs Knights / Charge of the Light Brigade, opened: 7 White Knights vs 3 Black Queens on b8/d8/f8, standard promotion, no castling). No specific source found to replace the secondary Wikipedia List of chess variants link; kept generic link as second source. Rule text unchanged."
+ },
+ "dobutsu-shogi": {
+  "round": "M13-r03",
+  "notes": "Verified against Wikipedia (Dōbutsu shōgi) and PyChess (dobutsu)."
+ },
+ "kyoto-shogi": {
+  "round": "M15-r45",
+  "notes": "Verified against Lishogi and PyChess Kyoto Shogi rules: 5x5 board, mandatory flip on every non-King move (T<->L, S<->B, G<->N, P<->R), either-side drops with no shogi drop restrictions, threefold repetition draw; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "refusal-chess": {
+  "round": "M16-r07",
+  "notes": "Replaced generic Wikipedia list source with Future Skill (Refusal Chess, opened and verified: one refusal per turn, second move stands, sole legal move cannot be refused); Dan Heisman retained. Rule text unchanged."
+ },
+ "pocket-knight-chess": {
+  "round": "M16-r07",
+  "notes": "Replaced Card Game Database Wiki with Pritchard/Beasley Classified Encyclopedia of Chess Variants (p. 52, opened and verified: extra Knight in pocket, dropped once onto any empty square instead of moving). No second specific openable source found; kept Wikipedia List of chess variants as second source. Rule text unchanged."
+ },
+ "rifle-chess": {
+  "round": "M16-r07",
+  "notes": "Replaced generic Wikipedia list source with Pritchard/Beasley Classified Encyclopedia of Chess Variants (p. 40, opened) alongside LookIntoChess (opened): stationary ranged captures confirmed; note both sources state captures are typically obligatory in Rifle Chess (flagged in REPORT.md; rule text unchanged)."
+ },
+ "patrol-chess": {
+  "round": "M16-r08",
+  "notes": "Replaced generic Wikipedia list source with The Retrograde Analysis Corner (Patrol Chess, opened) alongside Wikipedia (Patrol chess, opened): captures and checks require friendly guard/observation. Rule text unchanged."
+ },
+ "no-castling-chess": {
+  "round": "M15-r24",
+  "notes": "Verified against Wikipedia (No Castling Chess) and Chess.com (AlphaZero Chess Variants): standard FIDE chess with castling forbidden for both sides; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "knight-relay-chess": {
+  "round": "M15-r04",
+  "notes": "Verified relay movement for friendly Q/R/B/P defended by a Knight, untouchable non-capturing Knights, no rank-1/8 relayed pawn leaps, and no en passant against Wikipedia and LookIntoChess."
+ },
+ "replacement-chess": {
+  "round": "M16-r08",
+  "notes": "Replaced generic Wikipedia list source with Pritchard/Beasley Classified Encyclopedia of Chess Variants (p. 55, opened: captured piece relocated at once to any vacant square, pawns not on end rank, bishops on original square color); Bill Wall source retained. Rule text unchanged."
+ },
+ "grid-chess": {
+  "round": "M15-r06",
+  "notes": "Verified sixteen 2x2 boxes, mandatory grid-line crossing on every move, no intra-box checks or captures, and pawn rank-3/rank-6 restriction against Wikipedia and Wikibooks."
+ },
+ "anti-king-chess": {
+  "round": "M16-r08",
+  "notes": "Replaced generic Wikipedia list source with C/CIF Formalized Board Rules (antiroyal, opened); Wikibooks Anti-King Chess retained. Rule text unchanged."
+ },
+ "dark-chess": {
+  "round": "M15-r03",
+  "notes": "Verified legal-move visibility, castling through/into check, en passant visibility, and King-capture victory against Wikipedia and Chess.com."
+ },
+ "demi-chess": {
+  "round": "M15-r17",
+  "notes": "Tightened wording while preserving enforced Fairy-Stockfish cvdemichess rules (4×8 KBNR setup, kingside castling a1-c1/a8-c8, promotion to Q/R/B/N); corrected prior verified.notes and verified against CCIF (Demi-Chess-86) and Beasley Encyclopedia."
+ },
+ "magnetic-chess": {
+  "round": "M16-r09",
+  "notes": "Replaced generic Wikipedia list source with C/CIF Formalized Board Rules (magnetic, opened); João Pedro Neto official inventor page retained. Rule text unchanged."
+ },
+ "apocalypse-chess": {
+  "round": "M13-r05",
+  "notes": "Verified against Wikipedia (Apocalypse) and Beasley Encyclopedia."
+ },
+ "diana-chess": {
+  "round": "M15-r20",
+  "notes": "Tightened wording and re-verified Hopwood's 1870 6×6 Diana Chess (RBNKBR setup, no Queens, single-step pawns, R/B/N promotion, swap-castling) against Wikipedia (Minichess) and Green Chess."
+ },
+ "kinglet-chess": {
+  "round": "M16-r09",
+  "notes": "V. R. Parton Wikipedia page retained; no specific openable HTTPS source found to replace Card Game Database Wiki (kept generic link and recorded no specific source found). Rule text unchanged."
+ },
+ "co-regal-chess": {
+  "round": "M14-r08",
+  "notes": "Re-verified against Wikipedia Co-Regal Chess and ChessVariants.com: both King and Queen are royal pieces (cannot remain in check; checkmating either royal piece wins)."
+ },
+ "doublewide-chess": {
+  "round": "M15-r43",
+  "notes": "Verified against Chess.com and Card Game Database Wiki: two standard 8x8 boards joined side-by-side (16x8), two full sets and two Kings per side (first capturable, last royal); upgraded second source to HTTPS."
+ },
+ "weak-chess": {
+  "round": "M16-r09",
+  "notes": "Replaced generic Wikipedia list source with Green Chess (Knight Army / Weak!, opened and verified: White standard army vs Black King, 7 Knights, and extra Pawns); Beasley Classified Encyclopedia retained. Rule text unchanged."
+ },
+ "active-chess": {
+  "round": "M16-r10",
+  "notes": "Replaced generic Wikipedia list source with Green Chess (Active Chess, opened and verified: 9x8 board with extra Queen per side, Kuzmichov 1989); CCIF source retained. Rule text unchanged."
+ },
+ "cheshire-cat-chess": {
+  "round": "M15-r02",
+  "notes": "Verified vanishing departure squares (passable by sliders/checks, impassable to land on) and King's first-move Queen leap against Wikipedia and LookIntoChess."
+ },
+ "baby-chess": {
+  "round": "M15-r22",
+  "notes": "Verified against Wikipedia (Minichess) and Wikibooks (Chess Variants/Minichess): 5x5 board (kqbnr/ppppp/5/PPPPP/RNBQK), no double-step, no castling, normal Q/R/B/N promotion; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "jacobs-meirovitz-chess": {
+  "round": "M15-r33",
+  "notes": "Verified against Wikipedia (Minichess) and Wikibooks (Chess Variants/Minichess): Paul Jacobs and Marco Meirovitz (1995, corrected from 1983), 5x5 KQRNB vs BNRQK setup, no double-step, no castling, normal promotion; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "mallett-5x5": {
+  "round": "M15-r33",
+  "notes": "Verified against Wikipedia (Minichess) and Wikibooks (Chess Variants/Minichess): Jeff Mallett's 5x5 setup (White RNKQN vs Black RBKQB), no double-step, no castling, normal Q/R/B/N promotion; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "sort-of-almost-chess": {
+  "round": "M15-r12",
+  "notes": "Tightened wording while preserving enforced Black-Chancellor (d8) vs White-Queen (d1) and own-army promotion rules; verified against Wikipedia (Almost chess) and PyChess."
+ },
+ "casablanca-chess": {
+  "round": "M16-r10",
+  "notes": "Replaced generic Wikipedia list source with FIDE official article (Back to the Future with Casablanca Chess!, opened and verified: curated ~0.00-eval historical positions from moves 6-15); ChessBase retained. Rule text unchanged."
+ },
+ "shako-chess": {
+  "round": "M16-r10",
+  "notes": "Replaced generic Wikipedia list source with Musketeer Chess (Rules for Shako Chess, opened and verified: 10x10 board, Cannon jumps 1 piece to capture, Elephant steps 1-2 diagonally with leap); PyChess Shako retained. Rule text unchanged."
+ },
+ "silverman-4x4": {
+  "round": "M15-r32",
+  "notes": "Verified against Wikibooks (Chess Variants/Minichess) and Wikipedia (Minichess): David Silverman (1981), 4x4 RQKR setup with face-to-face pawns on ranks 2 and 3, no castling, no double-step, Q/R promotion; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "tic-tac-chec": {
+  "round": "M15-r08",
+  "notes": "Verified 4x4 empty start, 3-turn placement opening (movement stays unlocked afterward), captured pieces returning to owner's hand, bouncing pawns, and 4-in-a-row win against Dream Green and Brian H. Liou."
+ },
+ "micro-shogi": {
+  "round": "M14-r05",
+  "notes": "Re-verified 4x5 Micro Shogi (capture-triggered promotion flips: P<->N, S<->L, G<->R, B<->T, standard shogi drops) against Wikipedia and Chessvariants.com."
+ },
+ "falcon-hunter-chess": {
+  "round": "M15-r23",
+  "notes": "Verified against Wikipedia (Falcon–hunter chess) and Wikipedia (List of chess variants): Falcon moves fBbR, Hunter moves fRbB, neither moves sideways, reserve drops on empty home-rank squares after losing 1st and 2nd non-pawn pieces (drops may give check)."
+ },
+ "lhermittes-game": {
+  "round": "M15-r16",
+  "notes": "Tightened wording and fixed prior verified.notes error (confirmed Diana swap-castling and King-to-Knight-square castling preservation) against Wikipedia (Minichess) and Beasley's Classified Encyclopedia of Chess Variants."
+ },
+ "capablanca-random-chess": {
+  "round": "M15-r20",
+  "notes": "Tightened wording while preserving enforced Fairy-Stockfish caparandom rules (10×8 randomized Capablanca setup, 12,118 positions, Chess960 castling to i/h and c/d); verified against Wikipedia (Capablanca chess) and BrainKing."
+ },
+ "judkins-shogi": {
+  "round": "M15-r38",
+  "notes": "Verified against Wikipedia (Judkins shogi) and PyChess: Paul Judkins (1998), 6x6 board, KGSNBR+P, 2-rank promotion zone, standard shogi drops; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "pocket-mutation-chess": {
+  "round": "M16-r11",
+  "notes": "Re-verified Wikipedia (Pocket mutation chess, opened: Mike Nelson 2003, pull non-King piece to empty pocket with same-class mutation or last-rank upgrade, no castling). No second specific openable source found; kept Wikipedia List of chess variants as second source. Rule text unchanged."
+ },
+ "absorption-chess": {
+  "round": "M16-r11",
+  "notes": "Lichess discussion retained; no specific openable text rules page found to replace Wikipedia List of chess variants (kept generic link and recorded no specific source found). Rule text unchanged."
+ },
+ "double-move-chess": {
+  "round": "M15-r10",
+  "notes": "Verified Fred Galvin's 1-2-2-2 double-move cadence, no check/checkmate, no en passant, and direct King capture victory against Green Chess and Wikipedia."
+ },
+ "swarm-chess": {
+  "round": "M16-r11",
+  "notes": "Verified against Pritchard/Beasley Classified Encyclopedia of Chess Variants (p. 32, opened: Ralph Betza 1980, every man that can move must move once per turn, king can be captured). No second specific openable source found; kept Wikipedia List of chess variants as second source. Rule text unchanged."
+ },
+ "beirut-chess": {
+  "round": "M15-r09",
+  "notes": "Verified secret non-King bomb carrier, turn-spending 3x3 detonation removing all adjacent pieces, uninspected captures, and Dead Man's Switch sub-variant against Wikipedia and Wikibooks."
+ },
+ "chancellor-chess": {
+  "round": "M15-r26",
+  "notes": "Verified against Wikipedia (Chancellor chess) and Wikibooks (Chancellor Chess): Ben Foster (1887), 9x9 board, RNBQKCNBR with Chancellor (R+N) on f1/f9, standard 2-square castling and 2-square pawn first move; enforced Fairy-Stockfish rule meaning preserved."
+ },
+ "modern-chess": {
+  "round": "M16-r12",
+  "notes": "Replaced generic Wikipedia list source with Wikibooks (Chess Variants/Modern Chess, opened) alongside Wikipedia (Modern chess, opened): 9x9 board, Prime Minister (B+N) to the left of King, Gabriel Vicente Maura 1968. Rule text unchanged."
+ },
+ "dynamo-chess": {
+  "round": "M16-r12",
+  "notes": "Replaced generic Wikipedia list source with The Retrograde Analysis Corner (Dynamo Chess, opened: push/pull mechanics, no ordinary captures, pieces removed off board); Wikipedia Dynamo chess retained. Rule text unchanged."
+ },
+ "screen-chess": {
+  "round": "M15-r14",
+  "notes": "Tightened rules wording and re-verified secret 4-rank deployment (one pawn per file, no back-rank pawns, opposite-color Bishops, no castling) against PyChess and Fairy-Stockfish variants.ini."
+ },
+ "reincarnation-chess": {
+  "round": "M15-r39",
+  "notes": "Verified against Wikipedia (Philip M. Cohen) and Beasley's Classified Encyclopedia of Chess Variants (p. 57): delayed Zombie spawn on vacated capture square, mutual blocking without cross-capture, Zombie-on-Zombie reincarnation, no en passant; added second source URL."
+ },
+ "hiashatar": {
+  "round": "M16-r12",
+  "notes": "Replaced generic Wikipedia list source with Wikipedia (Shatar § Hiashatar, opened and verified: 10x10 board, Bodyguards on d1/g1 and d10/g10 moving 1-2 squares any direction and restricting adjacent sliders to 1 step, 1-3 initial pawn push); Mats Winther retained. Rule text unchanged."
+ },
+ "march-hare-chess": {
+  "round": "M15-r01",
+  "notes": "Verified two-step meddling rules (own pawn -> any enemy piece; Q/R/B/N -> enemy pawn; K -> any non-king enemy piece) against Wikipedia and Gambiter."
+ },
+ "tweedledum-tweedledee": {
+  "round": "M15-r11",
+  "notes": "Verified 10x10 twin Kings and Queens, mate-either-King win, short-only castling, and 1-or-2-step pawns at any stage against Wikipedia and Gambiter."
+ },
+ "mad-hatter-chess": {
+  "round": "M15-r44",
+  "notes": "Verified against Wikipedia (V. R. Parton) and Card Game Database Wiki (Mad Threeparty Chess): V. R. Parton's 3-player 10x10 variant where each player defends two Kings and attacks two enemy Kings (distinct from Parton's 2-player Rettah / Mad Hatter variant)."
+ },
+ "four-seasons-chess": {
+  "round": "M15-r09",
+  "notes": "Verified 4 corner 8-piece armies on 8x8, clockwise turn order and pawn march, King elimination, and Alfonso X (1283) Alfil/Fers vs. modern piece options against Trevor Davis and Math-GAMES Compendium."
+ },
+ "whale-shogi": {
+  "round": "M15-r50",
+  "notes": "Verified against Wikipedia (Whale Shogi) and PyChess (whaleshogi): R. Wayne Schmittberger (1981), 6x6 board, drops (max 2 Dolphins per file, no Dolphin-drop mate or far-rank drop), Dolphin-only promotion to Killer Dolphin, stalemate loses."
+ },
+ "knightmare-chess": {
+  "round": "M14-r06",
+  "notes": "Verified against Wikipedia (Knightmare Chess) and Steve Jackson Games official introduction/variants: 8x8 set + 80-card deck, 5-card hands (150-point personal decks or shared deck), 1 card per turn, no checkmate directly by card."
+ },
+ "grant-acedrex": {
+  "round": "M15-r15",
+  "notes": "Verified 12×12 starting setup (a1–l1 R-L-U-Z-B-A-K-B-Z-U-L-R, pawns on ranks 4 and 9), King's first-move leap, file-based promotion (Anqa on King's file), and piece moves against Wikipedia (Grant Acedrex), Jean-Louis Cazaux's History of Chess (acedrex.htm), ChessV (Grant Acedrex), and World Chess Hall of Fame."
+ },
+ "tutti-frutti-chess": {
+  "round": "M15-r17",
+  "notes": "Verified 1978 Betza & Cohen starting setup (a–h: C-N-B-M-K-Q-A-R), castling with Rook or Chancellor, and promotion to any non-King starting piece against Wikipedia (Tutti-frutti chess) and Wikibooks (Chess Variants/Tutti-Frutti Chess)."
+ },
+ "grasshopper-chess": {
+  "round": "M15-r18",
+  "notes": "Verified Boyer's 1951 8×8 setup (back rank on 1/8, Grasshoppers on 2/7, Pawns on 3/6), Grasshopper hurdle-hop movement (gQ), and Grasshopper promotion against Wikipedia (Grasshopper chess) and Wikibooks (Chess Variants/Grasshopper Chess)."
+ },
+ "jeson-mor": {
+  "round": "M16-r13",
+  "notes": "Verified against Wikipedia (Jeson Mor, opened) and PyChess (Jeson Mor / Fairy-Stockfish built-in definition, opened): 9×9 board, 9 Knights per side on rank 1 and rank 9, win by occupying e5 and leaving it on a later turn or eliminating all enemy Knights."
+ },
+ "ouk-chaktrang": {
+  "round": "M16-r14",
+  "notes": "Verified against PyChess (Ouk Chaktrang, opened) and Wikipedia (Makruk § Cambodian chess, opened): pawns on ranks 3/6 promoting on 6/3, Kings on d1/e8, Neang 1-step diagonal with 2-step forward opening jump, Koul 1-step diagonal or forward, Khon opening Knight-leap, and Board's/Piece's Honor Counting."
+ },
+ "sho-shogi": {
+  "round": "M16-r16",
+  "notes": "Verified against Wikipedia (Sho shogi, opened) and PyChess (Sho Shogi, opened): 9×9 board, standard Shogi array plus Drunken Elephant (FfrlW) in front of King on 5h/5b (e2/e8), no drops, Drunken Elephant promotes to royal Crown Prince (K), both royal pieces must be captured to win."
+ },
+ "chigorin-chess": {
+  "round": "M17-r02",
+  "notes": "Fairy-Stockfish [chigorin] startFen: rbbqkbbr/pppppppp/8/8/8/8/PPPPPPPP/RNNCKNNR w KQkq - 0 1 (promotionPieceTypesWhite = c r n, promotionPieceTypesBlack = q r b). Verified against PyChess (pychess.org/variants/chigorin) and Green Chess (greenchess.net/rules.php?v=chigorin)."
+ },
+ "manchu-chess": {
+  "round": "M17-r03",
+  "notes": "Fairy-Stockfish [manchu] startFen: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/9/9/M1BAKAB2 w - - 0 1 (Red Banner M on a1 = RcpRnN). Verified against Wikipedia (Manchu chess), PyChess (pychess.org/variants/manchu), and Fairy-Stockfish variantfishtest/test.ini."
+ },
+ "minixiangqi": {
+  "round": "M17-r04",
+  "notes": "Fairy-Stockfish [minixiangqi] startFen: rcnkncr/p1ppp1p/7/7/7/P1PPP1P/RCNKNCR w - - 0 1 (7x7, no river, Soldiers move forward/sideways from start). Verified against PyChess (pychess.org/variants/minixiangqi) and PlayStrategy (playstrategy.org/analysis/minixiangqi)."
+ },
+ "hoppel-poppel": {
+  "round": "M17-r05",
+  "notes": "Fairy-Stockfish [hoppelpoppel] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (Knights = mNcB Knibis, Bishops = mBcN Bisknis). Verified against PyChess (pychess.org/variants/hoppelpoppel) and Wikipedia (Chess with different armies)."
+ },
+ "gorogoro-shogi": {
+  "round": "M17-r06",
+  "notes": "Fairy-Stockfish [gorogoro] startFen: sgkgs/5/1ppp1/1PPP1/5/SGKGS[-] w 0 1 (5x6 board, 2-rank promotion zone, full shogi drops). Verified against Phoenix Shogi rules PDF (phxshogi.com/files/gorogoro-rules.pdf) and Wikipedia (Dōbutsu shōgi / Shogi variant)."
+ },
+ "yari-shogi": {
+  "round": "M17-r07",
+  "notes": "Fairy-Stockfish [yarishogi] startFen: rnnkbbr/7/ppppppp/7/7/7/PPPPPPP/7/RBBKNNR[-] w 0 1 (7x9 board, rotational back ranks, 3-rank promotion zone, shogi drops). Verified against Wikipedia (Yari shogi) and CCIF chess-variants.html."
+ },
+ "new-zealand-chess": {
+  "round": "M17-r08",
+  "notes": "Fairy-Stockfish [newzealand] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (Rooks = mRcN, Knights = mNcR). Verified against Fairy-Stockfish test.py, PyChess (pychess.org/variants/newzealand), and John Beasley's Classified Encyclopedia of Chess Variants (p. 126, citing British Chess Magazine Sept 1903)."
+ },
+ "asean-chess": {
+  "round": "M17-r09",
+  "notes": "Fairy-Stockfish [asean] startFen: rnbqkbnr/8/pppppppp/8/8/PPPPPPPP/8/RNBQKBNR w - - 0 1 (aligned Kings on e1/e8, Pawns on ranks 3/6, FIDE promotion on rank 8/1, Queen=F, Bishop=FfW, ASEAN counting 16/44/64). Verified against PyChess (pychess.org/variants/asean & PyChess asean studies) and CCIF chess-variants.html."
+ },
+ "euroshogi": {
+  "round": "M18-r02",
+  "notes": "Fairy-Stockfish [euroshogi] startFen: 1nbgkgn1/1r4b1/pppppppp/8/8/PPPPPPPP/1B4R1/1NGKGBN1[-] w 0 1 (8x8 board, mandatory 3-rank promotion, EuroShogi Knight = fNsW, Gold General = WfF, Shogi drops). Verified against Wikipedia (EuroShogi), Gambiter (EuroShogi), and CCIF chess-variants.html."
+ },
+ "okisaki-shogi": {
+  "round": "M18-r03",
+  "notes": "Fairy-Stockfish [okisakishogi] startFen: lnsgkqgsnl/1r6b1/pppppppppp/10/10/10/10/PPPPPPPPPP/1B6R1/LNSGQKGSNL[-] w 0 1 (10x10 board, 3-rank promotion zone, Queen=Q, Knight=N, Two-way Lance=vR, Shogi drops). Verified against Wikipedia (Okisaki shogi) and PyChess (pychess.org/variants/okisakishogi & analysis/okisakishogi)."
+ },
+ "amazon-chess": {
+  "round": "M18-r04",
+  "notes": "Fairy-Stockfish [amazon] startFen: rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w KQkq - 0 1 (standard 8x8 chess with Queen replaced by Amazon QN, promotion to A/R/B/N). Verified against Wikipedia (Amazon (chess)) and PyChess (pychess.org/variants/amazon)."
+ },
+ "nightrider-chess": {
+  "round": "M18-r05",
+  "notes": "Fairy-Stockfish [nightrider] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (standard 8x8 setup where Knight n is replaced by Nightrider NN, promotion to Q/R/B/N). Verified against Wikipedia (Nightrider (chess)) and Fairy-Stockfish variant list."
+ },
+ "kar-ouk": {
+  "round": "M18-r06",
+  "notes": "Fairy-Stockfish [karouk] startFen: rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1 (Ouk Chaktrang setup & piece moves, first check wins immediately). Verified against Wikipedia (Makruk#Cambodian_chess) and The Chess Variant Pages (Kar Ouk)."
+ },
+ "makpong": {
+  "round": "M18-r07",
+  "notes": "Fairy-Stockfish [makpong] startFen: rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1 (Makruk rules with king unable to flee check; may still capture undefended attacker; double check is immediate mate). Verified against PyChess (pychess.org/variants/makpong) and Wikipedia (Makruk)."
+ },
+ "five-check": {
+  "round": "M18-r08",
+  "notes": "Fairy-Stockfish [5check] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 5+5 0 1 (standard 8x8 chess where 5th legal check wins immediately; double check counts as 1). Verified against PyChess (pychess.org/analysis/5check) and Fairy-Stockfish official variants list."
+ },
+ "dragon-chess": {
+  "round": "M18-r09",
+  "notes": "Fairy-Stockfish [dragon] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR[Dd] w KQkq - 0 1 (standard 8x8 setup + 1 Bishop+Knight Dragon per side in reserve, droppable onto any empty square of own first rank, promotion includes Dragon). Verified against PyChess (pychess.org/variants/dragon), Global Chess Festival, and GM Miguel Illescas's Dragon Chess manual."
+ },
+ "losers-chess": {
+  "round": "M19-r02",
+  "notes": "Fairy-Stockfish [losers] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (ICC Wild 17 Losers Chess: standard setup, mandatory captures, royal King with check/checkmate/castling, win by losing all non-King pieces, being checkmated, or being stalemated). Verified against PyChess (pychess.org/variants/losers), GNU XBoard manual, and Wikipedia (Losing chess)."
+ },
+ "perfect-chess": {
+  "round": "M19-r03",
+  "notes": "Fairy-Stockfish [perfect] startFen: cmqgkbnr/pppppppp/8/8/8/8/PPPPPPPP/CMQGKBNR w KQkq - 0 1 (C=Chancellor RN, M=Archbishop BN, G=Amazon QN; castling with h-file Rook or a-file Chancellor; pawns promote to any non-King piece). Verified against Green Chess (greenchess.net/rules.php?v=perfect), PyChess (pychess.org/variants/perfect), and CCIF catalog."
+ },
+ "wolf-chess": {
+  "round": "M19-r04",
+  "notes": "Fairy-Stockfish [wolf] startFen: qwfrbbnk/pssppssp/1pp2pp1/8/8/8/8/1PP2PP1/PSSPPSSP/KNBBRFWQ w - - 0 1 (8x10 board, no castling; W=Wolf RN, F=Fox BN, N=Nightrider NN, S=Sergeant fKifmnD; Pawns & Sergeants promote on rank 10/1 to Q/W/F/R/B/N, Pawns also promote to Elephant NNQ). Verified against Wikipedia (Wolf chess) and PyChess (pychess.org/variants/wolf)."
+ },
+ "pawn-sideways": {
+  "round": "M19-r05",
+  "notes": "Fairy-Stockfish [pawnsideways] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (standard setup; pawns gain 1-square horizontal non-capturing move; sideways pawn moves do not reset 50-move rule). Verified against Tomašev, Paquet, Hassabis & Kramnik (2020) arXiv:2009.04374 and ChessBase."
+ },
+ "pawnback": {
+  "round": "M19-r06",
+  "notes": "Fairy-Stockfish [pawnback] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (standard setup; pawns may step 1 square straight backward non-capturing down to rank 2/7; pawn moves do not reset the 50-move rule). Verified against Tomašev, Paquet, Hassabis & Kramnik (2020) arXiv:2009.04374, ChessBase, and Tomašev et al. (2022)."
+ },
+ "centaur-chess": {
+  "round": "M19-r08",
+  "notes": "Fairy-Stockfish [centaur] startFen: rcnbqkbncr/pppppppppp/10/10/10/10/PPPPPPPPPP/RCNBQKBNCR w KQkq - 0 1 (10x8 board, C=Centaur KN on b/i files, castlingKingsideFile=i, castlingQueensideFile=c, promotion includes Centaur). Verified directly against Fairy-Stockfish src/variant.cpp (centaur_variant) and Green Chess (greenchess.net/rules.php?v=centaur)."
+ },
+ "georgian-chess": {
+  "round": "M19-r09",
+  "notes": "Fairy-Stockfish [georgian] startFen: rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w - - 0 1 (inherits amazon_variant: Queen replaced by Amazon A=QN, promotion to A/R/B/N, castling=false, enPassantRegion=0; cites H. J. R. Murray p. 378). Verified directly against Fairy-Stockfish src/variant.cpp (georgian_variant) and PyChess (pychess.org/variants/georgian)."
+ },
+ "check-shogi": {
+  "round": "M20-r01",
+  "notes": "Fairy-Stockfish [checkshogi] startFen: lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL[-] w 0 1 (inherits shogi_variant with checkCounting=true; first legal check wins immediately). Verified against Lishogi (lishogi.org/variant/checkshogi) and Fairy-Stockfish src/variant.cpp."
+ },
+ "three-kings-chess": {
+  "round": "M20-r02",
+  "notes": "Fairy-Stockfish [threekings] startFen: knbqkbnk/pppppppp/8/8/8/8/PPPPPPPP/KNBQKBNK w - - 0 1 (COMMONER 'k' on a1/e1/h1 and a8/e8/h8, no castling, no check, extinctionValue=-VALUE_MATE, extinctionPieceTypes=COMMONER, extinctionPieceCount=2 so losing any 1 of the 3 Kings loses immediately). Verified against Cute Chess threekingsboard.h and Fairy-Stockfish src/variant.cpp (Neon also cited Beasley's encyclopedia, not checked)."
+ },
+ "codrus": {
+  "round": "M20-r03",
+  "notes": "Fairy-Stockfish [codrus] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (inherits giveaway_variant: COMMONER 'k', castling allowed, mustCapture=true, stalemateValue=VALUE_MATE, extinctionValue=VALUE_MATE; overrides promotionPieceTypes=Q|R|B|N and extinctionPieceTypes=COMMONER). Verified against The Chess Variant Pages (Codrus, 1844) and Fairy-Stockfish src/variant.cpp."
+ },
+ "paradigm-chess": {
+  "round": "M20-r04",
+  "notes": "Fairy-Stockfish [paradigm] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (removes BISHOP, adds CUSTOM_PIECE_1 'b' with Betza BnN; promotionPieceTypes=Q|CUSTOM_PIECE_1|R|N). Verified against Emanuele Saiu (sites.google.com/site/emanuelesaiu/chess-paradigm), Chess.com Variants Wiki (Paradigm_Chess30), and The Chess Variant Pages (Paradigm Chess30)."
+ },
+ "opulent-chess": {
+  "round": "M20-r05",
+  "notes": "Fairy-Stockfish [opulent] startFen: rw6wr/clbnqknbla/pppppppppp/10/10/10/10/PPPPPPPPPP/CLBNQKNBLA/RW6WR w - - 0 1 (inherits grand_variant: 10x10, no castling, optional promotion on ranks 8-9, mandatory on rank 10 with promotionLimit; replaces KNIGHT with Marquis 'n' NW, adds Wizard 'w' CF and Lion 'l' FDH). Verified against PyChess (pychess.org/variants/opulent) and Fairy-Stockfish src/variant.cpp."
+ },
+ "tencubed": {
+  "round": "M20-r06",
+  "notes": "Fairy-Stockfish [tencubed] startFen: 2cwamwc2/1rnbqkbnr1/pppppppppp/10/10/10/10/PPPPPPPPPP/1RNBQKBNR1/2CWAMWC2 w - - 0 1 (10x10, no castling, C=Champion DAW, W=Wizard CF, A=Archbishop BN, M=Marshall RN; promotionPieceTypes=ARCHBISHOP|CHANCELLOR|QUEEN on rank 10/1; doubleStepRegion=Rank3/Rank8). Verified against vchess Tencubed rules (citing David Howe) and Fairy-Stockfish src/variant.cpp."
+ },
+ "atomar-chess": {
+  "round": "M20-r07",
+  "notes": "Fairy-Stockfish [atomar] startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 (inherits nocheckatomic_variant: COMMONER 'k', castling allowed, blastOnCapture=true, extinctionValue=-VALUE_MATE, extinctionPieceTypes=COMMONER; adds blastImmuneTypes=COMMONER and mutuallyImmuneTypes=COMMONER). Verified against Chronatog (chronatog.com/atomar-chess/) and Fairy-Stockfish src/variant.cpp."
+ },
+ "capahouse": {
+  "round": "M20-r08",
+  "notes": "Fairy-Stockfish [capahouse] startFen: rnabqkbcnr/pppppppppp/10/10/10/10/PPPPPPPPPP/RNABQKBCNR[] w KQkq - 0 1 (inherits capablanca_variant: 10x8, A=Archbishop BN, C=Chancellor RN, 3-square King castling; enables pieceDrops=true and capturesToHand=true). Verified against PyChess (pychess.org/variants/capahouse), Wikipedia (Capablanca_chess), and Fairy-Stockfish src/variant.cpp."
+ },
+ "orda-chess": {
+  "round": "M21-r01",
+  "notes": "Fairy-Stockfish [orda:chess] startFen: lhaykahl/8/pppppppp/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1 (centaur=h, knibis=a, kniroo=l, silver=y, promotionPieceTypes=qh, flagPiece=k, flagRegionWhite=*8, flagRegionBlack=*1). Verified against PyChess (pychess.org/variants/orda) and Fairy-Stockfish src/variants.ini."
+ },
+ "synochess": {
+  "round": "M21-r02",
+  "notes": "Fairy-Stockfish [synochess:pocketknight] startFen: rneakenr/8/1c4c1/1ss2ss1/8/8/PPPPPPPP/RNBQKBNR[ss] w KQ - 0 1 (janggiCannon=c, soldier=s, horse=h, fersAlfil=e, commoner=a, stalemateValue=loss, perpetualCheckIllegal=true, flyingGeneral=true, capturesToHand=false, dropRegionBlack=*5, flagPiece=k, flagRegionWhite=*8, flagRegionBlack=*1). Verified against PyChess (pychess.org/variants/synochess) and Fairy-Stockfish src/variants.ini."
+ },
+ "empire-chess": {
+  "round": "M21-r03",
+  "notes": "Fairy-Stockfish [empire:chess] startFen: rnbqkbnr/pppppppp/8/8/8/PPPSSPPP/8/TECDKCET w kq - 0 1 (customPiece1=e:mQcN, customPiece2=c:mQcB, customPiece3=t:mQcR, customPiece4=d:mQcK, soldier=s, promotionPieceTypes=q, stalemateValue=loss, nFoldValue=loss, flagPiece=k, flagRegionWhite=*8, flagRegionBlack=*1, flyingGeneral=true). Verified against PyChess (pychess.org/variants/empire) and Fairy-Stockfish src/variants.ini. Intake: repetition now loses for the player who repeats (PyChess wording), not the side to move."
+ },
+ "chak": {
+  "round": "M21-r04",
+  "notes": "Fairy-Stockfish [chak] startFen: rvsqkjsvr/4o4/p1p1p1p1p/9/9/9/P1P1P1P1P/4O4/RVSJKQSVR w - - 0 1 (9x9, rook=r, knight=v, centaur=j, immobile=o, s:FvW, q:pQ, d:mQ2cQ2, p:fsmWfceF, k:WF, w:FvW, promotedPieceType=p:w k:d, river promotion on *5..*9 / *1..*5, flagRegionWhite=e8, flagRegionBlack=e2, stalemateValue=loss). Verified against PyChess (pychess.org/variants/chak) and Fairy-Stockfish src/variants.ini."
+ },
+ "khans-chess": {
+  "round": "M21-r05",
+  "notes": "PyChess/Fairy-Stockfish [khans:chess] startFen: lhatkahl/ssssssss/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1 (Horde: Lancer mNcR, Kheshig KN, Horse Archer mNcB, Khatun mNcK, Scout mfhNcfW promoting to Khatun; Kingdom: standard chess with Q/R/B/N promotion; Campmate on *8/*1; stalemate=loss). Verified against PyChess (pychess.org/variants/khans) and PyChess [khansplusminus_:khans] Fairy-Stockfish config."
+ },
+ "shogun-chess": {
+  "round": "M21-r06",
+  "notes": "Fairy-Stockfish [shogun:crazyhouse] startFen: rnb+fkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB+FKBNR[] w KQkq - 0 1 (commoner=c, centaur=g, archbishop=a, chancellor=m, fers=f, promotionRegionWhite=*6 *7 *8, promotionRegionBlack=*3 *2 *1, promotionLimit=g:1 a:1 m:1 q:1, promotedPieceType=p:c n:g b:a r:m f:q, mandatoryPawnPromotion=false, firstRankPawnDrops=true, dropRegionWhite=*1..*5, dropRegionBlack=*4..*8, immobilityIllegal=true). Verified against PyChess (pychess.org/variants/shogun) and Fairy-Stockfish src/variants.ini."
+ },
+ "dragonfly": {
+  "round": "M21-r07",
+  "notes": "PyChess/Fairy-Stockfish [dragonfly:chess] startFen: rbbknnr/ppppppp/7/7/7/PPPPPPP/RBBKNNR[] w KQkq - 0 1 (maxFile=7, maxRank=7, pocketSize=7, castlingKingsideFile=f, castlingQueensideFile=b, pieceDrops=true, capturesToHand=true, promotionRegionWhite=*7, promotionRegionBlack=*1, promotionPieceTypes=nbr, doubleStep=false, dropNoDoubled=p). Verified against PyChess (pychess.org/variants/dragonfly) and Wikipedia (Dragonfly (chess variant)); noted Freeling's original OTB pawn-capture/opponent-hand promotion nuance in details. Intake: main rules rewritten to the original (Wikipedia; captured Pawns leave the game, promotion only to a piece from the opponent's hand); the engine's simplified version is described under Online versions, so play stays free."
+ }
+}
