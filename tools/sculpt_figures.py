@@ -253,9 +253,8 @@ def duke():
     hair = displace(smooth(0.02, ellipsoid((x, y + 0.01, z - 0.012), (HR * 0.95, HR * 1.0, HR * 0.98)),
                            mirror_x(ellipsoid((x + HR * 0.75, y - 0.04, z - 0.01), (0.03, 0.05, 0.05)))), fbm(120, 2), 0.004)
     hair = subtract(hair, box((x, y - 0.03, z + 0.09), (0.06, 0.07, 0.05)), 0.02)
-    cape = garment(folds, 0.0015, "shoulders", t=0.006)
-    collar_ = displace(torus((0, TOP + 0.005, 0.0), 0.09, 0.028), fur(110), 0.004)
-    return person(body=[cape, collar_], brass=[crown(y + 0.055, 0.068), sphere((0, TOP - 0.06, 0.1), 0.014)], beard_=True, hair=hair)
+    collar_ = displace(torus((0, TOP - 0.005, 0.0), 0.075, 0.024), fur(110), 0.003)
+    return person(body=[collar_], brass=[crown(y + 0.055, 0.068), sphere((0, TOP - 0.06, 0.1), 0.014)], beard_=True, hair=hair)
 
 
 @model
