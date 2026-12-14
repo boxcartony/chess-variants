@@ -2,7 +2,6 @@
 (function (global) {
   "use strict";
 
-  const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
 
   const CANONICAL_GROUPS = [
     { id: "archbishop", name: "Archbishop", betza: "BN", art: "art/pieces/archbishop.webp", shape: "archbishop", standin: "band", match: ["archbishop", "cardinal", "hawk", "janus", "equerry", "prime minister", "princess", "paladin"] },
@@ -130,186 +129,115 @@
     return svg;
   }
 
-  let threePromise = null;
-  function loadThree() {
-    if (global.THREE) return Promise.resolve(global.THREE);
-    if (threePromise) return threePromise;
-    threePromise = new Promise((resolve, reject) => {
+  // The 3D models live in js/pieces3d.js (sculpted figures, studio lighting), loaded on first use.
+  let piecesPromise = null;
+  function loadPieces() {
+    if (global.CVPieces3D) return Promise.resolve(global.CVPieces3D);
+    if (piecesPromise) return piecesPromise;
+    piecesPromise = new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = THREE_CDN;
-      s.onload = () => global.THREE ? resolve(global.THREE) : reject(new Error("THREE missing"));
-      s.onerror = () => { threePromise = null; reject(new Error("Three.js CDN blocked")); };
+      s.src = "js/pieces3d.js";
+      s.onload = () => (global.CVPieces3D ? resolve(global.CVPieces3D) : reject(new Error("3D models missing")));
+      s.onerror = () => { piecesPromise = null; reject(new Error("3D models could not load")); };
       document.head.appendChild(s);
     });
-    return threePromise;
+    return piecesPromise;
   }
 
-  function buildProceduralPieceMesh(THREE, shape, isDark) {
-    const group = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({
-      color: isDark ? 0x262925 : 0xf0e4cd,
-      roughness: 0.45,
-      metalness: 0.08,
-    });
-    const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xd4aa54,
-      roughness: 0.28,
-      metalness: 0.72,
-    });
-
-    // Shared weighted lathe pedestal
-    const pts = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.75, 0.0),
-      new THREE.Vector2(0.75, 0.14),
-      new THREE.Vector2(0.62, 0.28),
-      new THREE.Vector2(0.42, 0.48),
-      new THREE.Vector2(0.32, 0.95),
-      new THREE.Vector2(0.42, 1.05),
-      new THREE.Vector2(0.28, 1.15),
-    ];
-    const base = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), mat);
-    group.add(base);
-
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 12, 28), brassMat);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 1.08;
-    group.add(ring);
-
-    if (shape === "cannon") {
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.15, 20), mat);
-      barrel.rotation.z = Math.PI / 2.3;
-      barrel.position.set(0.05, 1.38, 0);
-      group.add(barrel);
-      const wheel1 = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 20), brassMat);
-      wheel1.rotation.x = Math.PI / 2;
-      wheel1.position.set(0, 1.18, 0.34);
-      const wheel2 = wheel1.clone();
-      wheel2.position.z = -0.34;
-      group.add(wheel1, wheel2);
-    } else if (shape === "duck") {
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), mat);
-      body.scale.set(1.2, 0.85, 0.9);
-      body.position.set(0, 1.38, 0);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), mat);
-      head.position.set(0.32, 1.82, 0);
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 12), brassMat);
-      beak.rotation.z = -Math.PI / 2;
-      beak.position.set(0.62, 1.8, 0);
-      group.add(body, head, beak);
-    } else if (shape === "chancellor" || shape === "tower") {
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.72, 20), mat);
-      tower.position.y = 1.48;
-      group.add(tower);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.14), mat);
-        merlon.position.set(Math.cos(a) * 0.3, 1.9, Math.sin(a) * 0.3);
-        group.add(merlon);
-      }
-      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55, 14), brassMat);
-      crest.position.set(0.06, 2.15, 0);
-      crest.rotation.z = -0.25;
-      group.add(crest);
-    } else if (shape === "amazon") {
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.28, 0.65, 8), mat);
-      crown.position.y = 1.5;
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), brassMat);
-      orb.position.y = 1.98;
-      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.22), brassMat);
-      wingL.position.set(-0.36, 1.48, 0);
-      wingL.rotation.z = 0.35;
-      const wingR = wingL.clone();
-      wingR.position.x = 0.36;
-      wingR.rotation.z = -0.35;
-      group.add(crown, orb, wingL, wingR);
-    } else if (shape === "shogi") {
-      const tile = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.0, 0.24), mat);
-      tile.position.y = 1.55;
-      tile.rotation.x = -0.14;
-      group.add(tile);
-    } else {
-      // Archbishop / Elephant / Ferz / Wizard sculpted mitre + finial
-      const mitre = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 16), mat);
-      mitre.scale.set(0.9, 1.45, 0.9);
-      mitre.position.y = 1.62;
-      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), brassMat);
-      finial.position.y = 2.24;
-      group.add(mitre, finial);
-    }
-
-    group.position.y = -1.05;
-    return group;
+  let viewer = null; // one live 3D view at a time
+  function closeViewer() {
+    if (!viewer) return;
+    viewer.close();
+    viewer = null;
   }
 
-  function mount3DViewer(container, shape) {
-    container.innerHTML = `<p class="atlas-3d-status">Loading 3D studio…</p>`;
-    loadThree().then((THREE) => {
-      container.innerHTML = `
-        <div class="atlas-3d-wrap">
-          <div class="atlas-3d-canvas" id="atlas-3d-canvas"></div>
-          <div class="atlas-3d-bar">
-            <button type="button" class="chip" id="atlas-3d-color">Switch to Ebony</button>
-            <span class="atlas-3d-hint">Drag with one finger to spin</span>
-          </div>
-        </div>
-      `;
-      const host = container.querySelector("#atlas-3d-canvas");
-      const w = Math.max(240, host.clientWidth || 300);
-      const h = 230;
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 50);
-      camera.position.set(0, 0.65, 4.4);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      host.appendChild(renderer.domElement);
-
-      const key = new THREE.DirectionalLight(0xfff6e5, 1.5);
-      key.position.set(3, 5, 4);
-      const fill = new THREE.AmbientLight(0xd8e8dc, 0.85);
-      const rim = new THREE.DirectionalLight(0xd4aa54, 0.8);
-      rim.position.set(-3, 2, -3);
-      scene.add(key, fill, rim);
-
-      let isDark = false;
-      let mesh = buildProceduralPieceMesh(THREE, shape, isDark);
-      scene.add(mesh);
-
-      let dragging = false, lastX = 0, rotY = 0.4, rotX = 0.1;
-      const dom = renderer.domElement;
-      dom.style.touchAction = "none";
-      dom.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
-      window.addEventListener("pointerup", () => { dragging = false; });
-      dom.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        rotY += (e.clientX - lastX) * 0.015;
-        lastX = e.clientX;
+  // Turn the piece's model on green felt under studio light; drag to turn it, tap the chip for the other colour.
+  function mount3DViewer(container, piece) {
+    closeViewer();
+    container.innerHTML = `<p class="atlas-3d-status">Loading the 3D model…</p>`;
+    const name = piece.name;
+    let THREE, P, kind;
+    loadPieces()
+      .then((p) => {
+        P = p;
+        kind = modelFor(P, piece);
+        if (!kind) throw new Error("no model");
+        return P.loadThree();
+      })
+      .then((T) => { THREE = T; return P.preload(THREE, [kind]); })
+      .then(() => {
+        if (!container.isConnected) return;
+        container.innerHTML = `
+          <div class="atlas-3d-wrap">
+            <div class="atlas-3d-canvas"><canvas aria-label="${esc(name)} in 3D" role="img"></canvas></div>
+            <div class="atlas-3d-bar">
+              <button type="button" class="chip" data-side="b">Ebony</button>
+              <span class="atlas-3d-hint">Drag to turn</span>
+            </div>
+          </div>`;
+        const canvas = container.querySelector("canvas");
+        const size = Math.round(Math.min(container.clientWidth || 320, 420));
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(2, global.devicePixelRatio || 1));
+        renderer.setSize(size, size, false);
+        canvas.style.width = "100%";
+        canvas.style.maxWidth = size + "px";
+        canvas.style.height = "auto";
+        canvas.style.aspectRatio = "1 / 1";
+        canvas.style.touchAction = "pan-y";
+        const stage = P.stage(THREE, renderer);
+        let side = "w";
+        let obj = P.build(THREE, kind, side);
+        stage.holder.add(obj);
+        P.frame(THREE, stage.camera, obj, 1);
+        const reduce = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let angle = 0.5, dragging = false, lastX = 0, raf = 0, spin = !reduce, alive = true;
+        const draw = () => { obj.rotation.y = angle; renderer.render(stage.scene, stage.camera); };
+        const loop = () => {
+          if (!alive) return;
+          if (!canvas.isConnected) { v.close(); return; }
+          raf = requestAnimationFrame(loop);
+          if (spin && !dragging && !document.hidden) { angle += 0.01; draw(); }
+        };
+        draw();
+        raf = requestAnimationFrame(loop);
+        canvas.addEventListener("pointerdown", (e) => { dragging = true; spin = false; lastX = e.clientX; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+        canvas.addEventListener("pointermove", (e) => { if (!dragging) return; angle += (e.clientX - lastX) * 0.012; lastX = e.clientX; draw(); });
+        const up = () => { dragging = false; };
+        canvas.addEventListener("pointerup", up);
+        canvas.addEventListener("pointercancel", up);
+        const chip = container.querySelector(".chip");
+        chip.addEventListener("click", () => {
+          side = side === "w" ? "b" : "w";
+          chip.textContent = side === "w" ? "Ebony" : "Ivory";
+          stage.holder.remove(obj);
+          obj = P.build(THREE, kind, side);
+          stage.holder.add(obj);
+          draw();
+        });
+        const v = {
+          close() {
+            alive = false;
+            cancelAnimationFrame(raf);
+            try { renderer.dispose(); renderer.forceContextLoss(); } catch (_) {}
+          },
+        };
+        viewer = v;
+      })
+      .catch(() => {
+        if (container.isConnected) container.innerHTML = `<p class="atlas-3d-status">${kind ? "The 3D model could not load on this device." : "This piece has no 3D model."} The figurine and move diagram above show it.</p>`;
       });
+  }
 
-      const colorBtn = container.querySelector("#atlas-3d-color");
-      colorBtn.addEventListener("click", () => {
-        isDark = !isDark;
-        colorBtn.textContent = isDark ? "Switch to Ivory" : "Switch to Ebony";
-        scene.remove(mesh);
-        mesh = buildProceduralPieceMesh(THREE, shape, isDark);
-        mesh.rotation.y = rotY;
-        scene.add(mesh);
-      });
-
-      let rafId = 0;
-      function tick() {
-        if (!document.body.contains(dom)) { cancelAnimationFrame(rafId); renderer.dispose(); return; }
-        if (!dragging) rotY += 0.006;
-        mesh.rotation.y = rotY;
-        mesh.rotation.x = rotX;
-        renderer.render(scene, camera);
-        rafId = requestAnimationFrame(tick);
-      }
-      tick();
-    }).catch(() => {
-      container.innerHTML = `<p class="atlas-3d-status">3D preview requires cdn.jsdelivr.net (offline/blocked fallback active — figurine portrait and move diagram work fully offline).</p>`;
-    });
+  // Which 3D model shows a piece: the one made for its figurine picture, else by its name.
+  const NAME_KIND = [[/archbishop|cardinal/, "archbishop"], [/chancellor|marshal/, "chancellor"], [/amazon|maharajah/, "amazon"],
+    [/cannon/, "xq-cannon"], [/chariot/, "xq-chariot"], [/elephant|alfil/, "xq-elephant"], [/camel/, "camel"], [/giraffe/, "giraffe"]];
+  function modelFor(P, p) {
+    const fromArt = P.kindForArt(p.art);
+    if (fromArt) return fromArt;
+    const n = String(p.name || "").toLowerCase();
+    const hit = NAME_KIND.find(([re]) => re.test(n));
+    return hit ? hit[1] : null;
   }
 
   function renderAtlas(root, variants) {
@@ -437,9 +365,12 @@
       detailEl.hidden = false;
       detailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-      detailEl.querySelector("#atlas-close").addEventListener("click", () => { detailEl.hidden = true; });
-      detailEl.querySelector("#atlas-spin-3d").addEventListener("click", () => {
-        mount3DViewer(detailEl.querySelector("#atlas-3d-mount"), p.shape);
+      closeViewer();
+      detailEl.querySelector("#atlas-close").addEventListener("click", () => { closeViewer(); detailEl.hidden = true; });
+      const spinBtn = detailEl.querySelector("#atlas-spin-3d");
+      if (spinBtn) spinBtn.addEventListener("click", () => {
+        spinBtn.hidden = true;
+        mount3DViewer(detailEl.querySelector("#atlas-3d-mount"), p);
       });
     }
 

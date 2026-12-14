@@ -51,17 +51,23 @@
     { id: "sh-dragon", name: "Dragon", note: "promoted rook", family: "Shogi", glyph: "龍王", promoted: true, art: "art/pieces/shogi-dragon.webp" },
     { id: "sh-horse", name: "Horse", note: "promoted bishop", family: "Shogi", glyph: "龍馬", promoted: true, art: "art/pieces/shogi-horse.webp" },
     { id: "sh-tokin", name: "Tokin", note: "promoted pawn", family: "Shogi", glyph: "と", promoted: true, art: "art/pieces/shogi-tokin.webp" },
+    { id: "sh-drunk", name: "Drunk Elephant", family: "Shogi", glyph: "酔象", art: "art/pieces/shogi-drunk-elephant.webp" },
+    { id: "amazon", name: "Amazon", note: "queen + knight", family: "Chess", art: "art/pieces/amazon.webp" },
+    { id: "centaur", name: "Centaur", family: "Chess", art: "art/pieces/centaur.webp" },
+    { id: "marquis", name: "Marquis", family: "Chess", art: "art/pieces/marquis.webp" },
+    { id: "lancer", name: "Lancer", family: "Chess", art: "art/pieces/lancer.webp" },
+    { id: "horse-archer", name: "Horse Archer", family: "Chess", art: "art/pieces/horse-archer.webp" },
   ];
   const KIND_BY_ID = new Map(KINDS.map((k) => [k.id, k]));
 
   // Shogi tile sizes (width, height), largest for the king as in real sets.
   const SHOGI_SIZE = {
     "sh-king": [0.66, 0.76], "sh-rook": [0.63, 0.72], "sh-bishop": [0.63, 0.72], "sh-dragon": [0.63, 0.72], "sh-horse": [0.63, 0.72],
-    "sh-gold": [0.6, 0.69], "sh-silver": [0.6, 0.69], "sh-knight": [0.57, 0.66], "sh-lance": [0.55, 0.65], "sh-pawn": [0.53, 0.62], "sh-tokin": [0.53, 0.62],
+    "sh-gold": [0.6, 0.69], "sh-silver": [0.6, 0.69], "sh-drunk": [0.6, 0.69], "sh-knight": [0.57, 0.66], "sh-lance": [0.55, 0.65], "sh-pawn": [0.53, 0.62], "sh-tokin": [0.53, 0.62],
   };
 
   // What the other face of each shogi piece says.
-  const SHOGI_BACK = { "sh-rook": "龍王", "sh-bishop": "龍馬", "sh-silver": "成銀", "sh-knight": "成桂", "sh-lance": "成香", "sh-pawn": "と",
+  const SHOGI_BACK = { "sh-drunk": "太子", "sh-rook": "龍王", "sh-bishop": "龍馬", "sh-silver": "成銀", "sh-knight": "成桂", "sh-lance": "成香", "sh-pawn": "と",
     "sh-dragon": "飛車", "sh-horse": "角行", "sh-tokin": "歩兵" };
 
   // ---------- materials ----------
@@ -563,6 +569,23 @@
     });
   }
 
+  // A crown sitting on a horse's head: a band with points (and pearls).
+  function coronet(T, m, y, r, n, pearls) {
+    const c = new T.Group();
+    const band = mesh(T, memo(T, "coronetBand:" + r, () => new T.CylinderGeometry(r, r * 0.92, 0.04, 28, 1, true)), m.brass, 0, 0, 0);
+    band.material = m.brass;
+    c.add(band);
+    const pt = memo(T, "coronetPt", () => new T.ConeGeometry(0.016, 0.05, 8));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      c.add(mesh(T, pt, m.brass, Math.cos(a) * r, 0.04, Math.sin(a) * r));
+      if (pearls) c.add(mesh(T, geoBall(T, 0.013), m.brass, Math.cos(a) * r, 0.07, Math.sin(a) * r));
+    }
+    c.position.set(0, y, -0.05);
+    c.rotation.x = -0.12;
+    return c;
+  }
+
   // ---------- builders ----------
   const BUILDERS = {
     pawn(T, g, m) {
@@ -638,6 +661,72 @@
       mi.position.set(0, 0.875, 0.0);
       mi.rotation.x = -0.1;
       g.add(mi);
+    },
+
+    // Amazon (Maharajah): the knight's horse wearing a queen's coronet.
+    amazon(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      g.add(coronet(T, m, 0.85, 0.07, 7, true));
+    },
+    // Centaur: a crowned horse on a plain stem.
+    centaur(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      g.add(coronet(T, m, 0.85, 0.065, 5, false));
+    },
+    // Marquis: a horse with a small crown on a fluted column.
+    marquis(T, g, m) {
+      g.add(mesh(T, memo(T, "column", () => {
+        const geo = lathe(T, foot(0.3).concat([
+          [[0.225, 0.118], [0.2, 0.14], [0.15, 0.17], [0.14, 0.2]],
+          [[0.14, 0.2], [0.135, 0.3], [0.13, 0.42]],
+          [[0.13, 0.42], [0.165, 0.43], [0.17, 0.45], [0.16, 0.46], [0, 0.46]],
+        ]), 96);
+        const p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i);
+          if (y < 0.205 || y > 0.415) continue;
+          const x = p.getX(i), z = p.getZ(i);
+          const k = 1 - 0.07 * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * 8)), 3);
+          p.setX(i, x * k); p.setZ(i, z * k);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }), m.body));
+      const h = horseHead(T, m);
+      h.position.y = 0.44;
+      h.scale.setScalar(0.95);
+      g.add(h);
+      g.add(coronet(T, m, 0.93, 0.06, 5, false));
+    },
+    // Lancer: a horse with a lance and pennant at its side.
+    lancer(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      g.add(mesh(T, memo(T, "lanceShaft", () => new T.CylinderGeometry(0.012, 0.014, 1.0, 10)), m.body, -0.17, 0.62, -0.02));
+      g.add(mesh(T, memo(T, "lanceTip", () => { const c = new T.ConeGeometry(0.03, 0.11, 4); c.scale(1, 1, 0.4); return c; }), m.brass, -0.17, 1.17, -0.02));
+      const pen = mesh(T, memo(T, "pennant", () => {
+        const sh = new T.Shape();
+        sh.moveTo(0, 0); sh.lineTo(0.17, -0.02); sh.lineTo(0.11, -0.05); sh.lineTo(0.17, -0.08); sh.lineTo(0, -0.1); sh.lineTo(0, 0);
+        return extrudeCentered(T, sh, 0.008, 0.003, 2);
+      }), m.lacquer, -0.17, 1.1, -0.02);
+      pen.rotation.y = -0.5;
+      g.add(pen);
+    },
+    // Horse archer: a horse with a quiver of arrows and a bow at the shoulder.
+    "horse-archer"(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      const q = new T.Group();
+      q.add(mesh(T, memo(T, "quiver", () => new T.CylinderGeometry(0.04, 0.034, 0.26, 16)), m.body, 0, 0, 0));
+      q.add(mesh(T, memo(T, "quiverBand", () => new T.TorusGeometry(0.041, 0.008, 8, 24)), m.brass, 0, 0.08, 0).rotateX(Math.PI / 2));
+      [-0.016, 0, 0.016].forEach((dx, i) => {
+        q.add(mesh(T, memo(T, "arrow", () => new T.CylinderGeometry(0.005, 0.005, 0.12, 6)), m.body, dx, 0.17, (i - 1) * 0.01));
+        q.add(mesh(T, memo(T, "fletch", () => { const c = new T.ConeGeometry(0.014, 0.04, 3); return c; }), m.lacquer, dx, 0.235, (i - 1) * 0.01));
+      });
+      q.position.set(0.17, 0.5, -0.06);
+      q.rotation.z = -0.35;
+      g.add(q);
+      const bow = mesh(T, memo(T, "bow", () => new T.TorusGeometry(0.2, 0.012, 8, 40, Math.PI * 0.75)), m.brass, -0.15, 0.55, 0.02);
+      bow.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.125);
+      g.add(bow);
     },
 
     // General: an armoured commander's bust, brass pauldrons and chest mirror, a helmet with spike and red tassel.
@@ -1070,6 +1159,28 @@
     else loadSculpt(THREE, s.id).then(fill).catch(() => {});
   }
 
+  // The model for a piece picture (art/pieces/<name>.webp): the fairy piece atlas shows the model of the
+  // figurine on its card. Sculpted figures share the picture's name.
+  const ART_KIND = {
+    king: "king", queen: "queen", rook: "rook", bishop: "bishop", knight: "knight", pawn: "pawn",
+    archbishop: "archbishop", chancellor: "chancellor", amazon: "amazon", centaur: "centaur", marquis: "marquis", lancer: "lancer",
+    "horse-archer": "horse-archer", "picket-scout": "horse-archer", zebra: "knight",
+    elephant: "xq-elephant", cannon: "xq-cannon", chariot: "xq-chariot", horse: "xq-horse",
+    "xiangqi-general": "xq-general", "xiangqi-advisor": "xq-advisor", advisor: "xq-advisor", "xiangqi-soldier": "xq-soldier",
+    "janggi-general": "janggi-general", "gold-general": "sh-gold", "silver-general": "sh-silver",
+    "shogi-gold": "sh-gold", "shogi-silver": "sh-silver", "shogi-dual": "sh-silver", "shogi-lance": "sh-lance", lance: "sh-lance",
+    "shogi-bishop": "sh-bishop", "shogi-knight": "sh-knight", "shogi-rook": "sh-rook", "shogi-king": "sh-king", "shogi-king-2": "sh-king",
+    "shogi-pawn": "sh-pawn", "shogi-dragon": "sh-dragon", "shogi-horse": "sh-horse", "shogi-tokin": "sh-tokin", "shogi-drunk-elephant": "sh-drunk",
+    whale: "blue-whale", picket: "dabbaba",
+  };
+  function kindForArt(art) {
+    const m = /([^/]+)\.webp$/.exec(String(art || ""));
+    if (!m) return null;
+    const name = m[1];
+    if (SCULPT_BY_ID.has(name)) return name;
+    return ART_KIND[name] || null;
+  }
+
   // ---------- a studio stage for showing one piece (lineup, fairy piece atlas) ----------
   function backdropTexture(THREE) {
     const c = document.createElement("canvas");
@@ -1299,5 +1410,5 @@
     return m;
   }
 
-  global.CVPieces3D = { KINDS, build, kindFor, forVariant, studio, contactShadow, loadThree, materials, preload, stage, frame };
+  global.CVPieces3D = { KINDS, build, kindFor, kindForArt, forVariant, studio, contactShadow, loadThree, materials, preload, stage, frame };
 })(window);

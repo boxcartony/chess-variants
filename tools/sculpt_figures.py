@@ -9,7 +9,7 @@ from sdf import (  # noqa: F401
     box, capsule, chain, cylinder, displace, ellipsoid, extrude, intersect, mirror_x, revolve, round_cone,
     shell, smooth, sphere, subtract, torus, transform, union,
 )
-from sdf import Node  # noqa: E402
+from sdf import Node, basis, place, spindle  # noqa: E402,F401
 from sculpt_kit import beard, bust_body, eye_pair, fbm, feathers, fur, head, head_eyes, model, noise, plinth, ripples, scales  # noqa: F401
 
 PI = math.pi
@@ -39,7 +39,7 @@ def camel():
     trim = intersect(shell(ellipsoid((0, 0.27, 0), (0.086, 0.084, 0.162)), 0.003), box((0, 0.185, 0), (0.2, 0.012, 0.038), 0.004))
     eyes = eye_pair(0.022, 0.452, 0.29, 0.006)
     tassels = union(*[sphere((sx * 0.082, 0.17, z), 0.008) for sx in (-1, 1) for z in (-0.03, 0.0, 0.03)])
-    return {"body": b, "brass": union(cloth, trim, tassels), "dark": eyes,
+    return {"body": smooth(0.004, b, displace(cloth, lambda P: np.sin(P[:, 2] * 300), 0.001)), "brass": union(trim, tassels), "dark": eyes,
             "_box": ((-0.22, -0.02, -0.22), (0.22, 0.52, 0.36))}
 
 
@@ -95,10 +95,9 @@ def ferz():
     h = head((0, 0.445, 0.015), 0.082)
     wrap = lambda P: np.sin((P[:, 1] * 2.2 + np.arctan2(P[:, 0], P[:, 2]) * 0.035) * 95)
     turban = displace(ellipsoid((0, 0.52, 0.0), (0.1, 0.07, 0.1)), wrap, 0.0035)
-    bd = beard((0, 0.41, 0.065), 0.058, 0.09, 0.045)
-    mous = mirror_x(round_cone((0.0, 0.418, 0.088), (0.03, 0.405, 0.075), 0.01, 0.005))
+    bd = beard((0, 0.445, 0.015), 0.058, 0.08, r=0.082)
     body = smooth(0.02, b, h)
-    body = smooth(0.008, body, turban, bd, mous)
+    body = smooth(0.008, body, turban, bd)
     crown = union(revolve([(0, 0.56), (0.05, 0.56), (0.056, 0.6), (0.04, 0.585), (0.0, 0.59)]),
                   *[sphere((0.05 * math.cos(a), 0.605, 0.05 * math.sin(a)), 0.009) for a in np.linspace(0, 2 * PI, 8, endpoint=False)])
     jewel = sphere((0, 0.53, 0.1), 0.014)
@@ -164,19 +163,43 @@ def U(*nodes):
     return union(*nodes) if nodes else None
 
 
+def garment(pattern=None, amp=0.0015, region="all", t=0.006, grow=0.0):
+    """Clothing or armour over the bust: a shell following chest and shoulders, cut like the bust.
+    region: all, back (a cape), shoulders (a short cape)."""
+    w = 0.125
+    g = 0.012 + grow
+    form = smooth(0.03, ellipsoid((0, TOP - 0.1, 0.0), (w + g, 0.13 + g, 0.075 + g)),
+                  mirror_x(capsule((0.03, TOP - 0.025, -0.005), (w * 0.95, TOP - 0.06, -0.01), 0.048 + g)))
+    s_ = shell(form, t)
+    s_ = intersect(s_, Node(lambda P: P[:, 1] - (TOP + 0.03), (0, TOP, 0), 1e3))  # open at the neck
+    if region == "back":
+        s_ = intersect(s_, Node(lambda P: P[:, 2] - 0.02, (0, TOP, 0), 1e3))
+    elif region == "shoulders":
+        s_ = intersect(s_, Node(lambda P: (TOP - 0.085) - P[:, 1], (0, TOP, 0), 1e3))
+    cut = Node(lambda P: (0.075 + 0.6 * P[:, 0] ** 2 + 0.3 * P[:, 2] ** 2) - P[:, 1], (0, 0.1, 0), 1e3)
+    s_ = intersect(s_, cut, 0.006)
+    if pattern is not None:
+        s_ = displace(s_, pattern, amp)
+    return s_
+
+
+def folds(P):
+    """Soft vertical folds of cloth."""
+    return np.sin(P[:, 0] * 55 + noise(P * 25) * 2.5)
+
+
 def person(body=(), brass=(), dark=(), lacquer=(), wide=1.0, female=False, beard_=False, robe=None, hair=None, box_=None, k=0.008):
-    b = bust_body(wide, 1.0, TOP, robe=robe if robe is not None else fbm(55, 2, (2.2, 0.35, 1.0)))
+    b = bust_body(wide, 1.0, TOP, robe=robe)
     h = head(HC, HR, female=female)
     whole = smooth(0.02, b, h)
     extra = list(body)
     if beard_:
-        extra.append(beard((0, HC[1] - 0.04, HC[2] + 0.055), 0.06, 0.1, 0.045))
-        extra.append(mirror_x(round_cone((0.0, HC[1] - 0.028, HC[2] + 0.078), (0.034, HC[1] - 0.042, HC[2] + 0.064), 0.011, 0.005)))
+        extra.append(beard(HC, 0.06, beard_ if isinstance(beard_, float) else 0.07, r=HR))
     if hair is not None:
         extra.append(hair)
     if extra:
         whole = smooth(k, whole, *extra)
-    return {"body": whole, "brass": U(*brass), "dark": U(head_eyes(HC, HR), *dark), "lacquer": U(*lacquer),
+    return {"body": whole, "brass": U(*brass), "dark": U(*dark), "lacquer": U(*lacquer),
             "_box": box_ or ((-0.22, -0.02, -0.18), (0.22, 0.74, 0.2))}
 
 
@@ -203,6 +226,7 @@ def helmet_dome(scale=1.12, brim=0.0, cut_face=True, spike=0.0):
 
 
 def spear(x=-0.15, z=0.05, y0=0.0, y1=0.78, tip=0.07, halberd=False):
+    y0 = max(y0, 0.1)  # held, its foot clear of the pedestal
     shaft = capsule((x, y0, z), (x, y1, z), 0.0085)
     head_ = extrude([(0, 0), (0.018, 0.02), (0, tip), (-0.018, 0.02)], 0.008, 0.003, c=(x, y1 - 0.005, z), rot=(0, PI / 2, 0))
     parts = [head_]
@@ -229,7 +253,7 @@ def duke():
     hair = displace(smooth(0.02, ellipsoid((x, y + 0.01, z - 0.012), (HR * 0.95, HR * 1.0, HR * 0.98)),
                            mirror_x(ellipsoid((x + HR * 0.75, y - 0.04, z - 0.01), (0.03, 0.05, 0.05)))), fbm(120, 2), 0.004)
     hair = subtract(hair, box((x, y - 0.03, z + 0.09), (0.06, 0.07, 0.05)), 0.02)
-    cape = displace(intersect(shell(ellipsoid((0, TOP - 0.1, -0.005), (0.165, 0.16, 0.1)), 0.006), box((0, 0.1, 0), (0.3, 0.3, 0.3))), fbm(60, 2), 0.004)
+    cape = garment(folds, 0.0015, "shoulders", t=0.006)
     collar_ = displace(torus((0, TOP + 0.005, 0.0), 0.09, 0.028), fur(110), 0.004)
     return person(body=[cape, collar_], brass=[crown(y + 0.055, 0.068), sphere((0, TOP - 0.06, 0.1), 0.014)], beard_=True, hair=hair)
 
@@ -241,7 +265,7 @@ def duchess():
                            sphere((x, y + 0.05, z - 0.07), 0.05), mirror_x(ellipsoid((x + 0.06, y - 0.03, z - 0.02), (0.03, 0.06, 0.05)))), fbm(130, 2, (1, 0.4, 1)), 0.004)
     hair = subtract(hair, box((x, y - 0.03, z + 0.1), (0.055, 0.075, 0.06)), 0.02)
     neck = capsule((0, TOP, 0.0), (0, TOP + 0.06, 0.008), 0.036)
-    gown = displace(ellipsoid((0, TOP - 0.13, 0.0), (0.135, 0.1, 0.082)), fbm(70, 2, (2, 0.3, 1)), 0.003)
+    gown = garment(folds, 0.0012, "all")
     tiara = union(revolve([(HR * 0.83, y + 0.04), (HR * 0.9, y + 0.04), (HR * 0.86, y + 0.062), (HR * 0.8, y + 0.062)], c=(0, 0, z - 0.008)),
                   sphere((0, y + 0.078, z + 0.055), 0.012))
     necklace = intersect(torus((0, TOP + 0.005, 0.01), 0.05, 0.006, rot=(0.35, 0, 0)), box((0, TOP, 0.06), (0.1, 0.1, 0.06)))
@@ -254,7 +278,7 @@ def cardinal():
     cap = intersect(box((x, y + 0.07, z - 0.005), (0.07, 0.04, 0.07), 0.012), ellipsoid((x, y + 0.04, z), (0.1, 0.09, 0.1)))
     ridges = union(*[box((x + dx, y + 0.115, z), (0.004, 0.022, 0.05), 0.003) for dx in (-0.03, 0.0, 0.03)])
     tuft = sphere((x, y + 0.135, z), 0.016)
-    cape = displace(intersect(shell(ellipsoid((0, TOP - 0.06, -0.005), (0.16, 0.13, 0.098)), 0.007), box((0, 0.2, 0), (0.3, 0.1, 0.3))), fbm(60, 2), 0.003)
+    cape = garment(folds, 0.001, "shoulders", t=0.007)
     buttons = union(*[sphere((0, TOP - 0.03 - i * 0.04, 0.088 - i * 0.004), 0.007) for i in range(4)])
     cross = union(box((0, TOP - 0.1, 0.095), (0.007, 0.03, 0.005), 0.002), box((0, TOP - 0.09, 0.095), (0.02, 0.006, 0.005), 0.002))
     chain_ = intersect(torus((0, TOP - 0.03, 0.03), 0.07, 0.004, rot=(0.6, 0, 0)), box((0, 0.3, 0.07), (0.1, 0.1, 0.05)))
@@ -275,10 +299,9 @@ def wazir():
 def mann():
     x, y, z = HC
     capp = displace(smooth(0.015, ellipsoid((x, y + 0.04, z - 0.01), (0.088, 0.07, 0.09)), cylinder((x, y + 0.012, z - 0.006), 0.088, 0.012, rr=0.008)), fbm(80, 2), 0.003)
-    beard_long = beard((0, HC[1] - 0.05, HC[2] + 0.06), 0.065, 0.15, 0.05)
-    staff = capsule((0.14, 0.0, 0.06), (0.14, 0.66, 0.07), 0.011)
+    staff = capsule((0.14, 0.1, 0.06), (0.14, 0.66, 0.07), 0.011)
     knob = sphere((0.14, 0.67, 0.07), 0.02)
-    return person(body=[capp, beard_long, staff, knob, hand((0.13, TOP - 0.02, 0.08))], beard_=True)
+    return person(body=[capp, staff, knob, hand((0.13, TOP - 0.02, 0.08))], beard_=0.14)
 
 
 @model
@@ -299,9 +322,9 @@ def kheshig():
     helm = helmet_dome(1.13, spike=0.07)
     flaps = mirror_x(box((x + 0.075, y - 0.05, z - 0.01), (0.012, 0.045, 0.04), 0.008))
     rim = displace(torus((x, y - HR * 0.1, z), HR * 0.98, 0.016), fur(140), 0.003)
-    scales_ = displace(ellipsoid((0, TOP - 0.06, 0.0), (0.15, 0.12, 0.092)), scales(160), 0.003)
+    scales_ = garment(scales(160), 0.002, "all")
     sh, sh_b = shield((0.085, 0.19, 0.105), 0.07)
-    return person(body=[rim, flaps, scales_, sh], brass=[helm, sh_b], lacquer=[sphere((x, y + 0.165, z - 0.004), 0.015)], beard_=False)
+    return person(body=[rim, flaps, scales_, sh, helm], brass=[sh_b], lacquer=[sphere((x, y + 0.165, z - 0.004), 0.015)], beard_=False)
 
 
 @model
@@ -314,7 +337,7 @@ def steppe_scout():
                   round_cone((-0.12, TOP + 0.125, 0.034), (-0.12, TOP + 0.11, 0.05), 0.01, 0.003),
                   round_cone((-0.12, TOP + 0.04, -0.02), (-0.12, TOP - 0.01, -0.05), 0.02, 0.008))
     bird = displace(bird, feathers(140), 0.0015)
-    coat = displace(ellipsoid((0, TOP - 0.08, 0.0), (0.155, 0.12, 0.094)), fbm(90, 2), 0.003)
+    coat = garment(folds, 0.0015, "all")
     return person(body=[hat, bird, coat], dark=[sphere((-0.1, TOP + 0.135, 0.03), 0.005)], beard_=True)
 
 
@@ -366,9 +389,9 @@ def corinthian(crest_transverse=False):
 @model
 def spartan_general():
     helm, crest = corinthian(True)
-    cape = displace(intersect(shell(ellipsoid((0, TOP - 0.1, -0.01), (0.165, 0.15, 0.1)), 0.006), box((0, 0.1, -0.06), (0.3, 0.3, 0.08))), fbm(50, 2, (1, 0.3, 1)), 0.004)
-    cuirass = displace(ellipsoid((0, TOP - 0.08, 0.005), (0.148, 0.12, 0.092)), lambda P: np.sin(P[:, 1] * 120) * 0.3, 0.003)
-    return person(body=[cape, cuirass], brass=[helm, crest])
+    cape = garment(folds, 0.002, "back", grow=0.006)
+    cuirass = garment(lambda P: np.sin(P[:, 1] * 120) * 0.3, 0.002, "all")
+    return person(body=[cape, cuirass, helm], brass=[crest])
 
 
 @model
@@ -376,7 +399,7 @@ def soldier():
     helm, crest = corinthian(False)
     sh, sh_b = shield((0.085, 0.2, 0.11), 0.09)
     sp, sp_t = spear(-0.14, 0.05, 0.0, 0.76)
-    return person(body=[sh, sp, hand((-0.135, TOP - 0.02, 0.06))], brass=[helm, crest, sh_b, sp_t])
+    return person(body=[sh, sp, helm, hand((-0.135, TOP - 0.02, 0.06))], brass=[crest, sh_b, sp_t])
 
 
 @model
@@ -386,8 +409,8 @@ def warlord():
     blade = extrude([(-0.012, 0), (0.012, 0), (0.008, 0.22), (0, 0.25), (-0.008, 0.22)], 0.006, 0.002, c=(-0.15, TOP + 0.08, 0.04), rot=(0, 0, 0.25))
     guard = box((-0.135, TOP + 0.075, 0.04), (0.03, 0.006, 0.008), 0.003, rot=(0, 0, 0.25))
     arm = chain([(-0.13, TOP - 0.01, 0.0), (-0.16, TOP + 0.04, 0.03), (-0.14, TOP + 0.07, 0.04)], [0.03, 0.025, 0.022])
-    cape = displace(intersect(shell(ellipsoid((0, TOP - 0.1, -0.01), (0.165, 0.15, 0.1)), 0.006), box((0, 0.1, -0.06), (0.3, 0.3, 0.08))), fbm(50, 2, (1, 0.3, 1)), 0.004)
-    return person(body=[sh, arm, cape], brass=[helm, crest, sh_b, blade, guard])
+    cape = garment(folds, 0.002, "back", grow=0.006)
+    return person(body=[sh, arm, cape, helm], brass=[crest, sh_b, blade, guard])
 
 
 @model
@@ -397,7 +420,7 @@ def captain():
     crest = extrude([(-0.08, -0.01), (-0.06, 0.04), (0.0, 0.06), (0.06, 0.04), (0.08, 0.0)], 0.018, 0.007, c=(x, y + 0.09, z - 0.01), rot=(0, PI / 2, 0))
     sh, sh_b = shield((0.09, 0.2, 0.1), 0.085)
     sp, sp_t = spear(-0.14, 0.05, 0.0, 0.8)
-    return person(body=[sh, sp, crest, hand((-0.135, TOP - 0.02, 0.06))], brass=[helm, sh_b, sp_t])
+    return person(body=[sh, sp, helm, hand((-0.135, TOP - 0.02, 0.06))], brass=[crest, sh_b, sp_t])
 
 
 @model
@@ -406,7 +429,7 @@ def lieutenant():
     sh, sh_b = shield((0.09, 0.19, 0.1), 0.07)
     blade = extrude([(-0.01, 0), (0.01, 0), (0.007, 0.16), (0, 0.18), (-0.007, 0.16)], 0.006, 0.002, c=(-0.12, TOP - 0.13, 0.11), rot=(0, 0, -0.7))
     arm = hand((-0.11, TOP - 0.12, 0.11))
-    return person(body=[sh, arm], brass=[helm, sh_b, blade])
+    return person(body=[sh, arm, helm], brass=[sh_b, blade])
 
 
 @model
@@ -415,32 +438,32 @@ def sergeant():
     morion = smooth(0.01, helmet_dome(1.12), revolve([(0, 0), (0.14, 0), (0.15, 0.012), (0.0, 0.008)], c=(x, y - 0.005, z), rot=(0, 0, 0)))
     comb = extrude([(-0.07, 0), (-0.04, 0.05), (0.04, 0.05), (0.07, 0)], 0.01, 0.004, c=(x, y + 0.075, z), rot=(0, PI / 2, 0))
     sp, sp_t = spear(-0.14, 0.05, 0.0, 0.8, halberd=True)
-    return person(body=[sp, hand((-0.135, TOP - 0.02, 0.06))], brass=[morion, comb, sp_t], beard_=True)
+    return person(body=[sp, morion, comb, hand((-0.135, TOP - 0.02, 0.06))], brass=[sp_t], beard_=True)
 
 
 @model
 def bodyguard():
     helm = helmet_dome(1.13, spike=0.05)
-    lamellar = displace(ellipsoid((0, TOP - 0.08, 0.0), (0.152, 0.122, 0.093)), lambda P: np.sign(np.sin(P[:, 1] * 140)) * np.abs(np.sin(P[:, 0] * 160)), 0.0025)
+    lamellar = garment(lambda P: np.sign(np.sin(P[:, 1] * 140)) * np.abs(np.sin(P[:, 0] * 160)), 0.0018, "all")
     sp, sp_t = spear(-0.14, 0.05, 0.0, 0.78)
-    return person(body=[lamellar, sp, hand((-0.135, TOP - 0.02, 0.06))], brass=[helm, sp_t], lacquer=[sphere((HC[0], HC[1] + 0.145, HC[2]), 0.016)])
+    return person(body=[lamellar, sp, helm, hand((-0.135, TOP - 0.02, 0.06))], brass=[sp_t], lacquer=[sphere((HC[0], HC[1] + 0.145, HC[2]), 0.016)])
 
 
 @model
 def janggi_general():
     helm = helmet_dome(1.14, brim=0.01, spike=0.06)
-    lamellar = displace(ellipsoid((0, TOP - 0.08, 0.0), (0.152, 0.122, 0.093)), scales(150), 0.003)
+    lamellar = garment(scales(150), 0.002, "all")
     flag = extrude([(0, 0), (0.09, -0.01), (0.08, 0.06), (0.0, 0.07)], 0.006, 0.002, c=(-0.15, 0.62, 0.05), rot=(0, PI / 2 + 0.3, 0))
-    pole = capsule((-0.15, 0.0, 0.05), (-0.15, 0.72, 0.05), 0.009)
-    return person(body=[lamellar, pole], brass=[helm], lacquer=[flag, sphere((HC[0], HC[1] + 0.155, HC[2]), 0.016)], beard_=True)
+    pole = capsule((-0.15, 0.1, 0.05), (-0.15, 0.72, 0.05), 0.009)
+    return person(body=[lamellar, pole, helm], brass=[], lacquer=[flag, sphere((HC[0], HC[1] + 0.155, HC[2]), 0.016)], beard_=True)
 
 
 @model
 def janggi_guard():
     x, y, z = HC
     gat = union(cylinder((x, y + 0.1, z), 0.05, 0.045, rr=0.01), cylinder((x, y + 0.045, z), 0.15, 0.005, rr=0.004))
-    robe = displace(ellipsoid((0, TOP - 0.08, 0.0), (0.15, 0.12, 0.092)), fbm(60, 2, (2, 0.3, 1)), 0.003)
-    sash = intersect(shell(ellipsoid((0, TOP - 0.1, 0.0), (0.155, 0.125, 0.096)), 0.004), box((0, TOP - 0.13, 0.05), (0.2, 0.012, 0.1)))
+    robe = garment(folds, 0.0015, "all")
+    sash = intersect(shell(ellipsoid((0, TOP - 0.1, 0.0), (0.145, 0.15, 0.092)), 0.004), box((0, TOP - 0.12, 0.05), (0.2, 0.012, 0.1)))
     return {**person(body=[robe], brass=[sash], dark=[gat], beard_=True), "_box": ((-0.22, -0.02, -0.18), (0.22, 0.74, 0.2))}
 
 
@@ -470,7 +493,7 @@ def withdrawer():
     x, y, z = HC
     hood = smooth(0.02, ellipsoid((x, y + 0.015, z - 0.01), (0.105, 0.11, 0.11)), round_cone((x, y + 0.08, z - 0.02), (x, y + 0.12, z - 0.07), 0.04, 0.01))
     hood = subtract(hood, ellipsoid((x, y - 0.02, z + 0.085), (0.06, 0.085, 0.06)), 0.015)
-    cloak = displace(ellipsoid((0, TOP - 0.07, -0.005), (0.16, 0.14, 0.1)), fbm(45, 2, (1, 0.25, 1)), 0.006)
+    cloak = garment(folds, 0.003, "all", grow=0.008)
     arm = chain([(0.12, TOP - 0.02, 0.02), (0.14, TOP + 0.06, 0.08), (0.12, TOP + 0.13, 0.1)], [0.035, 0.028, 0.024])
     palm = ellipsoid((0.115, TOP + 0.16, 0.105), (0.022, 0.03, 0.01))
     return person(body=[hood, cloak, arm, palm])
@@ -482,9 +505,8 @@ def wizard():
     hat = smooth(0.01, cylinder((x, y + 0.04, z), 0.12, 0.006, rr=0.005),
                  round_cone((x, y + 0.05, z), (x - 0.02, y + 0.27, z - 0.04), 0.085, 0.006))
     hat = displace(hat, fbm(60, 2), 0.002)
-    beard_long = beard((0, HC[1] - 0.06, HC[2] + 0.06), 0.07, 0.17, 0.05)
-    staff = capsule((-0.14, 0.0, 0.06), (-0.14, 0.7, 0.06), 0.011)
-    return person(body=[hat, beard_long, staff, hand((-0.13, TOP - 0.01, 0.07))], brass=[sphere((-0.14, 0.72, 0.06), 0.026)], beard_=True,
+    staff = capsule((-0.14, 0.1, 0.06), (-0.14, 0.7, 0.06), 0.011)
+    return person(body=[hat, staff, hand((-0.13, TOP - 0.01, 0.07))], brass=[sphere((-0.14, 0.72, 0.06), 0.026)], beard_=0.17,
                   box_=((-0.22, -0.02, -0.18), (0.22, 0.8, 0.2)))
 
 
@@ -507,7 +529,7 @@ def shaman():
     feathers_ = [transform(displace(ellipsoid((0, 0.06, 0), (0.016, 0.065, 0.006)), lambda P: np.abs(np.sin(P[:, 1] * 200)), 0.0015),
                            (x + 0.085 * math.sin(a), y + 0.06, z - 0.005 + 0.085 * math.cos(a)), (-0.35 * math.cos(a), a, 0.35 * math.sin(a)))
                  for a in np.linspace(-1.6, 1.6, 9)]
-    staff = capsule((0.14, 0.0, 0.06), (0.14, 0.62, 0.06), 0.01)
+    staff = capsule((0.14, 0.1, 0.06), (0.14, 0.62, 0.06), 0.01)
     beads = U(*[sphere((0.09 * math.sin(a), TOP - 0.01, 0.07 * math.cos(a) + 0.01), 0.01) for a in np.linspace(-1.2, 1.2, 9)])
     return person(body=[*feathers_, staff, hand((0.13, TOP - 0.01, 0.07))], brass=[band, beads, sphere((0.14, 0.64, 0.06), 0.028)])
 
@@ -522,110 +544,135 @@ def chak_pawn():
 
 
 # ================================================================ birds (on a stem)
-def perch(y=0.0):
-    return displace(smooth(0.03, plinth(0.1, 0.03), ellipsoid((0, 0.03, 0), (0.07, 0.035, 0.06))), fbm(40, 2), 0.004)
+def perch():
+    return displace(smooth(0.03, plinth(0.1, 0.03), ellipsoid((0, 0.03, 0), (0.07, 0.035, 0.06))), fbm(40, 2), 0.003)
 
 
-def bird(body_c=(0, 0.16, 0), body_r=(0.06, 0.075, 0.07), tilt=0.35, head_c=(0, 0.27, 0.04), head_r=0.04, beak="hook",
-         tail_to=(0, 0.04, -0.13), tail_w=0.03, wings="folded", legs=0.06, crest=None, neck=None):
-    b = transform(ellipsoid((0, 0, 0), body_r), body_c, (tilt, 0, 0))
-    hd = sphere(head_c, head_r)
-    parts = [b, hd]
-    if neck:
-        parts.append(chain([body_c] + neck + [head_c], [body_r[0] * 0.7] + [head_r * 0.75] * len(neck) + [head_r * 0.9], 0.02))
-    hx, hy, hz = head_c
-    if beak == "hook":
-        bk = smooth(0.004, round_cone((hx, hy, hz + head_r * 0.7), (hx, hy - 0.012, hz + head_r * 1.35), head_r * 0.38, head_r * 0.12),
-                    round_cone((hx, hy - 0.012, hz + head_r * 1.35), (hx, hy - 0.03, hz + head_r * 1.3), head_r * 0.12, head_r * 0.05))
-    elif beak == "long":
-        bk = round_cone((hx, hy, hz + head_r * 0.7), (hx, hy - 0.01, hz + head_r * 3.2), head_r * 0.25, head_r * 0.04)
-    else:
-        bk = round_cone((hx, hy, hz + head_r * 0.7), (hx, hy - 0.006, hz + head_r * 1.4), head_r * 0.3, head_r * 0.06)
-    tail = extrude([(-tail_w, 0), (tail_w, 0), (tail_w * 1.4, -1), (-tail_w * 1.4, -1)], 0.01, 0.004)
-    tx, ty, tz = tail_to
-    bx, by, bz = body_c
-    L = math.dist((tx, ty, tz), (bx, by - body_r[1] * 0.4, bz - body_r[2] * 0.6))
-    ang = math.atan2(tz - (bz - body_r[2] * 0.6), -(ty - (by - body_r[1] * 0.4)))
-    tail = transform(tail, (bx, by - body_r[1] * 0.4, bz - body_r[2] * 0.6), (ang - PI / 2 + PI / 2, 0, 0), 1.0)
-    tail = transform(extrude([(-tail_w, 0), (tail_w, 0), (tail_w * 1.5, -L), (-tail_w * 1.5, -L)], 0.012, 0.005),
-                     (bx, by - body_r[1] * 0.4, bz - body_r[2] * 0.6), (math.atan2(tz - (bz - body_r[2] * 0.6), (by - body_r[1] * 0.4) - ty), 0, 0))
-    parts.append(displace(tail, lambda P: np.abs(np.sin(P[:, 0] * 260)), 0.0015))
-    if wings == "folded":
-        w = transform(ellipsoid((0, 0, 0), (0.02, body_r[1] * 0.95, body_r[2] * 1.15)), (body_r[0] * 0.78, by, bz - 0.01), (tilt + 0.1, 0.08, 0.05))
-        parts.append(displace(mirror_x(w), feathers(110), 0.0018))
+def soft_feathers(P):
+    # shallow overlapping scallops for wing and back plumage
+    row = np.floor(P[:, 1] * 90)
+    return np.abs(np.sin(P[:, 2] * 110 + row * 1.9)) * 0.5 + (P[:, 1] * 90 - row) * 0.5
+
+
+def bird(chest=(0, 0.24, 0.02), rump=(0, 0.1, -0.04), r=(0.056, 0.036), head_c=(0, 0.315, 0.035), head_r=0.036, beak="hook",
+         tail_to=(0, 0.02, -0.13), tail_w=0.032, wings=True, legs=True, crest=None, neck=None, perch_=True):
+    body = smooth(0.03, round_cone(chest, rump, r[0], r[1]), ellipsoid((chest[0], chest[1] - 0.02, chest[2] + 0.012), (r[0] * 0.95, r[0] * 1.2, r[0] * 0.95)))
+    hd = ellipsoid(head_c, (head_r * 0.92, head_r, head_r * 1.08))
+    neck_pts = [chest] + (neck or []) + [head_c]
+    nk = chain(neck_pts, [r[0] * 0.75] + [head_r * 0.8] * len(neck or []) + [head_r * 0.85], 0.02)
+    parts = [body, nk, hd]
+    tail = spindle(rump, tail_to, tail_w, 0.007)
+    parts.append(displace(tail, lambda P: np.abs(np.sin(P[:, 0] * 280)), 0.0012))
+    if wings:
+        sh = (r[0] * 0.75, chest[1] + 0.005, chest[2] - 0.01)
+        tip = (r[1] * 0.4, rump[1] - 0.02, rump[2] - 0.07)
+        w = displace(spindle(sh, tip, 0.006, 0.035, ref=(1, 0, 0)), soft_feathers, 0.0016)
+        # the wing lies against the body: thin across x, broad front to back
+        w = displace(place(ellipsoid((0, 0, 0), (0.012, math.dist(sh, tip) / 2, r[0] * 0.75)), np.add(sh, tip) / 2, basis(np.subtract(tip, sh), (1, 0, 0))), soft_feathers, 0.0016)
+        parts.append(mirror_x(w))
     if legs:
         for sx in (-1, 1):
-            parts.append(capsule((sx * 0.02, by - body_r[1] * 0.7, bz + 0.005), (sx * 0.022, 0.03, bz + 0.01), 0.009))
-            parts.append(ellipsoid((sx * 0.022, 0.03, bz + 0.025), (0.014, 0.008, 0.024)))
-    if crest:
+            parts.append(capsule((sx * 0.018, rump[1], rump[2] + 0.03), (sx * 0.02, 0.035, rump[2] + 0.04), 0.008))
+            parts.append(ellipsoid((sx * 0.02, 0.034, rump[2] + 0.055), (0.013, 0.008, 0.024)))
+    if crest is not None:
         parts.append(crest)
-    body = smooth(0.018, *[p for p in parts if p is not None])
-    body = smooth(0.006, body, bk)
-    body = displace(body, feathers(150), 0.0012)
-    eyes = mirror_x(sphere((hx + head_r * 0.62, hy + head_r * 0.2, hz + head_r * 0.6), head_r * 0.15))
-    return smooth(0.03, body, perch()), eyes
+    b = smooth(0.016, *parts)
+    hx, hy, hz = head_c
+    if beak == "hook":
+        bk = smooth(0.004, round_cone((hx, hy - head_r * 0.1, hz + head_r * 0.75), (hx, hy - head_r * 0.35, hz + head_r * 1.35), head_r * 0.36, head_r * 0.13),
+                    round_cone((hx, hy - head_r * 0.35, hz + head_r * 1.35), (hx, hy - head_r * 0.8, hz + head_r * 1.32), head_r * 0.13, head_r * 0.04))
+        brow = mirror_x(ellipsoid((hx + head_r * 0.45, hy + head_r * 0.35, hz + head_r * 0.6), (head_r * 0.35, head_r * 0.14, head_r * 0.3)))
+        b = smooth(0.006, b, brow)
+    elif beak == "long":
+        bk = round_cone((hx, hy, hz + head_r * 0.7), (hx, hy - 0.012, hz + head_r * 3.4), head_r * 0.28, head_r * 0.05)
+    else:
+        bk = round_cone((hx, hy - head_r * 0.1, hz + head_r * 0.75), (hx, hy - head_r * 0.3, hz + head_r * 1.4), head_r * 0.3, head_r * 0.07)
+    b = smooth(0.005, b, bk)
+    if perch_:
+        b = smooth(0.025, b, perch())
+    eyes = mirror_x(sphere((hx + head_r * 0.6, hy + head_r * 0.18, hz + head_r * 0.62), head_r * 0.15))
+    return b, eyes
 
 
-def spread_wing(span=0.22, up=0.15):
-    """A raised, spread wing in the XY plane (right side), feathered at the tip."""
-    poly = [(0, 0), (span * 0.35, up * 0.2), (span * 0.7, up * 0.7), (span, up), (span * 0.92, up * 0.72), (span * 0.95, up * 0.55),
-            (span * 0.8, up * 0.38), (span * 0.82, up * 0.22), (span * 0.62, up * 0.05), (span * 0.6, -up * 0.05), (span * 0.35, -up * 0.22), (span * 0.15, -up * 0.2)]
-    w = extrude(poly, 0.016, 0.006)
-    return displace(w, lambda P: np.abs(np.sin(P[:, 0] * 110 + P[:, 1] * 50)), 0.002)
+def spread_wing(root, span=0.2, rise=0.95, sweep=0.35, n=9):
+    """A raised wing on the right, facing forward: an arm along the leading edge, coverts, and a fan of
+    broad overlapping flight feathers."""
+    rx, ry, rz = root
+    elbow = (rx + span * 0.45 * math.cos(rise * 0.6), ry + span * 0.45 * math.sin(rise * 0.6) + 0.02, rz - 0.02)
+    wrist = (rx + span * 0.8 * math.cos(rise), ry + span * 0.8 * math.sin(rise) + 0.04, rz - 0.05)
+    parts = [chain([root, elbow, wrist], [0.028, 0.02, 0.014], 0.012)]
+
+    def feather(a, b, w, t=0.006):
+        d = np.subtract(b, a)
+        return spindle(a, b, w, t, ref=(-d[1], d[0], 0))
+
+    feathers_ = []
+    for i in range(n):
+        t = i / (n - 1)
+        base = (rx + (wrist[0] - rx) * (1 - t * 0.9), ry + (wrist[1] - ry) * (1 - t * 0.9), rz - 0.04 - t * 0.02)
+        ang = rise + 0.2 - t * (rise + 0.75)
+        L = span * (0.6 - 0.25 * t)
+        tip = (base[0] + L * math.cos(ang), base[1] + L * math.sin(ang), base[2] - sweep * L * 0.3)
+        feathers_.append(feather(base, tip, 0.03))
+    fan = displace(smooth(0.006, *feathers_), lambda P: np.abs(np.sin(np.arctan2(P[:, 1] - ry, P[:, 0] - rx) * 60)), 0.0015)
+    cov = displace(feather(root, ((elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2 - 0.035, rz - 0.035), 0.05, 0.011), soft_feathers, 0.0015)
+    return smooth(0.012, smooth(0.01, parts[0], cov), fan)
 
 
 @model
 def falcon():
-    b, e = bird(body_c=(0, 0.17, 0), body_r=(0.055, 0.085, 0.06), tilt=0.25, head_c=(0, 0.29, 0.025), head_r=0.042, beak="hook", tail_to=(0, 0.03, -0.11))
-    return {"body": b, "dark": e, "_box": ((-0.16, -0.02, -0.18), (0.16, 0.4, 0.16))}
+    b, e = bird(chest=(0, 0.25, 0.015), rump=(0, 0.11, -0.035), r=(0.055, 0.035), head_c=(0, 0.325, 0.03), head_r=0.038, beak="hook", tail_to=(0, 0.02, -0.11))
+    return {"body": b, "dark": e, "_box": ((-0.16, -0.02, -0.18), (0.16, 0.42, 0.16))}
 
 
 @model
 def imperial_eagle():
-    b, e = bird(body_c=(0, 0.17, 0), body_r=(0.06, 0.09, 0.065), tilt=0.15, head_c=(0, 0.3, 0.035), head_r=0.042, beak="hook", tail_to=(0, 0.04, -0.12), wings=None)
-    w = transform(spread_wing(0.2, 0.17), (0.035, 0.2, -0.02), (0, -0.35, 0))
-    b = smooth(0.015, b, mirror_x(w))
-    return {"body": b, "dark": e, "_box": ((-0.25, -0.02, -0.2), (0.25, 0.44, 0.16))}
+    b, e = bird(chest=(0, 0.25, 0.02), rump=(0, 0.11, -0.03), r=(0.06, 0.038), head_c=(0, 0.33, 0.04), head_r=0.04, beak="hook", tail_to=(0, 0.02, -0.12), wings=False)
+    w = spread_wing((0.04, 0.26, -0.02), 0.23, 0.55)
+    b = smooth(0.012, b, mirror_x(w))
+    return {"body": b, "dark": e, "_box": ((-0.26, -0.02, -0.2), (0.26, 0.5, 0.16))}
 
 
 @model
 def anqa():
-    b, e = bird(body_c=(0, 0.16, 0), body_r=(0.06, 0.08, 0.075), tilt=0.4, head_c=(0, 0.3, 0.06), head_r=0.04, beak="hook", tail_to=(0, 0.02, -0.17),
-                neck=[(0, 0.24, 0.04)], crest=chain([(0, 0.33, 0.05), (0, 0.37, 0.02), (0, 0.38, -0.02)], [0.012, 0.009, 0.004]))
-    w = transform(spread_wing(0.18, 0.22), (0.035, 0.2, -0.03), (0.2, -0.6, 0.15))
-    b = smooth(0.015, b, mirror_x(w))
-    return {"body": b, "dark": e, "_box": ((-0.24, -0.02, -0.24), (0.24, 0.5, 0.16))}
+    crest = displace(spindle((0, 0.36, 0.05), (0, 0.42, -0.02), 0.025, 0.006, ref=(0, 0, 1)), lambda P: np.abs(np.sin(P[:, 2] * 260)), 0.002)
+    b, e = bird(chest=(0, 0.22, 0.04), rump=(0, 0.09, -0.05), r=(0.06, 0.045), head_c=(0, 0.34, 0.07), head_r=0.036, beak="hook", tail_to=(0, 0.04, -0.2),
+                tail_w=0.04, wings=False, neck=[(0, 0.28, 0.05)], crest=crest)
+    w = spread_wing((0.04, 0.23, -0.02), 0.22, 0.85, sweep=0.8)
+    b = smooth(0.012, b, mirror_x(w))
+    return {"body": b, "dark": e, "_box": ((-0.26, -0.02, -0.26), (0.26, 0.52, 0.16))}
 
 
 @model
 def crane():
-    b, e = bird(body_c=(0, 0.27, -0.02), body_r=(0.05, 0.055, 0.085), tilt=0.15, head_c=(0, 0.52, 0.04), head_r=0.025, beak="long",
-                tail_to=(0, 0.22, -0.13), neck=[(0, 0.34, 0.03), (0, 0.42, 0.0), (0, 0.48, 0.02)], legs=0.2)
-    return {"body": b, "dark": e, "_box": ((-0.14, -0.02, -0.18), (0.14, 0.58, 0.16))}
+    b, e = bird(chest=(0, 0.27, 0.02), rump=(0, 0.25, -0.08), r=(0.048, 0.04), head_c=(0, 0.54, 0.045), head_r=0.022, beak="long",
+                tail_to=(0, 0.2, -0.15), tail_w=0.035, neck=[(0, 0.33, 0.04), (0, 0.42, 0.0), (0, 0.5, 0.02)], legs=False)
+    legs = mirror_x(union(capsule((0.018, 0.25, -0.03), (0.02, 0.04, -0.01), 0.008), ellipsoid((0.02, 0.035, 0.01), (0.012, 0.007, 0.028))))
+    return {"body": smooth(0.012, b, legs), "dark": e, "_box": ((-0.14, -0.02, -0.2), (0.14, 0.6, 0.18))}
 
 
 @model
 def pheasant():
-    crest = chain([(0, 0.3, 0.05), (0, 0.325, 0.02), (0, 0.32, -0.01)], [0.01, 0.007, 0.003])
-    b, e = bird(body_c=(0, 0.19, 0), body_r=(0.05, 0.06, 0.08), tilt=0.45, head_c=(0, 0.28, 0.06), head_r=0.032, beak="short", tail_to=(0, -0.02, -0.25),
-                tail_w=0.02, neck=[(0, 0.24, 0.05)], crest=crest)
-    return {"body": b, "dark": e, "_box": ((-0.14, -0.04, -0.3), (0.14, 0.38, 0.16))}
+    crest = chain([(0, 0.335, 0.06), (0, 0.36, 0.035), (0, 0.355, 0.005)], [0.009, 0.007, 0.003])
+    b, e = bird(chest=(0, 0.23, 0.05), rump=(0, 0.17, -0.04), r=(0.048, 0.035), head_c=(0, 0.31, 0.07), head_r=0.03, beak="short", tail_to=(0, -0.05, -0.27),
+                tail_w=0.022, crest=crest)
+    return {"body": b, "dark": e, "_box": ((-0.14, -0.06, -0.32), (0.14, 0.4, 0.16))}
 
 
 @model
 def quetzal():
-    crest = displace(ellipsoid((0, 0.335, 0.02), (0.012, 0.035, 0.04)), lambda P: np.sin(P[:, 2] * 300), 0.002)
-    b, e = bird(body_c=(0, 0.2, 0), body_r=(0.05, 0.07, 0.06), tilt=0.15, head_c=(0, 0.3, 0.03), head_r=0.036, beak="short", tail_to=(0, -0.05, -0.12),
-                tail_w=0.015, crest=crest)
-    plumes = U(*[chain([(dx, 0.13, -0.05), (dx * 2, 0.06, -0.1), (dx * 3, 0.0, -0.09), (dx * 3, -0.01, -0.05)], [0.012, 0.01, 0.008, 0.004]) for dx in (-0.015, 0.015)])
-    return {"body": smooth(0.01, b, plumes), "dark": e, "_box": ((-0.14, -0.04, -0.2), (0.14, 0.4, 0.16))}
+    crest = displace(ellipsoid((0, 0.35, 0.03), (0.012, 0.035, 0.04)), lambda P: np.sin(P[:, 2] * 300), 0.002)
+    b, e = bird(chest=(0, 0.24, 0.02), rump=(0, 0.13, -0.04), r=(0.05, 0.034), head_c=(0, 0.315, 0.035), head_r=0.034, beak="short", tail_to=(0, 0.06, -0.1),
+                tail_w=0.02, crest=crest)
+    plumes = U(*[chain([(dx, 0.12, -0.06), (dx * 2, 0.06, -0.11), (dx * 2.6, 0.0, -0.1), (dx * 2.6, -0.02, -0.06)], [0.012, 0.01, 0.008, 0.005]) for dx in (-0.015, 0.015)])
+    return {"body": smooth(0.01, b, plumes), "dark": e, "_box": ((-0.14, -0.05, -0.2), (0.14, 0.42, 0.16))}
 
 
 def quail(facing):
-    plume = chain([(0, 0.32, 0.03), (0, 0.37, 0.04), (0, 0.375, 0.07), (0, 0.355, 0.085)], [0.008, 0.007, 0.007, 0.011])
-    b, e = bird(body_c=(0, 0.17, 0), body_r=(0.075, 0.08, 0.085), tilt=0.1, head_c=(0, 0.28, 0.045), head_r=0.04, beak="short", tail_to=(0, 0.1, -0.12),
-                tail_w=0.02, crest=plume, legs=0.03)
-    return {"body": transform(b, (0, 0, 0), (0, facing, 0)), "dark": transform(e, (0, 0, 0), (0, facing, 0)), "_box": ((-0.16, -0.02, -0.16), (0.16, 0.42, 0.16))}
+    plume = chain([(0, 0.32, 0.04), (0, 0.365, 0.045), (0, 0.375, 0.075), (0, 0.355, 0.09)], [0.008, 0.007, 0.007, 0.011])
+    b, e = bird(chest=(0, 0.2, 0.03), rump=(0, 0.15, -0.05), r=(0.075, 0.06), head_c=(0, 0.29, 0.05), head_r=0.038, beak="short", tail_to=(0, 0.13, -0.13),
+                tail_w=0.025, crest=plume, legs=True)
+    return {"body": transform(b, (0, 0, 0), (0, facing, 0)), "dark": transform(e, (0, 0, 0), (0, facing, 0)), "_box": ((-0.16, -0.02, -0.17), (0.16, 0.42, 0.17))}
 
 
 @model
@@ -652,7 +699,7 @@ def blue_whale():
 @model
 def grey_whale():
     w = whale_body(0.46, 0.07, 1.0)
-    w = displace(w, fbm(55, 2), 0.004)
+    w = displace(w, fbm(55, 2), 0.0018)
     flip = mirror_x(transform(ellipsoid((0, 0, 0), (0.05, 0.008, 0.025)), (0.065, -0.03, 0.09), (0, 0.4, -0.4)))
     w = transform(smooth(0.012, w, flip), (0, 0.24, 0), (0.05, 0, 0))
     return {"body": smooth(0.03, w, whale_mount(0.17)), "dark": mirror_x(sphere((0.052, 0.225, 0.17), 0.006)), "_box": ((-0.2, -0.02, -0.3), (0.2, 0.38, 0.3))}
@@ -685,17 +732,23 @@ def lion():
     chest = transform(ellipsoid((0, 0, 0), (0.065, 0.115, 0.07)), (0, 0.19, 0.03), (0.2, 0, 0))
     legs = mirror_x(capsule((0.035, 0.17, 0.07), (0.035, 0.014, 0.09), 0.022))
     paws = mirror_x(ellipsoid((0.035, 0.014, 0.105), (0.024, 0.016, 0.03)))
-    mane = displace(transform(ellipsoid((0, 0, 0), (0.1, 0.11, 0.08)), (0, 0.3, 0.035), (0.2, 0, 0)), fbm(55, 3, (1, 0.5, 1)), 0.012)
-    face = smooth(0.02, ellipsoid((0, 0.31, 0.08), (0.055, 0.058, 0.05)), round_cone((0, 0.3, 0.1), (0, 0.285, 0.14), 0.034, 0.024),
-                  ellipsoid((0, 0.268, 0.115), (0.032, 0.022, 0.03)))
-    ears = mirror_x(sphere((0.045, 0.36, 0.07), 0.016))
+    yc = 0.3
+    petals = lambda P: np.sin(np.arctan2(P[:, 1] - yc, P[:, 0]) * 7 + noise(P * 30) * 3) * 0.5 + noise(P * 70) * 0.5
+    mane = displace(ellipsoid((0, yc, 0.03), (0.115, 0.12, 0.08)), petals, 0.009)
+    mane = smooth(0.03, mane, displace(ellipsoid((0, 0.22, 0.04), (0.07, 0.09, 0.06)), petals, 0.006))
+    face = smooth(0.015, ellipsoid((0, yc, 0.1), (0.06, 0.064, 0.05)),
+                  ellipsoid((0, yc - 0.034, 0.138), (0.042, 0.032, 0.034)),
+                  round_cone((0, yc + 0.014, 0.12), (0, yc - 0.014, 0.16), 0.018, 0.023),
+                  mirror_x(ellipsoid((0.023, yc + 0.025, 0.128), (0.023, 0.01, 0.016))))
+    chin = ellipsoid((0, yc - 0.064, 0.125), (0.025, 0.016, 0.022))
+    ears = mirror_x(sphere((0.058, yc + 0.058, 0.08), 0.018))
     tail = chain([(0.06, 0.04, -0.12), (0.11, 0.025, -0.02), (0.1, 0.02, 0.08), (0.07, 0.03, 0.11)], [0.012, 0.011, 0.01, 0.018], 0.01)
     b = smooth(0.035, haunch, chest)
     b = smooth(0.015, b, legs, paws, tail, plinth(0.15))
-    b = smooth(0.02, b, mane)
-    b = smooth(0.01, b, face, ears)
     b = displace(b, fur(170), 0.0012)
-    return {"body": b, "dark": union(eye_pair(0.024, 0.322, 0.122, 0.007), sphere((0, 0.29, 0.143), 0.009)), "_box": ((-0.18, -0.02, -0.2), (0.18, 0.44, 0.2))}
+    b = smooth(0.02, b, mane)
+    b = smooth(0.008, b, face, chin, ears)
+    return {"body": b, "dark": union(eye_pair(0.025, yc + 0.014, 0.142, 0.008), sphere((0, yc - 0.014, 0.166), 0.011)), "_box": ((-0.18, -0.02, -0.2), (0.18, 0.46, 0.22))}
 
 
 @model
@@ -704,17 +757,19 @@ def jaguar():
     chest = transform(ellipsoid((0, 0, 0), (0.06, 0.11, 0.065)), (0, 0.18, 0.03), (0.2, 0, 0))
     legs = mirror_x(capsule((0.034, 0.16, 0.07), (0.034, 0.014, 0.09), 0.021))
     paws = mirror_x(ellipsoid((0.034, 0.014, 0.105), (0.024, 0.016, 0.03)))
-    hd = ellipsoid((0, 0.3, 0.06), (0.06, 0.055, 0.058))
-    muzzle = smooth(0.012, ellipsoid((0, 0.285, 0.11), (0.04, 0.03, 0.035)))
-    jaw = ellipsoid((0, 0.255, 0.1), (0.032, 0.016, 0.035))
-    gape = transform(box((0, 0, 0), (0.025, 0.01, 0.04), 0.005), (0, 0.268, 0.13), (-0.25, 0, 0))
-    ears = mirror_x(ellipsoid((0.045, 0.35, 0.05), (0.018, 0.02, 0.01)))
+    hd = ellipsoid((0, 0.3, 0.06), (0.066, 0.05, 0.056))
+    muzzle = smooth(0.012, ellipsoid((0, 0.283, 0.105), (0.042, 0.028, 0.03)), mirror_x(ellipsoid((0.022, 0.282, 0.118), (0.022, 0.018, 0.018))))
+    jaw = transform(ellipsoid((0, 0, 0), (0.03, 0.013, 0.035)), (0, 0.238, 0.1), (0.35, 0, 0))
+    gape = transform(box((0, 0, 0), (0.026, 0.016, 0.045), 0.008), (0, 0.258, 0.13), (0.1, 0, 0))
+    ears = mirror_x(transform(ellipsoid((0, 0, 0), (0.022, 0.018, 0.008)), (0.058, 0.332, 0.04), (0, 0, -0.6)))
     tail = chain([(0.06, 0.04, -0.12), (0.12, 0.03, -0.02), (0.1, 0.025, 0.08)], [0.014, 0.012, 0.01], 0.01)
     rosettes = lambda P: np.clip(np.abs(noise(P * 70)) * 3 - 0.4, -1, 1)
     b = smooth(0.035, haunch, chest)
     b = smooth(0.015, b, legs, paws, tail, hd, muzzle, jaw, ears, plinth(0.15))
     b = subtract(b, gape, 0.004)
-    b = displace(b, rosettes, -0.002)
+    b = displace(b, rosettes, -0.0011)
+    fangs = mirror_x(union(round_cone((0.018, 0.272, 0.13), (0.018, 0.255, 0.134), 0.005, 0.0015), round_cone((0.016, 0.236, 0.122), (0.016, 0.25, 0.126), 0.0045, 0.0015)))
+    b = union(b, fangs)
     return {"body": b, "dark": union(eye_pair(0.025, 0.315, 0.108, 0.007), sphere((0, 0.293, 0.146), 0.009)), "_box": ((-0.18, -0.02, -0.2), (0.18, 0.42, 0.2))}
 
 
@@ -722,8 +777,8 @@ def jaguar():
 def giraffe():
     base = smooth(0.04, ellipsoid((0, 0.04, -0.01), (0.1, 0.08, 0.09)), revolve([(0, -0.02), (0.11, -0.02), (0.11, 0.01), (0.09, 0.04), (0, 0.04)]))
     base = subtract(base, box((0, -0.5, 0), (1, 0.48, 1)))
-    neck = chain([(0, 0.06, -0.01), (0, 0.25, 0.0), (0, 0.42, 0.02), (0, 0.56, 0.03)], [0.06, 0.042, 0.034, 0.03], 0.03)
-    hd = smooth(0.015, ellipsoid((0, 0.585, 0.05), (0.03, 0.03, 0.045)), round_cone((0, 0.58, 0.07), (0, 0.565, 0.11), 0.024, 0.018))
+    neck = chain([(0, 0.06, -0.01), (0, 0.25, 0.0), (0, 0.42, 0.02), (0, 0.56, 0.03)], [0.05, 0.032, 0.026, 0.024], 0.03)
+    hd = smooth(0.015, ellipsoid((0, 0.585, 0.05), (0.033, 0.034, 0.05)), round_cone((0, 0.58, 0.075), (0, 0.56, 0.125), 0.027, 0.021))
     ossi = mirror_x(capsule((0.016, 0.6, 0.035), (0.02, 0.64, 0.03), 0.006))
     knobs = mirror_x(sphere((0.02, 0.645, 0.03), 0.01))
     ears = mirror_x(transform(ellipsoid((0, 0, 0), (0.022, 0.009, 0.012)), (0.035, 0.605, 0.03), (0, 0, -0.4)))
@@ -731,7 +786,7 @@ def giraffe():
     b = smooth(0.02, base, neck, mane)
     b = smooth(0.01, b, hd, ossi, knobs, ears)
     patches = lambda P: np.clip(np.abs(noise(P * 45)) * 4 - 0.3, 0, 1)
-    b = displace(b, patches, -0.0025)
+    b = displace(b, patches, -0.0012)
     return {"body": b, "dark": eye_pair(0.026, 0.595, 0.07, 0.007), "_box": ((-0.16, -0.02, -0.14), (0.16, 0.68, 0.16))}
 
 
@@ -756,20 +811,29 @@ def wildebeest():
 
 @model
 def chameleon():
-    branch = displace(smooth(0.02, chain([(-0.1, 0.12, -0.02), (0.0, 0.14, 0.0), (0.1, 0.13, 0.03)], [0.016, 0.018, 0.014]),
-                             round_cone((0, 0.0, 0), (0.0, 0.13, 0.0), 0.04, 0.018), plinth(0.1, 0.03)), fbm(60, 2, (1, 0.3, 1)), 0.003)
-    body = transform(ellipsoid((0, 0, 0), (0.035, 0.05, 0.085)), (0, 0.2, 0.01), (0.15, 0, 0))
-    crest = transform(extrude([(0, 0), (0.08, 0.0), (0.06, 0.012), (0.0, 0.018)], 0.008, 0.003), (0, 0.25, -0.05), (0, -PI / 2, 0))
-    hd = smooth(0.01, ellipsoid((0, 0.215, 0.1), (0.03, 0.03, 0.04)), round_cone((0, 0.235, 0.08), (0, 0.27, 0.05), 0.025, 0.008))
-    eyesb = mirror_x(sphere((0.026, 0.225, 0.105), 0.014))
-    legs = [chain([(sx * 0.03, 0.19, zz), (sx * 0.05, 0.16, zz + 0.01), (sx * 0.035, 0.14, zz)], [0.01, 0.009, 0.008]) for sx in (-1, 1) for zz in (0.06, -0.04)]
-    t = np.linspace(0, 1, 9)
-    spiral = [(0, 0.17 - 0.07 * s + 0.035 * math.sin(s * 9.4) * s, -0.07 - 0.06 * math.cos(s * 9.4) * (1 - s * 0.5) + 0.01) for s in t]
-    tail = chain(spiral, list(np.linspace(0.02, 0.006, len(spiral))), 0.006)
-    b = smooth(0.012, body, crest, hd, eyesb, *legs, tail)
-    b = displace(b, scales(240), 0.0012)
-    b = smooth(0.01, b, branch)
-    return {"body": b, "dark": mirror_x(sphere((0.038, 0.226, 0.108), 0.005)), "_box": ((-0.16, -0.02, -0.18), (0.16, 0.32, 0.18))}
+    stump = displace(smooth(0.02, round_cone((0, 0.0, 0.0), (0.0, 0.1, 0.0), 0.045, 0.025), plinth(0.1, 0.03)), fbm(60, 2, (1, 0.3, 1)), 0.003)
+    branch = displace(chain([(0, 0.11, -0.1), (0, 0.12, 0.0), (0, 0.115, 0.1)], [0.016, 0.019, 0.014]), fbm(60, 2, (0.3, 1, 1)), 0.002)
+    body = smooth(0.02, ellipsoid((0, 0.19, -0.005), (0.036, 0.05, 0.085)), ellipsoid((0, 0.215, 0.03), (0.03, 0.04, 0.05)))
+    ridge = displace(chain([(0, 0.24, -0.07), (0, 0.255, 0.0), (0, 0.25, 0.06)], [0.006, 0.008, 0.006]), lambda P: np.abs(np.sin(P[:, 2] * 220)), 0.004)
+    hd = smooth(0.012, ellipsoid((0, 0.215, 0.1), (0.028, 0.03, 0.04)), round_cone((0, 0.235, 0.085), (0, 0.27, 0.06), 0.022, 0.006),
+                round_cone((0, 0.205, 0.11), (0, 0.2, 0.14), 0.02, 0.008))
+    eyesb = mirror_x(sphere((0.024, 0.222, 0.108), 0.014))
+    legs = [chain([(sx * 0.028, 0.18, zz), (sx * 0.05, 0.15, zz + 0.012), (sx * 0.022, 0.128, zz + 0.01)], [0.011, 0.009, 0.008], 0.005)
+            for sx in (-1, 1) for zz in (0.055, -0.045)]
+    pts, rad = [], []
+    for i in range(16):
+        t = i / 15
+        a = t * 1.7 * 2 * PI
+        rr = 0.06 * (1 - t * 0.75)
+        pts.append((0, 0.12 + rr * math.cos(a), -0.15 - rr * math.sin(a) + 0.06 * (1 - t) ** 3))
+        rad.append(0.018 * (1 - t * 0.7))
+    pts = [(0, 0.17, -0.08)] + pts
+    rad = [0.024] + rad
+    tail = chain(pts, rad, 0.006)
+    b = smooth(0.012, body, ridge, hd, eyesb, *legs, tail)
+    b = displace(b, scales(240), 0.0011)
+    b = smooth(0.01, b, branch, stump)
+    return {"body": b, "dark": mirror_x(sphere((0.036, 0.224, 0.11), 0.005)), "_box": ((-0.16, -0.02, -0.24), (0.16, 0.32, 0.18))}
 
 
 @model
@@ -865,7 +929,7 @@ def immobilizer():
                (0, 0.55, 0), 0.1)
     obel = union(intersect(shaft, below), cap)
     band = intersect(shell(taper(box((0, 0.27, 0), (0.051, 0.24, 0.051), 0.006), 0.9), 0.004),
-                     Node(lambda P: (np.abs(np.sin(P[:, 1] * 30 + np.arctan2(P[:, 0], P[:, 2]))) - 0.85) * 0.02, (0, 0.27, 0), 1e3))
+                     Node(lambda P: (np.abs(np.sin(P[:, 1] * 30 + np.arctan2(P[:, 0], P[:, 2]))) - 0.96) * 0.02, (0, 0.27, 0), 1e3))
     return {"body": smooth(0.01, obel, plinth(0.08, 0.03)), "brass": band, "_box": ((-0.12, -0.02, -0.12), (0.12, 0.66, 0.12))}
 
 

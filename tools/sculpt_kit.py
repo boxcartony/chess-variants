@@ -21,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sdf import (  # noqa: E402
-    box, capsule, chain, cylinder, displace, ellipsoid, extrude, field_normals, intersect, mesh, mirror_x,
+    Node, box, capsule, chain, cylinder, displace, ellipsoid, extrude, field_normals, intersect, mesh, mirror_x,
     revolve, round_cone, smooth, sphere, subtract, torus, transform, union,
 )
 
@@ -115,18 +115,21 @@ def eye_pair(x, y, z, r=0.011):
 
 
 def bust_body(wide=1.0, deep=1.0, top=0.36, robe=None):
-    """Shoulders and chest of a person, cut flat below; the head sits at about (0, top + 0.11, 0.01)."""
-    w = 0.145 * wide
-    torso = smooth(0.05,
-                   ellipsoid((0, top - 0.09, 0), (w, 0.14, 0.085 * deep)),
-                   mirror_x(ellipsoid((w * 0.72, top - 0.035, -0.005), (0.065, 0.05, 0.068 * deep))),
-                   capsule((0, top - 0.02, 0), (0, top + 0.04, 0.008), 0.042))
-    base = revolve([(0, -0.02), (0.11, -0.02), (0.11, 0.0), (0.095, 0.03), (0.085, 0.06), (0.0, 0.06)])
-    body = smooth(0.04, torso, base)
-    body = subtract(body, box((0, -0.5, 0), (1, 0.48, 1)))
+    """A classical bust: chest, rounded shoulders and neck, truncated in a curve above a small turned socle.
+    The head sits at about (0, top + 0.125, 0.015)."""
+    w = 0.125 * wide
+    chest = ellipsoid((0, top - 0.1, 0.0), (w, 0.13, 0.075 * deep))
+    shoulders = mirror_x(capsule((0.03, top - 0.025, -0.005), (w * 0.95, top - 0.06, -0.01), 0.048))
+    pecs = mirror_x(ellipsoid((w * 0.38, top - 0.075, 0.035 * deep), (w * 0.42, 0.05, 0.045 * deep)))
+    neck = capsule((0, top - 0.03, 0.0), (0, top + 0.06, 0.01), 0.037)
+    torso = smooth(0.03, chest, shoulders, pecs, neck)
     if robe:
-        body = displace(body, robe, 0.003)
-    return body
+        torso = displace(torso, robe, 0.0016)
+    # the truncation: a shallow curve rising to the sides
+    cut = Node(lambda P: (0.075 + 0.6 * P[:, 0] ** 2 + 0.3 * P[:, 2] ** 2) - P[:, 1], (0, 0.1, 0), 1e3)
+    torso = intersect(torso, cut, 0.008)
+    socle = revolve([(0, -0.02), (0.085, -0.02), (0.085, 0.0), (0.072, 0.01), (0.05, 0.03), (0.045, 0.06), (0.06, 0.075), (0.06, 0.088), (0.0, 0.088)])
+    return smooth(0.012, torso, socle)
 
 
 def head(c=(0, 0.47, 0.01), r=0.075, nose=True, ears=True, female=False):
@@ -142,7 +145,8 @@ def head(c=(0, 0.47, 0.01), r=0.075, nose=True, ears=True, female=False):
     h = smooth(r * 0.3, *parts)
     if nose:
         h = smooth(r * 0.12, h, round_cone((x, y + r * 0.08, z + r * 0.86), (x, y - r * 0.2, z + r * 1.02), r * 0.09, r * 0.15))
-    h = subtract(h, mirror_x(sphere((x + r * 0.34, y + r * 0.04, z + r * 0.98), r * 0.17)), r * 0.1)
+    h = subtract(h, mirror_x(ellipsoid((x + r * 0.33, y + r * 0.03, z + r * 1.0), (r * 0.17, r * 0.1, r * 0.1))), r * 0.08)
+    h = smooth(r * 0.05, h, mirror_x(ellipsoid((x + r * 0.33, y + r * 0.02, z + r * 0.86), (r * 0.11, r * 0.07, r * 0.07))))
     h = subtract(h, box((x, y - r * 0.44, z + r * 0.96), (r * 0.26, r * 0.02, r * 0.1)), r * 0.03)
     return h
 
@@ -152,11 +156,15 @@ def head_eyes(c=(0, 0.47, 0.01), r=0.075):
     return mirror_x(sphere((x + r * 0.34, y + r * 0.02, z + r * 0.86), r * 0.1))
 
 
-def beard(c, w=0.06, h=0.09, d=0.05):
+def beard(c, w=0.06, h=0.09, d=0.05, r=0.08):
+    """A full beard hanging from the jaw of a head of radius r centred at c (passed as the head centre)."""
     x, y, z = c
-    b = smooth(0.02, ellipsoid((x, y - h * 0.35, z), (w * 0.8, h * 0.7, d * 0.7)),
-               round_cone((x, y - h * 0.4, z + 0.005), (x, y - h * 1.1, z + 0.02), w * 0.5, w * 0.18))
-    return displace(b, ripples(0, 260), 0.0025)
+    b = smooth(0.015, ellipsoid((x, y - r * 0.58, z + r * 0.42), (r * 0.66, r * 0.55, r * 0.58)),
+               round_cone((x, y - r * 0.75, z + r * 0.62), (x, y - r * 0.75 - h * 0.7, z + r * 0.72), w * 0.62, w * 0.22))
+    b = subtract(b, ellipsoid((x, y - r * 0.2, z + r * 0.9), (r * 0.42, r * 0.38, r * 0.4)), 0.01)  # keep the mouth and cheeks clear
+    b = displace(b, lambda P: np.sin(P[:, 0] * 320 + noise(P * 60) * 2), 0.0016)
+    mous = mirror_x(round_cone((x + r * 0.06, y - r * 0.3, z + r * 0.98), (x + r * 0.5, y - r * 0.46, z + r * 0.82), r * 0.11, r * 0.05))
+    return smooth(0.006, b, mous)
 
 
 # ---------------------------------------------------------------- export

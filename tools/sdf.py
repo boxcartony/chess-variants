@@ -335,3 +335,35 @@ def field_normals(node, verts, eps=0.0015):
     g = np.stack([node(verts + e[i]) - node(verts - e[i]) for i in range(3)], axis=1)
     g /= np.maximum(length(g), 1e-9)[:, None]
     return g.astype(F)
+
+
+def basis(direction, ref=(1, 0, 0)):
+    """A rotation whose local +Y runs along direction, with local +X as close to ref as possible."""
+    y = v3(direction)
+    y = y / np.linalg.norm(y)
+    r = v3(ref)
+    x = r - (r @ y) * y
+    if np.linalg.norm(x) < 1e-6:
+        x = np.cross(y, v3((0, 0, 1)))
+    x = x / np.linalg.norm(x)
+    z = np.cross(x, y)
+    return np.stack([x, y, z], axis=1).astype(F)
+
+
+def place(node, pos, R):
+    """Put a node at pos with rotation matrix R (columns = local axes in world space)."""
+    pos = v3(pos)
+    R = np.asarray(R, dtype=F)
+
+    def fn(P):
+        return node(((P - pos) @ R).astype(F))
+
+    return Node(fn, R @ node.center + pos, node.radius)
+
+
+def spindle(a, b, w, t, ref=(1, 0, 0)):
+    """An ellipsoid stretched from a to b: half-width w along ref, half-thickness t across (wings, tails, feathers, ears)."""
+    a, b = v3(a), v3(b)
+    d = b - a
+    L = float(np.linalg.norm(d))
+    return place(ellipsoid((0, 0, 0), (w, L / 2, t)), (a + b) / 2, basis(d, ref))
