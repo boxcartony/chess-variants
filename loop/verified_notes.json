@@ -706,5 +706,9 @@
  "dragonfly": {
   "round": "M21-r07",
   "notes": "PyChess/Fairy-Stockfish [dragonfly:chess] startFen: rbbknnr/ppppppp/7/7/7/PPPPPPP/RBBKNNR[] w KQkq - 0 1 (maxFile=7, maxRank=7, pocketSize=7, castlingKingsideFile=f, castlingQueensideFile=b, pieceDrops=true, capturesToHand=true, promotionRegionWhite=*7, promotionRegionBlack=*1, promotionPieceTypes=nbr, doubleStep=false, dropNoDoubled=p). Verified against PyChess (pychess.org/variants/dragonfly) and Wikipedia (Dragonfly (chess variant)); noted Freeling's original OTB pawn-capture/opponent-hand promotion nuance in details. Intake: main rules rewritten to the original (Wikipedia; captured Pawns leave the game, promotion only to a piece from the opponent's hand); the engine's simplified version is described under Online versions, so play stays free."
+ },
+ "shinobi-chess": {
+  "round": "M22-r03",
+  "notes": "startFen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/4K3[JDFCLHM] w kq - 0 1. Verified against PyChess Shinobi+ rules and Fairy-Stockfish variants.ini [shinobiplus:crazyhouse]."
  }
 }

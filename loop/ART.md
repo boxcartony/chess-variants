@@ -8,7 +8,7 @@ Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi
 A to U are done (M11-M21). This marathon is short and art first: six figurines for pieces that still borrow another piece's render, then one new variant. It is finite: when V and W are done, run one quality pass, post the zip and stop.
 - V. Six figurines, then repoint each variant's equipment.fairy[].art (1 to 3 per round).
 - W. Shinobi+ from Fairy-Stockfish's variants.ini [shinobiplus:crazyhouse] (one round).
-- Add no variant other than W, and keep verified.notes to 2 short sentences.
+- site/data/variants.json is close to its size limit: add no variant other than W, keep verified.notes to 2 short sentences, and do not lengthen any existing text.
 - Owner decisions: keep the janggi Cho characters in serif. M20's covers (each a different scene) are the bar; keep that variety.
 
 ## Style bible (every render)
@@ -58,7 +58,7 @@ Octagonal pieces, top-down. Size shows rank, as in real sets: general largest (a
 Confirm the sizes and the soldier characters (兵 for Han, 卒 for Cho) in 2 sources first and write them in REPORT.md; if the sources disagree, say so there and keep this table.
 
 ## C. Figurines for pieces that borrow another piece's render (23 files) -> site/art/pieces/<file>.webp, 512x512, at most 90 KB
-Each of these pieces shows another piece's figurine today. Make its own, then set equipment.fairy[].art for that variant and code to "art/pieces/<file>.webp" in data/variants.json (only that field).
+Each of these pieces shows another piece's figurine today. Make its own, then set equipment.fairy[].art for that variant and code to "art/pieces/<file>.webp" in site/data/variants.json (only that field).
 | File | Variant, code | Piece and what it should look like | Shows today | Status |
 |---|---|---|---|---|
 | xiangqi-general | xiangqi, G | Xiangqi general: a Chinese commander in lamellar armour, seated or standing, holding a command flag | bodyguard | done (r03) |
@@ -275,18 +275,18 @@ Same rules as T. Also:
 ## V. Figurines for pieces that borrow another piece's render -> site/art/pieces/<file>.webp, 512x512, at most 90 KB, then repoint equipment.fairy[].art of that one entry
 | File | Variant, piece (code) | What it must show | Status |
 |---|---|---|---|
-| hawk.webp | seirawan-chess, Hawk (H) | A hawk with folded wings perched on the base, hooked beak, sharp eye; not the falcon (falcon.webp) or the eagle (imperial-eagle.webp) | open |
-| archer.webp | courier-chess, Alfil / Archer (L) | A standing archer drawing a longbow, medieval European dress; not the steppe horse archer | open |
-| hoplite.webp | spartan-chess, Hoplite (H) | A Greek hoplite with a round hoplon shield and a spear, crested Corinthian helmet; not the existing soldier | open |
-| prime-minister.webp | modern-chess, Prime Minister (M) | A robed statesman holding a scroll, chain of office over the shoulders; not a bishop or a king | open |
-| banner.webp | manchu-chess, Banner (M) | A Manchu banner standard: a tall pole with a square flag and a dragon finial on a base, so it reads as a flag at 42 px | open |
-| dragon.webp | dragon-chess, Dragon (D) | A western dragon rearing with spread wings and coiled tail; not the shogi dragon tile (shogi-dragon.webp) | open |
+| hawk.webp | seirawan-chess, Hawk (H) | A hawk with folded wings perched on the base, hooked beak, sharp eye; not the falcon (falcon.webp) or the eagle (imperial-eagle.webp) | done (r01) |
+| archer.webp | courier-chess, Alfil / Archer (L) | A standing archer drawing a longbow, medieval European dress; not the steppe horse archer | done (r01) |
+| hoplite.webp | spartan-chess, Hoplite (H) | A Greek hoplite with a round hoplon shield and a spear, crested Corinthian helmet; not the existing soldier | done (r01) |
+| prime-minister.webp | modern-chess, Prime Minister (M) | A robed statesman holding a scroll, chain of office over the shoulders; not a bishop or a king | done (r02) |
+| banner.webp | manchu-chess, Banner (M) | A Manchu banner standard: a tall pole with a square flag and a dragon finial on a base, so it reads as a flag at 42 px | done (r02) |
+| dragon.webp | dragon-chess, Dragon (D) | A western dragon rearing with spread wings and coiled tail; not the shogi dragon tile (shogi-dragon.webp) | done (r02) |
 Repoint only the named entry (for example seirawan-chess's Hawk from art/pieces/archbishop.webp to art/pieces/hawk.webp). Never change a piece's code, name or per_side.
 
 ## W. Shinobi+ (one new variant, from Fairy-Stockfish's variants.ini)
 | id to use | Variant | variants.ini section | Status |
 |---|---|---|---|
-| shinobi-chess | Shinobi+ (Shinobi Chess) | [shinobiplus:crazyhouse] | open |
+| shinobi-chess | Shinobi+ (Shinobi Chess) | [shinobiplus:crazyhouse] | done (r03) |
 - M21 found that pychess.org plays Shinobi+ (with the Fox) while [shinobi:chess] is the older version. Use [shinobiplus:crazyhouse], the one pychess.org plays. Read that section and its pychess.org page. Copy the startFen, hand included, character for character into verified.notes. If the ini's pieces, setup, promotion or win rule differ from what pychess.org says, skip it and say why in REPORT.md.
 - List both sides' pieces, the pieces in hand at the start, where drops are allowed, what promotes to what, and which side moves first.
 - New fairy piece codes: two letters, never a single letter the site already draws as something else (D duck, L lance, U cannon, G gold, S silver). Reuse the M21 figurines where the piece is the same, and make a figurine only for a piece with no render (name it shinobi-<piece>.webp).
@@ -593,3 +593,7 @@ See the prompt, section 5. Keep a line per variant you touched here:
 | M21-r14 | quality-pass-3 | Third full quality pass across all 30 M21 WebP renders (7 covers, 7 thumbs, 16 dedicated studio ivory figurines including r12-r13 lancer, kheshig, shaman, duke, duchess, shogun-captain, shogun-general, mortar vs chancellor.webp at 180/42 px) and all 7 Section U records — 0 art redos needed; marathon M21 complete | Visual & programmatic audit |
 | M21-r15 | synochess, khans-chess, chak, empire-chess | Added 4 dedicated studio ivory figurines (advisor.webp, steppe-scout.webp, chak-pawn.webp, cardinal.webp) and repointed AD, SC, CP, CD fairy art from borrowed placeholders | Style bible (chancellor.webp reference) |
 | M21-r16 | quality-pass-4 | Fourth full quality pass across all 34 M21 WebP renders (7 covers, 7 thumbs, 20 dedicated studio ivory figurines including r15 advisor, steppe-scout, chak-pawn, cardinal vs chancellor.webp at 180/42 px) and all 7 Section U records — 0 borrowed fairy placeholders remaining, 0 art redos needed; marathon M21 complete | Visual & programmatic audit |
+| M22-r01 | seirawan-chess, courier-chess, spartan-chess | Section V (1-3/6): added dedicated ivory figurines hawk.webp, archer.webp, hoplite.webp and repointed H, L, H fairy art | Style bible (chancellor.webp, falcon.webp, soldier.webp reference) |
+| M22-r02 | modern-chess, manchu-chess, dragon-chess | Section V (4-6/6 — COMPLETE): added dedicated ivory figurines prime-minister.webp, banner.webp, dragon.webp and repointed M, M, D fairy art | Style bible (chancellor.webp, mann.webp reference) |
+| M22-r03 | shinobi-chess | NEW variant (Section W 1/1 — COMPLETE: Shinobi+, FS [shinobiplus:crazyhouse]) + cover + thumb + 2 dedicated figurines (shinobi-ninja.webp, shinobi-monk.webp) | PyChess (shinobiplus), Fairy-Stockfish variants.ini ([shinobiplus:crazyhouse]) |
+| M22-r04 | quality-pass-1 | Audited all 10 M22 WebP renders (8 dedicated studio ivory figurines vs chancellor.webp at 180/42 px, shinobi-chess cover vs shogun-chess & empire-chess covers, shinobi-chess thumb at 192/48 px & circular crop) and all Section V repoints + Section W shinobi-chess record — 0 redos needed; marathon M22 complete | Visual & programmatic audit |
