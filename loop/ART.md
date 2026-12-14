@@ -4,12 +4,12 @@ The renders the site is missing, in the order to make them. Neon keeps the Statu
 "done" means the file is in site/art/ at the exact path below, passes kit/neon_check.py, and (where a row says so) the data points at it.
 Claude threads wire new kinds of art into the screens (tokens, thumbnails, shogi and orthodox renders); Neon never edits code.
 
-## Next marathon (M22): V, then W
-A to U are done (M11-M21). This marathon is short and art first: six figurines for pieces that still borrow another piece's render, then one new variant. It is finite: when V and W are done, run one quality pass, post the zip and stop.
-- V. Six figurines, then repoint each variant's equipment.fairy[].art (1 to 3 per round).
-- W. Shinobi+ from Fairy-Stockfish's variants.ini [shinobiplus:crazyhouse] (one round).
-- site/data/variants.json is close to its size limit: add no variant other than W, keep verified.notes to 2 short sentences, and do not lengthen any existing text.
-- Owner decisions: keep the janggi Cho characters in serif. M20's covers (each a different scene) are the bar; keep that variety.
+## Next marathon (M23): X, then Y
+A to W are done (M11-M22). This marathon is art first: four figurines that give Shinobi+ its own pieces, then up to six PyChess variants, one per round. It is finite: when X and Y are done, run one quality pass, post the zip and stop.
+- X. Four Shinobi+ figurines, then repoint shinobi-chess's equipment.fairy[].art for each (all four in one or two rounds).
+- Y. Up to six new variants from PyChess, in the listed order, one per round, each with a cover and a thumbnail.
+- The variant file no longer has a size limit, but keep verified.notes to 2 short sentences and do not lengthen existing text.
+- Owner decisions: keep the janggi Cho characters in serif. M20-M22's covers (each a different scene) are the bar; keep that variety.
 
 ## Style bible (every render)
 - Figurines: the studio look of the existing renders in site/art/pieces/ (open chancellor.webp, horse.webp, crane.webp, camel.webp first): one carved ivory figurine on a turned ivory base, three-quarter view from slightly above, soft key light from the upper left, shallow depth of field, deep felt-green backdrop (#123a26 to #0c2418), no table edge, no text, no second piece. The silhouette must say what the piece is at 42 px.
@@ -291,6 +291,30 @@ Repoint only the named entry (for example seirawan-chess's Hawk from art/pieces/
 - List both sides' pieces, the pieces in hand at the start, where drops are allowed, what promotes to what, and which side moves first.
 - New fairy piece codes: two letters, never a single letter the site already draws as something else (D duck, L lance, U cannon, G gold, S silver). Reuse the M21 figurines where the piece is the same, and make a figurine only for a piece with no render (name it shinobi-<piece>.webp).
 - A cover and a thumbnail in the M20/M21 style, a different scene from the other covers.
+
+## X. Shinobi+ figurines -> site/art/pieces/<file>.webp, 512x512, at most 90 KB, then repoint equipment.fairy[].art of that one shinobi-chess entry
+| File | Variant, piece (code) | What it must show | Status |
+|---|---|---|---|
+| shinobi-dragon.webp | shinobi-chess, Dragon (DR) | An eastern dragon: long serpentine body coiled up around the base, no wings, whiskers and antlers; not the winged western dragon (dragon.webp) | open |
+| shinobi-fox.webp | shinobi-chess, Fox (FX) | A kitsune: a seated fox with several fanned tails and a small sacred rope around its neck; not the plain fox (fox.webp) | open |
+| shinobi-lance.webp | shinobi-chess, Lance (LA) | A standing ashigaru foot soldier holding a long straight yari spear upright, conical jingasa hat; not a shogi tile (lance.webp) | open |
+| shinobi-horse.webp | shinobi-chess, Wooden Horse (WH) | A carved wooden toy horse on a small wheeled platform, plain and wooden-looking in the ivory material; not the xiangqi horse head (horse.webp) | open |
+Repoint only the named entry (for example shinobi-chess's Dragon from art/pieces/dragon.webp to art/pieces/shinobi-dragon.webp). Never change a piece's code, name or per_side.
+
+## Y. PyChess variants (at most 6, 1 per round, in this order; skip any you cannot source)
+| id to use | Variant | Where its rules are | Status |
+|---|---|---|---|
+| orda-mirror | Orda Mirror | variants.ini [ordamirror:chess]; pychess.org/variants/ordamirror | open |
+| cannon-shogi | Cannon Shogi | variants.ini [cannonshogi:shogi]; pychess.org/variants/cannonshogi | open |
+| grandhouse | Grandhouse | variants.ini [grandhouse:grand]; pychess.org/variants/grandhouse | open |
+| s-house | S-House | Fairy-Stockfish built-in "shouse" (not in variants.ini: read src/variant.cpp); pychess.org/variants/shouse | open |
+| mansindam | Mansindam | variants.ini [mansindam]; pychess.org/variants/mansindam | open |
+| chennis | Chennis | variants.ini [chennis]; pychess.org/variants/chennis | open |
+- Read the variant's section in raw.githubusercontent.com/fairy-stockfish/Fairy-Stockfish/master/src/variants.ini (and its parent section) and its pychess.org page. Copy the startFen, hand included, character for character into verified.notes. If the engine's pieces, setup, promotion or win rule differ from what pychess.org says, skip it and say why in REPORT.md.
+- Cite the pychess.org page and Fairy-Stockfish's own variants.ini (github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini), never a copy of it in another repository. Add a third source only if it is about the same version of the game.
+- lineage.parents must be ids of variants already on the site (orda-chess, shogi, grand-chess, seirawan-chess, crazyhouse, kyoto-shogi ...), never "chess" alone.
+- New fairy piece codes: two letters, never a single letter the site already draws as something else (D duck, L lance, U cannon, G gold, S silver). Reuse an existing figurine where the piece is the same (same moves, same name); make a new one (named <variant id>-<piece>.webp) only for a piece with no render.
+- A cover and a thumbnail in the M20-M22 style, a different scene from the other covers. Every new variant: "play": {"mode": "free"}, no demo.
 
 ## F. Text and new variants (every round, after the art)
 See the prompt, section 5. Keep a line per variant you touched here:

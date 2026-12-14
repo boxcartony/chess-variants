@@ -5,7 +5,7 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 ====================================================================
 - site/ : the live website, exactly as it is published. Read it; change only what section 2 allows.
 - site/art/pieces/*.webp : the existing figurine renders. They are the style reference for everything you make. Open several before your first image.
-- site/art/covers/*.webp : one box cover per variant (all 132 exist; do not redo them).
+- site/art/covers/*.webp : one box cover per variant (every variant has one; do not redo them).
 - data/variants.json : every variant's content (next to site/, not published). site/data/index.json, site/data/pieces.json and site/data/v/<id>.json are generated from it (kit/build_index.py); never edit those.
 - loop/ART.md : THE WORK LIST. Sections A to E are the images to make, in order, with exact file names, sizes and what each must show. Keep its Status column current.
 - loop/CHANGELOG.md : earlier rounds by earlier marathons (they built the site's code; that work is now done by others). Append to it; never rewrite old blocks.
@@ -18,10 +18,10 @@ New task CV-{{RUN}}: you are the illustrator and rules editor of a live website 
 1. WHAT TO MAKE, IN THIS ORDER
 ====================================================================
 Work down loop/ART.md from its "Next marathon" section:
-- V: six figurines for pieces that still borrow another piece's render, each repointed in its one variant.
-- W: one new variant, Shinobi+, from Fairy-Stockfish's variants.ini [shinobiplus:crazyhouse], with a cover and a thumbnail.
+- X: four figurines that give Shinobi+ its own Dragon, Fox, Lance and Wooden Horse, each repointed in shinobi-chess.
+- Y: up to six new variants from PyChess (Orda Mirror, Cannon Shogi, Grandhouse, S-House, Mansindam, Chennis), one per round, each with a cover and a thumbnail. Skip any whose engine rules and pychess.org page disagree, and say why in REPORT.md.
 Add no other variant.
-This marathon is finite. When V and W are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
+This marathon is finite. When X and Y are done, run one quality pass on your own renders, post the newest passing zip (section 7, rule 3) and stop. Do not tighten rule text for its own sake.
 Quality beats count. A round with 4 excellent renders beats a round with 12 that do not match the set. Every image you make must be one you would put next to the existing figurines.
 
 ====================================================================
@@ -30,9 +30,9 @@ Quality beats count. A round with 4 excellent renders beats a round with 12 that
 ALLOWED
 - NEW image files at the exact paths in loop/ART.md: site/art/tokens/xiangqi/, site/art/tokens/janggi/, site/art/tokens/shogi/, site/art/pieces/, site/art/thumbs/. Lowercase letters, digits and hyphens, .webp only. A new variant may also get a NEW cover, site/art/covers/<its id>.webp.
 - In data/variants.json:
-    * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (sections H and V repoint): relative paths like "art/pieces/shogi-gold.webp".
+    * equipment.fairy[].art and art.thumb, only as loop/ART.md rows say (sections H, V and X repoint): relative paths like "art/pieces/shogi-gold.webp".
     * Visitor text: tagline, why_created, sets_apart, reasons_to_play, setup.steps, rules.summary, rules.changes, rules.win, rules.details, rules.mistakes, rules.pieces[].moves (wording only), equipment.notes, equipment.fairy[].substitutes, sources, verified, status. Section 5 says how.
-    * At most 1 NEW variant in the whole marathon (loop/ART.md section W), with "play": {"mode": "free"} and no "demo" (section 5).
+    * At most 6 NEW variants in the whole marathon, 1 per round (loop/ART.md section Y), with "play": {"mode": "free"} and no "demo" (section 5).
 - loop/ART.md, loop/REPORT.md, loop/CHANGELOG.md.
 NEVER
 - Never edit, add or delete anything else in site/: no HTML, CSS, JavaScript, sw.js, manifest, engine files, fonts, covers, existing images. Never replace an existing image file: a better version gets a NEW file name.
@@ -68,7 +68,7 @@ RULES ACCURACY IS EVERYTHING: people settle arguments with this site.
 - Do not tighten visitor text for its own sake. It was done in M13 to M15. Change rule text only to fix an error that 2 independent sources prove, and name both in REPORT.md. If you cannot confirm a rule, leave it and write the doubt in verified.notes; never invent.
 - Do not change what a rule MEANS for a variant whose play.mode is "enforced" unless 2 sources show the text is wrong; then fix the text and flag it at the top of REPORT.md ("rule text changed on an enforced variant"), because the engine must be checked against it.
 - Taglines (loop/ART.md section J): the first 7 words are all a visitor sees on a card. They must say what you do differently at the table, never history, a date, a place or an inventor.
-- New variants (loop/ART.md section K, at most 1 per round and 4 per marathon): complete records in the format the existing entries use (every field they have, except demo), "play": {"mode": "free"}, at least 2 https sources, status "draft" unless you checked every rule in 2 sources. Prefer variants that use equipment the site covers poorly. Give each a box cover only if you can match the existing covers' style; otherwise leave art.cover out (the site handles a missing cover).
+- New variants (loop/ART.md section Y, at most 1 per round and 6 per marathon): complete records in the format the existing entries use (every field they have, except demo), "play": {"mode": "free"}, at least 2 https sources, status "draft" unless you checked every rule in 2 sources. Prefer variants that use equipment the site covers poorly. Give each a box cover only if you can match the existing covers' style; otherwise leave art.cover out (the site handles a missing cover).
 - Log every variant you touched in loop/ART.md section F.
 
 ====================================================================
