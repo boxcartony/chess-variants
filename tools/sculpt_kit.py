@@ -118,11 +118,15 @@ def bust_body(wide=1.0, deep=1.0, top=0.36, robe=None):
     """A classical bust: chest, rounded shoulders and neck, truncated in a curve above a small turned socle.
     The head sits at about (0, top + 0.125, 0.015)."""
     w = 0.125 * wide
-    chest = ellipsoid((0, top - 0.1, 0.0), (w, 0.13, 0.075 * deep))
-    shoulders = mirror_x(capsule((0.03, top - 0.025, -0.005), (w * 0.95, top - 0.06, -0.01), 0.048))
-    pecs = mirror_x(ellipsoid((w * 0.38, top - 0.075, 0.035 * deep), (w * 0.42, 0.05, 0.045 * deep)))
-    neck = capsule((0, top - 0.03, 0.0), (0, top + 0.06, 0.01), 0.037)
-    torso = smooth(0.03, chest, shoulders, pecs, neck)
+    chest = ellipsoid((0, top - 0.075, 0.0), (w, 0.1, 0.066 * deep))
+    waist = ellipsoid((0, top - 0.17, 0.0), (w * 0.74, 0.09, 0.06 * deep))
+    shoulders = mirror_x(capsule((0.03, top - 0.022, -0.008), (w * 0.98, top - 0.068, -0.012), 0.038))
+    delts = mirror_x(ellipsoid((w * 0.92, top - 0.07, -0.004), (0.036, 0.045, 0.04)))
+    pecs = mirror_x(ellipsoid((w * 0.36, top - 0.07, 0.03 * deep), (w * 0.4, 0.042, 0.04 * deep)))
+    neck = capsule((0, top - 0.03, 0.0), (0, top + 0.06, 0.01), 0.036)
+    torso = smooth(0.026, chest, waist, shoulders, delts, pecs, neck)
+    # a soft hollow between the collarbones
+    torso = subtract(torso, ellipsoid((0, top - 0.01, 0.05), (0.018, 0.014, 0.02)), 0.012)
     if robe:
         torso = displace(torso, robe, 0.0016)
     # the truncation: a shallow curve rising to the sides
@@ -133,21 +137,28 @@ def bust_body(wide=1.0, deep=1.0, top=0.36, robe=None):
 
 
 def head(c=(0, 0.47, 0.01), r=0.075, nose=True, ears=True, female=False):
-    """A carved head facing +Z: cranium, jaw, brow, cheeks, nose, ears, eye sockets and a mouth line."""
+    """A carved head facing +Z: cranium, jaw, chin, cheekbones, brow, eyes with lids, nose, lips and ears."""
     x, y, z = c
-    parts = [ellipsoid(c, (r * 0.84, r * 1.0, r * 0.94)),
-             ellipsoid((x, y - r * 0.45, z + r * 0.22), (r * (0.58 if female else 0.66), r * 0.52, r * 0.66)),
-             mirror_x(ellipsoid((x + r * 0.38, y - r * 0.18, z + r * 0.55), (r * 0.3, r * 0.26, r * 0.32)))]
-    if not female:
-        parts.append(ellipsoid((x, y + r * 0.2, z + r * 0.76), (r * 0.62, r * 0.13, r * 0.16)))
+    f = 0.85 if female else 1.0
+    parts = [ellipsoid(c, (r * 0.82, r * 0.98, r * 0.92)),
+             ellipsoid((x, y - r * 0.42, z + r * 0.24), (r * 0.62 * f, r * 0.55, r * 0.66)),
+             sphere((x, y - r * 0.86, z + r * 0.6), r * (0.16 if female else 0.2)),
+             mirror_x(ellipsoid((x + r * 0.4, y - r * 0.12, z + r * 0.58), (r * 0.26, r * 0.2, r * 0.26)))]
+    parts.append(ellipsoid((x, y + r * 0.2, z + r * 0.72), (r * 0.6, r * (0.08 if female else 0.13), r * 0.16)))
     if ears:
-        parts.append(mirror_x(ellipsoid((x + r * 0.84, y - r * 0.08, z - r * 0.02), (r * 0.12, r * 0.26, r * 0.18))))
-    h = smooth(r * 0.3, *parts)
+        parts.append(mirror_x(ellipsoid((x + r * 0.83, y - r * 0.08, z - r * 0.02), (r * 0.12, r * 0.26, r * 0.18))))
+    h = smooth(r * 0.25, *parts)
+    # eye sockets, then eyeballs with an upper lid set back inside them
+    h = subtract(h, mirror_x(ellipsoid((x + r * 0.32, y + r * 0.01, z + r * 0.95), (r * 0.2, r * 0.13, r * 0.13))), r * 0.06)
+    h = smooth(r * 0.03, h, mirror_x(sphere((x + r * 0.32, y, z + r * 0.72), r * 0.14)))
+    h = smooth(r * 0.03, h, mirror_x(ellipsoid((x + r * 0.32, y + r * 0.06, z + r * 0.74), (r * 0.15, r * 0.06, r * 0.1))))
     if nose:
-        h = smooth(r * 0.12, h, round_cone((x, y + r * 0.08, z + r * 0.86), (x, y - r * 0.2, z + r * 1.02), r * 0.09, r * 0.15))
-    h = subtract(h, mirror_x(ellipsoid((x + r * 0.33, y + r * 0.03, z + r * 1.0), (r * 0.17, r * 0.1, r * 0.1))), r * 0.08)
-    h = smooth(r * 0.05, h, mirror_x(ellipsoid((x + r * 0.33, y + r * 0.02, z + r * 0.86), (r * 0.11, r * 0.07, r * 0.07))))
-    h = subtract(h, box((x, y - r * 0.44, z + r * 0.96), (r * 0.26, r * 0.02, r * 0.1)), r * 0.03)
+        h = smooth(r * 0.1, h, round_cone((x, y + r * 0.1, z + r * 0.84), (x, y - r * 0.26, z + r * 1.06), r * 0.08, r * 0.12),
+                   mirror_x(sphere((x + r * 0.1, y - r * 0.3, z + r * 0.92), r * 0.075)))
+    # lips and the line between them
+    h = smooth(r * 0.06, h, ellipsoid((x, y - r * 0.5, z + r * 0.9), (r * 0.25, r * 0.06, r * 0.08)),
+               ellipsoid((x, y - r * 0.61, z + r * 0.87), (r * 0.21, r * 0.065, r * 0.08)))
+    h = subtract(h, box((x, y - r * 0.555, z + r * 1.0), (r * 0.24, r * 0.012, r * 0.1)), r * 0.02)
     return h
 
 
@@ -191,6 +202,9 @@ def occlusion(field, v, n, step=0.012, k=5):
     return np.clip(1 - occ * 0.55, 0.25, 1)
 
 
+OPTS = {}  # per-model overrides: step, faces
+
+
 def export(name, parts, lo, hi):
     blobs = []
     stats = []
@@ -198,11 +212,12 @@ def export(name, parts, lo, hi):
     for mat, node in parts.items():
         if node is None:
             continue
-        m = mesh(node, lo, hi, STEP if mat == "body" else STEP * 0.8)
+        step = OPTS.get("step", STEP)
+        m = mesh(node, lo, hi, step if mat == "body" else step * 0.8)
         if m is None:
             continue
         v, f = m
-        v, f = simplify(v, f, FACES[mat])
+        v, f = simplify(v, f, OPTS.get("faces", {}).get(mat, FACES[mat]))
         n = field_normals(node, v)
         # flip faces to agree with the field normals (marching cubes winding depends on the axis order)
         tri = v[f]
@@ -231,5 +246,7 @@ def run(names):
         t = time.time()
         spec = MODELS[name]()
         lo, hi = spec.pop("_box", ((-0.34, -0.02, -0.34), (0.34, 0.72, 0.34)))
+        OPTS.clear()
+        OPTS.update(spec.pop("_opts", {}))
         size, stats = export(name, spec, lo, hi)
         print(f"{name:18s} {size / 1024:6.1f} KB  {', '.join(stats)}  {time.time() - t:4.1f}s", flush=True)
