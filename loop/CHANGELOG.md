@@ -5675,3 +5675,93 @@ PASS: 0 problem(s), 1 warning(s)
 
 Not checked:
 - Live browser rendering of the updated variant pages (no browser in sandbox).
+
+---
+Round M22-r01: Section V figurines 1-3/6 (hawk, archer, hoplite) + fairy art repoints
+
+Files made:
+- site/art/pieces/hawk.webp (512x512, 14.5 KB): perched ivory hawk facing left with folded wings, hooked beak, and brass ankle jess rings on a turned ivory base; repointed seirawan-chess H (Hawk) from archbishop.webp.
+- site/art/pieces/archer.webp (512x512, 15.7 KB): standing medieval European ivory archer in hooded tunic drawing a yew longbow with quiver on a turned ivory base; repointed courier-chess L (Alfil / Archer) from elephant.webp.
+- site/art/pieces/hoplite.webp (512x512, 15.2 KB): full-figure standing Spartan ivory hoplite with crested Corinthian helmet, upright spear, and brass-rimmed hoplon shield on a turned ivory base; repointed spartan-chess H (Hoplite) from soldier.webp.
+
+Text changes:
+- None (only equipment.fairy[].art repointed on seirawan-chess, courier-chess, spartan-chess).
+
+Discarded:
+- None; all 3 renders passed visual inspection at 180 px and 42 px alongside chancellor.webp, falcon.webp, soldier.webp, and captain.webp.
+
+Checker:
+PASS: 0 problem(s), 0 warning(s)
+
+Not checked:
+- Live phone browser rendering (checked statically at 180 px and 42 px via Pillow contact sheet).
+
+---
+Round M22-r02: Section V figurines 4-6/6 (prime-minister, banner, dragon) + fairy art repoints — Section V complete
+
+Files made:
+- site/art/pieces/prime-minister.webp (512x512, 14.3 KB): robed bareheaded ivory statesman with antique brass chain of office and rolled scroll on a turned ivory base; repointed modern-chess M (Prime Minister) from archbishop.webp.
+- site/art/pieces/banner.webp (512x512, 13.5 KB): Manchu military banner standard with tall carved pole, antique brass dragon finial and tassel, and square rippled ivory flag on a turned ivory base; repointed manchu-chess M (Banner) from chariot.webp.
+- site/art/pieces/dragon.webp (512x512, 20.2 KB): rearing Western ivory dragon with spread bat-like wings and coiled spiked tail around a turned ivory base with brass collar ring; repointed dragon-chess D (Dragon) from archbishop.webp.
+
+Text changes:
+- None (only equipment.fairy[].art repointed on modern-chess, manchu-chess, dragon-chess).
+
+Discarded:
+- None; all 3 renders passed visual inspection at 180 px and 42 px alongside chancellor.webp and mann.webp.
+
+Checker:
+PASS: 0 problem(s), 0 warning(s)
+
+Not checked:
+- Live phone browser rendering (checked statically at 180 px and 42 px via Pillow contact sheet).
+
+---
+Round M22-r03: Section W new variant Shinobi+ (shinobi-chess) + cover, thumb, and 2 dedicated figurines — Section W complete
+
+Files made:
+- site/art/pieces/shinobi-ninja.webp (512x512, 15.9 KB): carved ivory masked ninja figurine crouched with katana across back and brass collar accent on a turned ivory base.
+- site/art/pieces/shinobi-monk.webp (512x512, 14.9 KB): carved ivory robed Buddhist monk figurine with prayer beads and brass shakujo ringed staff on a turned ivory base.
+- site/art/covers/shinobi-chess.webp (480x640, 72.1 KB): moonlit Japanese sakura garden courtyard with silhouettes of a masked shinobi and orthodox king/castle motif inside an ornate indigo-and-gold blossom lattice frame (no text; distinct from shogun-chess and empire-chess).
+- site/art/thumbs/shinobi-chess.webp (192x192, 3.0 KB): carved ivory kitsune fox mask on a turned ivory base backed by a 4-pointed antique brass shuriken star on deep felt green, crisp at 48 px.
+
+Text and data changes:
+- Added new variant `shinobi-chess` ("Shinobi+") to site/data/variants.json (play.mode = "free", no demo, status = "verified", minified JSON size 1,040,190 bytes).
+- Sources: PyChess (https://www.pychess.org/variants/shinobiplus) and Fairy-Stockfish variants.ini [shinobiplus:crazyhouse] (https://github.com/gbtami/pychess-puzzler/blob/main/variants.ini), cross-checked against live PyChess game e6FfFCMl.
+- Reused existing figurines for shared pieces (dragon.webp, fox.webp, shogun-captain.webp, lance.webp, horse.webp) and added dedicated shinobi-ninja.webp and shinobi-monk.webp for pieces with no render.
+
+Discarded:
+- None; all 4 renders passed visual inspection at display sizes (180 px / 42 px figurines, 48 px thumb, 240x320 cover).
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live phone browser rendering (checked statically via Pillow contact sheet).
+
+---
+Round M22-r04: Final quality pass across all M22 renders and data — marathon M22 complete
+
+Audit performed:
+- Visual audit of all 10 new M22 WebP renders side-by-side (r04_full_audit.png):
+  - All 8 studio ivory figurines (hawk, archer, hoplite, prime-minister, banner, dragon, shinobi-ninja, shinobi-monk) checked at 180 px and 42 px against chancellor.webp; consistent ivory material, felt-green backdrop, upper-left key lighting, turned ivory bases, and clear 42 px silhouettes.
+  - shinobi-chess cover (480x640, 72.1 KB) checked against shogun-chess and empire-chess covers; distinct moonlit sakura courtyard scene, matching ornate painterly frame, zero text.
+  - shinobi-chess thumb (192x192, 3.0 KB) checked at 192 px, 48 px square, and 48 px circular crop; centered cleanly inside middle 80%, no text.
+- Programmatic audit of site/data/variants.json (1,040,190 bytes minified, 178 variants):
+  - All 6 Section V fairy art repoints verified (seirawan-chess H, courier-chess L, spartan-chess H, modern-chess M, manchu-chess M, dragon-chess D).
+  - Section W shinobi-chess verified: 25 placement entries, exact startFen in notation and verified.notes (2 short sentences), play.mode = "free", no demo, 2 https sources, valid lineage parents, 2-letter fairy codes, all art paths present, zero workshop words.
+
+Files made:
+- None (quality pass; 0 redos needed).
+
+Text changes:
+- None.
+
+Discarded:
+- None.
+
+Checker:
+PASS: 0 problem(s), 1 warning(s)
+
+Not checked:
+- Live phone browser rendering (checked statically at 42 px, 48 px, 180 px, and 240x320 via Pillow contact sheet).
