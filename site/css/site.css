@@ -769,3 +769,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .match-row-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(243,237,224,0.06);}
 .match-row-bar i{display:block;height:100%;background:var(--brass);}
 .match-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;}
+
+/* Stat meters: three labelled 5-step bars (Easy, Deep, Wild) on browse cards and the home deck */
+.stat-meters{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:7px;font-size:0.72rem;line-height:1;color:var(--ink-soft);}
+.sm-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.sm-lbl{font-weight:600;letter-spacing:0.01em;}
+.sm-segs{display:inline-flex;gap:1.5px;}
+.sm-segs i{display:block;width:4px;height:9px;border-radius:1.5px;background:rgba(207,166,81,0.2);}
+.sm-segs i.on{background:var(--brass-hi);}
+.stat-meters--stack{flex-direction:column;align-items:flex-end;gap:5px;margin-top:0;}
+.stat-meters--stack .sm-item{gap:5px;}
+[data-theme="light"] .sm-segs i:not(.on){background:rgba(140,101,27,0.18);}
