@@ -53,93 +53,6 @@
     return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   }
 
-  // ---------- one studio scene, re-used for every cell ----------
-  function backdropTexture(THREE) {
-    const c = document.createElement("canvas");
-    c.width = 4; c.height = 256;
-    const x = c.getContext("2d");
-    const g = x.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#0f2a1b");
-    g.addColorStop(0.55, "#1b4a31");
-    g.addColorStop(1, "#16402a");
-    x.fillStyle = g;
-    x.fillRect(0, 0, 4, 256);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }
-  function feltTexture(THREE) {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const x = c.getContext("2d");
-    x.fillStyle = "#1d5436";
-    x.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 9000; i++) {
-      const v = Math.random();
-      x.fillStyle = v > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)";
-      x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(6, 6);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }
-
-  function makeStage(THREE, P, renderer) {
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.VSMShadowMap;
-    const scene = new THREE.Scene();
-    scene.background = backdropTexture(THREE);
-    scene.environment = P.studio(THREE, renderer).env;
-    scene.fog = new THREE.Fog(0x163d28, 4.2, 9);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: feltTexture(THREE), roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-    const key = new THREE.DirectionalLight(0xfff1dc, 2.1);
-    key.position.set(-1.6, 3.2, 2.0);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.camera.left = -1; key.shadow.camera.right = 1; key.shadow.camera.top = 1.4; key.shadow.camera.bottom = -0.6;
-    key.shadow.camera.near = 0.5; key.shadow.camera.far = 8;
-    key.shadow.radius = 9;
-    key.shadow.blurSamples = 16;
-    key.shadow.bias = -0.0005;
-    key.target.position.set(0, 0.4, 0);
-    scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight(0xdfe9ff, 0.9);
-    rim.position.set(1.5, 2.2, -2.4);
-    scene.add(rim);
-    scene.add(new THREE.HemisphereLight(0xfff6e8, 0x0d2416, 0.25));
-    const contact = P.contactShadow(THREE, 0.5);
-    scene.add(contact);
-    const holder = new THREE.Group();
-    scene.add(holder);
-    const camera = new THREE.PerspectiveCamera(26, 4 / 5, 0.1, 50);
-    return { scene, camera, holder };
-  }
-
-  function frame(THREE, camera, obj, aspect) {
-    const box = new THREE.Box3().setFromObject(obj);
-    const size = box.getSize(new THREE.Vector3());
-    const h = Math.max(size.y, 0.75);
-    const w = Math.max(size.x, size.z, 0.6);
-    camera.aspect = aspect;
-    const vfov = (camera.fov * Math.PI) / 180;
-    const fitH = (h * 1.04) / (2 * Math.tan(vfov / 2));
-    const fitW = (w * 1.12) / (2 * Math.tan(vfov / 2) * aspect);
-    const d = Math.max(fitH, fitW) + w * 0.35;
-    const cy = h * 0.47;
-    const elev = 0.32; // radians above horizontal
-    camera.position.set(0, cy + Math.sin(elev) * d, Math.cos(elev) * d);
-    camera.lookAt(0, cy - h * 0.02, 0);
-    camera.updateProjectionMatrix();
-  }
-
   // ---------- page ----------
   let current = null;
   function stop() {
@@ -159,7 +72,7 @@
     let THREEref, P;
     ensurePieces()
       .then((p) => { P = p; return p.loadThree(); })
-      .then((THREE) => { THREEref = THREE; build(root, THREE, P); })
+      .then((THREE) => { THREEref = THREE; return P.preload(THREE, P.KINDS.map((k) => k.id)).catch(() => {}).then(() => build(root, THREE, P)); })
       .catch(() => {
         const sub = root.querySelector(".lu-sub");
         if (sub) sub.textContent = "3D could not start on this device.";
@@ -182,7 +95,7 @@
     </section>`;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-    const stage = makeStage(THREE, P, renderer);
+    const stage = P.stage(THREE, renderer);
     const st = { renderer, raf: 0, side: "w", io: null, detail: null, visible: new Set(), models: new Map() };
     current = st;
     const cells = Array.from(root.querySelectorAll(".lu-cell"));
@@ -205,7 +118,7 @@
       stage.holder.clear();
       stage.holder.add(obj);
       obj.rotation.y = angle;
-      frame(THREE, stage.camera, obj, pw / ph);
+      P.frame(THREE, stage.camera, obj, pw / ph);
       renderer.render(stage.scene, stage.camera);
       const ctx = cell.querySelector("canvas").getContext("2d");
       ctx.drawImage(renderer.domElement, 0, 0, pw, ph);
@@ -265,14 +178,14 @@
     document.body.appendChild(el);
     const canvas = el.querySelector("canvas");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    const stage = makeStage(THREE, P, renderer);
+    const stage = P.stage(THREE, renderer);
     const obj = P.build(THREE, kindId, st.side);
     stage.holder.add(obj);
     const dpr = Math.min(2, global.devicePixelRatio || 1);
     const size = Math.round(canvas.getBoundingClientRect().width || 320);
     renderer.setPixelRatio(dpr);
     renderer.setSize(size, size, false);
-    frame(THREE, stage.camera, obj, 1);
+    P.frame(THREE, stage.camera, obj, 1);
     let angle = 0.5, dragging = false, lastX = 0, raf = 0, spin = true;
     function draw() { obj.rotation.y = angle; renderer.render(stage.scene, stage.camera); }
     function loop() {
@@ -306,11 +219,11 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(1);
     renderer.setSize(w || 480, h || 480, false);
-    const stage = makeStage(THREE, P, renderer);
+    const stage = P.stage(THREE, renderer);
     const obj = P.build(THREE, kind, side || "w");
     obj.rotation.y = angle == null ? 0.5 : angle;
     stage.holder.add(obj);
-    frame(THREE, stage.camera, obj, (w || 480) / (h || 480));
+    P.frame(THREE, stage.camera, obj, (w || 480) / (h || 480));
     renderer.render(stage.scene, stage.camera);
     const url = renderer.domElement.toDataURL("image/png");
     renderer.dispose();

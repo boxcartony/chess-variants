@@ -51,17 +51,23 @@
     { id: "sh-dragon", name: "Dragon", note: "promoted rook", family: "Shogi", glyph: "龍王", promoted: true, art: "art/pieces/shogi-dragon.webp" },
     { id: "sh-horse", name: "Horse", note: "promoted bishop", family: "Shogi", glyph: "龍馬", promoted: true, art: "art/pieces/shogi-horse.webp" },
     { id: "sh-tokin", name: "Tokin", note: "promoted pawn", family: "Shogi", glyph: "と", promoted: true, art: "art/pieces/shogi-tokin.webp" },
+    { id: "sh-drunk", name: "Drunk Elephant", family: "Shogi", glyph: "酔象", art: "art/pieces/shogi-drunk-elephant.webp" },
+    { id: "amazon", name: "Amazon", note: "queen + knight", family: "Chess", art: "art/pieces/amazon.webp" },
+    { id: "centaur", name: "Centaur", family: "Chess", art: "art/pieces/centaur.webp" },
+    { id: "marquis", name: "Marquis", family: "Chess", art: "art/pieces/marquis.webp" },
+    { id: "lancer", name: "Lancer", family: "Chess", art: "art/pieces/lancer.webp" },
+    { id: "horse-archer", name: "Horse Archer", family: "Chess", art: "art/pieces/horse-archer.webp" },
   ];
   const KIND_BY_ID = new Map(KINDS.map((k) => [k.id, k]));
 
   // Shogi tile sizes (width, height), largest for the king as in real sets.
   const SHOGI_SIZE = {
     "sh-king": [0.66, 0.76], "sh-rook": [0.63, 0.72], "sh-bishop": [0.63, 0.72], "sh-dragon": [0.63, 0.72], "sh-horse": [0.63, 0.72],
-    "sh-gold": [0.6, 0.69], "sh-silver": [0.6, 0.69], "sh-knight": [0.57, 0.66], "sh-lance": [0.55, 0.65], "sh-pawn": [0.53, 0.62], "sh-tokin": [0.53, 0.62],
+    "sh-gold": [0.6, 0.69], "sh-silver": [0.6, 0.69], "sh-drunk": [0.6, 0.69], "sh-knight": [0.57, 0.66], "sh-lance": [0.55, 0.65], "sh-pawn": [0.53, 0.62], "sh-tokin": [0.53, 0.62],
   };
 
   // What the other face of each shogi piece says.
-  const SHOGI_BACK = { "sh-rook": "龍王", "sh-bishop": "龍馬", "sh-silver": "成銀", "sh-knight": "成桂", "sh-lance": "成香", "sh-pawn": "と",
+  const SHOGI_BACK = { "sh-drunk": "太子", "sh-rook": "龍王", "sh-bishop": "龍馬", "sh-silver": "成銀", "sh-knight": "成桂", "sh-lance": "成香", "sh-pawn": "と",
     "sh-dragon": "飛車", "sh-horse": "角行", "sh-tokin": "歩兵" };
 
   // ---------- materials ----------
@@ -563,6 +569,23 @@
     });
   }
 
+  // A crown sitting on a horse's head: a band with points (and pearls).
+  function coronet(T, m, y, r, n, pearls) {
+    const c = new T.Group();
+    const band = mesh(T, memo(T, "coronetBand:" + r, () => new T.CylinderGeometry(r, r * 0.92, 0.04, 28, 1, true)), m.brass, 0, 0, 0);
+    band.material = m.brass;
+    c.add(band);
+    const pt = memo(T, "coronetPt", () => new T.ConeGeometry(0.016, 0.05, 8));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      c.add(mesh(T, pt, m.brass, Math.cos(a) * r, 0.04, Math.sin(a) * r));
+      if (pearls) c.add(mesh(T, geoBall(T, 0.013), m.brass, Math.cos(a) * r, 0.07, Math.sin(a) * r));
+    }
+    c.position.set(0, y, -0.05);
+    c.rotation.x = -0.12;
+    return c;
+  }
+
   // ---------- builders ----------
   const BUILDERS = {
     pawn(T, g, m) {
@@ -638,6 +661,72 @@
       mi.position.set(0, 0.875, 0.0);
       mi.rotation.x = -0.1;
       g.add(mi);
+    },
+
+    // Amazon (Maharajah): the knight's horse wearing a queen's coronet.
+    amazon(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      g.add(coronet(T, m, 0.85, 0.07, 7, true));
+    },
+    // Centaur: a crowned horse on a plain stem.
+    centaur(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      g.add(coronet(T, m, 0.85, 0.065, 5, false));
+    },
+    // Marquis: a horse with a small crown on a fluted column.
+    marquis(T, g, m) {
+      g.add(mesh(T, memo(T, "column", () => {
+        const geo = lathe(T, foot(0.3).concat([
+          [[0.225, 0.118], [0.2, 0.14], [0.15, 0.17], [0.14, 0.2]],
+          [[0.14, 0.2], [0.135, 0.3], [0.13, 0.42]],
+          [[0.13, 0.42], [0.165, 0.43], [0.17, 0.45], [0.16, 0.46], [0, 0.46]],
+        ]), 96);
+        const p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i);
+          if (y < 0.205 || y > 0.415) continue;
+          const x = p.getX(i), z = p.getZ(i);
+          const k = 1 - 0.07 * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * 8)), 3);
+          p.setX(i, x * k); p.setZ(i, z * k);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }), m.body));
+      const h = horseHead(T, m);
+      h.position.y = 0.44;
+      h.scale.setScalar(0.95);
+      g.add(h);
+      g.add(coronet(T, m, 0.93, 0.06, 5, false));
+    },
+    // Lancer: a horse with a lance and pennant at its side.
+    lancer(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      g.add(mesh(T, memo(T, "lanceShaft", () => new T.CylinderGeometry(0.012, 0.014, 1.0, 10)), m.body, -0.17, 0.62, -0.02));
+      g.add(mesh(T, memo(T, "lanceTip", () => { const c = new T.ConeGeometry(0.03, 0.11, 4); c.scale(1, 1, 0.4); return c; }), m.brass, -0.17, 1.17, -0.02));
+      const pen = mesh(T, memo(T, "pennant", () => {
+        const sh = new T.Shape();
+        sh.moveTo(0, 0); sh.lineTo(0.17, -0.02); sh.lineTo(0.11, -0.05); sh.lineTo(0.17, -0.08); sh.lineTo(0, -0.1); sh.lineTo(0, 0);
+        return extrudeCentered(T, sh, 0.008, 0.003, 2);
+      }), m.lacquer, -0.17, 1.1, -0.02);
+      pen.rotation.y = -0.5;
+      g.add(pen);
+    },
+    // Horse archer: a horse with a quiver of arrows and a bow at the shoulder.
+    "horse-archer"(T, g, m) {
+      BUILDERS.knight(T, g, m);
+      const q = new T.Group();
+      q.add(mesh(T, memo(T, "quiver", () => new T.CylinderGeometry(0.04, 0.034, 0.26, 16)), m.body, 0, 0, 0));
+      q.add(mesh(T, memo(T, "quiverBand", () => new T.TorusGeometry(0.041, 0.008, 8, 24)), m.brass, 0, 0.08, 0).rotateX(Math.PI / 2));
+      [-0.016, 0, 0.016].forEach((dx, i) => {
+        q.add(mesh(T, memo(T, "arrow", () => new T.CylinderGeometry(0.005, 0.005, 0.12, 6)), m.body, dx, 0.17, (i - 1) * 0.01));
+        q.add(mesh(T, memo(T, "fletch", () => { const c = new T.ConeGeometry(0.014, 0.04, 3); return c; }), m.lacquer, dx, 0.235, (i - 1) * 0.01));
+      });
+      q.position.set(0.17, 0.5, -0.06);
+      q.rotation.z = -0.35;
+      g.add(q);
+      const bow = mesh(T, memo(T, "bow", () => new T.TorusGeometry(0.2, 0.012, 8, 40, Math.PI * 0.75)), m.brass, -0.15, 0.55, 0.02);
+      bow.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.125);
+      g.add(bow);
     },
 
     // General: an armoured commander's bust, brass pauldrons and chest mirror, a helmet with spike and red tassel.
@@ -900,6 +989,285 @@
     return outer;
   }
 
+  // ---------- sculpted fairy figures ----------
+  // Carved figures made offline by tools/sculpt3d.py (signed-distance sculpting, meshed and quantised) and
+  // stored in models/<id>.bin. Each stands on a turned pedestal built here. ped: which pedestal.
+  const SCULPTS = [];
+  function sculpt(id, name, ped, extra) {
+    SCULPTS.push(Object.assign({ id, name, ped, art: "art/pieces/" + id + ".webp" }, extra || {}));
+  }
+  sculpt("camel", "Camel", "low");
+  sculpt("duck", "Duck", "low");
+  sculpt("fox", "Fox", "low");
+  sculpt("lion", "Lion", "low");
+  sculpt("jaguar", "Jaguar", "low");
+  sculpt("wolf", "Wolf", "stem");
+  sculpt("giraffe", "Giraffe", "stem");
+  sculpt("wildebeest", "Wildebeest", "stem");
+  sculpt("unicorn", "Unicorn", "low");
+  sculpt("long-leaper", "Long-Leaper", "low");
+  sculpt("chameleon", "Chameleon", "stem");
+  sculpt("grasshopper", "Grasshopper", "stem");
+  sculpt("dragon-bishop", "Dragon Bishop", "stem");
+  sculpt("falcon", "Falcon", "stem");
+  sculpt("imperial-eagle", "Eagle", "stem");
+  sculpt("anqa", "Anqa", "stem");
+  sculpt("crane", "Crane", "stem");
+  sculpt("pheasant", "Pheasant", "stem");
+  sculpt("quetzal", "Quetzal", "stem");
+  sculpt("quail-left", "Left Quail", "stem");
+  sculpt("quail-right", "Right Quail", "stem");
+  sculpt("blue-whale", "Blue Whale", "low");
+  sculpt("grey-whale", "Grey Whale", "low");
+  sculpt("humpback", "Humpback", "low");
+  sculpt("killer-whale", "Killer Whale", "low");
+  sculpt("narwhal", "Narwhal", "low");
+  sculpt("ferz", "Ferz", "stem");
+  sculpt("wazir", "Vizier", "stem");
+  sculpt("duke", "Duke", "stem");
+  sculpt("duchess", "Duchess", "stem");
+  sculpt("cardinal", "Cardinal", "stem");
+  sculpt("mann", "Sage", "stem");
+  sculpt("khatun", "Khatun", "stem");
+  sculpt("kheshig", "Kheshig", "stem");
+  sculpt("steppe-scout", "Scout", "stem");
+  sculpt("shogun-captain", "Captain (Shogun)", "stem");
+  sculpt("shogun-general", "General (Shogun)", "stem");
+  sculpt("spartan-general", "General (Spartan)", "stem");
+  sculpt("soldier", "Hoplite", "stem");
+  sculpt("warlord", "Warlord", "stem");
+  sculpt("captain", "Captain", "stem");
+  sculpt("lieutenant", "Lieutenant", "stem");
+  sculpt("sergeant", "Sergeant", "stem");
+  sculpt("bodyguard", "Bodyguard", "stem");
+  sculpt("janggi-general", "General (Janggi)", "stem");
+  sculpt("janggi-guard", "Guard (Janggi)", "stem");
+  sculpt("janggi-soldier", "Soldier (Janggi)", "stem");
+  sculpt("hunter", "Hunter", "stem");
+  sculpt("withdrawer", "Withdrawer", "stem");
+  sculpt("wizard", "Wizard", "stem");
+  sculpt("jester", "Jester", "stem");
+  sculpt("shaman", "Shaman", "stem");
+  sculpt("chak-pawn", "Chak Pawn", "stem");
+  sculpt("anti-king", "Anti-King", "low");
+  sculpt("offering", "Offering", "low");
+  sculpt("immobilizer", "Immobilizer", "low");
+  sculpt("coordinator", "Coordinator", "low");
+  sculpt("mortar", "Mortar", "low");
+  sculpt("siege-tower", "Siege Tower", "low");
+  sculpt("dabbaba", "Dabbaba", "low");
+  sculpt("yurt", "Yurt", "low");
+  sculpt("champion", "Champion", "stem");
+  const SCULPT_BY_ID = new Map(SCULPTS.map((s) => [s.id, s]));
+  SCULPTS.forEach((s) => KINDS.push({ id: s.id, name: s.name, family: "Fairy", art: s.art, sculpt: true }));
+  KINDS.forEach((k) => KIND_BY_ID.set(k.id, k));
+
+  // Turned pedestals; top: the height the figure stands at.
+  const PEDS = {
+    // a short turned base with a waist, as under the renders' animals
+    low: { top: 0.165, profile: () => [
+      [[0, 0], [0.27, 0]],
+      [[0.27, 0], [0.275, 0.025], [0.262, 0.05], [0.235, 0.062]],
+      [[0.235, 0.062], [0.215, 0.078], [0.2, 0.1], [0.196, 0.12], [0.205, 0.138]],
+      [[0.205, 0.138], [0.218, 0.146], [0.22, 0.156], [0.212, 0.165]],
+      [[0.212, 0.165], [0, 0.165]],
+    ] },
+    // a turned stem with a collar, under busts and standing figures
+    stem: { top: 0.3, profile: () => [
+      [[0, 0], [0.26, 0]],
+      [[0.26, 0], [0.265, 0.025], [0.252, 0.048], [0.225, 0.058]],
+      [[0.225, 0.058], [0.19, 0.08], [0.145, 0.13], [0.118, 0.18], [0.11, 0.2]],
+      collar(0.11, 0.2, 0.045),
+      [[0.11, 0.295], [0.13, 0.297], [0.148, 0.3]],
+      [[0.148, 0.3], [0, 0.3]],
+    ] },
+  };
+  function geoPed(THREE, name) {
+    return memo(THREE, "ped:" + name, () => lathe(THREE, PEDS[name].profile()));
+  }
+
+  const sculptStore = new Map(); // id -> { promise, parts: [{ mat, geo }] | null }
+  function parseSculpt(THREE, buf) {
+    const dv = new DataView(buf);
+    if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== "CVM1") throw new Error("not a model");
+    const n = dv.getUint16(4, true);
+    const pad = (x) => x + ((4 - (x % 4)) % 4);
+    let off = 8;
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      const mat = dv.getUint8(off);
+      const vc = dv.getUint32(off + 4, true), ic = dv.getUint32(off + 8, true);
+      const mn = [0, 1, 2].map((k) => dv.getFloat32(off + 12 + k * 4, true));
+      const sz = [0, 1, 2].map((k) => dv.getFloat32(off + 24 + k * 4, true));
+      off += 36;
+      const q = new Uint16Array(buf.slice(off, off + vc * 6)); off += pad(vc * 6);
+      const nq = new Int8Array(buf.slice(off, off + vc * 3)); off += pad(vc * 3);
+      const ao = new Uint8Array(buf.slice(off, off + vc)); off += pad(vc);
+      const wide = vc >= 65536;
+      const idx = wide ? new Uint32Array(buf.slice(off, off + ic * 4)) : new Uint16Array(buf.slice(off, off + ic * 2));
+      off += pad(ic * (wide ? 4 : 2));
+      const pos = new Float32Array(vc * 3), nrm = new Float32Array(vc * 3), col = new Float32Array(vc * 3);
+      for (let j = 0; j < vc * 3; j++) {
+        const k = j % 3;
+        pos[j] = mn[k] + (q[j] / 65535) * sz[k];
+        nrm[j] = nq[j] / 127;
+        col[j] = Math.pow(ao[(j - k) / 3] / 255, 1.6); // baked occlusion darkens the carving's hollows
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      geo.computeBoundingSphere();
+      parts.push({ mat, geo });
+    }
+    return parts;
+  }
+  function loadSculpt(THREE, id) {
+    let st = sculptStore.get(id);
+    if (!st) {
+      st = { parts: null, promise: null };
+      st.promise = fetch("models/" + id + ".bin")
+        .then((r) => { if (!r.ok) throw new Error("model " + id + " " + r.status); return r.arrayBuffer(); })
+        .then((buf) => { st.parts = parseSculpt(THREE, buf); return st.parts; })
+        .catch((e) => { sculptStore.delete(id); throw e; });
+      sculptStore.set(id, st);
+    }
+    return st.promise;
+  }
+  // Resolve once the given kinds (ids; others are ignored) have their figures loaded, so build() is complete.
+  function preload(THREE, kinds) {
+    return Promise.all(Array.from(new Set(kinds || [])).filter((k) => SCULPT_BY_ID.has(k)).map((k) => loadSculpt(THREE, k)));
+  }
+  // The same materials, reading the baked occlusion from the vertex colours.
+  const aoMats = new WeakMap();
+  function aoMaterial(THREE, m) {
+    let c = aoMats.get(m);
+    if (!c) { c = m.clone(); c.vertexColors = true; aoMats.set(m, c); }
+    return c;
+  }
+  function sculptPiece(THREE, g, mats, s) {
+    g.add(mesh(THREE, geoPed(THREE, s.ped), mats.body));
+    const holder = new THREE.Group();
+    holder.position.y = PEDS[s.ped].top;
+    holder.scale.setScalar(s.scale || 1.35);
+    g.add(holder);
+    const byMat = [mats.body, mats.brass, mats.eye, mats.lacquer].map((m) => aoMaterial(THREE, m));
+    const fill = (parts) => parts.forEach((p) => holder.add(mesh(THREE, p.geo, byMat[p.mat] || mats.body)));
+    const st = sculptStore.get(s.id);
+    if (st && st.parts) fill(st.parts);
+    else loadSculpt(THREE, s.id).then(fill).catch(() => {});
+  }
+
+  // The model for a piece picture (art/pieces/<name>.webp): the fairy piece atlas shows the model of the
+  // figurine on its card. Sculpted figures share the picture's name.
+  const ART_KIND = {
+    king: "king", queen: "queen", rook: "rook", bishop: "bishop", knight: "knight", pawn: "pawn",
+    archbishop: "archbishop", chancellor: "chancellor", amazon: "amazon", centaur: "centaur", marquis: "marquis", lancer: "lancer",
+    "horse-archer": "horse-archer", "picket-scout": "horse-archer", zebra: "knight",
+    elephant: "xq-elephant", cannon: "xq-cannon", chariot: "xq-chariot", horse: "xq-horse",
+    "xiangqi-general": "xq-general", "xiangqi-advisor": "xq-advisor", advisor: "xq-advisor", "xiangqi-soldier": "xq-soldier",
+    "janggi-general": "janggi-general", "gold-general": "sh-gold", "silver-general": "sh-silver",
+    "shogi-gold": "sh-gold", "shogi-silver": "sh-silver", "shogi-dual": "sh-silver", "shogi-lance": "sh-lance", lance: "sh-lance",
+    "shogi-bishop": "sh-bishop", "shogi-knight": "sh-knight", "shogi-rook": "sh-rook", "shogi-king": "sh-king", "shogi-king-2": "sh-king",
+    "shogi-pawn": "sh-pawn", "shogi-dragon": "sh-dragon", "shogi-horse": "sh-horse", "shogi-tokin": "sh-tokin", "shogi-drunk-elephant": "sh-drunk",
+    whale: "blue-whale", picket: "dabbaba",
+  };
+  function kindForArt(art) {
+    const m = /([^/]+)\.webp$/.exec(String(art || ""));
+    if (!m) return null;
+    const name = m[1];
+    if (SCULPT_BY_ID.has(name)) return name;
+    return ART_KIND[name] || null;
+  }
+
+  // ---------- a studio stage for showing one piece (lineup, fairy piece atlas) ----------
+  function backdropTexture(THREE) {
+    const c = document.createElement("canvas");
+    c.width = 4; c.height = 256;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "#0f2a1b");
+    g.addColorStop(0.55, "#1b4a31");
+    g.addColorStop(1, "#16402a");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  function feltTexture(THREE) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const x = c.getContext("2d");
+    x.fillStyle = "#1d5436";
+    x.fillRect(0, 0, 256, 256);
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 9000; i++) {
+      x.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)";
+      x.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(6, 6);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  // Green felt, a warm key light with a soft shadow, a cool rim: the look of the figurine renders.
+  function stage(THREE, renderer) {
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap;
+    const scene = new THREE.Scene();
+    scene.background = backdropTexture(THREE);
+    scene.environment = studio(THREE, renderer).env;
+    scene.fog = new THREE.Fog(0x163d28, 4.2, 9);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: feltTexture(THREE), roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    const key = new THREE.DirectionalLight(0xfff1dc, 2.1);
+    key.position.set(-1.6, 3.2, 2.0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -1; key.shadow.camera.right = 1; key.shadow.camera.top = 1.4; key.shadow.camera.bottom = -0.6;
+    key.shadow.camera.near = 0.5; key.shadow.camera.far = 8;
+    key.shadow.radius = 9;
+    key.shadow.blurSamples = 16;
+    key.shadow.bias = -0.0005;
+    key.target.position.set(0, 0.4, 0);
+    scene.add(key, key.target);
+    const rim = new THREE.DirectionalLight(0xdfe9ff, 0.9);
+    rim.position.set(1.5, 2.2, -2.4);
+    scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xfff6e8, 0x0d2416, 0.25));
+    scene.add(contactShadow(THREE, 0.5));
+    const holder = new THREE.Group();
+    scene.add(holder);
+    const camera = new THREE.PerspectiveCamera(26, 4 / 5, 0.1, 50);
+    return { scene, camera, holder };
+  }
+  // Point the camera so the whole piece fits, seen a little from above.
+  function frame(THREE, camera, obj, aspect) {
+    const box = new THREE.Box3().setFromObject(obj);
+    const size = box.getSize(new THREE.Vector3());
+    const h = Math.max(size.y, 0.75);
+    const w = Math.max(size.x, size.z, 0.6);
+    camera.aspect = aspect;
+    const vfov = (camera.fov * Math.PI) / 180;
+    const fitH = (h * 1.04) / (2 * Math.tan(vfov / 2));
+    const fitW = (w * 1.12) / (2 * Math.tan(vfov / 2) * aspect);
+    const d = Math.max(fitH, fitW) + w * 0.35;
+    const cy = h * 0.47;
+    const elev = 0.32; // radians above horizontal
+    camera.position.set(0, cy + Math.sin(elev) * d, Math.cos(elev) * d);
+    camera.lookAt(0, cy - h * 0.02, 0);
+    camera.updateProjectionMatrix();
+  }
+
   // ---------- public ----------
   // opts.flat: shogi tiles lie on the board; opts.promoted: turn the tile over
   function build(THREE, kind, side, opts) {
@@ -908,6 +1276,8 @@
     g.name = "piece:" + kind;
     if (String(kind).startsWith("sh-")) {
       g.add(shogiTile(THREE, kind, side, opts));
+    } else if (SCULPT_BY_ID.has(kind)) {
+      sculptPiece(THREE, g, sideMats(THREE, side), SCULPT_BY_ID.get(kind));
     } else {
       const fn = BUILDERS[kind] || BUILDERS.pawn;
       fn(THREE, g, sideMats(THREE, side), side);
@@ -1040,5 +1410,5 @@
     return m;
   }
 
-  global.CVPieces3D = { KINDS, build, kindFor, forVariant, studio, contactShadow, loadThree, materials };
+  global.CVPieces3D = { KINDS, build, kindFor, kindForArt, forVariant, studio, contactShadow, loadThree, materials, preload, stage, frame };
 })(window);

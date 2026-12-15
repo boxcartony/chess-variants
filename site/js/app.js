@@ -427,6 +427,26 @@ function fingerprintMetrics(v) {
     { key: "Scale", val: scale },
   ];
 }
+/* Three labelled 5-step meters (Easy, Deep, Wild) for cards: readable at a glance, unlike the radar. */
+function statMeterValues(v) {
+  const tr = v.traits || {};
+  const diff = v.difficulty || {};
+  const clamp = (n, d) => Math.min(5, Math.max(1, Math.round(n || d)));
+  return [
+    { key: "Easy", long: "Easy to learn", val: clamp(6 - (diff.learn || 2), 4) },
+    { key: "Deep", long: "Strategic depth", val: clamp(diff.depth, 3) },
+    { key: "Wild", long: "Wildness", val: clamp(tr.chaos, 3) },
+  ];
+}
+function renderStatMeters(v, stacked) {
+  const ms = statMeterValues(v);
+  const one = (m) => {
+    let segs = "";
+    for (let i = 1; i <= 5; i++) segs += `<i${i <= m.val ? ' class="on"' : ""}></i>`;
+    return `<span class="sm-item"><span class="sm-lbl">${m.key}</span><span class="sm-segs">${segs}</span></span>`;
+  };
+  return `<div class="stat-meters${stacked ? " stat-meters--stack" : ""}" role="img" aria-label="${ms.map((m) => m.long + " " + m.val + " out of 5").join(", ")}">${ms.map(one).join("")}</div>`;
+}
 function renderFingerprintSVG(v, size, labeled) {
   const S = size || 40;
   const cx = S / 2, cy = S / 2;
@@ -652,9 +672,9 @@ ${renderMiniBoardThumb(v)}
 <span>${esc(shortBoardLabel(v))}</span>
 <span>${v.minutes.min}–${v.minutes.max}m</span>
 </div>
+${renderStatMeters(v, false)}
 ${!includeDataAttr && res.status === "substitute" ? renderStandInIcons(v, res) : (!includeDataAttr && res.needs && res.needs.length ? `<div class="vcard-needs" style="margin-top:6px;padding:4px 8px;font-size:0.8rem;">${esc(res.needs[0])}</div>` : "")}
 </div>
-${renderFingerprintSVG(v, 38, false)}
 </div>
 </a>
 <button type="button" class="shelf-peek-btn" data-peek="${esc(v.id)}" aria-label="Preview ${esc(v.name)} box cover">Peek</button>
@@ -1069,7 +1089,7 @@ function renderHome(root) {
     hasActiveFilters: () => homeDeckFilters.board !== "any" || homeDeckFilters.players !== "any" || homeDeckFilters.maxMinutes > 0 || homeDeckFilters.mood !== "any" || hideShogi,
     isStarred: (id) => shortlist.has(id),
     onToggleStar: (id) => { toggleShortlist(id); return shortlist.has(id); },
-    renderFingerprint: (v, sz) => renderFingerprintSVG(v, sz || 38, false),
+    renderFingerprint: (v) => renderStatMeters(v, true),
     onOpenTable: (cb) => openHomeTableSheet(cb),
     onOpenFilters: (cb) => openHomeFiltersSheet(cb),
   };
