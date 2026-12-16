@@ -262,8 +262,8 @@ const map = [
 [4, "R", "Rook"], [5, "Q", "Queen"], [6, "K", "King"]
 ];
 return `
-<section class="seat-card" aria-label="Dice to piece quick key">
-<span class="eyebrow" style="margin:0;">Pocket Reference · Dice Piece Key</span>
+<section class="vd-section" aria-label="Dice to piece key">
+<h2>Dice key</h2>
 <div class="dice-key-grid">
 ${map
 .map(
@@ -276,26 +276,6 @@ ${window.CVBoard.renderPieceSVG(code, "w", 24)}
 )
 .join("")}
 </div>
-</section>`;
-}
-function renderSeatCardHTML(v) {
-const eq = v.equipment || {};
-const isMultiPlayer = eq.players && eq.players.max > 2;
-const isAsym = v.family === "asymmetric";
-const isMultiMove = v.family === "multi-move";
-if (!isMultiPlayer && !isAsym && !isMultiMove) return "";
-const pText = eq.players.min === eq.players.max ? `${eq.players.min} players` : `${eq.players.min}–${eq.players.max} players`;
-const firstStep = (v.setup && v.setup.steps && v.setup.steps[v.setup.steps.length - 1]) || "";
-const turnHint = (v.rules && v.rules.changes && v.rules.changes[0]) || "";
-return `
-<section class="seat-card" aria-label="Seat, colour and turn order">
-<span class="eyebrow" style="margin:0;">Table Quick-Ref · Seat &amp; Turn Order</span>
-<div class="seat-grid">
-<div class="seat-box"><strong>Headcount</strong>${esc(pText)}</div>
-<div class="seat-box"><strong>Format</strong>${esc(formatFamily(v.family))}</div>
-</div>
-<p style="margin:8px 0 4px;font-size:0.9rem;color:var(--ink-ivory);"><strong>Turn / Army Note:</strong> ${esc(turnHint)}</p>
-${firstStep ? `<p style="margin:0;font-size:0.86rem;color:var(--ink-soft);">${esc(firstStep)}</p>` : ""}
 </section>`;
 }
 function renderRegionalAdapterHTML(v) {
@@ -313,21 +293,10 @@ headline = `Adaptable on a ${eq.alt_boards[0].files}×${eq.alt_boards[0].ranks} 
 }
 return `
 <div class="adapter-banner">
-<strong>Western-Set Compatibility</strong>
+<strong>With a Western set</strong>
 <p style="margin:0 0 4px;color:var(--ink-ivory);font-weight:600;font-size:0.95rem;">${esc(headline)}</p>
 ${eq.notes ? `<p style="margin:0;font-size:0.86rem;color:var(--ink-soft);">${esc(eq.notes)}</p>` : ""}
 
-${(v.rules && v.rules.pieces && v.rules.pieces.length) ? `
-<details class="spare-drawer" style="margin-top:10px;">
-  <summary>Regional Piece Key (${v.rules.pieces.length} pieces — thrift-shop cheat-sheet) <span>▾</span></summary>
-  <ul class="rule-list" style="padding:0 14px 12px 30px;margin:0;font-size:0.88rem;">
-    ${v.rules.pieces.map((p) => {
-      const f = (v.equipment.fairy || []).find((x) => x.code === p.code || x.name === p.name);
-      const sub = f && f.substitutes && f.substitutes.length ? ` · Stand-in: ${f.substitutes[0]}` : "";
-      return `<li><strong>${esc(p.name)} (${esc(p.code)}):</strong> ${esc(p.moves)}${esc(sub)}</li>`;
-    }).join("")}
-  </ul>
-</details>` : ""}
 </div>`;
 }
 
@@ -1576,42 +1545,10 @@ const pickBtn = root.querySelector("#shortlist-pick-btn");
   bindStarButtons(root, () => renderShortlist(root));
 }
 
-function renderPieceCountBarHTML(v) {
-const eq = v.equipment;
-const plc = (v.setup && v.setup.placement) || [];
-let wCount = 0, bCount = 0, otherCount = 0;
-if (plc.length > 0) {
-for (const item of plc) {
-if (item.c === "w") wCount++;
-else if (item.c === "b") bCount++;
-else otherCount++;
-}
-} else if (eq.pieces) {
-const sumSide = (obj) => Object.values(obj || {}).reduce((a, n) => a + (Number(n) || 0), 0);
-wCount = sumSide(eq.pieces.w);
-bCount = sumSide(eq.pieces.b);
-for (const k of Object.keys(eq.pieces)) {
-if (k !== "w" && k !== "b") otherCount += sumSide(eq.pieces[k]);
-}
-const fairyPerSide = (eq.fairy || []).reduce((a, f) => a + (Number(f.per_side) || 0), 0);
-if (wCount > 0 || bCount > 0) { wCount += fairyPerSide; bCount += fairyPerSide; }
-}
-const total = wCount + bCount + otherCount;
-if (total === 0 && (!eq.boards || eq.boards.length === 0)) return "";
-const boardLabel = eq.boards && eq.boards.length
-? eq.boards.map((b) => `${b.count > 1 ? b.count + "× " : ""}${b.files}×${b.ranks} ${b.shape}`).join(", ")
-: "No board";
-const parts = [];
-if (total > 0) {
-parts.push(`<span><strong>${total}</strong> pieces on board</span>`);
-if (otherCount > 0) {
-parts.push(`<span>White ${wCount} · Black ${bCount} · Other ${otherCount}</span>`);
-} else {
-parts.push(`<span>White ${wCount} · Black ${bCount}</span>`);
-}
-}
-parts.push(`<span>Board: <strong>${esc(boardLabel)}</strong></span>`);
-return `<div class="piece-count-bar" aria-label="Piece count quick check">${parts.join("")}</div>`;
+function playersLabel(eq) {
+const p = eq.players || { min: 2, max: 2 };
+const n = p.min === p.max ? String(p.min) : p.min + "–" + p.max;
+return n + (p.max === 1 ? " player" : " players");
 }
 function renderVariantDetail(root, id) {
 const v = variantsById.get(id);
@@ -1630,63 +1567,72 @@ eq.boards.length === 0
 : eq.boards
 .map((b) => `${b.count > 1 ? b.count + "× " : ""}${b.files}×${b.ranks} ${b.shape} board`)
 .join(", ");
-const dotClass = evalRes && evalRes.status === "ready" ? "ready-dot--ready" : evalRes && evalRes.status === "substitute" ? "ready-dot--substitute" : "ready-dot--missing";
-const pStr = eq.players.min === eq.players.max ? String(eq.players.min) : eq.players.min + "–" + eq.players.max;
-const bShort = shortBoardLabel(v);
+const factLine = [playersLabel(eq), eq.boards.length ? `${shortBoardLabel(v)} board` : "", `${v.minutes.min}–${v.minutes.max} min`].filter(Boolean).join(" · ");
+const pieces = (v.rules.pieces || []);
+const pieceIcon = (p, size) => {
+const duck = p.code === "D" && window.CVBoard.pieceKindsFor(v).D === "duck";
+return window.CVBoard.renderPieceSVG(p.code, duck ? "n" : "w", size, v);
+};
+const hasDemo = !!(v.demo && v.demo.steps && v.demo.steps.length);
+const statusLabel = evalRes ? (evalRes.status === "ready" ? "Ready on your table" : evalRes.status === "substitute" ? "Playable with stand-ins" : "Missing gear") : "";
 root.innerHTML = `
-<div class="detail-calm-bar">
+<div class="vd-head">
   <a href="#/variants" class="icon-btn" aria-label="Back">&larr;</a>
-  <div class="detail-calm-title">
-    <span class="ready-dot ${dotClass}" aria-hidden="true"></span>
-    <h1>${esc(v.name)}</h1>
-  </div>
-  <a href="#/play/${esc(v.id)}" class="btn btn-primary" style="min-height:44px;padding:0 14px;font-size:0.9rem;">Play</a>
+  <h1 class="vd-title">${esc(v.name)}</h1>
   <button type="button" class="icon-btn" data-star="${esc(v.id)}" aria-pressed="${starred ? "true" : "false"}" aria-label="${starred ? "Remove from shortlist" : "Add to shortlist"}">
     ${starSVG(starred)}
   </button>
 </div>
+<p class="vd-tagline">${esc(v.tagline)}</p>
+<p class="vd-facts">${esc(factLine)}</p>
 
 <div class="detail-board-first" id="cv-board-frame">
   ${window.CVBoard.renderBoardSVG(v)}
 </div>
 <div id="cv-piece-inspector"></div>
 
-${eq.boards.length > 0 ? `
-<div class="detail-board-tools">
-  <button type="button" class="chip" id="cv-3d-board" aria-pressed="false">3D view</button>
-</div>` : ""}
-
-<div class="cv-stat-row" aria-label="Quick facts">
-  <div class="cv-stats-group">
-    <span class="cv-stat" title="Players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="8" r="2.5"/><path d="M17 14a4 4 0 0 1 4 4v2"/></svg>${esc(pStr)}</span>
-    <span class="cv-stat" title="Board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>${esc(bShort)}</span>
-    <span class="cv-stat" title="Duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${v.minutes.min}–${v.minutes.max}m</span>
-  </div>
-  ${renderFingerprintSVG(v, 46, false)}
-</div>
-
 ${v.id === "chess960" ? `
 <div class="c960-bar" id="c960-controls">
   <div style="flex:1;min-width:120px;"><div class="c960-num" id="c960-sp-label">#760</div></div>
   <button type="button" class="btn btn-primary" id="c960-random" style="min-height:44px;padding:8px 14px;">Shuffle</button>
   <button type="button" class="btn btn-secondary" id="c960-518" style="min-height:44px;padding:8px 12px;">#518</button>
-  <details class="c960-readout-wrap"><summary aria-label="Show file by file back rank">a–h</summary><div class="c960-readout" id="c960-readout" aria-label="Back rank piece order"></div></details>
 </div>` : v.id === "transcendental-chess" ? `
 <div class="c960-bar" id="tc-controls">
-  <div style="flex:1;min-width:120px;"><div class="c960-num" style="font-size:1rem;">Shuffle</div></div>
-  <button type="button" class="btn btn-primary" id="tc-random" style="min-height:44px;padding:8px 14px;">Roll</button>
-  <details class="c960-readout-wrap"><summary aria-label="Show file by file back ranks">a–h</summary><div class="c960-readout" id="tc-readout-b" aria-label="Black back rank"></div><div class="c960-readout" id="tc-readout-w" aria-label="White back rank"></div></details>
+  <div style="flex:1;min-width:120px;"><div class="c960-num" style="font-size:1rem;">A new setup each game</div></div>
+  <button type="button" class="btn btn-primary" id="tc-random" style="min-height:44px;padding:8px 14px;">Shuffle</button>
 </div>` : ""}
 
-${v.demo && v.demo.steps && v.demo.steps.length ? `
-<section class="club-card demo-card" id="sec-demo">
-  <div class="demo-head">
-    <div>
-      <h2 style="margin:0;">Rule in motion</h2>
-      ${v.demo.caption ? `<p class="demo-caption">${esc(v.demo.caption)}</p>` : ""}
-    </div>
-    <button type="button" class="chip" id="cv-demo-toggle" aria-pressed="false">Autoplay</button>
+<div class="vd-actions">
+  <a href="#/play/${esc(v.id)}" class="btn btn-primary vd-play">Play</a>
+  ${eq.boards.length > 0 ? `<button type="button" class="btn btn-secondary vd-3d" id="cv-3d-board" aria-pressed="false">3D</button>` : ""}
+</div>
+
+<section class="vd-section" id="sec-teach">
+  <h2>What's different</h2>
+  <ul class="vd-list">
+    ${v.rules.changes.map((c) => `<li>${esc(c)}</li>`).join("")}
+  </ul>
+  ${v.rules.win && v.rules.win.length ? `<p class="vd-win"><strong>To win</strong> ${esc(v.rules.win.join(" "))}</p>` : ""}
+</section>
+
+${pieces.length ? `
+<section class="vd-section" id="sec-pieces">
+  <h2>The pieces</h2>
+  <div class="vd-pieces">
+    ${pieces.map((p) => `
+    <div class="vd-piece">
+      <div class="fairy-icon">${pieceIcon(p, 38)}</div>
+      <div><strong>${esc(p.name)}</strong><p>${esc(p.moves)}</p></div>
+    </div>`).join("")}
   </div>
+</section>` : ""}
+
+${renderDiceKeyHTML(v)}
+
+${hasDemo ? `
+<section class="vd-section demo-card" id="sec-demo">
+  <h2>Rule in motion</h2>
+  ${v.demo.caption ? `<p class="demo-caption">${esc(v.demo.caption)}</p>` : ""}
   <div class="board-frame" id="cv-demo-board"></div>
   <div class="demo-step-card" id="cv-demo-note" aria-live="polite"></div>
   <div class="demo-controls">
@@ -1696,94 +1642,52 @@ ${v.demo && v.demo.steps && v.demo.steps.length ? `
   </div>
 </section>` : ""}
 
-<details class="calm-details teach-details" id="sec-teach">
-  <summary>Teach in 60 seconds</summary>
-  <div class="calm-details-body">
-    <ul class="rule-list" style="color:var(--ink-ivory);margin-top:0;">
-      ${v.rules.changes.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}
-    </ul>
-    ${v.rules.win && v.rules.win.length ? `<div class="vcard-needs" style="margin-top:10px;"><strong>Win:</strong> ${esc(v.rules.win[0])}</div>` : ""}
-    <div style="margin-top:10px;"><button type="button" class="chip" id="cv-copy-rules" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy 60s rules</button></div>
-  </div>
-</details>
+<section class="vd-section" id="sec-setup">
+  <h2>Setting up</h2>
+  <ol class="vd-list vd-steps">
+    ${v.setup.steps.map((s) => `<li>${esc(s)}</li>`).join("")}
+  </ol>
+</section>
 
-${v.rules.pieces && v.rules.pieces.length ? `
-<details class="calm-details">
-  <summary>Special pieces (${v.rules.pieces.length})</summary>
+<details class="calm-details" id="sec-rules">
+  <summary>Full rules</summary>
   <div class="calm-details-body">
-    <div class="fairy-legend" style="margin-top:0;">
-      ${v.rules.pieces.map((p) => `
-      <div class="fairy-row">
-        <div class="fairy-icon">${(() => {
-          const duck = p.code === "D" && window.CVBoard.pieceKindsFor(v).D === "duck";
-          return window.CVBoard.renderPieceSVG(p.code, duck ? "n" : "w", 40, v);
-        })()}</div>
-        <div><strong>${esc(p.name)}</strong><p style="margin:2px 0 0;font-size:0.9rem;">${esc(p.moves)}</p></div>
-      </div>`).join("")}
-    </div>
-  </div>
-</details>` : ""}
-
-<details class="calm-details" id="sec-setup">
-  <summary>Setup steps (${v.setup.steps.length})</summary>
-  <div class="calm-details-body">
-    ${renderPieceCountBarHTML(v)}
-    <div class="setup-progress-row" style="margin-top:8px;"><span class="setup-progress-badge" id="cv-setup-progress" aria-live="polite">0 of ${v.setup.steps.length} placed</span></div>
-    <ul class="setup-checklist">
-      ${v.setup.steps.map((s, idx) => `<li><button type="button" class="setup-step-btn" data-setup-step="${idx}" aria-pressed="false"><span class="setup-check-box" aria-hidden="true"></span><span class="setup-step-text">${esc(s)}</span></button></li>`).join("")}
-    </ul>
-    <div class="chip-row" style="margin:10px 0 0;"><button type="button" class="chip" id="cv-copy-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy steps</button>${v.setup.notation && v.setup.notation.value ? `<button type="button" class="chip" id="cv-copy-setup-fen" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy FEN</button>` : ""}<button type="button" class="chip" id="cv-share-setup-url" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Share link</button><button type="button" class="chip" id="cv-reset-steps" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Reset</button></div>
+    <p style="color:var(--ink-ivory);">${esc(v.rules.summary)}</p>
+    <div>${v.rules.details.map((d) => `<div class="detail-item"><h3>${esc(d.title)}</h3><p style="margin:0;">${esc(d.text)}</p></div>`).join("")}</div>
+    ${v.rules.mistakes && v.rules.mistakes.length ? `<div class="brass-rule"></div><h3 style="color:var(--brass-hi);margin-bottom:6px;">Common mistakes</h3><ul class="rule-list">${v.rules.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    <div class="brass-rule"></div>
+    <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">Sources: ${v.sources.map((s) => `<a href="${esc(s.url)}" class="source-link" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(" · ")}</p>
   </div>
 </details>
 
 <details class="calm-details" id="sec-equip">
-  <summary>Equipment &amp; stand-ins</summary>
+  <summary>What you need</summary>
   <div class="calm-details-body">
+    ${evalRes ? `<div class="table-plan ${evalRes.status === "substitute" ? "table-plan--sub" : evalRes.status === "missing" ? "table-plan--miss" : ""}"><h3>${statusLabel}</h3>${evalRes.needs && evalRes.needs.length ? `<ul class="rule-list" style="margin:4px 0 0;color:var(--ink-ivory);">${evalRes.needs.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>` : ""}
     ${renderRegionalAdapterHTML(v)}
-    ${evalRes ? `<div class="table-plan ${evalRes.status === "substitute" ? "table-plan--sub" : evalRes.status === "missing" ? "table-plan--miss" : ""}"><h3>${evalRes.status === "ready" ? "Ready on your table" : evalRes.status === "substitute" ? "Playable with stand-ins" : "Missing gear"}</h3>${evalRes.needs && evalRes.needs.length ? `<ul class="rule-list" style="margin:4px 0 0;color:var(--ink-ivory);">${evalRes.needs.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>` : ""}
     <ul class="rule-list">
       <li><strong>Board:</strong> ${esc(boardsDesc)}</li>
-      <li><strong>Sets:</strong> ${eq.standard_sets === 0 ? "None" : eq.standard_sets}</li>
+      <li><strong>Chess sets:</strong> ${eq.standard_sets === 0 ? "None" : eq.standard_sets}</li>
       ${eq.tokens && eq.tokens.count > 0 ? `<li><strong>Tokens (${eq.tokens.count}):</strong> ${esc(eq.tokens.what)}</li>` : ""}
       ${eq.dice > 0 ? `<li><strong>Dice:</strong> ${eq.dice}</li>` : ""}
       ${eq.clock ? `<li><strong>Clock:</strong> Required</li>` : ""}
       ${eq.other && eq.other.length ? `<li><strong>Other:</strong> ${esc(eq.other.join("; "))}</li>` : ""}
     </ul>
-    ${eq.alt_boards && eq.alt_boards.length ? `<p style="margin-top:10px;"><strong>Alt boards:</strong> ${eq.alt_boards.map((ab) => `${ab.files}×${ab.ranks} (${ab.how})`).join("; ")}</p>` : ""}
-    ${eq.fairy && eq.fairy.length ? `<div style="margin-top:10px;"><strong>Stand-ins:</strong><ul class="rule-list">${eq.fairy.map((f) => `<li><strong>${esc(f.name)}:</strong> ${esc((f.substitutes || []).join(", "))}</li>`).join("")}</ul></div>` : ""}
-    <div style="margin-top:10px;"><button type="button" class="chip" id="cv-copy-gear">Copy gear plan</button></div>
-  </div>
-</details>
-
-<details class="calm-details" id="sec-rules">
-  <summary>Full rules &amp; mistakes</summary>
-  <div class="calm-details-body">
-    <p style="color:var(--ink-ivory);">${esc(v.rules.summary)}</p>
-    <h3 style="color:var(--brass-hi);margin:10px 0 6px;">How to win</h3>
-    <ul class="rule-list" style="margin-bottom:12px;">${v.rules.win.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
-    ${v.rules.details.length >= 4 ? `<input type="search" id="cv-rules-filter" class="search-box" placeholder="Search rules…" aria-label="Filter rules details" style="margin:8px 0;">` : ""}
-    <div id="cv-rules-details-list">${v.rules.details.map((d) => `<div class="detail-item"><h3>${esc(d.title)}</h3><p style="margin:0;">${esc(d.text)}</p></div>`).join("")}</div>
-    ${v.rules.mistakes && v.rules.mistakes.length ? `<div class="brass-rule"></div><h3 style="color:#f2c872;margin-bottom:6px;">Common mistakes</h3><ul class="rule-list">${v.rules.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-    <div class="brass-rule"></div>
-    <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">Sources: ${v.sources.map((s) => `<a href="${esc(s.url)}" class="source-link" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(" · ")}</p>
-    <div style="margin-top:12px;"><a href="#/play/${esc(v.id)}" class="btn btn-secondary btn-block">Play ${esc(v.name)}</a></div>
+    ${eq.alt_boards && eq.alt_boards.length ? `<p style="margin-top:10px;"><strong>No board that size?</strong> ${eq.alt_boards.map((ab) => `${ab.files}×${ab.ranks}: ${esc(ab.how)}`).join("; ")}</p>` : ""}
+    ${eq.fairy && eq.fairy.length ? `<div style="margin-top:10px;"><strong>Stand-ins for the special pieces</strong><ul class="rule-list">${eq.fairy.map((f) => `<li><strong>${esc(f.name)}:</strong> ${esc((f.substitutes || []).join(", "))}</li>`).join("")}</ul></div>` : ""}
   </div>
 </details>
 
 <details class="calm-details">
-  <summary>Story &amp; lineage</summary>
+  <summary>History</summary>
   <div class="calm-details-body">
     <p style="font-size:0.88rem;color:var(--brass-hi);">${v.creator ? esc(v.creator) : "Traditional"}${v.year ? ` · ${v.year}` : ""}${v.origin ? ` · ${esc(v.origin)}` : ""}</p>
     <p>${esc(v.why_created)}</p>
     <p>${esc(v.sets_apart)}</p>
     ${renderLineageStripHTML(v)}
-    <div style="margin-top:10px;"><button type="button" class="chip" id="cv-copy-link" style="min-height:44px;padding:6px 12px;font-size:0.84rem;">Copy link</button></div>
   </div>
 </details>
 
-${renderSeatCardHTML(v)}
-${renderDiceKeyHTML(v)}
-<div style="margin:12px 0;"><button type="button" class="btn btn-secondary btn-block" id="cv-print-variant">Print rules</button></div>
 ${renderRelatedVariantsHTML(v)}
 `;
 bindStarButtons(root);
@@ -1828,14 +1732,14 @@ function show2D() {
   if (companion3d) companion3d.destroy();
   companion3d = null;
   b3dBtn.setAttribute("aria-pressed", "false");
-  b3dBtn.textContent = "3D view";
+  b3dBtn.textContent = "3D";
   redrawBoard();
 }
 if (b3dBtn && frameEl) {
   b3dBtn.addEventListener("click", () => {
     if (companion3d) { show2D(); return; }
     b3dBtn.setAttribute("aria-pressed", "true");
-    b3dBtn.textContent = "2D view";
+    b3dBtn.textContent = "2D";
     if (inspectorEl) inspectorEl.innerHTML = "";
     ensureBoard3DLoaded().then(() => {
       if (!document.body.contains(frameEl) || b3dBtn.getAttribute("aria-pressed") !== "true") return;
@@ -1844,31 +1748,16 @@ if (b3dBtn && frameEl) {
     }).catch(() => show2D());
   });
 }
-root.querySelectorAll("[data-jump]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const target = document.getElementById(btn.getAttribute("data-jump"));
-if (target && typeof target.scrollIntoView === "function") {
-target.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-});
-});
 
-if (v.demo && v.demo.steps && v.demo.steps.length) {
+if (hasDemo) {
   const dBoard = root.querySelector("#cv-demo-board");
   const dNote = root.querySelector("#cv-demo-note");
-  const dToggle = root.querySelector("#cv-demo-toggle");
   const dPrev = root.querySelector("#cv-demo-prev");
   const dNext = root.querySelector("#cv-demo-next");
   const dDots = root.querySelectorAll("[data-dstep]");
   let dIdx = 0;
-  let dPlaying = false;
-  let dTimer = null;
-
   function renderDemoFrame() {
-    if (!dBoard || !document.body.contains(dBoard)) {
-      if (dTimer) clearInterval(dTimer);
-      return;
-    }
+    if (!dBoard || !document.body.contains(dBoard)) return;
     const sim = simulateDemoAt(v, dIdx);
     dBoard.innerHTML = window.CVBoard.renderBoardSVG(v, { placement: sim.placement, highlights: sim.highlights });
     const st = v.demo.steps[dIdx];
@@ -1876,133 +1765,17 @@ if (v.demo && v.demo.steps && v.demo.steps.length) {
     dNote.innerHTML = `<div class="demo-step-meta"><span class="demo-step-num">Step ${dIdx + 1} of ${v.demo.steps.length}</span>${mvTag}</div><p class="demo-step-body">${esc(st.note || "")}</p>`;
     dDots.forEach((dot, i) => dot.classList.toggle("is-active", i === dIdx));
   }
-  function stopLoop() {
-    dPlaying = false;
-    if (dTimer) { clearInterval(dTimer); dTimer = null; }
-    if (dToggle) { dToggle.textContent = "Autoplay"; dToggle.setAttribute("aria-pressed", "false"); }
-  }
-  function startLoop() {
-    if (dTimer) clearInterval(dTimer);
-    if (!dPlaying) return;
-    dTimer = setInterval(() => {
-      if (!document.body.contains(dBoard)) { clearInterval(dTimer); return; }
-      dIdx = (dIdx + 1) % v.demo.steps.length;
-      renderDemoFrame();
-    }, 2400);
-  }
-  if (dToggle) {
-    dToggle.textContent = "Autoplay";
-    dToggle.setAttribute("aria-pressed", "false");
-    dToggle.addEventListener("click", () => {
-      dPlaying = !dPlaying;
-      dToggle.textContent = dPlaying ? "Pause" : "Autoplay";
-      dToggle.setAttribute("aria-pressed", dPlaying ? "true" : "false");
-      if (dPlaying) startLoop();
-      else if (dTimer) { clearInterval(dTimer); dTimer = null; }
-    });
-  }
-  if (dPrev) dPrev.addEventListener("click", () => { stopLoop(); dIdx = (dIdx - 1 + v.demo.steps.length) % v.demo.steps.length; renderDemoFrame(); });
-  if (dNext) dNext.addEventListener("click", () => { stopLoop(); dIdx = (dIdx + 1) % v.demo.steps.length; renderDemoFrame(); });
+  if (dPrev) dPrev.addEventListener("click", () => { dIdx = (dIdx - 1 + v.demo.steps.length) % v.demo.steps.length; renderDemoFrame(); });
+  if (dNext) dNext.addEventListener("click", () => { dIdx = (dIdx + 1) % v.demo.steps.length; renderDemoFrame(); });
   renderDemoFrame();
 }
 
-const copyGearBtn = root.querySelector("#cv-copy-gear");
-if (copyGearBtn) {
-copyGearBtn.addEventListener("click", () => {
-const parts = [`${v.name} — Equipment & Stand-Ins`, `Board: ${boardsDesc}`, `Standard sets: ${eq.standard_sets}`];
-if (eq.tokens && eq.tokens.count > 0) parts.push(`Tokens (${eq.tokens.count}): ${eq.tokens.what}`);
-if (eq.dice > 0) parts.push(`Dice: ${eq.dice}`);
-if (eq.fairy && eq.fairy.length) parts.push("Stand-ins: " + eq.fairy.map((f) => `${f.name} = ${(f.substitutes || [])[0] || "marker"}`).join("; "));
-if (eq.notes) parts.push(`Tip: ${eq.notes}`);
-copyText(parts.join("\n"), copyGearBtn, "Gear copied!");
-});
-}
-const printVarBtn = root.querySelector("#cv-print-variant");
-if (printVarBtn) printVarBtn.addEventListener("click", () => { if (typeof window.print === "function") window.print(); });
-const rulesFilterEl = root.querySelector("#cv-rules-filter");
-if (rulesFilterEl) {
-  rulesFilterEl.addEventListener("input", () => {
-    const q = (rulesFilterEl.value || "").trim().toLowerCase();
-    root.querySelectorAll("#cv-rules-details-list .detail-item").forEach((el) => {
-      el.hidden = !!q && !el.textContent.toLowerCase().includes(q);
-    });
-  });
-}
-const copyFenBtn = root.querySelector("#cv-copy-fen");
-if (copyFenBtn && v.setup && v.setup.notation && v.setup.notation.value) {
-  copyFenBtn.addEventListener("click", () => {
-    const val = v.setup.notation.value;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(val).then(() => {
-        copyFenBtn.textContent = "Copied!";
-        setTimeout(() => { copyFenBtn.textContent = "Copy " + (v.setup.notation.type || "FEN").toUpperCase(); }, 1800);
-      }).catch(() => {});
-    }
-  });
-}
-const copyLinkBtn = root.querySelector("#cv-copy-link");
-if (copyLinkBtn) {
-  copyLinkBtn.addEventListener("click", () => {
-    const url = location.href.split("#")[0] + "#/v/" + v.id;
-    copyText(url, copyLinkBtn, "Copied!");
-  });
-}
-const resetStepsBtn = root.querySelector("#cv-reset-steps");
-if (resetStepsBtn) {
-  resetStepsBtn.addEventListener("click", () => {
-    const stepBtns = root.querySelectorAll("[data-setup-step]");
-    stepBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
-    const prog = root.querySelector("#cv-setup-progress");
-    if (prog) prog.textContent = "0 of " + stepBtns.length + " placed";
-  });
-}
-const copySetupFenBtn = root.querySelector("#cv-copy-setup-fen");
-if (copySetupFenBtn && v.setup.notation && v.setup.notation.value) {
-  copySetupFenBtn.addEventListener("click", () => {
-    copyText(v.setup.notation.value, copySetupFenBtn, "FEN copied!");
-  });
-}
-const shareSetupBtn = root.querySelector("#cv-share-setup-url");
-if (shareSetupBtn) {
-  shareSetupBtn.addEventListener("click", () => {
-    const shareUrl = window.location.href.split("#")[0] + "#/v/" + v.id;
-    copyText(shareUrl, shareSetupBtn, "Link copied!");
-  });
-}
-const copyStepsBtn = root.querySelector("#cv-copy-steps");
-if (copyStepsBtn) {
-  copyStepsBtn.addEventListener("click", () => {
-    const txt = v.name + " setup:\n" + v.setup.steps.map((s, i) => (i + 1) + ". " + s).join("\n");
-    copyText(txt, copyStepsBtn, "Copied!");
-  });
-}
-const copyRulesBtn = root.querySelector("#cv-copy-rules");
-if (copyRulesBtn) {
-copyRulesBtn.addEventListener("click", () => {
-const text = `${v.name} — ${v.tagline}\n\nQuick Rules: ${v.rules.summary}\n\nKey Changes:\n- ${v.rules.changes.join("\n- ")}\n\nFull setup & diagram: ${window.location.href}`;
-const orig = copyRulesBtn.textContent;
-function ok() {
-copyRulesBtn.textContent = "Copied!";
-setTimeout(() => { copyRulesBtn.textContent = orig; }, 1800);
-}
-if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(text).then(ok).catch(() => {});
-}
-});
-}
 if (v.id === "chess960") {
 const spLabel = root.querySelector("#c960-sp-label");
-const readout = root.querySelector("#c960-readout");
-const files = "abcdefgh";
 function apply960(num) {
 const gen = window.CVBoard.chess960FromNumber(num);
 customPlacement = gen.placement;
 if (spLabel) spLabel.textContent = `#${gen.spNumber}${gen.spNumber === 518 ? " (Classical)" : ""}`;
-if (readout) {
-readout.innerHTML = gen.backRank
-.map((pc, i) => `<div class="c960-cell"><span>${files[i]}</span><strong>${pc}</strong></div>`)
-.join("");
-}
 redrawBoard();
 }
 apply960(760);
@@ -2016,35 +1789,15 @@ c518Btn.addEventListener("click", () => apply960(518));
 }
 }
 if (v.id === "transcendental-chess") {
-const rb = root.querySelector("#tc-readout-b");
-const rw = root.querySelector("#tc-readout-w");
-const files = "abcdefgh";
 function applyTC() {
 const gen = window.CVBoard.randomTranscendental();
 customPlacement = gen.placement;
-if (rb) rb.innerHTML = gen.bRank.map((pc, i) => `<div class="c960-cell"><span>${files[i]}8</span><strong>${pc}</strong></div>`).join("");
-if (rw) rw.innerHTML = gen.wRank.map((pc, i) => `<div class="c960-cell"><span>${files[i]}1</span><strong>${pc}</strong></div>`).join("");
 redrawBoard();
 }
 applyTC();
 const tcBtn = root.querySelector("#tc-random");
 if (tcBtn) tcBtn.addEventListener("click", applyTC);
 }
-root.querySelectorAll("[data-setup-step]").forEach((btn) => {
-btn.addEventListener("click", () => {
-const done = btn.getAttribute("aria-pressed") === "true";
-btn.setAttribute("aria-pressed", done ? "false" : "true");
-const box = btn.querySelector(".setup-check-box");
-if (box) box.textContent = done ? "" : "✓";
-const progEl = root.querySelector("#cv-setup-progress");
-if (progEl) {
-const allBtns = root.querySelectorAll("[data-setup-step]");
-const doneCount = Array.from(allBtns).filter((b) => b.getAttribute("aria-pressed") === "true").length;
-progEl.textContent = doneCount === allBtns.length ? "Board ready — let's play!" : `${doneCount} of ${allBtns.length} placed`;
-progEl.classList.toggle("is-done", doneCount === allBtns.length);
-}
-});
-});
 }
 function renderPiecesGlossary(root, withPieces) {
 document.title = "Fairy & Regional Piece Glossary — Chess Variants";
