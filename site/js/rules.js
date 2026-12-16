@@ -35,6 +35,7 @@
         chess960: !!p.chess960,
         setupPhase: !!p.setup_phase,
         letters: p.letters || {},
+        promotedAs: p.promoted_as || {},
       });
     }
     if (p.mode === "enforced" && p.engine === "custom" && CUSTOM_KINDS.includes(p.custom) && isGrid2(v)) {
@@ -160,6 +161,8 @@
       if (t[0] === "+" && inv[t.toLowerCase()]) return "+" + inv[t.toLowerCase()];
       const base = t.replace("+", "");
       const code = map.get(base) || inv[base] || base.toUpperCase();
+      // a promoted piece that is simply another piece of the game (Shinobi+: a promoted Lance is a Rook) draws as that piece
+      if (t[0] === "+" && (prof.promotedAs || {})[code]) return prof.promotedAs[code];
       return t[0] === "+" ? "+" + code : code;
     };
   }
