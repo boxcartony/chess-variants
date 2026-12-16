@@ -154,8 +154,8 @@ def wolf():
 
 # ================================================================ people (busts on a stem)
 TOP = 0.32                      # shoulder line of bust_body
-HC = (0, TOP + 0.125, 0.015)    # head centre
-HR = 0.08                       # head radius
+HC = (0, TOP + 0.13, 0.015)     # head centre
+HR = 0.085                      # head radius
 
 
 def U(*nodes):
@@ -167,10 +167,13 @@ def garment(pattern=None, amp=0.0015, region="all", t=0.006, grow=0.0):
     """Clothing or armour over the bust: a shell following chest and shoulders, cut like the bust.
     region: all, back (a cape), shoulders (a short cape)."""
     w = 0.125
-    g = 0.012 + grow
-    form = smooth(0.03, ellipsoid((0, TOP - 0.1, 0.0), (w + g, 0.13 + g, 0.075 + g)),
-                  mirror_x(capsule((0.03, TOP - 0.025, -0.005), (w * 0.95, TOP - 0.06, -0.01), 0.048 + g)))
-    s_ = shell(form, t)
+    g = 0.006 + grow + t * 0.5
+    form = smooth(0.026, ellipsoid((0, TOP - 0.075, 0.0), (w + g, 0.1 + g, 0.066 + g)),
+                  ellipsoid((0, TOP - 0.17, 0.0), (w * 0.74 + g, 0.09 + g, 0.06 + g)),
+                  mirror_x(capsule((0.03, TOP - 0.022, -0.008), (w * 0.98, TOP - 0.068, -0.012), 0.038 + g)),
+                  mirror_x(ellipsoid((w * 0.92, TOP - 0.07, -0.004), (0.036 + g, 0.045 + g, 0.04 + g))),
+                  mirror_x(ellipsoid((w * 0.36, TOP - 0.07, 0.03), (w * 0.4 + g, 0.042 + g, 0.04 + g))))
+    s_ = form  # solid, so no gap shows between cloth and body at the hems
     s_ = intersect(s_, Node(lambda P: P[:, 1] - (TOP + 0.03), (0, TOP, 0), 1e3))  # open at the neck
     if region == "back":
         s_ = intersect(s_, Node(lambda P: P[:, 2] - 0.02, (0, TOP, 0), 1e3))
@@ -200,7 +203,8 @@ def person(body=(), brass=(), dark=(), lacquer=(), wide=1.0, female=False, beard
     if extra:
         whole = smooth(k, whole, *extra)
     return {"body": whole, "brass": U(*brass), "dark": U(*dark), "lacquer": U(*lacquer),
-            "_box": box_ or ((-0.22, -0.02, -0.18), (0.22, 0.74, 0.2))}
+            "_box": box_ or ((-0.22, -0.02, -0.18), (0.22, 0.74, 0.2)),
+            "_opts": {"step": 0.003, "faces": {"body": 40000}}}
 
 
 def crown(y, r=0.07, points=8, h=0.045):
