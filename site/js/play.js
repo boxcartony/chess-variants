@@ -340,6 +340,9 @@
         const code = game && game.namer ? game.namer(suf.toLowerCase()) : suf.toUpperCase();
         return { svg: global.CVBoard ? global.CVBoard.renderPieceSVG(code.replace("+", ""), turn(), 36, variant, { flipped, promoted: code.charAt(0) === "+" }) : esc(code), label: code };
       }
+      // a '+' promotion, and declining it, show the piece itself when the game can name it (Shogun: Knight or General)
+      const shown = (suf === "+" || (suf === "" && !hasLetters && all.some((x) => x.suffix === "+"))) && game && typeof game.movingCode === "function" && game.prof && Object.keys(game.prof.promotedAs || {}).length ? game.movingCode(m.uci, suf === "+") : null;
+      if (shown && global.CVBoard) return { svg: `<span class="play-piece-wrap${shown.charAt(0) === "+" ? " is-promoted" : ""}">${global.CVBoard.renderPieceSVG(shown.replace("+", ""), turn(), 36, variant, { flipped, promoted: shown.charAt(0) === "+" })}</span>`, label: suf === "+" ? "Promote" : "Keep" };
       if (suf === "+") return { text: "Promote" };
       if (suf === "-") return { text: "Turn back" };
       if (suf === "") return { text: hasLetters ? "No piece" : "Keep" };

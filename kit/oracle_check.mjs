@@ -63,7 +63,7 @@ for (const v of data.variants) {
         const e = a.get(k), s = c.get(k);
         if (!e || !s || e[0] !== s[0]) { diff++; continue; }
         const sp = s.slice(1);
-        if (/^[KQRBNP]$/.test(sp) && e.slice(1) !== String(letters[sp] || sp).toLowerCase()) wrong.push(sp + "->" + e.slice(1));
+        if (/^[KQRBNP]$/.test(sp) && e.slice(1) !== String(letters[sp] || sp).replace("+", "").toLowerCase()) wrong.push(sp + "->" + e.slice(1));
       }
       if (diff || wrong.length) out.push(`default start differs from setup.placement (${diff} squares; pieces ${wrong.slice(0, 4).join(", ")}); FEN ${b.fen()}`);
     }
