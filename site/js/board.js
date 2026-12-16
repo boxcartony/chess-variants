@@ -328,6 +328,56 @@ const FAIRY2D = {
 <circle cx="13" cy="17.6" r="2.6" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1"/><circle cx="13" cy="17.6" r="1" fill="${c.stroke}"/>
 <path d="M17 12.2 C17.4 9 19.6 7.2 22 7.4" fill="none" stroke="${c.stroke}" stroke-width="1.6" stroke-linecap="round"/>
 <path d="${PED}" ${base}/>`,
+  // King + Knight: knight head under the king's cross
+  centaur: (c, base, det) => `
+<path d="M24.4 0.8 L27.6 0.8 L27.6 3.4 L30.2 3.4 L30.2 6.6 L27.6 6.6 L27.6 10 L24.4 10 L24.4 6.6 L21.8 6.6 L21.8 3.4 L24.4 3.4 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="${HEAD}" transform="translate(0,3.5)" ${base}/><circle cx="17" cy="16.5" r="1.4" fill="${c.detail}"/>
+<path d="M13 34 L16 28 L29.5 28 L32 34 Z" ${base}/>
+<path d="M13.5 28.5 C13.5 25.6 31.5 25.6 31.5 28.5 C31.5 30.6 13.5 30.6 13.5 28.5 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // queen-line hopper named for the bird: a crested quetzal with long tail plumes
+  quetzal: (c, base, det) => `
+<path d="M25.4 21.4 C31.4 23.6 36.4 28.6 39.6 36.6 C34.8 32.8 30 30.6 25 29.6 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M26.2 18.6 C33 19 38.6 22.6 42.2 29.4 C37 26.4 31.8 25.2 26.4 25.4 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M14 7.8 C11.4 5.2 12.2 2.8 14.8 3.8 C15 1.6 17.8 1.2 18.4 3.6 C20 2.2 22.2 3.6 20.8 6.4 Z" ${base}/>
+<path d="M11.4 11.6 L6.6 13.2 L11 14.8 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M16.2 6.4 C12 6.4 10.2 10.2 11 13.8 C11.8 17 13.8 19 14.2 22.4 C14.8 28.4 18.4 32.8 22.5 34 L27.8 34 C28.8 30.2 28.8 25.4 27.4 21.6 C25.6 17.2 22.8 14.4 21.8 11.2 C21 8.4 19 6.4 16.2 6.4 Z" ${base}/>
+<circle cx="15.2" cy="10.6" r="1.4" fill="${c.detail}"/>
+<path d="M17.6 19.4 C20.6 21.8 22.8 25.8 23.2 30.6" ${det}/>
+<path d="${PED}" ${base}/>`,
+  // one step diagonally or straight forward/back: a masked shaman under a fan of feathers
+  shaman: (c, base, det) => `
+<path d="M8.4 18 C7.6 9.6 14 3.2 22.5 3.2 C31 3.2 37.4 9.6 36.6 18 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M22.5 17 L22.5 3.6 M22.5 17 L14.6 5.4 M22.5 17 L30.4 5.4 M22.5 17 L9.8 11 M22.5 17 L35.2 11" stroke="${c.stroke}" stroke-width="1.1"/>
+<path d="M15.4 12.8 C15.4 10.6 29.6 10.6 29.6 12.8 L29.6 21 C29.6 26.4 26.4 30 22.5 30 C18.6 30 15.4 26.4 15.4 21 Z" ${base}/>
+<path d="M17.8 17.2 L21 18.4 M27.2 17.2 L24 18.4" stroke="${c.detail}" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M19.8 24.4 L25.2 24.4" ${det}/>
+<path d="M15 34 L17.6 29 L27.4 29 L30 34 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // never moves: an altar bowl with a flame
+  offering: (c, base, det) => `
+<path d="M22.5 3.6 C27 8.4 28.8 12 26.8 15.8 C26 17.2 24.4 18.2 22.5 18.2 C20.6 18.2 19 17.2 18.2 15.8 C16.2 12 18 8.4 22.5 3.6 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M22.5 10 C24 12 24.4 13.8 23.4 15.6" ${det}/>
+<path d="M9.4 18.4 L35.6 18.4 C35.6 24.6 30.2 28.6 22.5 28.6 C14.8 28.6 9.4 24.6 9.4 18.4 Z" ${base}/>
+<path d="M12.6 22 L32.4 22" ${det}/>
+<path d="M18.2 28.2 L26.8 28.2 L28.6 34 L16.4 34 Z" ${base}/>
+<path d="${PED}" ${base}/>`,
+  // Rook + one diagonal step (the shogi Dragon King): a rook wearing the diamond
+  dragon: (c, base, det) => `${piecePaths("R", c === COLORS.b ? "b" : "w")}
+<path d="M22.5 22.6 L26.8 27 L22.5 31.4 L18.2 27 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  // Bishop + one straight step (the shogi Dragon Horse): a bishop wearing the plus
+  fox: (c, base, det) => `
+<circle cx="22.5" cy="8.5" r="2.6" ${base}/>
+<path d="M22.5 11.5 C16.5 15 14.5 21 16.5 28 L28.5 28 C30.5 21 28.5 15 22.5 11.5 Z" ${base}/>
+<path d="M15 28 L30 28 L32 34 L34 38 L11 38 L13 34 Z" ${base}/>
+<path d="M21 14.6 L24 14.6 L24 18 L27.4 18 L27.4 21 L24 21 L24 24.4 L21 24.4 L21 21 L17.6 21 L17.6 18 L21 18 Z" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.1" stroke-linejoin="round"/>`,
+  // forward-only knight: a wooden horse on wheels
+  woodenhorse: (c, base, det) => `
+<path d="M14.6 30.6 L32.6 30.6 L31.8 27 C31.8 19 30.8 11 24.4 7.6 L21.6 4 L19.8 7.6 C16 9.4 12.8 13.8 12.4 17.8 L16 19.6 L19.6 17.4 C20 20.6 16.6 24 14.6 27.6 Z" ${base}/>
+<circle cx="17.8" cy="12.4" r="1.4" fill="${c.detail}"/>
+<path d="M9 30.4 L36 30.4 L36 33.6 L9 33.6 Z" ${base}/>
+<circle cx="14.4" cy="36" r="3.4" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4"/>
+<circle cx="30.6" cy="36" r="3.4" fill="${c.accent}" stroke="${c.stroke}" stroke-width="1.4"/>`,
   withdrawer: (c, base, det) => `
 <path d="${SHORT_BODY}" ${base}/>
 <path d="M19 4.6 L26 4.6 L26 14.6 L31.4 14.6 L22.5 26 L13.6 14.6 L19 14.6 Z" ${base}/>
@@ -356,7 +406,7 @@ const SHOGI_FACES = {
 };
 const SHOGI_SET_OF = {
   shogi: "shogi", "mini-shogi": "shogi", "gorogoro-shogi": "shogi", "euroshogi": "shogi", "okisaki-shogi": "okisaki", "judkins-shogi": "shogi", "kyoto-shogi": "kyoto", "micro-shogi": "micro",
-  "sho-shogi": "sho", "yari-shogi": "yari", "tori-shogi": "tori", "whale-shogi": "whale", "dobutsu-shogi": "dobutsu"
+  "check-shogi": "shogi", "sho-shogi": "sho", "yari-shogi": "yari", "tori-shogi": "tori", "whale-shogi": "whale", "dobutsu-shogi": "dobutsu"
 };
 const SHOGI_INK = "#1d1712", SHOGI_PROMO = "#b0241b";
 function shogiTile(set, code, colorKey, promoted, turned) {
@@ -407,7 +457,10 @@ const BETZA_KIND = {
   RN: "chancellor", NR: "chancellor", BN: "archbishop", NB: "archbishop", QN: "amazon", NQ: "amazon",
   C: "camel", Z: "zebra", NC: "wildebeest", CN: "wildebeest", NN: "nightrider",
   W: "wazir", F: "ferz", K: "mann", A: "alfil", D: "dabbaba", FA: "elephant", AF: "elephant",
-  mRcpR: "cannon", B2: "picket", G: "giraffe", WAD: "champion", FC: "wizard", fBbR: "falcon", fRbB: "hunter", Q2: "bodyguard"
+  mRcpR: "cannon", B2: "picket", G: "giraffe", WAD: "champion", FC: "wizard", fBbR: "falcon", fRbB: "hunter", Q2: "bodyguard",
+  KN: "centaur", NK: "centaur", pQ: "quetzal", FvW: "shaman", RF: "dragon", FR: "dragon", BW: "fox", WB: "fox", fN: "woodenhorse",
+  // pieces that move like a piece of the orthodox or shogi set borrow its drawing ("=" + its code)
+  R: "=R", fR: "=L", FfW: "=S", WfF: "=G", fW: "=P", fsW: "=P"
 };
 const NAME_KIND = [
   [/anti-?king/i, "anti-king"], [/duck/i, "duck"], [/chancellor|marshal|empress/i, "chancellor"],
@@ -418,7 +471,8 @@ const NAME_KIND = [
   [/mann|sage|commoner/i, "mann"], [/champion/i, "champion"], [/wizard/i, "wizard"], [/falcon/i, "falcon"], [/hunter/i, "hunter"],
   [/bodyguard|hia/i, "bodyguard"], [/hoplite/i, "hoplite"], [/lieutenant/i, "lieutenant"], [/captain/i, "captain"],
   [/warlord/i, "warlord"], [/general/i, "general"], [/immobili[sz]er/i, "immobilizer"], [/coordinator/i, "coordinator"],
-  [/long-?leaper/i, "long-leaper"], [/chameleon/i, "chameleon"], [/withdrawer/i, "withdrawer"]
+  [/long-?leaper/i, "long-leaper"], [/chameleon/i, "chameleon"], [/withdrawer/i, "withdrawer"], [/offering|altar/i, "offering"],
+  [/quetzal/i, "quetzal"], [/^chariot$/i, "=R"]
 ];
 const KIND_ALIAS = { alfil: "elephant" };
 const SPARTAN_KINDS = /^(hoplite|lieutenant|captain|general|warlord)$/;
@@ -432,7 +486,10 @@ function pieceKindsFor(variant) {
   const moves = {};
   for (const p of ((variant.rules && variant.rules.pieces) || [])) if (p && p.code) moves[p.code] = p;
   const spartan = /spartan/.test(variant.id || "");
-  for (const fp of ((variant.equipment && variant.equipment.fairy) || [])) {
+  // the fairy set, plus pieces that only appear by promotion (a Chak Divine King); never the orthodox six or "+" forms
+  const listed = ((variant.equipment && variant.equipment.fairy) || []).slice();
+  for (const p of Object.values(moves)) if (!/^[KQRBNP]$/.test(p.code) && p.code.charAt(0) !== "+" && !listed.some((f) => f && f.code === p.code)) listed.push({ code: p.code, name: p.name });
+  for (const fp of listed) {
     if (!fp || !fp.code) continue;
     const name = String(fp.name || (moves[fp.code] && moves[fp.code].name) || "");
     let kind = null;
@@ -441,6 +498,9 @@ function pieceKindsFor(variant) {
     // pieces whose identity is not their move (an anti-king steps like a king)
     if (!kind && /anti-?king/i.test(name)) kind = "anti-king";
     if (!kind && /\bduck\b/i.test(name)) kind = "duck";
+    // a promoted king is still a king, and a variant's own pawn is still a pawn
+    if (!kind && /divine king/i.test(name)) kind = "=K";
+    if (!kind && /\bpawn\b/i.test(name)) kind = "=P";
     const betza = moves[fp.code] && String(moves[fp.code].betza || "").trim();
     if (!kind && betza && BETZA_KIND[betza]) kind = BETZA_KIND[betza];
     if (!kind) for (const [re, k] of NAME_KIND) if ((spartan || !SPARTAN_KINDS.test(k)) && re.test(name)) { kind = k; break; }
@@ -469,6 +529,7 @@ function pieceInner(code, colorKey, variant, opts) {
   if (set) return shogiTile(set, code, side, o.promoted, turned);
   const kind = typeof variant === "object" ? pieceKindsFor(variant)[code] : null;
   if (kind === "duck") return piecePaths("D", "n");
+  if (kind && kind.charAt(0) === "=") return piecePaths(kind.slice(1), colorKey);
   if (kind) { const s = fairyPaths(kind, colorKey); if (s) return s; }
   return piecePaths(code, colorKey);
 }
@@ -490,6 +551,13 @@ const variantId = variant && (typeof variant === "string" ? variant : variant.id
 const tok = variantId ? tokenArt(variantId, code, colorKey) : null;
 if (tok) return `<img class="cv-piece-svg cv-token-img" src="${tok}" width="${px}" height="${px}" alt="" draggable="false">`;
 return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px}" aria-hidden="true">${pieceInner(code, colorKey, variant, opts)}</svg>`;
+}
+// The drawing for a rules.pieces row: "+R" is the promoted Rook, and a Duck is drawn neutral, as on the board.
+function rulePieceSVG(code, colorKey, size, variant) {
+const c = String(code || "");
+if (c.charAt(0) === "+") return renderPieceSVG(c.slice(1), colorKey, size, variant, { promoted: true });
+const duck = c === "D" && pieceKindsFor(variant).D === "duck";
+return renderPieceSVG(c, duck ? "n" : colorKey, size, variant);
 }
 const COORD_GLYPHS = {
   "0":"M1,0 L4,0 L5,1 L5,6 L4,7 L1,7 L0,6 L0,1 Z",
@@ -1077,6 +1145,7 @@ return `<svg class="cv-piece-svg" viewBox="0 0 45 45" width="${px}" height="${px
 global.CVBoard = {
 renderBoardSVG,
 renderPieceSVG,
+rulePieceSVG,
 renderKindSVG,
 pieceKindsFor,
 fairyKinds: Object.keys(FAIRY2D),
