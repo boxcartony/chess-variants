@@ -612,6 +612,10 @@
 
     function start() {
       loadThreeAndPieces().then((THREE) => {
+        // the carved fairy figures load from their own files: fetch this variant's before building
+        const P = global.CVPieces3D;
+        return P && P.preloadVariant ? P.preloadVariant(THREE, variant).catch(() => {}).then(() => THREE) : THREE;
+      }).then((THREE) => {
         if (destroyed || !document.body.contains(host)) return;
         try {
           mount = buildScene(THREE);

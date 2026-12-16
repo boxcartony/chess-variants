@@ -1146,6 +1146,12 @@
     if (!c) { c = m.clone(); c.vertexColors = true; aoMats.set(m, c); }
     return c;
   }
+  // Every figure a variant's board can show, loaded (so the board's pieces are complete when built).
+  function preloadVariant(THREE, variant) {
+    const eq = (variant && variant.equipment) || {};
+    const pick = forVariant(variant);
+    return preload(THREE, (eq.fairy || []).map((fp) => pick(fp.code)));
+  }
   function sculptPiece(THREE, g, mats, s) {
     g.add(mesh(THREE, geoPed(THREE, s.ped), mats.body));
     const holder = new THREE.Group();
@@ -1328,7 +1334,11 @@
     const eq = (variant && variant.equipment) || {};
     const id = String((variant && variant.id) || "");
     const names = {};
-    (eq.fairy || []).forEach((fp) => { names[String(fp.code || "").toUpperCase()] = String(fp.name || "").toLowerCase(); });
+    const arts = {};
+    (eq.fairy || []).forEach((fp) => {
+      names[String(fp.code || "").toUpperCase()] = String(fp.name || "").toLowerCase();
+      if (fp.art) arts[String(fp.code || "").toUpperCase()] = fp.art;
+    });
     const all = Object.values(names).join("|");
     const xq = /chariot/.test(all) && /cannon/.test(all);
     const shogi = /gold general/.test(all) && /silver general/.test(all) && /shogi/.test(id);
@@ -1343,6 +1353,8 @@
       if (otherShogi) return null; // animal and dual-name shogi sets keep their own stand-ins for now
       const n = names[k];
       if (n) {
+        const fromArt = arts[k] ? kindForArt(arts[k]) : null;
+        if (fromArt && !String(fromArt).startsWith("sh-")) return fromArt;
         if (/chancellor|marshal|empress|centaur/.test(n)) return "chancellor";
         if (/archbishop|cardinal|janus|equerry|princess|hawk|paladin/.test(n)) return "archbishop";
         if (/cannon/.test(n)) return "xq-cannon";
@@ -1410,5 +1422,5 @@
     return m;
   }
 
-  global.CVPieces3D = { KINDS, build, kindFor, kindForArt, forVariant, studio, contactShadow, loadThree, materials, preload, stage, frame };
+  global.CVPieces3D = { KINDS, build, kindFor, kindForArt, forVariant, preloadVariant, studio, contactShadow, loadThree, materials, preload, stage, frame };
 })(window);
