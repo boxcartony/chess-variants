@@ -501,6 +501,7 @@
 .play-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
 .play-act-btn{min-height:44px;padding:6px 4px;border-radius:10px;border:1px solid var(--brass-line);background:var(--bg-surface);color:var(--ink-ivory);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;text-align:center;}
 .play-act-btn:active{background:var(--brass-glow);border-color:var(--brass);}
+.play-act-btn .play-piece-wrap{width:36px;height:36px;display:grid;}
 .play-hand{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--brass-line);}
 .play-hand-btn{min-width:44px;min-height:44px;padding:4px 8px;border-radius:10px;border:1px solid var(--brass-line);background:var(--bg-felt);color:var(--ink-ivory);display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:0.82rem;font-weight:700;}
 .play-hand-btn.is-sel{border-color:var(--brass-hi);background:var(--brass-glow);}
