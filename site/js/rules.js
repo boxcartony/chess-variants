@@ -279,6 +279,15 @@
       }
       return { grid, hand: { w: p.hand.w.map((t) => this.namer(t.toLowerCase())), b: p.hand.b.map((t) => this.namer(t.toLowerCase())) }, handRaw: p.hand };
     }
+    // The site code of the piece a move starts with, or of what it becomes with a '+' promotion (for the picker)
+    movingCode(uci, promote) {
+      const m = /^([a-z]\d{1,2})[a-z]\d{1,2}/.exec(uci || "");
+      const fr = m && sqToFR(m[1]);
+      const cell = fr && parseFen(this.fen(), this.prof.ranks).cells.get(fr.f + "," + fr.r);
+      if (!cell) return null;
+      const t = cell.t.replace("+", "");
+      return this.namer(promote ? "+" + t : cell.t);
+    }
     delete() { try { this.board.delete(); } catch (e) { /* ignore */ } }
   }
 

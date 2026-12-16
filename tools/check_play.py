@@ -166,7 +166,8 @@ def placement_pieces(v):
 
 def start_mismatch(v, fen):
     """How the engine's start differs from setup.placement: squares, colours, and the letters of standard pieces
-    (K Q R B N P must be k q r b n p in the FEN unless play.letters maps them, e.g. {"N": "m"})."""
+    (K Q R B N P must be k q r b n p in the FEN unless play.letters maps them, e.g. {"N": "m"}; a promoted form
+    such as Shogun's {"Q": "+f"} matches its letter, since FEN promotion marks are dropped)."""
     b = board0(v) or {}
     eng, site = fen_pieces(fen, b.get("ranks", 8)), placement_pieces(v)
     if not site:
@@ -178,7 +179,7 @@ def start_mismatch(v, fen):
         (ec, el), (sc, sp) = eng[k], site[k]
         if ec != sc:
             diff.add(k)
-        elif sp in "KQRBNP" and len(sp) == 1 and el != str(letters.get(sp, sp)).lower():
+        elif sp in "KQRBNP" and len(sp) == 1 and el != str(letters.get(sp, sp)).replace("+", "").lower():
             wrong.append(f"{chr(97 + k[0])}{k[1]} {sp}->{el}")
     if diff or wrong:
         return (f"{len(diff)} squares differ" if diff else "") + ("; " if diff and wrong else "") + \
