@@ -180,6 +180,7 @@
         </div>
 
         <div id="play-hand-bottom"></div>
+        <p class="play-piece-note" id="play-piece-note" aria-live="polite" hidden></p>
         ${enforced ? "" : `<p class="play-free-note">${esc(prof.note || "Free play: this board doesn't check moves for this variant, so play by the rules on the variant page.")}</p>`}
 
         <div class="play-actions">
@@ -200,6 +201,14 @@
     const stage3D = root.querySelector("#play-3d-stage");
     const handTop = root.querySelector("#play-hand-top");
     const handBottom = root.querySelector("#play-hand-bottom");
+    const pieceNote = root.querySelector("#play-piece-note");
+    let noteSq = null; // the square whose piece is named under the board
+    function paintNote() {
+      const cell = noteSq && pos && pos.grid[noteSq.r] && pos.grid[noteSq.r][noteSq.f];
+      const rule = cell ? pieceRule(cell.p, cell.promoted) : null;
+      pieceNote.hidden = !rule;
+      pieceNote.innerHTML = rule ? `<strong>${esc(rule.name)}</strong> ${esc(rule.moves)}` : "";
+    }
 
     function alive() { return document.body.contains(root) && root.querySelector("#play-2d-stage") === stage2D; }
 
@@ -225,6 +234,11 @@
       } else lastMove = null;
     }
     function turn() { return game ? game.turn() : "w"; }
+    // what a piece on the board is called and how it moves, for pieces that don't move like the Western set
+    const rulePieces = (variant.rules && variant.rules.pieces) || [];
+    function pieceRule(code, promoted) {
+      return (promoted && rulePieces.find((p) => p.code === "+" + code)) || rulePieces.find((p) => p.code === code) || null;
+    }
     function clearSel() { selectedSq = null; selectedDrop = null; targets = []; duckPending = null; }
     function checkSq() {
       if (!game || !enforced) return null;
@@ -314,6 +328,7 @@
       if (!game) return;
       try { game.push(uci); } catch (e) { clearSel(); paint(); return; }
       clearSel();
+      noteSq = null;
       refresh();
       if (opponent === "hotseat" && autoFlip && !result) flipped = turn() === "b";
       paint();
@@ -365,7 +380,10 @@
     }
 
     function handleSquareTap(f, r) {
-      if (!canAct()) return;
+      // tapping any piece, either side's, names it under the board
+      const tapped = pos && pos.grid[r] && pos.grid[r][f];
+      noteSq = tapped ? { f, r } : null;
+      if (!canAct()) { paintNote(); return; }
       const sq = sqName(f, r);
       if (duckPending) {
         const hit = duckPending.find((m) => m.duckTo === sq);
@@ -421,6 +439,7 @@
         resultSlot.innerHTML = "";
       }
 
+      paintNote();
       paintHand(handTop, flipped ? "w" : "b");
       paintHand(handBottom, flipped ? "b" : "w");
 
@@ -495,7 +514,7 @@
       const old = game;
       game = null;
       if (old) old.delete();
-      clearSel(); result = null; lastMove = null; loading = true;
+      clearSel(); noteSq = null; result = null; lastMove = null; loading = true;
       flipped = opponent === "bot" && enforced && playerSide === "b";
       refresh();
       paint();
@@ -571,23 +590,19 @@
         <div class="chip-row" style="margin:4px 0 12px;">
           <button type="button" class="chip ${autoFlip ? "is-active" : ""}" id="ps-autoflip" aria-pressed="${autoFlip}">Turn the board each move</button>
         </div>
-        ${(variant.rules && variant.rules.changes && variant.rules.changes.length) ? `
+        ${(variant.rules && variant.rules.changes && variant.rules.changes.length) || rulePieces.length ? `
         <details class="calm-details" style="margin-bottom:10px;">
           <summary>60s rules</summary>
           <div class="calm-details-body">
-            <ul class="rule-list" style="margin:0;">
+            ${variant.rules && variant.rules.changes && variant.rules.changes.length ? `<ul class="rule-list" style="margin:0;">
               ${variant.rules.changes.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}
-            </ul>
-            ${variant.rules.win && variant.rules.win.length ? `<p style="margin:8px 0 0;font-size:0.86rem;color:var(--brass-hi);"><strong>Win:</strong> ${esc(variant.rules.win[0])}</p>` : ""}
-          </div>
-        </details>` : ""}
-        ${(variant.equipment && variant.equipment.fairy && variant.equipment.fairy.length) ? `
-        <details class="calm-details" style="margin-bottom:10px;">
-          <summary>Table stand-ins &amp; piece key (${variant.equipment.fairy.length})</summary>
-          <div class="calm-details-body">
-            <ul class="rule-list" style="margin:0;">
-              ${variant.equipment.fairy.map((fp) => `<li><strong>${esc(fp.name)}:</strong> ${esc((fp.substitutes || []).join(", ") || "Use a marked spare piece")}</li>`).join("")}
-            </ul>
+            </ul>` : ""}
+            ${variant.rules && variant.rules.win && variant.rules.win.length ? `<p style="margin:8px 0 0;font-size:0.86rem;color:var(--brass-hi);"><strong>Win:</strong> ${esc(variant.rules.win[0])}</p>` : ""}
+            ${rulePieces.length ? `<div class="vd-pieces play-sheet-pieces">${rulePieces.map((p) => `
+              <div class="vd-piece">
+                <div class="fairy-icon">${global.CVBoard ? global.CVBoard.rulePieceSVG(p.code, "w", 34, variant) : ""}</div>
+                <div><strong>${esc(p.name)}</strong><p>${esc(p.moves)}</p></div>
+              </div>`).join("")}</div>` : ""}
           </div>
         </details>` : ""}
         <p style="font-size:0.82rem;color:var(--ink-muted);margin:8px 0 0;">${enforced

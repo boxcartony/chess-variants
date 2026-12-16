@@ -656,6 +656,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 
 /* play: free-play note and promoted pieces */
 .play-free-note{margin:0;padding:0 4px;font-size:0.84rem;line-height:1.4;color:var(--ink-soft);text-align:center;}
+.play-piece-note{margin:0;padding:8px 12px;border-radius:var(--radius-sm);background:var(--brass-glow);border:1px solid var(--brass-line);font-size:0.86rem;line-height:1.4;color:var(--ink-soft);}
+.play-piece-note[hidden]{display:none;}
+.play-piece-note strong{color:var(--brass-hi);margin-right:4px;}
+.play-sheet-pieces{margin-top:12px;}
 .play-piece-wrap.is-promoted{position:relative;}
 .play-piece-wrap.is-promoted::after{content:"";position:absolute;top:6%;right:6%;width:22%;height:22%;border-radius:50%;background:#c8463a;box-shadow:0 0 0 1.5px #f3ede0;}
 

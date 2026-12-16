@@ -1569,10 +1569,7 @@ eq.boards.length === 0
 .join(", ");
 const factLine = [playersLabel(eq), eq.boards.length ? `${shortBoardLabel(v)} board` : "", `${v.minutes.min}–${v.minutes.max} min`].filter(Boolean).join(" · ");
 const pieces = (v.rules.pieces || []);
-const pieceIcon = (p, size) => {
-const duck = p.code === "D" && window.CVBoard.pieceKindsFor(v).D === "duck";
-return window.CVBoard.renderPieceSVG(p.code, duck ? "n" : "w", size, v);
-};
+const pieceIcon = (p, size) => window.CVBoard.rulePieceSVG(p.code, "w", size, v);
 const hasDemo = !!(v.demo && v.demo.steps && v.demo.steps.length);
 const statusLabel = evalRes ? (evalRes.status === "ready" ? "Ready on your table" : evalRes.status === "substitute" ? "Playable with stand-ins" : "Missing gear") : "";
 root.innerHTML = `
